@@ -457,6 +457,52 @@ Planned: `POST /orders/:id/cancel {reason}` (`orders:status_change`); `POST /ord
 for members (C-16); `PATCH /customers/:id/status {status: active|blocked, reason}` documented in
 OpenAPI.
 
+**Purchase Verification (vouchers)** — member-only, every route below router-wide guarded by
+`vendor-portal.orders:custom`. No OTP anywhere and no manual-code-entry caller exists anywhere in
+the frontend — scanning is the only way a service voucher's code is ever identified (D40.1,
+2026-11-23; the original D40 OTP wizard and `/request-completion-otp`/`/complete`/`/queue`/
+`/redeem-qr` routes it used no longer exist):
+
+| Method | Path | Guard |
+|---|---|---|
+| POST | `/api/v1/vouchers/verify` | `vendor-portal.orders:custom` |
+| GET | `/api/v1/vouchers/pending-fulfilment` | `vendor-portal.orders:custom` |
+| POST | `/api/v1/vouchers/:code/start` | `vendor-portal.orders:custom` |
+| POST | `/api/v1/vouchers/:code/finish-service` | `vendor-portal.orders:custom` |
+| POST | `/api/v1/vouchers/:code/pick-up` | `vendor-portal.orders:custom` |
+| POST | `/api/v1/vouchers/:code/ship` | `vendor-portal.orders:custom` |
+| POST | `/api/v1/vouchers/:code/record-delivery-evidence` | `vendor-portal.orders:custom` |
+
+`POST /vouchers/verify` (`{ code: string }`, 1 to 64 characters, `.strict()`) is the one read-only
+check both the Scan QR page (on every decode) and the Voucher Fulfilment page (on every mount,
+regardless of how it was reached) run — it never mutates. Response `entitlement` carries
+`purchasedAt`, `qrExpiresAt` (`null` for any non-`SERVICE_SESSION` entitlement), `completedAt`,
+`serviceStartedAt`, and a plain, unmasked `customerPhone` (no `customerEmailMasked`/
+`customerPhoneMasked`/`qrRedeemable`/`otpChallenge` — all removed). `result` is one of 8 values
+(`voucher.service.ts#VoucherScanResult`): `VALID`, `ALREADY_USED`, `EXPIRED`, `CANCELLED_REFUNDED`,
+`WRONG_MEMBER_BRANCH`, `PAYMENT_NOT_COMPLETE`, `NEEDS_REVIEW`, `NOT_QR_ELIGIBLE` (a product code).
+
+**`GET /vouchers/pending-fulfilment`** — the caller's own vendor's still-open deal/therapist and
+product entitlements, oldest-waiting-first, as `{ servicesWaiting: [...], productsPending: [...] }`.
+Unpaginated, unsearchable by design (voucher-code search is gone entirely). 404 `NOT_FOUND` if the
+caller has no vendor profile yet.
+
+**`POST /vouchers/:code/finish-service`** — no request body. Response: the updated
+`PurchaseEntitlement`. Validation/error cases, in order: voucher doesn't exist → 404; wrong vendor
+→ 403; `fulfilmentKind !== 'SERVICE_SESSION'` → 422; not currently `STARTED` or `OTP_REQUESTED`
+(a legacy pre-redesign voucher stuck mid-OTP, treated identically to `STARTED`), or
+`settlementStatus` is `VOID`/`DISPUTED_BLOCKED`, or the order isn't `CONFIRMED`/`COMPLETED` → 409
+`CONFLICT` (one guarded `updateMany`, so two concurrent calls can never both succeed). Does **not**
+re-check `qrExpiresAt` — that window was already validated at scan time (`verifyVoucher`); a
+service in progress shouldn't expire out from under itself. Success →
+`entitlementStatus: 'COMPLETED'`, `completedAt`, `redeemedByUserId`, `settlementStatus: 'ON_HOLD'`,
+`holdUntil` via the same `holdHoursFor` the rest of this router uses. Audited as
+`voucher.finish_service`.
+
+**`POST /vouchers/:code/pick-up`** — same shape as `finish-service`, for a product: no body, 404/
+403 the same way, `fulfilmentKind !== 'PRODUCT_PICKUP'` → 422, not currently `ACTIVE` or
+`OTP_REQUESTED` → 409, success sets the identical completion fields. Audited as `voucher.pick_up`.
+
 ## 4. Storefront
 
 | Method | Path | Guard |

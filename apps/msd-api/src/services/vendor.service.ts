@@ -499,7 +499,7 @@ export async function createMember(input: MemberCreateInput, createdByUserId: st
         data: { name: ownerName, email: input.ownerEmail, phone: input.ownerMobile },
       });
       const memberRole = await tx.role.findUnique({ where: { key: ROLE_KEYS.member } });
-      if (!memberRole) throw new ApiError('SERVER_ERROR', 'The member role is missing. Run the seed.');
+      if (!memberRole) throw new ApiError('SERVER_ERROR', 'The vendor role is missing. Run the seed.');
       await tx.userRole.upsert({
         where: { userId_roleId: { userId: owner.id, roleId: memberRole.id } },
         update: {},

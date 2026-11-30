@@ -75,31 +75,38 @@
     "searchAction": "Search",
     "countLabel": "{label}, {count} items",
     "countLabelOne": "{label}, 1 item",
-    "becomeMember": "Become a Member",
-    "becomeMemberTo": "/become-member",
+    "becomeMember": "Become a Vendor",
+    "becomeMemberTo": "/become-vendor",
     "allCategories": "All categories",
     "categoriesNavLabel": "Categories",
     "accountMenuLabel": "Account menu",
-   
-"city": {
-  "locating": "Locating…",
-  "setLocation": "Set location",
-  "changeLabel": "Change location",
-  "dialogTitle": "Choose your location",
-  "useCurrent": "Use my current location",
-  "listLabel": "Cities with partner spas",
-  "statesListLabel": "States with partner spas",
-  "backToStates": "All states",
-  "close": "Close",
-  "filterLabel": "Search location",
-  "filterPlaceholder": "Search states",
-  "cityFilterPlaceholder": "Search cities",
-  "noMatch": "No partner location matches “{query}”",
-  "locateFailedTitle": "We could not find your location.",
-  "locateFailedText": "Allow location access for this site in your browser settings, or pick a location below.",
-  "locateFarTitle": "No partner city near you yet.",
-  "locateFarText": "Our partner cities are more than {km} km from where you are. Pick a city below to see its deals."
-},
+    "city": {
+      "locating": "Locating…",
+      "setLocation": "Set location",
+      "changeLabel": "Change state",
+      "dialogTitle": "Choose your state",
+      "useCurrent": "Use my current location",
+      "listLabel": "States with partner spas",
+      "close": "Close",
+      "filterLabel": "Search states",
+      "filterPlaceholder": "Search states",
+      "noMatch": "No partner state matches “{query}”",
+      "locateFailedTitle": "We could not find your location.",
+      "locateFailedText": "Allow location access for this site in your browser settings, or pick a state below.",
+      "locateFarTitle": "No partner city near you yet.",
+      "locateFarText": "Our partner cities are more than {km} km from where you are. Pick a state below to see its deals."
+    },
+    "searchCity": {
+      "changeLabel": "Change city/area",
+      "dialogTitle": "Search in which city?",
+      "allCities": "City/Area",
+      "allCitiesOption": "All cities",
+      "close": "Close",
+      "filterLabel": "Search cities",
+      "filterPlaceholder": "Search cities",
+      "noMatch": "No partner city matches “{query}”",
+      "listLabel": "Cities"
+    },
     "searchSuggestions": {
       "listLabel": "Search results",
       "loading": "Searching…",
@@ -245,7 +252,7 @@
       "partners": [
         {
           "label": "Partner with Us",
-          "to": "/become-member"
+          "to": "/become-vendor"
         },
         {
           "label": "Partner Sign In",
@@ -469,7 +476,7 @@
       "heading": "Own a spa or salon?",
       "body": "List your services and reach customers near you.",
       "cta": "Partner with Us",
-      "href": "/become-member"
+      "href": "/become-vendor"
     }
   },
   "search": {
@@ -1030,15 +1037,10 @@
       "online": {
         "title": "Online payment",
         "description": "Razorpay: UPI, card or net banking"
-      },
-      "cod": {
-        "title": "Cash on delivery",
-        "description": "Pay when your order arrives"
       }
     },
     "payLabel": "Pay {amount}",
     "openingPayment": "Opening payment…",
-    "placingOrder": "Placing order…",
     "payingTo": "You're paying {amount} to {member}.",
     "payingAcross": "You're paying {amount} across {count} members in one payment.",
     "unavailableHeading": "Checkout unavailable",
@@ -1046,7 +1048,6 @@
     "backLabel": "Back",
     "backToCart": "Back to cart",
     "nextLabel": "Continue",
-    "placeOrderLabel": "Place Order",
     "loadingOrder": "Preparing your order…",
     "backToCategories": "Back to Categories",
     "pleaseWait": "Please wait…",
@@ -1091,22 +1092,11 @@
       "emptyCvv": "Please enter your CVV.",
       "invalidCvv": "CVV must contain 3 or 4 digits."
     },
-    "payment": {
-      "methodHeading": "Payment Method",
-      "methodAriaLabel": "Payment method",
-      "online": "Online Payment (Razorpay)",
-      "cod": "Cash on Delivery",
-      "openingPayment": "Opening payment…",
-      "placingOrder": "Placing order…",
-      "payPrefix": "Pay",
-      "payingTo": "You're paying {amount} to {vendor} ({branch})."
-    },
     "errors": {
       "startCheckout": "Could not start checkout.",
       "preparePayment": "Could not prepare payment.",
       "gatewayUnavailable": "Payment gateway unavailable.",
-      "openGateway": "Could not open the payment gateway.",
-      "placeOrder": "Could not place your order. Please try again."
+      "openGateway": "Could not open the payment gateway."
     },
     "successHeading": "Booking Confirmed!",
     "successBody": "We have sent your booking details to your email. You'll hear from the spa within 2 hours."
@@ -1223,7 +1213,7 @@
       "cart": "Cart",
       "support": "Support"
     },
-    "switchToMember": "Switch to member dashboard",
+    "switchToMember": "Switch to vendor dashboard",
     "logout": "Logout",
     "loggedOut": "You have been logged out successfully."
   },
@@ -1266,6 +1256,31 @@
     },
     "itemsHeading": "Items",
     "deliveryHeading": "Delivery address",
+    "itemStatus": {
+      "redeemed": "Redeemed",
+      "notRedeemed": "Not Redeemed",
+      "expired": "Expired"
+    },
+    "qr": {
+      "heading": "Redemption QR",
+      "altText": "QR code for voucher {code}",
+      "order": "Order",
+      "purchased": "Purchased",
+      "expires": "Expires",
+      "daysLeftOne": "1 day left",
+      "daysLeftMany": "{days} days left",
+      "status": {
+        "active": "Active",
+        "redeemed": "Redeemed",
+        "expired": "Expired"
+      }
+    },
+    "deliveryProgress": {
+      "label": "Delivery progress",
+      "ordered": "Ordered",
+      "shipped": "Shipped",
+      "delivered": "Delivered"
+    },
     "summaryHeading": "Order summary",
     "rows": {
       "payment": "Payment",
@@ -1318,25 +1333,6 @@
     "errors": {
       "load": "Could not load this order.",
       "cancel": "Could not cancel this order."
-    },
-    "verification": {
-      "heading": "Voucher status",
-      "voucherLabel": "Voucher",
-      "statusLabel": "Status",
-      "disputeStatus": {
-        "OPEN": "Open",
-        "RESOLVED": "Resolved"
-      },
-      "raiseIssue": {
-        "cta": "Raise issue",
-        "success": "Issue raised successfully.",
-        "error": "Could not raise this issue.",
-        "dialogTitle": "Raise issue",
-        "reasonLabel": "Reason",
-        "descriptionLabel": "Description (optional)",
-        "cancel": "Cancel",
-        "submit": "Submit"
-      }
     },
     "cancelDialog": {
       "title": "Cancel order",
@@ -1400,7 +1396,7 @@
       "pathTemplate": "/orders/{id}/invoice"
     },
     "chooseExperience": {
-      "description": "Choose how to use MSD today: book wellness deals as a customer or manage your business as a member.",
+      "description": "Choose how to use MSD today: book wellness deals as a customer or manage your business as a vendor.",
       "path": "/choose-experience"
     },
     "wishlist": {
@@ -1485,7 +1481,11 @@
       },
       "validation": {
         "emptyOtp": "Please enter the OTP.",
-        "invalidOtp": "Invalid OTP. Please try again."
+        "invalidOtp": "Invalid OTP. Please try again.",
+        "otpExpired": "This code has expired. Request a new one to continue.",
+        "otpAlreadyUsed": "This code has already been used. Request a new one to continue.",
+        "otpNotRequested": "We couldn't find a pending code for this account. Request a new one to continue.",
+        "tooManyAttempts": "Too many incorrect attempts. Request a new code to continue."
       }
     }
   },
@@ -1757,8 +1757,8 @@
       "icon": "storefront",
       "heading": "Run a spa, salon or wellness brand?",
       "text": "Publish your deals and products on MySpaDeal and manage branches, therapists and orders from one console.",
-      "label": "Become a member",
-      "href": "/become-member"
+      "label": "Become a vendor",
+      "href": "/become-vendor"
     }
   },
   "howItWorks": {
@@ -1823,7 +1823,7 @@
       },
       {
         "question": "How do I list my spa or products on MySpaDeal?",
-        "answer": "Choose Become a member and share your business details. Our partner team reviews your KYC before your deals and products go live."
+        "answer": "Choose Become a vendor and share your business details. Our partner team reviews your KYC before your deals and products go live."
       }
     ],
     "cta": {
@@ -2079,16 +2079,16 @@
     }
   },
   "becomeMember": {
-    "path": "/become-member",
-    "title": "Become a member",
-    "breadcrumb": "Become a member",
-    "metaTitle": "Become a member · MSD",
+    "path": "/become-vendor",
+    "title": "Become a vendor",
+    "breadcrumb": "Become a vendor",
+    "metaTitle": "Become a vendor · MSD",
     "description": "List your spa, salon or wellness business on MySpaDeal. Tell us about your business and our partner team follows up to complete onboarding.",
     "asideHeading": "Talk to our partner team",
-    "asideText": "Member accounts are set up by our team. Reach us directly and we will help you get listed.",
-    "formLabel": "Membership application",
+    "asideText": "Vendor accounts are set up by our team. Reach us directly and we will help you get listed.",
+    "formLabel": "Vendor application",
     "notice": {
-      "before": "Member accounts are created by our team. Please ",
+      "before": "Vendor accounts are created by our team. Please ",
       "link": "contact us",
       "after": " and we will set up your account."
     },
@@ -2125,7 +2125,7 @@
     "success": {
       "metaTitle": "Application received · MSD",
       "heading": "Application received",
-      "text": "Thanks for applying to become a member on MySpaDeal. Our team reviews your business details and contacts you by email or phone once they are verified. You do not need to do anything else right now."
+      "text": "Thanks for applying to become a vendor on MySpaDeal. Our team reviews your business details and contacts you by email or phone once they are verified. You do not need to do anything else right now."
     }
   },
   "listingPages": {

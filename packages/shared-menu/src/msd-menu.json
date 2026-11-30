@@ -62,8 +62,8 @@
     "children": [
       {
         "id": "member-list",
-        "title": "All members",
-        "route": "/account/members",
+        "title": "All vendors",
+        "route": "/account/vendors",
         "permissionKey": "members",
         "parent": "vendors",
         "order": 1
@@ -209,8 +209,8 @@
       },
       {
         "id": "accounts-member-settlements",
-        "title": "Member Settlements",
-        "route": "/account/accounts/member-settlements",
+        "title": "Vendor Settlements",
+        "route": "/account/accounts/vendor-settlements",
         "permissionKey": "accounts.member-settlements",
         "parent": "accounts",
         "order": 3

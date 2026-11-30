@@ -43,19 +43,27 @@ export interface OrderItem {
   durationMinutes: number | null;
   image?: string | null;
   /**
-   * KNOWN GAP: one row per redeemable voucher (`PurchaseEntitlement` — see
-   * `api/rbac/settlements.ts`), surfaced here so a customer can see their own voucher code/status
-   * and raise an issue against a specific one. Optional because the backend does not populate it
-   * yet — `order.service.ts`'s `CUSTOMER_ORDER_INCLUDE` doesn't join `PurchaseEntitlement`, and
-   * there is no `GET /orders/me/:id`-equivalent that returns it. The UI below degrades to
-   * rendering nothing extra until that backend include is added; do not remove this field when
-   * that happens — just drop this comment.
+   * One row per redeemable voucher (`PurchaseEntitlement`), so a customer can see their own
+   * voucher status and raise an issue against a specific one. `shippedAt`/`completedAt` are the
+   * only two real product-delivery timestamps anywhere in the data model — `completedAt` is a
+   * vendor-recorded "delivery evidence" step, not a courier-confirmed delivery. `isExpired` is
+   * computed server-side from the deal's `validityDays` + the voucher's issue date; always
+   * `false` once the status leaves ACTIVE/STARTED/OTP_REQUESTED (redemption already happened).
    */
   entitlements?: {
     id: string;
     voucherCode: string;
     fulfilmentKind: 'SERVICE_SESSION' | 'PRODUCT_PICKUP' | 'PRODUCT_SHIPPED';
     entitlementStatus: 'ACTIVE' | 'STARTED' | 'OTP_REQUESTED' | 'COMPLETED' | 'CANCELLED' | 'REFUNDED';
+    shippedAt: string | null;
+    completedAt: string | null;
+    isExpired: boolean;
+    /** The entitlement's own creation time (payment confirmation) — D40's QR block needs the
+     *  purchase date; not used by `isExpired` on the client, which stays server-computed. */
+    purchasedAt: string;
+    /** D40 — the QR's own, independent 30-day expiry. `null` for a `PRODUCT_PICKUP`/
+     *  `PRODUCT_SHIPPED` entitlement, which never gets a QR. */
+    qrExpiresAt: string | null;
     dispute?: { id: string; status: 'OPEN' | 'UNDER_REVIEW' | 'RESOLVED'; resolutionType?: 'NO_ACTION' | 'REFUNDED' | 'OTHER' | null } | null;
   }[];
 }
@@ -126,7 +134,10 @@ function toQuery(params: Record<string, string | number | undefined>): string {
 }
 
 export function checkout(token: string | null, contactDetails: OrderContactDetails = {}) {
-  // Checkout clears the cart server-side — notify so the header badge doesn't stay stale.
+  // Checkout only links the cart to the new Order (`pendingOrderId`) — it does NOT clear items,
+  // so repeat checkout calls stay idempotent. The actual clear happens once payment succeeds
+  // (see the order-result page, which notifies on a backend-confirmed success outcome). This
+  // notify just covers the (harmless) case of re-checking out an order whose contact details changed.
   return apiPost<Order>('/orders/checkout', token, contactDetails).then((res) => {
     notifyCartUpdated();
     return res;
@@ -147,15 +158,6 @@ export function cancelMyOrder(token: string | null, id: string, cancellationReas
 
 export function pay(token: string | null, orderId: string) {
   return apiPost<PaymentIntent>(`/orders/me/${orderId}/pay`, token);
-}
-
-/** Confirms a Cash on Delivery order — no gateway, no widget. Moves the order straight to
- *  CONFIRMED; the paired Payment stays CREATED (never PAID — cash hasn't been collected yet). */
-export function payCod(token: string | null, orderId: string) {
-  return apiPost<Order>(`/orders/me/${orderId}/pay-cod`, token).then((res) => {
-    notifyCartUpdated();
-    return res;
-  });
 }
 
 export function verifyPayment(token: string | null, orderId: string, input: VerifyPaymentInput) {

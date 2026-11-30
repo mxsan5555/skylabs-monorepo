@@ -2,7 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FilledButton, OutlinedButton, Icon, OutlinedTextField, TextButton, } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
-import { checkout, getMyOrder, pay, payCod, verifyPayment, type Order, type OrderContactDetails, type PaymentIntent, } from '../../../api/orders';
+
+import {
+  checkout,
+  getMyOrder,
+  pay,
+  verifyPayment,
+  type Order,
+  type OrderContactDetails,
+  type PaymentIntent,
+} from '../../../api/orders';
+
 import { ApiRequestError } from '../../../api/rbac/client';
 import { getMyProfile } from '../../../api/rbac/me';
 import { getCart } from '../../../api/cart';
@@ -15,7 +25,6 @@ import { SplitLayout } from '../../components/split-layout/split-layout';
 import { SectionHead } from '../../components/section-head/section-head';
 import { FormPanel, FormPanelSection, } from '../../components/form-panel/form-panel';
 import { StepIndicator } from '../../components/step-indicator/step-indicator';
-import { RadioCardGroup } from '../../components/radio-card-group/radio-card-group';
 import { StatusPanel } from '../../components/status-panel/status-panel';
 import { SummaryPanel } from '../../components/summary-panel/summary-panel';
 import { Seo } from '../../seo/seo';
@@ -29,7 +38,6 @@ const STEP_ID = 'checkout-step-title';
 const SUMMARY_ID = 'checkout-summary-title';
 interface CheckoutLocationState { orderId?: string; }
 type Step = 'details' | 'payment';
-type PaymentMethod = 'online' | 'cod';
 type FieldErrors = Partial<Record<keyof OrderContactDetails, string>>;
 export function Checkout() {
   const { token, bootstrap } = useAuth();
@@ -39,13 +47,15 @@ export function Checkout() {
   const isRetryPayment = !!state.orderId;
   const [step, setStep] = useState<Step>(isRetryPayment ? 'payment' : 'details',);
   const [order, setOrder] = useState<Order | null>(null);
-  const [paymentIntent, setPaymentIntent] = useState<PaymentIntent | null>(null,);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('online');
+  const [paymentIntent, setPaymentIntent] = useState<PaymentIntent | null>(
+    null,
+  );
+
   const [loading, setLoading] = useState(isRetryPayment);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState('');
   const initRef = useRef(false);
-  // Re-entrancy guards for submitDetails/openRazorpay/placeCodOrder — a `disabled` state prop
+  // Re-entrancy guards for submitDetails/openRazorpay — a `disabled` state prop
   // alone can't stop a second click/tap that fires before React commits the disabling re-render
   // (same gap fixed for TherapistFormDialog/PackageFormDialog elsewhere in this app). Checked
   // and set synchronously, before any `await`, so a fast double-click can't start two checkout
@@ -119,12 +129,9 @@ export function Checkout() {
     })();
   }, []);
   useEffect(() => {
-    if (
-      !order ||
-      order.status !== 'PENDING_PAYMENT' ||
-      paymentMethod !== 'online' ||
-      paymentIntent
-    ) { return; }
+    if (!order || order.status !== 'PENDING_PAYMENT' || paymentIntent) {
+      return;
+    }
     (async () => {
       setError('');
       try {
@@ -134,7 +141,14 @@ export function Checkout() {
         setError(err instanceof ApiRequestError ? err.message : checkoutContent.errors.preparePayment,);
       }
     })();
-  }, [order, paymentMethod]);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order]);
+
+  // ---------------------------------------------------------------------------
+  // Validation
+  // ---------------------------------------------------------------------------
+
   function validateDetails(): boolean {
     const errors: FieldErrors = {};
     if (!contactName.trim()) {
@@ -225,21 +239,6 @@ export function Checkout() {
       rzp.open();
     } catch (err) {
       setError(err instanceof Error ? err.message : checkoutContent.errors.openGateway,);
-      payingRef.current = false;
-      setPaying(false);
-    }
-  };
-  const placeCodOrder = async () => {
-    if (payingRef.current) return;
-    if (!order) { return; }
-    payingRef.current = true;
-    setError('');
-    setPaying(true);
-    try {
-      const { data } = await payCod(token, order.id);
-      navigate(`/orders/${data.id}/confirmation`);
-    } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : checkoutContent.errors.placeOrder,);
       payingRef.current = false;
       setPaying(false);
     }
@@ -456,21 +455,27 @@ export function Checkout() {
                       {checkoutContent.backLabel}
                     </OutlinedButton>
                   )}
-                  {paymentMethod === 'online' ? (
-                    <FilledButton onClick={openRazorpay} disabled={paying || !paymentIntent}>
-                      {paying ? checkoutContent.openingPayment : fillTemplate(checkoutContent.payLabel, { amount: formatINR(combinedTotal), })}
-                      <Icon slot="trailing-icon" aria-hidden="true">arrow_forward</Icon>
-                    </FilledButton>
-                  ) : (
-                    <FilledButton onClick={placeCodOrder} disabled={paying}>
-                      {paying ? checkoutContent.placingOrder : checkoutContent.placeOrderLabel}
-                      <Icon slot="trailing-icon" aria-hidden="true">check</Icon>
-                    </FilledButton>
-                  )}
+                  <FilledButton
+                    onClick={openRazorpay}
+                    disabled={paying || !paymentIntent}
+                  >
+                    {paying
+                      ? checkoutContent.openingPayment
+                      : fillTemplate(checkoutContent.payLabel, {
+                          amount: formatINR(combinedTotal),
+                        })}
+                    <Icon slot="trailing-icon" aria-hidden="true">
+                      arrow_forward
+                    </Icon>
+                  </FilledButton>
                 </>
               )
             }
-            note={order.status === 'PENDING_PAYMENT' && paymentMethod === 'online' ? checkoutContent.securePaymentNote : undefined}
+            note={
+              order.status === 'PENDING_PAYMENT'
+                ? checkoutContent.securePaymentNote
+                : undefined
+            }
           >
             {order.shippingAddress && (
               <FormPanelSection
@@ -494,33 +499,26 @@ export function Checkout() {
                 </p>
               </FormPanelSection>
             )}
-            <FormPanelSection>
-              {order.status !== 'PENDING_PAYMENT' ? (
+            {order.status !== 'PENDING_PAYMENT' ? (
+              <FormPanelSection>
                 <p className="body-large">
                   {checkoutContent.orderStatusPrefix}{' '}
                   {order.status.toLowerCase()}.
                 </p>
-              ) : (
-                <RadioCardGroup
-                  legend={checkoutContent.paymentMethod}
-                  name="payment-method"
-                  value={paymentMethod}
-                  options={[
-                    {
-                      value: 'online',
-                      icon: 'account_balance_wallet', ...checkoutContent.methods.online,
-                    },
-                    {
-                      value: 'cod',
-                      icon: 'payments', ...checkoutContent.methods.cod,
-                    },
-                  ]}
-                  onChange={(method) =>
-                    setPaymentMethod(method as PaymentMethod)
-                  }
-                />
-              )}
-            </FormPanelSection>
+              </FormPanelSection>
+            ) : (
+              <FormPanelSection
+                title={checkoutContent.paymentMethod}
+                icon="account_balance_wallet"
+              >
+                <p className="body-large">
+                  {checkoutContent.methods.online.title}
+                </p>
+                <p className="body-medium">
+                  {checkoutContent.methods.online.description}
+                </p>
+              </FormPanelSection>
+            )}
           </FormPanel>
         ) : null}
       </SplitLayout>
