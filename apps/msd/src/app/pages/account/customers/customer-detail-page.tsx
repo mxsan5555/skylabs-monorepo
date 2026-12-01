@@ -139,86 +139,151 @@ export function CustomerDetailPage() {
 
       {statusError && <p className="error-state" role="alert">{statusError}</p>}
 
-      {!section && (
-        <div className="admin-tab-panel summary-layout" aria-label="Overview">
-          <div>
-            <section aria-labelledby="customer-stats-title">
-              <h2 id="customer-stats-title" className="section-title">At a glance</h2>
-              <CardGrid layout="compact">
-                <sky-tile-card color="secondary" variant="filled" icon="receipt_long" icon-style="surface" headline={String(customer._count.orders)} text="Total Orders" href={`/account/customers/${customerId}/orders`} />
-                <sky-tile-card color="primary" variant="filled" icon="payments" headline={formatINR(customer.netPaid)} text="Net Paid" />
-                <sky-tile-card color="tertiary" variant="filled" icon="hourglass_top" icon-style="surface" headline={formatINR(customer.awaitingPayment)} text="Awaiting Payment" />
-                <sky-tile-card color="surface-high" variant="filled" icon="event" icon-style="surface" headline={customer.lastOrderAt ? new Date(customer.lastOrderAt).toLocaleDateString() : '—'} text="Last Order" />
-              </CardGrid>
-            </section>
+    
+{!section && (
+  <>
+    <div
+      className="admin-tab-panel summary-layout customer-overview-layout"
+      aria-label="Overview"
+    >
+      <section aria-labelledby="customer-stats-title">
+        <h2 id="customer-stats-title" className="section-title">
+          At a glance
+        </h2>
 
-            <section aria-labelledby="records-title">
-              <h2 id="records-title" className="section-title">Orders &amp; Invoices</h2>
-              <ChipNav
-                items={[
-                  { value: 'orders', label: 'Orders' },
-                  { value: 'invoices', label: 'Invoices' },
-                ]}
-                value="orders"
-                onSelect={(value) => navigate(`/account/customers/${customerId}/${value}`)}
-                ariaLabel="Customer records"
-              />
-              <CustomerDetailOrders token={token} customerId={customer.id} mode="orders" onView={openOrder} />
-            </section>
-          </div>
+        <CardGrid layout="compact">
+          <sky-tile-card
+            color="secondary"
+            variant="filled"
+            icon="receipt_long"
+            icon-style="surface"
+            headline={String(customer._count.orders)}
+            text="Total Orders"
+            href={`/account/customers/${customerId}/orders`}
+          />
+          <sky-tile-card
+            color="primary"
+            variant="filled"
+            icon="payments"
+            headline={formatINR(customer.netPaid)}
+            text="Net Paid"
+          />
+          <sky-tile-card
+            color="tertiary"
+            variant="filled"
+            icon="hourglass_top"
+            icon-style="surface"
+            headline={formatINR(customer.awaitingPayment)}
+            text="Awaiting Payment"
+          />
+          <sky-tile-card
+            color="surface-high"
+            variant="filled"
+            icon="event"
+            icon-style="surface"
+            headline={
+              customer.lastOrderAt
+                ? new Date(customer.lastOrderAt).toLocaleDateString()
+                : '—'
+            }
+            text="Last Order"
+          />
+        </CardGrid>
+      </section>
 
-          <section aria-labelledby="profile-card-title">
-            <h2 id="profile-card-title" className="section-title">Profile</h2>
-            <sky-card aria-label="Customer profile">
-              <List>
-                <ListItem>
-                  <Icon slot="start" aria-hidden="true">person</Icon>
-                  <div slot="headline">{name}</div>
-                  <div slot="supporting-text">Name</div>
-                </ListItem>
-                <ListItem>
-                  <Icon slot="start" aria-hidden="true">call</Icon>
-                  <div slot="headline">{customer.phone ?? 'Not added'}</div>
-                  <div slot="supporting-text">Mobile</div>
-                </ListItem>
-                <ListItem>
-                  <Icon slot="start" aria-hidden="true">mail</Icon>
-                  <div slot="headline">{customer.email ?? 'Not added'}</div>
-                  <div slot="supporting-text">Email</div>
-                </ListItem>
-                <ListItem>
-                  <Icon slot="start" aria-hidden="true">calendar_today</Icon>
-                  <div slot="headline">{new Date(customer.createdAt).toLocaleDateString()}</div>
-                  <div slot="supporting-text">Joined</div>
-                </ListItem>
-              </List>
+      <section aria-labelledby="profile-card-title">
+        <h2 id="profile-card-title" className="section-title">
+          Profile
+        </h2>
 
-              {canChangeStatus && (
-                <>
-                  <Divider />
-                  <div className="profile-card__actions" role="group" aria-label="Change customer status">
-                    {customer.status !== 'active' && (
-                      <FilledButton onClick={() => doStatusChange('active')}>
-                        <Icon slot="icon" aria-hidden="true">check_circle</Icon>Activate
-                      </FilledButton>
-                    )}
-                    {customer.status !== 'inactive' && (
-                      <FilledButton onClick={() => doStatusChange('inactive')}>
-                        <Icon slot="icon" aria-hidden="true">pause_circle</Icon>Deactivate
-                      </FilledButton>
-                    )}
-                    {customer.status !== 'blocked' && (
-                      <FilledButton onClick={() => doStatusChange('blocked')}>
-                        <Icon slot="icon" aria-hidden="true">block</Icon>Suspend
-                      </FilledButton>
-                    )}
-                  </div>
-                </>
-              )}
-            </sky-card>
-          </section>
-        </div>
-      )}
+        <sky-card aria-label="Customer profile">
+          <List>
+            <ListItem>
+              <Icon slot="start" aria-hidden="true">person</Icon>
+              <div slot="headline">{name}</div>
+              <div slot="supporting-text">Name</div>
+            </ListItem>
+            <ListItem>
+              <Icon slot="start" aria-hidden="true">call</Icon>
+              <div slot="headline">{customer.phone ?? 'Not added'}</div>
+              <div slot="supporting-text">Mobile</div>
+            </ListItem>
+            <ListItem>
+              <Icon slot="start" aria-hidden="true">mail</Icon>
+              <div slot="headline">{customer.email ?? 'Not added'}</div>
+              <div slot="supporting-text">Email</div>
+            </ListItem>
+            <ListItem>
+              <Icon slot="start" aria-hidden="true">calendar_today</Icon>
+              <div slot="headline">
+                {new Date(customer.createdAt).toLocaleDateString()}
+              </div>
+              <div slot="supporting-text">Joined</div>
+            </ListItem>
+          </List>
+
+          {canChangeStatus && (
+            <>
+              <Divider />
+              <div
+                className="profile-card__actions"
+                role="group"
+                aria-label="Change customer status"
+              >
+                {customer.status !== 'active' && (
+                  <FilledButton onClick={() => doStatusChange('active')}>
+                    <Icon slot="icon" aria-hidden="true">check_circle</Icon>
+                    Activate
+                  </FilledButton>
+                )}
+                {customer.status !== 'inactive' && (
+                  <FilledButton onClick={() => doStatusChange('inactive')}>
+                    <Icon slot="icon" aria-hidden="true">pause_circle</Icon>
+                    Deactivate
+                  </FilledButton>
+                )}
+                {customer.status !== 'blocked' && (
+                  <FilledButton onClick={() => doStatusChange('blocked')}>
+                    <Icon slot="icon" aria-hidden="true">block</Icon>
+                    Suspend
+                  </FilledButton>
+                )}
+              </div>
+            </>
+          )}
+        </sky-card>
+      </section>
+    </div>
+
+    <section
+      className="customer-overview-records"
+      aria-labelledby="records-title"
+    >
+      <h2 id="records-title" className="section-title">
+        Orders &amp; Invoices
+      </h2>
+
+      <ChipNav
+        items={[
+          { value: 'orders', label: 'Orders' },
+          { value: 'invoices', label: 'Invoices' },
+        ]}
+        value="orders"
+        onSelect={(value) =>
+          navigate(`/account/customers/${customerId}/${value}`)
+        }
+        ariaLabel="Customer records"
+      />
+
+      <CustomerDetailOrders
+        token={token}
+        customerId={customer.id}
+        mode="orders"
+        onView={openOrder}
+      />
+    </section>
+  </>
+)}
 
       {section === 'orders' && (
         <div className="admin-tab-panel" aria-label="Orders">

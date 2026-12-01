@@ -1,7 +1,7 @@
 import '../vendor-portal/vendor-portal.css';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { CircularProgress, Divider, FilledButton, Icon, OutlinedButton } from '@skylabs-monorepo/shared-ui/react';
+import { CircularProgress, List, ListItem, Divider, FilledButton, Icon, OutlinedButton } from '@skylabs-monorepo/shared-ui/react';
 import type { AuditLogEntry } from '@skylabs-monorepo/shared-types';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { getOrder, getOrderActivityHistory, shortOrderNumber, type Order } from '../../../../api/rbac/orders';
@@ -297,7 +297,82 @@ export function OrderDetailPage() {
       <div className="summary-layout summary-layout--balanced">
         <section aria-labelledby="order-customer-title">
           <h2 id="order-customer-title" className="section-title">Customer</h2>
-          <sky-card variant="outlined">
+         
+<sky-card aria-label="Customer profile">
+  <List>
+    <ListItem>
+      <Icon slot="start" aria-hidden="true">person</Icon>
+      <div slot="headline">{customerDisplayName(order.customer)}</div>
+      <div slot="supporting-text">Name</div>
+    </ListItem>
+
+    <ListItem>
+      <Icon slot="start" aria-hidden="true">call</Icon>
+      <div slot="headline">{order.customer.phone ?? 'Not added'}</div>
+      <div slot="supporting-text">Phone</div>
+    </ListItem>
+
+    <ListItem>
+      <Icon slot="start" aria-hidden="true">mail</Icon>
+      <div slot="headline">{order.customer.email ?? 'Not added'}</div>
+      <div slot="supporting-text">Email</div>
+    </ListItem>
+
+    {checkoutDiffers(order.customer.name, order.contactName) && (
+      <ListItem>
+        <Icon slot="start" aria-hidden="true">person_outline</Icon>
+        <div slot="headline">{order.contactName}</div>
+        <div slot="supporting-text">Name at checkout</div>
+      </ListItem>
+    )}
+
+    {checkoutDiffers(order.customer.phone, order.contactPhone) && (
+      <ListItem>
+        <Icon slot="start" aria-hidden="true">phone_iphone</Icon>
+        <div slot="headline">{order.contactPhone}</div>
+        <div slot="supporting-text">Phone at checkout</div>
+      </ListItem>
+    )}
+
+    {checkoutDiffers(order.customer.email, order.contactEmail) && (
+      <ListItem>
+        <Icon slot="start" aria-hidden="true">alternate_email</Icon>
+        <div slot="headline">{order.contactEmail}</div>
+        <div slot="supporting-text">Email at checkout</div>
+      </ListItem>
+    )}
+  </List>
+
+  <Divider />
+
+  <div className="profile-card__actions" role="group" aria-label="Customer actions">
+    {(canViewCustomers || can('vendor-portal.customers', 'view')) && (
+      <OutlinedButton
+        onClick={() =>
+          navigate(
+            canViewCustomers
+              ? `/account/customers/${order.customerId}`
+              : `/account/vendor-customers/${order.customerId}`,
+            { state: { fromOrderBackTo: `${location.pathname}${location.search}` } },
+          )
+        }
+      >
+        <Icon slot="icon" aria-hidden="true">person</Icon>
+        View Customer
+      </OutlinedButton>
+    )}
+
+    {order.customerId ? (
+      <OutlinedButton onClick={openCustomersOtherOrders}>
+        <Icon slot="icon" aria-hidden="true">receipt_long</Icon>
+        Customer's Other Orders
+      </OutlinedButton>
+    ) : (
+      <p className="field-hint">Customer link unavailable</p>
+    )}
+  </div>
+</sky-card>
+ {/* <sky-card variant="outlined">
             <div className="cart-summary">
               <div className="cart-summary__row"><span>Name</span><span>{customerDisplayName(order.customer)}</span></div>
               <div className="cart-summary__row"><span>Phone</span><span>{order.customer.phone ?? '—'}</span></div>
@@ -327,26 +402,48 @@ export function OrderDetailPage() {
                 )}
               </div>
             </div>
-          </sky-card>
+          </sky-card> */}
         </section>
 
-        <section aria-labelledby="order-payment-summary-title">
-          <h2 id="order-payment-summary-title" className="section-title">Payment Summary</h2>
-          <sky-card variant="outlined">
-            <div className="cart-summary">
-              <div className="cart-summary__row"><span>Subtotal</span><span>{formatINR(subtotalDisplay)}</span></div>
-              <Divider />
-              <div className="cart-summary__row cart-summary__row--total"><strong>Total</strong><strong>{formatINR(totalDisplay)}</strong></div>
-              <div className="cart-summary__row"><span>Amount Paid</span><span>{formatINR(paidAmount)}</span></div>
-              {order.payments[0] && (
-                <div className="cart-summary__row">
-                  <span>Payment Reference</span>
-                  <span>{order.payments[0].provider} · {order.payments[0].status}</span>
-                </div>
-              )}
-            </div>
-          </sky-card>
-        </section>
+      
+<section aria-labelledby="order-payment-summary-title">
+  <h2 id="order-payment-summary-title" className="section-title">
+    Payment Summary
+  </h2>
+
+  <sky-card className="Customer profile">
+    <List>
+      <ListItem>
+        <Icon slot="start" aria-hidden="true">receipt</Icon>
+        <div slot="headline">{formatINR(subtotalDisplay)}</div>
+        <div slot="supporting-text">Subtotal</div>
+      </ListItem>
+
+      <ListItem>
+        <Icon slot="start" aria-hidden="true">payments</Icon>
+        <div slot="headline">{formatINR(totalDisplay)}</div>
+        <div slot="supporting-text">Total</div>
+      </ListItem>
+
+      <ListItem>
+        <Icon slot="start" aria-hidden="true">account_balance_wallet</Icon>
+        <div slot="headline">{formatINR(paidAmount)}</div>
+        <div slot="supporting-text">Amount Paid</div>
+      </ListItem>
+
+      {order.payments[0] && (
+        <ListItem>
+          <Icon slot="start" aria-hidden="true">currency_exchange</Icon>
+          <div slot="headline">
+            {order.payments[0].provider} · {order.payments[0].status}
+          </div>
+          <div slot="supporting-text">Payment Reference</div>
+        </ListItem>
+      )}
+    </List>
+  </sky-card>
+</section>
+
       </div>
 
       <section aria-labelledby="order-items-title">

@@ -8,7 +8,7 @@
 .split-layout__main {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 20px;
   min-inline-size: 0;
 }
 .split-layout__aside {

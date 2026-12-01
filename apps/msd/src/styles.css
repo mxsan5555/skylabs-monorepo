@@ -37,7 +37,26 @@ canvas {
 .form-grid {
   min-width: 0;
 }
+/* Customer detail overview layout */
+.customer-overview-layout {
+  grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
+  align-items: start;
+}
 
+.customer-overview-layout > *,
+.customer-overview-records {
+  min-width: 0;
+}
+
+.customer-overview-records {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .customer-overview-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 :root {
   --sky-content-max: 1280px;
   --sky-content-gutter: 16px;

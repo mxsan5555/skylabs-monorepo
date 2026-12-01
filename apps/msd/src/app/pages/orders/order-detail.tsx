@@ -117,7 +117,7 @@ export function OrderDetail() {
     <PageSection aria-labelledby={TITLE_ID}>
       {seo}
       {ConfirmDialog}
-      <Breadcrumb items={[{ label: content.myAccount.home, to: '/' }, { label: t.breadcrumbOrders, to: '/orders' }, { label: number }]} />
+      <Breadcrumb items={[{ label: content.myAccount.home, to: '/' }, { label: t.breadcrumbOrders, to: '/orders' }, { label: 'Order details' }]} />
       <SplitLayout
         asideLabel={t.summaryHeading}
         aside={
@@ -160,16 +160,16 @@ export function OrderDetail() {
             as="h1"
             titleClassName="headline-medium"
             heading={fillTemplate(t.title.prefix + ' {number}', { number })}
-            subheading={fillTemplate(t.placedOn, { date: formatLongDate(order.createdAt) })}
+            // subheading={fillTemplate(t.placedOn, { date: formatLongDate(order.createdAt) })}
             actions={<sky-badge status={ORDER_STATUS_TONE[order.status]}>{content.orders.statuses[order.status]}</sky-badge>}
           />
-          <StepIndicator
+          {/* <StepIndicator
             label={t.progressLabel}
             steps={progress.steps}
             current={progress.current}
             doneLabel={content.checkout.stepDone}
             tone={order.status === 'CANCELLED' ? 'error' : 'primary'}
-          />
+          /> */}
         </div>
 
         {error && (
