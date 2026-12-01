@@ -459,8 +459,8 @@ OpenAPI.
 
 **Purchase Verification (vouchers)** — member-only, every route below router-wide guarded by
 `vendor-portal.orders:custom`. No OTP anywhere and no manual-code-entry caller exists anywhere in
-the frontend — scanning is the only way a service voucher's code is ever identified (D40.1,
-2026-11-23; the original D40 OTP wizard and `/request-completion-otp`/`/complete`/`/queue`/
+the frontend — scanning is the only way a service voucher's code is ever identified (D41.1,
+2026-11-23; the original D41 OTP wizard and `/request-completion-otp`/`/complete`/`/queue`/
 `/redeem-qr` routes it used no longer exist):
 
 | Method | Path | Guard |
@@ -520,12 +520,33 @@ service in progress shouldn't expire out from under itself. Success →
 | GET | `/api/v1/catalog/therapists/facets` | public |
 | GET | `/api/v1/catalog/therapists/:id` | public |
 | GET | `/api/v1/catalog/vendors/:slug` | public |
+| GET | `/api/v1/geo/autocomplete` | public, rate-limited per IP |
+| GET | `/api/v1/geo/places/:placeId` | public, rate-limited per IP |
+| GET | `/api/v1/geo/reverse` | public, rate-limited per IP |
 
 `GET /catalog/deals`: `sort=relevance|price_asc|price_desc|distance|newest|discount`, `vendorIds`,
 `branchIds` (comma lists, max 50), `radiusKm` with `latitude`/`longitude`, `minPrice`/`maxPrice`,
 paging with `meta.total`. With coordinates the list is ranked in memory
 (`services/deal-ranking.ts`). `GET /catalog/deals/facets` returns vendor, branch, distance-bucket
-(1, 5, 10, 20, 50, 100 km), tag and price-range counts, each facet ignoring its own selection.
+(1, 5, 10, 20, 50, 100 km), tag, price-range and **city** (`cities: [{ city, state, slug, count }]`,
+alphabetical by city, ST-54) counts; every facet ignores its own selection, and `cities`
+additionally always ignores the radius/coordinates selection (PLANNING §4 Location, D40 —
+"Available cities" must not shrink just because the visitor is far away).
+
+**Location (public, PLANNING §4, D40, ST-53)** — a thin, rate-limited (per IP) proxy over Google
+Places/Geocoding so `GOOGLE_MAPS_API_KEY` never reaches the browser; every Google failure (bad
+key, network error, non-OK/non-ZERO_RESULTS status) is a `502 UPSTREAM_ERROR` with no key in the
+response or logs:
+- `GET /geo/autocomplete?q=&sessionToken=&latitude=&longitude=` → `[{ placeId, primary,
+  secondary }]`. India-biased (`components=country:in`); `latitude`/`longitude` additionally bias
+  (never restrict) toward the visitor's point. `sessionToken` is a client-generated opaque string,
+  forwarded as-is to Google (one session per search, so a finished search bills as one Place
+  Details call) — the API holds no session state of its own.
+- `GET /geo/places/:placeId?sessionToken=` → `{ label, latitude, longitude, city, state }`, or 404
+  if Google has nothing for that place id.
+- `GET /geo/reverse?latitude=&longitude=` → `{ label, city, state }`, or 404 on `ZERO_RESULTS`.
+  Cached server-side, keyed on coordinates rounded to 2 decimals (~1 km), for 24h.
+- All three: invalid/out-of-range input or an unknown query param → 422; `.strict()` schemas.
 
 Listing pages (ST-40, PLANNING §4 D29/D30). Every new param is optional; omitting all of them
 returns today's response plus the new `tag` field.
@@ -542,8 +563,8 @@ returns today's response plus the new `tag` field.
 - `GET /catalog/therapists`: adds `sort=relevance|price_asc|price_desc|distance` (price = lowest
   active package; `distance` needs coordinates, else behaves like `relevance`), `minPrice` /
   `maxPrice` (lowest package), `radiusKm`, `city` / `state`, `vendorIds` / `branchIds`, and
-  `meta.total`. `GET /catalog/therapists/facets` returns `vendors`, `branches`, `distance` and
-  `price` in the deal facet shape.
+  `meta.total`. `GET /catalog/therapists/facets` returns `vendors`, `branches`, `distance`,
+  `price` and `cities` (ST-54) in the deal facet shape.
 - Static paths (`/products/facets`, `/therapists/facets`) are registered before `/:id`.
 
 Deal page (PLANNING §2.7, built 2026-10-27, `catalog.service.ts#getPublicDealOrThrow`):

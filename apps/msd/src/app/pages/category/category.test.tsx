@@ -7,6 +7,7 @@ import content from '../../../content.json';
 import { Category } from './category';
 import { PrerenderDataProvider, categoryDataKey, type PrerenderPayload } from '../../../prerender-data/prerender-data';
 import { ApiRequestError } from '../../../api/rbac/client';
+import { fillTemplate } from '../../../utils/format';
 
 const {
   getCatalogCategoryMock,
@@ -591,12 +592,32 @@ describe('Category page layout', () => {
       await waitFor(() => expect(listCatalogDealsMock.mock.calls.at(-1)?.[0]?.branchIds).toEqual([BRANCH_A]));
     });
 
-    it('ignores a radius that is not one of the offered distances', async () => {
+    it('falls back to the 20km default when the radius is not one of the offered distances (ST-57)', async () => {
       stubMedia(true);
       visitor.value = { ...visitor.value, status: 'ready', city: 'Gorakhpur', coords: { latitude: 26.76, longitude: 83.37 } };
       renderAt('/category/massage?radius=600');
       await waitFor(() => expect(listCatalogDealsMock).toHaveBeenCalled());
-      expect(listCatalogDealsMock.mock.calls.at(-1)?.[0]?.radiusKm).toBeUndefined();
+      expect(listCatalogDealsMock.mock.calls.at(-1)?.[0]?.radiusKm).toBe(20);
+    });
+
+    it('shows the inline no-deals panel within the radius, then widens to 50 then 100 km (ST-57)', async () => {
+      stubMedia(true);
+      visitor.value = { ...visitor.value, status: 'ready', city: 'Gorakhpur', coords: { latitude: 26.76, longitude: 83.37 } };
+      renderAt('/category/massage');
+      const infoHeading = () => {
+        const el = document.querySelector('.listing-body__no-deals sky-info-card') as (HTMLElement & { heading?: string }) | null;
+        return el?.heading ?? el?.getAttribute('heading') ?? undefined;
+      };
+      await waitFor(() => expect(infoHeading()).toBe(fillTemplate(content.category.noDeals.withinRadius, { km: '20', place: 'Gorakhpur' })));
+      fireEvent.click(screen.getByText(content.category.noDeals.showWithin50));
+      await waitFor(() => expect(screen.getByTestId('location-bar').textContent).toBe('/category/massage?radius=50'));
+      await waitFor(() => expect(listCatalogDealsMock.mock.calls.at(-1)?.[0]?.radiusKm).toBe(50));
+      await waitFor(() => expect(infoHeading()).toBe(fillTemplate(content.category.noDeals.withinRadius, { km: '50', place: 'Gorakhpur' })));
+      expect(screen.queryByText(content.category.noDeals.showWithin50)).toBeNull();
+
+      fireEvent.click(screen.getByText(content.category.noDeals.showWithin100));
+      await waitFor(() => expect(screen.getByTestId('location-bar').textContent).toBe('/category/massage?radius=100'));
+      await waitFor(() => expect(infoHeading()).toBe(fillTemplate(content.category.noDeals.noneNear, { place: 'Gorakhpur' })));
     });
 
     it('treats ?sort=distance without coordinates as relevance', async () => {

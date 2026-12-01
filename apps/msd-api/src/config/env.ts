@@ -188,6 +188,15 @@ export const env = {
   /** Private bucket for member KYC documents (no public access). Uploads fail until it is set. */
   r2PrivateBucket: process.env.R2_PRIVATE_BUCKET ?? '',
   r2PublicUrl: process.env.R2_PUBLIC_URL ?? '',
+
+  // Google Maps Platform (PLANNING.md §4 Location, D40): Places (Autocomplete + Details) and
+  // Geocoding only — ST-52 provisions the billing account/key, ST-53 is the one caller
+  // (geo.service.ts/googlePlaces.provider.ts). Optional here, validated at call time (same
+  // "optional here, needed at use time" rationale as the SMS/SMTP/Razorpay vars above) so the
+  // API still boots in environments that don't need Location yet.
+  googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY ?? '',
+  /** Per-IP budget on the public `/geo/*` routes (PLANNING §4: "rate-limited per IP"). */
+  geoRateLimitPerMinute: optionalInt('GEO_RATE_LIMIT_PER_MINUTE', 30),
 };
 
 // P2-09: production fails fast on weak or missing security settings instead of starting with

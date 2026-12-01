@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import '@skylabs-monorepo/shared-ui/carousel';
 import { OfferCard, offerTagFor, type OfferTag } from '../../components/offer-card/offer-card';
 import { primaryImage, resolveDealMedia } from '../../../utils/media';
@@ -18,6 +18,7 @@ import { HowItWorks } from './how-it-works';
 import { HomeFaq } from './home-faq';
 import { TreatmentDirectory } from './treatment-directory';
 import { HOME_RAIL_SIZE, useHomeCatalog, } from './home-data';
+import { DEFAULT_RADIUS_KM } from '../../components/listing/listing-params';
 import content from '../../../content.json';
 import './home.css';
 import { useCatalogShell } from '../../../catalog/catalog-shell';
@@ -38,8 +39,9 @@ const getDealTag = (tag?: string | null, labelOverride?: string): OfferTag | und
 };
 export function Home() {
   const { categories } = useCatalogShell();
-  const { status: locationStatus, coords } = useVisitorLocation();
-  const catalog = useHomeCatalog(locationStatus === 'locating' ? undefined : coords);
+  const { status: locationStatus, coords, city, label } = useVisitorLocation();
+  const [dealsRadiusKm, setDealsRadiusKm] = useState(DEFAULT_RADIUS_KM);
+  const catalog = useHomeCatalog(locationStatus === 'locating' ? undefined : coords, dealsRadiusKm);
   const ready = catalog.status === 'ready';
   const spotlight = useMemo(() => [...catalog.deals].sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0))[0], [catalog.deals],);
   const jsonLd = useMemo(() => {
@@ -100,6 +102,10 @@ export function Home() {
         deals={catalog.deals}
         categories={categories}
         renderDeal={renderDeal}
+        hasCoords={coords != null}
+        place={label ?? city}
+        radiusKm={dealsRadiusKm}
+        onWidenRadius={setDealsRadiusKm}
       />
       <HomeTagSections renderDeal={(deal, section) => renderDeal(deal, section)} />
       <HowItWorks />

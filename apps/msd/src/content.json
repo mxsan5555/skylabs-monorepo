@@ -83,21 +83,19 @@
     "city": {
       "locating": "Locating…",
       "setLocation": "Set location",
-      "changeLabel": "Change state",
-      "dialogTitle": "Choose your state",
+      "changeLabel": "Change location",
+      "dialogTitle": "Set your location",
       "useCurrent": "Use my current location",
-      "listLabel": "States with partner spas",
       "close": "Close",
-      "filterLabel": "Search states",
-      "filterPlaceholder": "Search states",
-      "noMatch": "No partner state matches “{query}”",
+      "noneSet": "Set your location to see what's near you",
+      "searchLabel": "Search your location",
+      "searchPlaceholder": "Search your location",
+      "resultsLabel": "Suggestions",
       "locateFailedTitle": "We could not find your location.",
-      "locateFailedText": "Allow location access for this site in your browser settings, or pick a state below.",
-      "locateFarTitle": "No partner city near you yet.",
-      "locateFarText": "Our partner cities are more than {km} km from where you are. Pick a state below to see its deals."
+      "locateFailedText": "Allow location access for this site in your browser settings, or search for a place above."
     },
     "searchCity": {
-      "changeLabel": "Change city/area",
+      "changeLabel": "Search city",
       "dialogTitle": "Search in which city?",
       "allCities": "City/Area",
       "allCitiesOption": "All cities",
@@ -645,6 +643,10 @@
       "branches": {
         "title": "Branches",
         "search": "Search branches"
+      },
+      "cities": {
+        "title": "Available cities",
+        "search": "Search cities"
       }
     },
     "loadMore": {
@@ -652,6 +654,12 @@
       "loading": "Loading more",
       "retry": "Try again",
       "status": "Showing {shown} of {total}"
+    },
+    "noDeals": {
+      "withinRadius": "No deals within {km} km of {place}",
+      "showWithin50": "Show within 50 km",
+      "showWithin100": "Show within 100 km",
+      "noneNear": "No deals available near {place}. Try another location."
     },
     "filters": {
       "min": 0,

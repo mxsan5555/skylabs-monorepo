@@ -468,3 +468,25 @@
     inline-size: 82%;
   }
 }
+
+/* "No deals near you" inline panel (PLANNING §4 Location, D40, ST-57) — same layout as
+   `ListingBody`'s `.listing-body__no-deals`. */
+.deals-near-you__no-deals {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 16px;
+  text-align: center;
+}
+.deals-near-you__no-deals-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.deals-near-you__no-deals .location-search {
+  inline-size: 100%;
+  max-inline-size: 420px;
+  text-align: start;
+}

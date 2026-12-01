@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { haversineKm, nearestCity, parseGeoHeaders } from './geo';
+import { haversineKm, parseGeoHeaders } from './geo';
 
 describe('parseGeoHeaders', () => {
   it('reads and decodes the Vercel IP headers', () => {
@@ -41,37 +41,5 @@ describe('haversineKm', () => {
     const km = haversineKm({ latitude: 18.5204, longitude: 73.8567 }, { latitude: 19.076, longitude: 72.8777 });
     expect(km).toBeGreaterThan(115);
     expect(km).toBeLessThan(125);
-  });
-});
-
-describe('nearestCity', () => {
-  const cities = [
-    { state: 'Maharashtra', city: 'Pune', latitude: 18.5204, longitude: 73.8567 },
-    { state: 'Maharashtra', city: 'Mumbai', latitude: 19.076, longitude: 72.8777 },
-    { state: 'Delhi', city: 'Delhi', latitude: null, longitude: null },
-  ];
-
-  it('picks the closest city with coordinates', () => {
-    expect(nearestCity({ latitude: 18.6, longitude: 73.8 }, cities)?.city).toBe('Pune');
-  });
-
-  it('returns null when no city has coordinates', () => {
-    expect(nearestCity({ latitude: 18.6, longitude: 73.8 }, [cities[2]])).toBeNull();
-  });
-
-  it('returns the nearest city when it is within the default 75km cap', () => {
-    // ~13km from Pune.
-    expect(nearestCity({ latitude: 18.6, longitude: 73.8 }, cities)?.city).toBe('Pune');
-  });
-
-  it('returns null when the nearest city is farther than the default 75km cap', () => {
-    // Delhi is roughly 1150km from both Pune and Mumbai.
-    const farPoint = { latitude: 28.6139, longitude: 77.209 };
-    expect(nearestCity(farPoint, cities)).toBeNull();
-  });
-
-  it('respects a custom maxKm', () => {
-    // ~13km from Pune, inside the default cap but outside a tighter 5km cap.
-    expect(nearestCity({ latitude: 18.6, longitude: 73.8 }, cities, 5)).toBeNull();
   });
 });

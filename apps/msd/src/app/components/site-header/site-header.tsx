@@ -19,8 +19,8 @@ import './site-header.css';
 const t = content.header.searchSuggestions;
 
 /**
- * Site header. Desktop (>= 840px): row 1 brand, city, search, actions; row 2 category strip
- * that slides away on scroll down. Phones: brand + city, then full-width search; actions live
+ * Site header. Desktop (>= 840px): row 1 brand, location, search, actions; row 2 category strip
+ * that slides away on scroll down. Phones: brand + location, then full-width search; actions live
  * in MobileTabBar. Focusing the search opens `SearchPanel`: the visitor's location (or a prompt
  * to set it), then Services / Therapists / Products near that location as they type. Submitting
  * goes to /explore, the search results route.
@@ -44,9 +44,10 @@ export function SiteHeader() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<SearchPanelMode>('results');
+  const [cityDialogOpen, setCityDialogOpen] = useState(false);
   const [activeOptionId, setActiveOptionId] = useState<string | null>(null);
 
-  const { groups, loading, total } = useSearchSuggestions(query, categories, { city: effectiveCity, state, coords });
+  const { groups, loading, total } = useSearchSuggestions(query, categories, { city, searchCity, state, coords });
   const flat = useMemo(() => flattenSuggestions(groups), [groups]);
   const searching = query.trim().length >= MIN_QUERY_LENGTH;
   const locationLabel = effectiveCity ? fillTemplate(t.near, { city: effectiveCity }) : coords ? t.nearYou : null;
@@ -55,6 +56,7 @@ export function SiteHeader() {
   const close = useCallback(() => {
     setOpen(false);
     setMode('results');
+    setCityDialogOpen(false);
   }, []);
   const focusField = () => fieldRef.current?.focus();
   const backToResults = () => {
@@ -63,7 +65,7 @@ export function SiteHeader() {
   };
 
   // Escape steps back from the location step first; an outside press closes the panel.
-  useDismiss(open, wrapRef, (reason) => {
+  useDismiss(open && !cityDialogOpen, wrapRef, (reason) => {
     if (reason === 'escape' && mode === 'location') backToResults();
     else close();
   });
@@ -136,6 +138,7 @@ export function SiteHeader() {
   // Tabbing out of the field and panel closes it; a null relatedTarget (pointer press on a
   // non-focusable spot) is left to useDismiss's pointerdown handler instead.
   const onBlur = (e: FocusEvent<HTMLDivElement>) => {
+    if (cityDialogOpen) return;
     const next = e.relatedTarget as Node | null;
     if (next && !e.currentTarget.contains(next)) close();
   };
@@ -154,7 +157,6 @@ export function SiteHeader() {
           </Link>
           <CityChip />
           <div ref={wrapRef} className="site-header__search-wrap" onBlur={onBlur}>
-            <SearchCitySelect />
             <sky-action-field
               ref={fieldRef}
               className="site-header__search"
@@ -182,6 +184,7 @@ export function SiteHeader() {
                 query={query}
                 mode={mode}
                 locationLabel={locationLabel}
+                cityFilter={<SearchCitySelect onOpenChange={setCityDialogOpen} />}
                 loading={loading}
                 groups={groups}
                 total={total}

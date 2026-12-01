@@ -29,7 +29,7 @@ const ENTITLEMENT_INCLUDE = {
  * `PAYMENT_NOT_COMPLETE` (an unpaid order) and `NEEDS_REVIEW` (disputed/voided/anomalous) used to
  * be one combined `ADMIN_REVIEW_REQUIRED` bucket — split so the scan screen can show "Payment not
  * completed" instead of a generic "needs review" message. `EXPIRED` is the QR's own independent
- * 30-day window (D40) — distinct from `ALREADY_USED`, which always wins when both could apply (a
+ * 30-day window (D41) — distinct from `ALREADY_USED`, which always wins when both could apply (a
  * used-then-later-expired voucher says "already used", not "expired").
  */
 export type VoucherScanResult =

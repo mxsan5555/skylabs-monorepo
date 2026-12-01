@@ -61,7 +61,7 @@
 .vendor-items-table th, .vendor-items-table td { padding: 14px 16px; border-bottom: 1px solid var(--md-sys-color-outline-variant); vertical-align: middle; }
 .vendor-items-table tbody tr:last-child td { border-bottom: 0; }
 .vendor-items-table a { color: var(--md-sys-color-primary); white-space: nowrap; font-weight: 500; }
-/* D40 — vendor "Scan QR" panel. */
+/* D41 — vendor "Scan QR" panel. */
 .scan-qr-video { display: block; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--md-sys-shape-corner-large); background-color: var(--md-sys-color-surface-container-highest); }
 .vendor-table-secondary { display: block; margin-top: 4px; color: var(--md-sys-color-on-surface-variant); }
 /* Vendor Orders page (no-tabs redesign): the big scan entry point + pending lists. */

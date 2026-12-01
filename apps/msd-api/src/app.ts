@@ -30,6 +30,7 @@ import promotionsRoutes from './routes/promotions.routes';
 import homeHeroRoutes from './routes/home-hero.routes';
 import homeTagSectionsRoutes from './routes/home-tag-sections.routes';
 import catalogRoutes from './routes/catalog.routes';
+import geoRoutes from './routes/geo.routes';
 import cartRoutes from './routes/cart.routes';
 import wishlistRoutes from './routes/wishlist.routes';
 import ordersRoutes from './routes/orders.routes';
@@ -48,6 +49,7 @@ import vouchersRoutes from './routes/vouchers.routes';
 import disputesRoutes from './routes/disputes.routes';
 import refundsRoutes from './routes/refunds.routes';
 import { requestLogger } from './middleware/requestLogger';
+import { geoRateLimiter } from './middleware/rateLimiter';
 /**
  * The Express app, wired up but not listening. Split out of main.ts so Supertest can
  * `import app from '../app'` and drive requests in-process without opening a real port
@@ -124,6 +126,8 @@ export function createApp(): express.Express {
   api.use('/home-hero', homeHeroRoutes);
   api.use('/home-tag-sections', homeTagSectionsRoutes);
   api.use('/catalog', catalogRoutes);
+  // Rate-limited per IP (PLANNING.md §4 Location, D40, ST-53) — every /geo/* route is public.
+  api.use('/geo', geoRateLimiter, geoRoutes);
   api.use('/cart', cartRoutes);
   api.use('/wishlist', wishlistRoutes);
   api.use('/orders', ordersRoutes);

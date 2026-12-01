@@ -1,6 +1,8 @@
 import {
   getCatalogCategory,
   getCatalogDeal,
+  getCatalogDealFacets,
+  getCatalogTherapistFacets,
   listCatalogCategories,
   listCatalogDeals,
   listCatalogFaqs,
@@ -10,6 +12,7 @@ import {
   listCatalogSocialLinks,
   listCatalogTherapists,
   type CatalogCategoryWithChildren,
+  type CatalogCityCount,
   type CatalogDeal,
   type CatalogDealDetail,
   type CatalogFaq,
@@ -45,6 +48,7 @@ export interface CategoryData {
   category: CatalogCategoryWithChildren | null;
   deals: CatalogDeal[];
   total: number;
+  cities?: CatalogCityCount[];
 }
 
 /** Cards per page on the category page (and its prerendered first page). */
@@ -55,6 +59,7 @@ export const CATEGORY_PAGE_SIZE = 12;
 export interface ListingData<T = CatalogDeal | CatalogProduct | CatalogTherapist> {
   items: T[];
   total: number;
+  cities?: CatalogCityCount[];
 }
 
 /** Copies only `keys` that are present, so the embedded payload carries no `undefined` noise. */
@@ -162,14 +167,22 @@ export async function loadCategoryData(slug: string, city?: string, state?: stri
     if (err instanceof ApiRequestError && err.status === 404) return { category: null, deals: [], total: 0 };
     throw err;
   }
-  if (!category || category.type === 'PRODUCT' || category.type === 'THERAPY') return { category, deals: [], total: 0 };
-  const { data, meta } = await listCatalogDeals({
+  if (!category || category.type === 'PRODUCT') return { category, deals: [], total: 0 };
+  if (category.type === 'THERAPY') {
+    const cities = await getCatalogTherapistFacets({ categoryId: category.id })
+      .then(({ data }) => data?.cities, () => undefined);
+    return { category, deals: [], total: 0, cities };
+  }
+  const where = {
     categoryId: category.id,
-    pageSize: CATEGORY_PAGE_SIZE,
     ...(city ? { city } : {}),
     ...(state ? { state } : {}),
-  });
-  return { category, deals: (data ?? []).map(trimDeal), total: meta?.total ?? (data ?? []).length };
+  };
+  const [{ data, meta }, cities] = await Promise.all([
+    listCatalogDeals({ ...where, pageSize: CATEGORY_PAGE_SIZE }),
+    getCatalogDealFacets(where).then(({ data }) => data?.cities, () => undefined),
+  ]);
+  return { category, deals: (data ?? []).map(trimDeal), total: meta?.total ?? (data ?? []).length, cities };
 }
 
 /** The first page of `/deals`, `/products` or `/therapists` (optionally one city) in its default
@@ -181,11 +194,17 @@ export async function loadListingData(kind: 'deals' | 'products' | 'therapists',
     return { items: (data ?? []).map(trimProduct), total: meta?.total ?? (data ?? []).length };
   }
   if (kind === 'therapists') {
-    const { data, meta } = await listCatalogTherapists(where);
-    return { items: (data ?? []).map(trimTherapist), total: meta?.total ?? (data ?? []).length };
+    const [{ data, meta }, cities] = await Promise.all([
+      listCatalogTherapists(where),
+      getCatalogTherapistFacets({ city, state }).then(({ data }) => data?.cities, () => undefined),
+    ]);
+    return { items: (data ?? []).map(trimTherapist), total: meta?.total ?? (data ?? []).length, cities };
   }
-  const { data, meta } = await listCatalogDeals(where);
-  return { items: (data ?? []).map(trimDeal), total: meta?.total ?? (data ?? []).length };
+  const [{ data, meta }, cities] = await Promise.all([
+    listCatalogDeals(where),
+    getCatalogDealFacets({ city, state }).then(({ data }) => data?.cities, () => undefined),
+  ]);
+  return { items: (data ?? []).map(trimDeal), total: meta?.total ?? (data ?? []).length, cities };
 }
 
 /** Payload for key `dealDataKey(slug)` (read by the deal page). `deal: null` means not found. */

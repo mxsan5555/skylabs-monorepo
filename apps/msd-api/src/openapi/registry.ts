@@ -79,6 +79,7 @@ import {
 } from '../schemas/popular-tag.schema';
 import { ProductCreateSchema, ProductUpdateSchema, ProductStatusUpdateSchema } from '../schemas/product.schema';
 import { CatalogDealQuerySchema, CatalogDealFacetQuerySchema, CatalogProductQuerySchema, CatalogProductFacetQuerySchema, CatalogTherapistQuerySchema, CatalogTherapistFacetQuerySchema, CatalogVendorQuerySchema } from '../schemas/catalog.schema';
+import { GeoAutocompleteQuerySchema, GeoPlaceParamsSchema, GeoPlaceQuerySchema, GeoReverseQuerySchema } from '../schemas/geo.schema';
 import { CartAddItemSchema, CartUpdateItemSchema } from '../schemas/cart.schema';
 import { WishlistAddItemSchema } from '../schemas/wishlist.schema';
 import { OrderCheckoutSchema, OrderCustomerCancelSchema, OrderStatusUpdateSchema } from '../schemas/order.schema';
@@ -1662,6 +1663,35 @@ export function buildOpenApiDocument() {
       'also includes latitude/longitude: the average of that city\'s active branch coordinates, null when none have coordinates',
     tags: ['Catalogue (public)'],
     responses: { 200: { description: 'Locations' } },
+  });
+
+  // ─── Location (public): Google Places/Geocoding proxy (PLANNING.md §4, D40, ST-53) ─────────
+
+  registry.registerPath({
+    method: 'get',
+    path: '/geo/autocomplete',
+    summary: 'India-biased Google Place Autocomplete suggestions (biased toward latitude/longitude when given)',
+    tags: ['Location (public)'],
+    request: { query: GeoAutocompleteQuerySchema },
+    responses: { 200: { description: 'Predictions' }, 422: errorResponse, 429: errorResponse, 502: errorResponse },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/geo/places/{placeId}',
+    summary: 'Resolves a Google place id (from /geo/autocomplete) to its coordinates, city and state',
+    tags: ['Location (public)'],
+    request: { params: GeoPlaceParamsSchema, query: GeoPlaceQuerySchema },
+    responses: { 200: { description: 'Place' }, 404: errorResponse, 422: errorResponse, 429: errorResponse, 502: errorResponse },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/geo/reverse',
+    summary: 'Reverse-geocodes coordinates to a label, city and state; cached server-side by coordinates rounded to ~1km',
+    tags: ['Location (public)'],
+    request: { query: GeoReverseQuerySchema },
+    responses: { 200: { description: 'Location' }, 404: errorResponse, 422: errorResponse, 429: errorResponse, 502: errorResponse },
   });
 
   registry.registerPath({

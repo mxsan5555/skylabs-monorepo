@@ -4,6 +4,10 @@ import { CATALOG_OFFER_TAGS, type CatalogOfferTag } from '../../../api/catalog';
 /** Distance filter options (km); must match the API's facet buckets. */
 export const RADIUS_KM = [1, 5, 10, 20, 50, 100];
 
+/** Default radius once the visitor has coordinates and hasn't picked one (PLANNING §4 Location,
+ *  D40, ST-57: "with no radius in the URL it is 20 km"). */
+export const DEFAULT_RADIUS_KM = 20;
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A non-negative number from a query param, or undefined. */
@@ -13,10 +17,25 @@ export function toPrice(value: string | null): number | undefined {
   return Number.isFinite(n) && n >= 0 ? n : undefined;
 }
 
-/** A radius from the URL, only when it is one of the offered distances. */
+/** A radius from the URL: one of the offered distances, `0` (an explicit "Any distance" pick —
+ *  distinct from the param being absent, which defaults to `DEFAULT_RADIUS_KM`), or undefined. */
 export function toRadius(value: string | null): number | undefined {
+  if (value === '0') return 0;
   const n = toPrice(value);
   return n != null && RADIUS_KM.includes(n) ? n : undefined;
+}
+
+/** The radius to show selected in the UI: the URL's choice (including the explicit `0` = "Any"),
+ *  or `DEFAULT_RADIUS_KM` when nothing has been chosen yet. */
+export function effectiveRadiusKm(radius: number | undefined): number {
+  return radius ?? DEFAULT_RADIUS_KM;
+}
+
+/** The radius to send the API: `undefined` when the effective radius is "Any" (`0`), otherwise
+ *  the km figure. */
+export function apiRadiusKm(radius: number | undefined): number | undefined {
+  const km = effectiveRadiusKm(radius);
+  return km === 0 ? undefined : km;
 }
 
 /** UUID-looking ids from a comma-joined query param (`?vendor=id,id`), invalid entries dropped. */
@@ -103,6 +122,13 @@ const SORTS: Record<ListingKind, string[]> = {
 /** The sort values a kind offers right now. */
 export function sortValuesFor(kind: ListingKind, hasCoords: boolean): string[] {
   return SORTS[kind].filter((v) => v !== 'distance' || hasCoords);
+}
+
+/** Distance is the default sort once the visitor has coordinates (PLANNING §4 Location, D40,
+ *  ST-57) — deals and therapists only; products stay relevance (not location-bound, D29). Used
+ *  as `pickSort(...) ?? defaultSortFor(...)`: an explicit URL sort always wins. */
+export function defaultSortFor(kind: ListingKind, hasCoords: boolean): string | undefined {
+  return kind !== 'products' && hasCoords ? 'distance' : undefined;
 }
 
 /** Sort menu options (label from `content.category.sortOptions`) for a kind. */

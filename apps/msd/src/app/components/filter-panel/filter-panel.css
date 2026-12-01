@@ -21,3 +21,24 @@
   justify-content: flex-end;
   margin-block-start: 16px;
 }
+.filter-panel__cities {
+  max-block-size: 240px;
+  overflow-y: auto;
+}
+.filter-panel__city-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 4px;
+  border-radius: var(--md-sys-shape-corner-small);
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+}
+.filter-panel__city-link[aria-current='true'] {
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}
+.filter-panel__city-link .checkbox-facet__count {
+  margin-inline-start: auto;
+}

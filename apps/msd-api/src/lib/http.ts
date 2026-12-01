@@ -20,7 +20,8 @@ export type ErrorCode =
   | 'LAST_PACKAGE'
   | 'DEAL_LIMIT_REACHED'
   | 'DEAL_SOLD_OUT'
-  | 'ROLE_MANAGEMENT_LOCKED';
+  | 'ROLE_MANAGEMENT_LOCKED'
+  | 'UPSTREAM_ERROR';
 
 const STATUS_BY_CODE: Record<ErrorCode, number> = {
   BAD_REQUEST: 400,
@@ -41,6 +42,7 @@ const STATUS_BY_CODE: Record<ErrorCode, number> = {
   VALIDATION_ERROR: 422,
   RATE_LIMITED: 429,
   SERVER_ERROR: 500,
+  UPSTREAM_ERROR: 502,
   SERVICE_UNAVAILABLE: 503,
 };
 

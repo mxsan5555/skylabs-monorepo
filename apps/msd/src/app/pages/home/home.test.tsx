@@ -511,6 +511,34 @@ describe('Home', () => {
     expect(dealsSection().querySelectorAll('sky-product-card')).toHaveLength(2);
   });
 
+  it('shows the inline no-deals panel within the radius, then widens to 50 then 100 km (ST-57)', async () => {
+    m.deals.mockResolvedValue({ data: [] });
+    m.location = { status: 'ready', coords: { latitude: 26.76, longitude: 83.37 }, city: 'Gorakhpur', label: null };
+    renderHome();
+    const infoHeading = () => {
+      const el = dealsSection()?.querySelector('sky-info-card') as (HTMLElement & { heading?: string }) | null;
+      return el?.heading ?? el?.getAttribute('heading') ?? undefined;
+    };
+    await waitFor(() => expect(infoHeading()).toBe(content.category.noDeals.withinRadius.replace('{km}', '20').replace('{place}', 'Gorakhpur')));
+    expect(m.deals).toHaveBeenLastCalledWith(expect.objectContaining({ radiusKm: 20 }));
+
+    fireEvent.click(within(dealsSection()).getByText(content.category.noDeals.showWithin50));
+    await waitFor(() => expect(m.deals).toHaveBeenLastCalledWith(expect.objectContaining({ radiusKm: 50 })));
+    await waitFor(() => expect(infoHeading()).toBe(content.category.noDeals.withinRadius.replace('{km}', '50').replace('{place}', 'Gorakhpur')));
+    expect(within(dealsSection()).queryByText(content.category.noDeals.showWithin50)).toBeNull();
+
+    fireEvent.click(within(dealsSection()).getByText(content.category.noDeals.showWithin100));
+    await waitFor(() => expect(m.deals).toHaveBeenLastCalledWith(expect.objectContaining({ radiusKm: 100 })));
+    await waitFor(() => expect(infoHeading()).toBe(content.category.noDeals.noneNear.replace('{place}', 'Gorakhpur')));
+  });
+
+  it('hides the "Deals near you" rail on zero deals with no visitor location, as before', async () => {
+    m.deals.mockResolvedValue({ data: [] });
+    renderHome();
+    await waitFor(() => expect(m.deals).toHaveBeenCalled());
+    expect(dealsSection()).toBeNull();
+  });
+
   it('lists the three "How it works" steps', async () => {
     renderHome();
     const heading = await screen.findByRole('heading', { level: 2, name: content.home.howItWorks.heading });

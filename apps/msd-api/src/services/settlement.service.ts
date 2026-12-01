@@ -57,7 +57,7 @@ function voucherPrefixFor(item: { dealId: string | null; therapistId: string | n
   return 'PR';
 }
 
-/** D40 — fixed QR-redemption window, independent of `Deal.validityDays` (display-only, never
+/** D41 — fixed QR-redemption window, independent of `Deal.validityDays` (display-only, never
  *  enforced). Deliberately a plain constant, not a `FinanceSettings` column: the task calls for
  *  exactly 30 days, not a configurable one. */
 const QR_VALIDITY_DAYS = 30;

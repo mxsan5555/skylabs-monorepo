@@ -144,7 +144,7 @@ describe('DealOrderItemCard', () => {
 });
 
 /**
- * Feature: D40 — per-unit redemption QR on the customer order page
+ * Feature: D41 — per-unit redemption QR on the customer order page
  * Scenario: QR eligibility is derived purely from `entitlementStatus`/`qrExpiresAt`, independent
  * of the deal's own `isExpired` (validityDays-based) status.
  */

@@ -5,9 +5,10 @@ import './deal-map.css';
 
 export type { DealMapPoint } from './types';
 
-/** `VITE_MAP_PROVIDER=google` switches back to Google Maps; anything else uses Leaflet + OSM. */
+/** Google Maps by default (PLANNING §4 Location, D40, ST-60: Google's terms expect Places
+ *  results on a Google map); `VITE_MAP_PROVIDER=leaflet` falls back to Leaflet + OSM. */
 export function resolveMapProvider(value: string | undefined): 'leaflet' | 'google' {
-  return value === 'google' ? 'google' : 'leaflet';
+  return value === 'leaflet' ? 'leaflet' : 'google';
 }
 
 const Engine = lazy(() =>

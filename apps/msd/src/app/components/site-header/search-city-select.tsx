@@ -80,15 +80,10 @@ function SearchCityDialogContent({ cities, searchCity, onPick, onClose }: { citi
 }
 
 /**
- * The search bar's own city/area selector (item F4) — `[ City/Area ▾ ] [ search… 🔍 ]`.
- * Deliberately independent of the header's own state picker (`CityChip`): that one is a coarse,
- * app-wide personalization choice (home hero, banners); this one is a fine-grained override
- * scoped to search/explore results only, via `useVisitorLocation().searchCity`. The options list
- * narrows to the chosen state's partner cities when one is set, otherwise every partner city —
- * "area" isn't a real filter yet (no `Branch.area` column exists), so this is city-only for now;
- * the label still reads "City/Area" per the product brief, ready for that to land later.
+ * F4 city filter in the header search results panel. It saves the search/explore override in
+ * `searchCity`. Partner city options are scoped to the visitor's state when one is available.
  */
-export function SearchCitySelect() {
+export function SearchCitySelect({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   const { state, searchCity, setSearchCity } = useVisitorLocation();
   const { locations } = useCatalogShell();
   const [open, setOpen] = useState(false);
@@ -103,6 +98,7 @@ export function SearchCitySelect() {
 
   const close = () => {
     setOpen(false);
+    onOpenChange?.(false);
     chipRef.current?.focus();
   };
 
@@ -119,10 +115,13 @@ export function SearchCitySelect() {
         className="search-city-select"
         aria-haspopup="dialog"
         aria-label={`${t.changeLabel}: ${label}`}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true);
+          onOpenChange?.(true);
+        }}
       >
-        <Icon aria-hidden="true">location_on</Icon>
-        <span className="search-city-select__text">{label}</span>
+        <Icon aria-hidden="true">filter_list</Icon>
+        <span className="search-city-select__text">{t.changeLabel}: {label}</span>
         <Icon aria-hidden="true" className="search-city-select__caret">
           arrow_drop_down
         </Icon>

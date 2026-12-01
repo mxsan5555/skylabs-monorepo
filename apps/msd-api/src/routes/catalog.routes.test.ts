@@ -426,7 +426,7 @@ describe('GET /api/v1/catalog/deals/facets', () => {
       createdAt: true,
       endDate: true,
       vendor: { select: { businessName: true } },
-      branch: { select: { name: true, city: true, latitude: true, longitude: true } },
+      branch: { select: { name: true, city: true, state: true, latitude: true, longitude: true } },
     });
   });
 

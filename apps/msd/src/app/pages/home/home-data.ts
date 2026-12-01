@@ -18,6 +18,7 @@ import { primaryImage, resolveDealMedia, resolveProductMedia, resolveVendorMedia
 import content from '../../../content.json';
 import { usePrerenderedData } from '../../../prerender-data/prerender-data';
 import type { HomeData } from '../../../prerender-data/loaders';
+import { DEFAULT_RADIUS_KM } from '../../components/listing/listing-params';
 
 const { home } = content;
 
@@ -98,9 +99,11 @@ export interface HomeCatalog {
  * One batched fetch for the home page. `coords === undefined` means the visitor location is
  * still resolving, so the fetch waits (one request, already nearest-first); `null` means no
  * location, so it fetches without coordinates. Categories come from `CatalogShellProvider`.
- * FAQs are CMS-managed and non-critical: a failure just leaves them empty.
+ * FAQs are CMS-managed and non-critical: a failure just leaves them empty. `radiusKm` (PLANNING
+ * §4 Location, D40, ST-57) bounds the deals fetch once coordinates exist — the "Deals near you"
+ * rail widens it via `DealsNearYou`'s "Show within 50/100 km" actions.
  */
-export function useHomeCatalog(coords: Coordinates | null | undefined): HomeCatalog {
+export function useHomeCatalog(coords: Coordinates | null | undefined, radiusKm: number = DEFAULT_RADIUS_KM): HomeCatalog {
   // A prerendered home embeds its lists (build-time, fetched without coordinates): start ready
   // from them, then refresh once the location resolves so visitors never keep stale build data.
   const initial = usePrerenderedData<HomeData>('home');
@@ -143,7 +146,7 @@ export function useHomeCatalog(coords: Coordinates | null | undefined): HomeCata
       setState((s) => ({ ...s, status: 'loading', error: '' }));
     }
     Promise.all([
-      listCatalogDeals({ pageSize: HOME_DEALS_PAGE_SIZE, latitude, longitude }),
+      listCatalogDeals({ pageSize: HOME_DEALS_PAGE_SIZE, latitude, longitude, radiusKm: latitude != null ? radiusKm : undefined }),
       listCatalogProducts({ pageSize: HOME_RAIL_SIZE, sort: 'newest' }),
       listCatalogTherapists({ pageSize: HOME_RAIL_SIZE, latitude, longitude }),
     ])
@@ -172,7 +175,7 @@ export function useHomeCatalog(coords: Coordinates | null | undefined): HomeCata
     return () => {
       cancelled = true;
     };
-  }, [resolved, latitude, longitude]);
+  }, [resolved, latitude, longitude, radiusKm]);
 
   // FAQs are CMS-managed and non-critical: a failure leaves them empty, or keeps the prerendered
   // ones. `cancelled` guards against setting state after this hook's component has unmounted.

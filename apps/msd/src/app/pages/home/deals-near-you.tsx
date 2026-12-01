@@ -1,13 +1,16 @@
 import { createElement, useMemo, useState, type ReactNode } from 'react';
-import { Tabs } from '@skylabs-monorepo/shared-ui/react';
+import { Tabs, FilledTonalButton } from '@skylabs-monorepo/shared-ui/react';
 import type { CatalogCategoryWithChildren, CatalogDeal } from '../../../api/catalog';
 import { CardRail } from '../../components/card-rail/card-rail';
 import { SectionHead } from '../../components/section-head/section-head';
 import { PageSection } from '../../components/page-section/page-section';
+import { LocationSearch } from '../../components/location-search/location-search';
+import { fillTemplate } from '../../../utils/format';
 import type { HomeCatalog } from './home-data';
 import content from '../../../content.json';
 
 const t = content.home.sections.dealsNearYou;
+const noDealsCopy = content.category.noDeals;
 const ALL = 'all';
 const PANEL_ID = 'deals-panel';
 const tabId = (id: string) => `deals-tab-${id}`;
@@ -20,19 +23,30 @@ function DealsTab({ id, active, onSelect, children }: { id: string; active: bool
 }
 
 /** One carousel for every deal (nearest-first when the visitor location is known), filtered by
- *  category tabs. While the catalog loads it shows card placeholders; on error, the alert. */
+ *  category tabs. While the catalog loads it shows card placeholders; on error, the alert.
+ *  With a location and nothing within `radiusKm` (PLANNING §4 Location, D40, ST-57), shows the
+ *  same inline "No deals within {km} km" panel as `ListingBody`, offering to widen to 50 then
+ *  100 km before admitting no partner is near at all; with no location the rail stays hidden. */
 export function DealsNearYou({
   status,
   error,
   deals,
   categories,
   renderDeal,
+  hasCoords,
+  place,
+  radiusKm,
+  onWidenRadius,
 }: {
   status: HomeCatalog['status'];
   error: string;
   deals: CatalogDeal[];
   categories: CatalogCategoryWithChildren[];
   renderDeal: (deal: CatalogDeal) => ReactNode;
+  hasCoords: boolean;
+  place: string | null;
+  radiusKm: number;
+  onWidenRadius: (km: number) => void;
 }) {
   const [active, setActive] = useState(ALL);
   const tabs = useMemo(
@@ -43,7 +57,25 @@ export function DealsNearYou({
     [categories, deals],
   );
 
-  if (status === 'ready' && deals.length === 0) return null;
+  const noDealsPanel =
+    hasCoords && place && status === 'ready' && deals.length === 0 ? (
+      radiusKm < 100 ? (
+        <div className="deals-near-you__no-deals">
+          <sky-info-card icon="sentiment_dissatisfied" heading={fillTemplate(noDealsCopy.withinRadius, { km: String(radiusKm), place })} />
+          <div className="deals-near-you__no-deals-actions">
+            {radiusKm < 50 && <FilledTonalButton onClick={() => onWidenRadius(50)}>{noDealsCopy.showWithin50}</FilledTonalButton>}
+            <FilledTonalButton onClick={() => onWidenRadius(100)}>{noDealsCopy.showWithin100}</FilledTonalButton>
+          </div>
+        </div>
+      ) : (
+        <div className="deals-near-you__no-deals">
+          <sky-info-card icon="location_off" heading={fillTemplate(noDealsCopy.noneNear, { place })} />
+          <LocationSearch onDone={() => undefined} />
+        </div>
+      )
+    ) : undefined;
+
+  if (status === 'ready' && deals.length === 0 && !noDealsPanel) return null;
   // A refetch can drop the active category; fall back to All instead of an empty rail.
   const current = tabs.some((tab) => tab.id === active) ? active : ALL;
   const hasTabs = tabs.length > 1;
@@ -51,7 +83,12 @@ export function DealsNearYou({
 
   return (
     <PageSection tone="tint" aria-labelledby="deals-heading">
-      {status === 'ready' ? (
+      {status === 'ready' && noDealsPanel ? (
+        <>
+          <SectionHead id="deals-heading" heading={t.heading} />
+          {noDealsPanel}
+        </>
+      ) : status === 'ready' ? (
         <CardRail
           id="deals-heading"
           heading={t.heading}

@@ -1,0 +1,19 @@
+.listing-body__no-deals {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 16px;
+  text-align: center;
+}
+.listing-body__no-deals-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.listing-body__no-deals .location-search {
+  inline-size: 100%;
+  max-inline-size: 420px;
+  text-align: start;
+}

@@ -369,6 +369,15 @@ export function listCatalogDeals(opts: CatalogDealListOptions = {}) {
   return apiGet<CatalogDeal[]>(`/catalog/deals${dealQuery(opts)}`, null);
 }
 
+/** `GET /catalog/deals/facets` and `/catalog/therapists/facets` (PLANNING §4 Location, D40,
+ *  ST-54): every city with a matching result, ignoring the visitor's own location/radius. */
+export interface CatalogCityCount {
+  city: string;
+  state: string;
+  slug: string;
+  count: number;
+}
+
 export interface CatalogDealFacets {
   vendors: { id: string; name: string; count: number }[];
   branches: { id: string; name: string; city: string | null; vendorName: string; count: number }[];
@@ -376,6 +385,7 @@ export interface CatalogDealFacets {
   price: { min: number; max: number } | null;
   /** Count per card tag (every tag, zeros included); absent on therapist facets. */
   tags?: { tag: CatalogOfferTag; count: number }[];
+  cities: CatalogCityCount[];
 }
 
 /** Filter-panel counts for the same filters as `listCatalogDeals` (no paging/sort). */
