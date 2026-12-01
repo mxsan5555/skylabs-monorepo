@@ -80,9 +80,9 @@ export function dealStatusOf(item: OrderItem): 'redeemed' | 'notRedeemed' | 'exp
   return 'notRedeemed';
 }
 
-/** D40 — per-voucher QR eligibility for the customer order page, independent of `isExpired`
+/** D41 — per-voucher QR eligibility for the customer order page, independent of `isExpired`
  *  (that's the deal's own `validityDays`-based window; this is the QR's dedicated 30-day one —
- *  see PLANNING.md §3 D40). `null` means no QR block: a cancelled/refunded voucher, or one with
+ *  see PLANNING.md §3 D41). `null` means no QR block: a cancelled/refunded voucher, or one with
  *  no `qrExpiresAt` at all (defensive — every `SERVICE_SESSION` entitlement gets one at creation). */
 export function qrStatusOf(entitlement: { entitlementStatus: string; qrExpiresAt?: string | null }): EntitlementQrStatus | null {
   if (entitlement.entitlementStatus === 'CANCELLED' || entitlement.entitlementStatus === 'REFUNDED') return null;
@@ -93,7 +93,7 @@ export function qrStatusOf(entitlement: { entitlementStatus: string; qrExpiresAt
 
 /** Deal and direct Therapist-booking lines share identical entitlement-based redemption
  *  semantics (both are `SERVICE_SESSION` vouchers) — one card kind covers both. No address: a
- *  service is redeemed at the vendor, never delivered. One QR block per purchased unit (D40),
+ *  service is redeemed at the vendor, never delivered. One QR block per purchased unit (D41),
  *  below the overall redemption badge. */
 export function DealOrderItemCard({ item, order }: { item: OrderItem; order: Order }) {
   const status = dealStatusOf(item);

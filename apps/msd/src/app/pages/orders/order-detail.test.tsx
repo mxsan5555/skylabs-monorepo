@@ -12,7 +12,7 @@ vi.mock('../../../api/orders', () => ({
   getMyOrder: (...a: unknown[]) => m.getMyOrder(...a),
   cancelMyOrder: (...a: unknown[]) => m.cancelMyOrder(...a),
 }));
-// D40 — the per-unit QR block's image generation; stubbed the same way as its own component test.
+// D41 — the per-unit QR block's image generation; stubbed the same way as its own component test.
 vi.mock('qrcode', () => ({ toDataURL: () => Promise.resolve('data:image/png;base64,stub') }));
 
 const ID = '79f93d36-8e4f-4674-8a05-2334118dfcbd';
@@ -126,7 +126,7 @@ describe('OrderDetail', () => {
     expect(card.textContent).not.toContain(t.deliveryHeading);
   });
 
-  it('D40: a still-valid deal voucher shows an Active redemption QR with the order reference and expiry', async () => {
+  it('D41: a still-valid deal voucher shows an Active redemption QR with the order reference and expiry', async () => {
     m.getMyOrder.mockResolvedValue({
       data: {
         ...ORDER,
@@ -159,7 +159,7 @@ describe('OrderDetail', () => {
     expect(within(qrBlock).getByText('ORD-' + ORDER.id.slice(-8).toUpperCase())).toBeTruthy();
   });
 
-  it('D40: no QR block renders for a product line, even with entitlements present', async () => {
+  it('D41: no QR block renders for a product line, even with entitlements present', async () => {
     m.getMyOrder.mockResolvedValue({
       data: {
         ...ORDER,

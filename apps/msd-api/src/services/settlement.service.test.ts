@@ -152,7 +152,7 @@ describe('createEntitlementsForOrder', () => {
   });
 
   /**
-   * Feature: D40 — QR redemption window
+   * Feature: D41 — QR redemption window
    * Scenario: a SERVICE entitlement (deal or direct therapist booking) gets a qrExpiresAt exactly
    * 30 days after creation; a PRODUCT entitlement never gets one.
    */
@@ -196,7 +196,7 @@ describe('createEntitlementsForOrder', () => {
     expect(data.qrExpiresAt).toEqual(new Date('2026-12-21T10:00:00.000Z'));
   });
 
-  it('never sets qrExpiresAt for a PRODUCT entitlement — products are out of scope for QR (D40)', async () => {
+  it('never sets qrExpiresAt for a PRODUCT entitlement — products are out of scope for QR (D41)', async () => {
     prismaMock.orderItem.findMany.mockResolvedValue([
       { id: PRODUCT_ITEM_ID, orderId: ORDER_ID, itemType: 'PRODUCT', quantity: 2, lineTotal: new Prisma.Decimal('250.00'), vendorId: VENDOR_ID, branchId: null, dealId: null, therapistId: null, productId: 'product-1' } as never,
     ]);

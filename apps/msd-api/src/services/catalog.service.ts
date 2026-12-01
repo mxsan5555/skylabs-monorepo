@@ -641,7 +641,7 @@ const FACET_DEAL_SELECT = {
   createdAt: true,
   endDate: true,
   vendor: { select: { businessName: true } },
-  branch: { select: { name: true, city: true, latitude: true, longitude: true } },
+  branch: { select: { name: true, city: true, state: true, latitude: true, longitude: true } },
 } as const;
 
 /**
@@ -995,7 +995,7 @@ export async function getPublicTherapistFacets(
       branchId: true,
       packages: { where: { isActive: true }, select: { sellingPrice: true } },
       vendor: { select: { businessName: true } },
-      branch: { select: { name: true, city: true, latitude: true, longitude: true } },
+      branch: { select: { name: true, city: true, state: true, latitude: true, longitude: true } },
     },
   });
   const facetRows: FacetRow[] = rankTherapists(rows, { sort: 'relevance' }).map((r) => ({
@@ -1003,8 +1003,8 @@ export async function getPublicTherapistFacets(
     salePrice: r.fromPrice ?? Number.NaN,
     vendor: r.vendor ? { ...r.vendor, businessName: r.vendor.businessName ?? '' } : null,
   }));
-  const { vendors, branches, distance, price } = computeDealFacets(facetRows, { vendorIds, branchIds, radiusKm, minPrice, maxPrice, latitude, longitude });
-  return { vendors, branches, distance, price };
+  const { vendors, branches, distance, price, cities } = computeDealFacets(facetRows, { vendorIds, branchIds, radiusKm, minPrice, maxPrice, latitude, longitude });
+  return { vendors, branches, distance, price, cities };
 }
 
 export async function getPublicTherapistOrThrow(idOrSlug: string) {

@@ -73,3 +73,14 @@ export const otpDummyIdentifierVerifyRateLimiter = rateLimit({
   keyGenerator: (req) => `otp-dummy-verify:${identifierKey(req.body?.identifier)}`,
   handler: (_req, res) => sendError(res, 'RATE_LIMITED', 'Too many incorrect OTP attempts for this account, please try again later'),
 });
+
+/** `GET /geo/*` (PLANNING.md §4 Location, D40, ST-53) — public, so keyed on IP alone (no
+ *  identifier to key on); every Google-backed route shares one per-IP budget. */
+export const geoRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: env.geoRateLimitPerMinute,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => ipKeyGenerator(req.ip ?? ''),
+  handler: (_req, res) => sendError(res, 'RATE_LIMITED', 'Too many location requests, please try again later'),
+});

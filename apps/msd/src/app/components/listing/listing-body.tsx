@@ -1,4 +1,5 @@
 import { createElement, useState, type ReactNode } from 'react';
+import { FilledTonalButton } from '@skylabs-monorepo/shared-ui/react';
 import { useMediaQuery } from '../../../hooks/use-media-query';
 import { useVisitorLocation } from '../../../location/location-context';
 import type { PagedList } from '../../../hooks/use-paged-list';
@@ -12,10 +13,13 @@ import { CardGrid } from '../card-grid/card-grid';
 import { DealMap, type DealMapPoint } from '../deal-map/deal-map';
 import { LoadMore } from '../load-more/load-more';
 import { CityPickerDialog } from '../city-picker-dialog/city-picker-dialog';
+import { LocationSearch } from '../location-search/location-search';
 import type { PriceRange } from '../price-range-field/price-range-field';
-import { FILTER_PARAMS, type ListingParams } from './listing-params';
+import { effectiveRadiusKm, FILTER_PARAMS, type ListingParams } from './listing-params';
 import { listingCopy } from './listing-cards';
+import { fillTemplate } from '../../../utils/format';
 import content from '../../../content.json';
+import './listing-body.css';
 
 const t = content.category;
 
@@ -36,6 +40,9 @@ export interface ListingBodyProps {
   mapPoints?: DealMapPoint[];
   /** Products only: the Category facet (the all-products page). */
   withCategoryFacet?: boolean;
+  /** Available cities (ST-58) — omitted when the caller has no per-city routing to offer. */
+  cityHref?: (city: string) => string;
+  currentCitySlug?: string;
 }
 
 /**
@@ -55,9 +62,12 @@ export function ListingBody({
   cards,
   mapPoints = [],
   withCategoryFacet = false,
+  cityHref,
+  currentCitySlug,
 }: ListingBodyProps) {
-  const { city: visitorCity, coords } = useVisitorLocation();
+  const { city: visitorCity, label: visitorLabel, coords } = useVisitorLocation();
   const hasCoords = coords?.latitude != null && coords?.longitude != null;
+  const place = visitorLabel ?? visitorCity;
   const desktop = useMediaQuery('(min-width: 840px)', true);
   const [panelOpen, setPanelOpen] = useState<boolean | null>(null);
   const filtersOpen = panelOpen ?? desktop;
@@ -106,6 +116,28 @@ export function ListingBody({
         : t.toolbar.filters,
   );
 
+  const effRadius = effectiveRadiusKm(radius);
+  // PLANNING §4 Location, D40, ST-57: with a location and nothing within the (effective) radius,
+  // offer to widen it (50 then 100 km) before admitting no partner is near at all — never the
+  // generic empty state, which would say nothing about why or offer a way out.
+  const noDealsPanel =
+    located && hasCoords && place && list.status === 'ready' && list.items.length === 0 ? (
+      effRadius < 100 ? (
+        <div className="listing-body__no-deals">
+          <sky-info-card icon="sentiment_dissatisfied" heading={fillTemplate(t.noDeals.withinRadius, { km: String(effRadius), place })} />
+          <div className="listing-body__no-deals-actions">
+            {effRadius < 50 && <FilledTonalButton onClick={() => setParams({ radius: '50' })}>{t.noDeals.showWithin50}</FilledTonalButton>}
+            <FilledTonalButton onClick={() => setParams({ radius: '100' })}>{t.noDeals.showWithin100}</FilledTonalButton>
+          </div>
+        </div>
+      ) : (
+        <div className="listing-body__no-deals">
+          <sky-info-card icon="location_off" heading={fillTemplate(t.noDeals.noneNear, { place })} />
+          <LocationSearch onDone={() => undefined} />
+        </div>
+      )
+    ) : undefined;
+
   const fallback =
     list.status === 'loading' ? (
       <p className="loading-state">{copy.loading}</p>
@@ -114,7 +146,7 @@ export function ListingBody({
         {list.error}
       </p>
     ) : list.items.length === 0 ? (
-      <sky-info-card icon="sentiment_dissatisfied" heading={copy.empty.heading} subheading={copy.empty.subheading} />
+      noDealsPanel ?? <sky-info-card icon="sentiment_dissatisfied" heading={copy.empty.heading} subheading={copy.empty.subheading} />
     ) : undefined;
 
   const shownOnMap = mapPoints.length;
@@ -159,8 +191,8 @@ export function ListingBody({
               if (!desktop) setPanelOpen(false);
               setCityPickerOpen(true);
             }}
-            radiusKm={radius}
-            onRadius={(km) => setParams({ radius: km != null ? String(km) : undefined })}
+            radiusKm={hasCoords ? effectiveRadiusKm(radius) : undefined}
+            onRadius={(km) => setParams({ radius: String(km) })}
             price={{ min: minPrice, max: maxPrice }}
             priceBounds={priceBounds}
             onPrice={({ min, max }: PriceRange) =>
@@ -173,6 +205,8 @@ export function ListingBody({
             tags={tags}
             onTags={(values) => setParams({ tag: joinIds(values) })}
             {...(withCategoryFacet ? { categoryIds, onCategories: (ids: string[]) => setParams({ cat: joinIds(ids) }) } : {})}
+            cityHref={cityHref}
+            currentCitySlug={currentCitySlug}
             onClearAll={() => setParams(Object.fromEntries(FILTER_PARAMS.map((k) => [k, undefined])))}
             copy={t.filterPanel}
           />

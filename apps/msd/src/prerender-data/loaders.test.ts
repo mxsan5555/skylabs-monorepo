@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiRequestError } from '../api/rbac/client';
 import { HOME_DEALS_PAGE_SIZE, HOME_RAIL_SIZE } from '../app/pages/home/home-data';
-import { loadCategoryData, loadHomeData, loadShellData, loadSitemapSlugs } from './loaders';
+import { loadCategoryData, loadHomeData, loadListingData, loadShellData, loadSitemapSlugs } from './loaders';
 
 const m = vi.hoisted(() => ({
   categories: vi.fn(),
@@ -13,6 +13,8 @@ const m = vi.hoisted(() => ({
   therapists: vi.fn(),
   faqs: vi.fn(),
   popularTreatments: vi.fn(),
+  dealFacets: vi.fn(),
+  therapistFacets: vi.fn(),
 }));
 
 vi.mock('../api/catalog', async (importOriginal) => ({
@@ -26,6 +28,8 @@ vi.mock('../api/catalog', async (importOriginal) => ({
   listCatalogTherapists: (...a: unknown[]) => m.therapists(...a),
   listCatalogFaqs: (...a: unknown[]) => m.faqs(...a),
   listCatalogPopularTreatments: (...a: unknown[]) => m.popularTreatments(...a),
+  getCatalogDealFacets: (...a: unknown[]) => m.dealFacets(...a),
+  getCatalogTherapistFacets: (...a: unknown[]) => m.therapistFacets(...a),
 }));
 
 beforeEach(() => {
@@ -39,6 +43,8 @@ beforeEach(() => {
   m.therapists.mockResolvedValue({ data: [{ id: 't1' }] });
   m.faqs.mockResolvedValue({ data: [{ id: 'f1' }] });
   m.popularTreatments.mockResolvedValue({ data: [{ id: 'g1', name: 'Massage', slug: 'massage', treatments: [] }] });
+  m.dealFacets.mockResolvedValue({ data: {} });
+  m.therapistFacets.mockResolvedValue({ data: {} });
 });
 
 describe('loadShellData', () => {
@@ -127,6 +133,18 @@ describe('loadCategoryData', () => {
     expect((await loadCategoryData('oils')).deals).toEqual([]);
     expect(m.deals).not.toHaveBeenCalled();
   });
+});
+
+it('includes Available cities in category, deals and therapist prerender data', async () => {
+  const cities = [{ city: 'Pune', state: 'Maharashtra', slug: 'pune', count: 3 }];
+  m.dealFacets.mockResolvedValue({ data: { cities } });
+  m.therapistFacets.mockResolvedValue({ data: { cities } });
+
+  expect((await loadCategoryData('massage', 'Pune', 'Maharashtra')).cities).toEqual(cities);
+  expect(m.dealFacets).toHaveBeenCalledWith({ categoryId: 'c1', city: 'Pune', state: 'Maharashtra' });
+  expect((await loadListingData('deals')).cities).toEqual(cities);
+  expect((await loadListingData('therapists', 'Pune', 'Maharashtra')).cities).toEqual(cities);
+  expect(m.therapistFacets).toHaveBeenCalledWith({ city: 'Pune', state: 'Maharashtra' });
 });
 
 describe('payload trimming', () => {

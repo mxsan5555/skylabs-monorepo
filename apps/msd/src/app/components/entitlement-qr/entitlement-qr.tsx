@@ -30,7 +30,7 @@ export interface EntitlementQrProps {
 }
 
 /**
- * D40 — per-unit QR block on the customer Order Details page. The QR image itself is generated
+ * D41 — per-unit QR block on the customer Order Details page. The QR image itself is generated
  * client-side (`qrcode#toDataURL`, same package/import convention as mera-driver's own QR use)
  * from the voucher code alone — no network round trip, and nothing the backend didn't already
  * send. Only rendered for an `active` voucher; `redeemed`/`expired` show the same facts without

@@ -1,4 +1,4 @@
-/* D40 — per-unit redemption QR block on the Order Details page. M3 roles only. */
+/* D41 — per-unit redemption QR block on the Order Details page. M3 roles only. */
 .entitlement-qr {
   display: flex;
   align-items: flex-start;

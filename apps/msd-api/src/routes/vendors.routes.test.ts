@@ -39,11 +39,18 @@ vi.mock('../providers/maps/googleMapsUrlResolver.provider', () => ({
   resolveGoogleMapsLocation: vi.fn(),
 }));
 
+// ST-59's address-geocode fallback — same "mock the network boundary" rationale as the resolver
+// mock above, so the fallback tests stay hermetic.
+vi.mock('../providers/maps/googlePlaces.provider', () => ({
+  geocodeAddress: vi.fn(),
+}));
+
 import app from '../app';
 import { prisma } from '../lib/prisma';
 import { Prisma } from '../generated/prisma-client';
 import { resolveGrantedPermissionKeys } from '../services/permission-resolver.service';
 import { resolveGoogleMapsLocation } from '../providers/maps/googleMapsUrlResolver.provider';
+import { geocodeAddress } from '../providers/maps/googlePlaces.provider';
 import { bearerFor } from '../test-utils/auth-test-utils';
 import { ApiError } from '../lib/http';
 
@@ -51,6 +58,7 @@ const resolveMock = vi.mocked(resolveGrantedPermissionKeys);
 // Route tests use intentionally partial model fixtures.
 const prismaMock = vi.mocked(prisma, true) as any;
 const resolveMapLocationMock = vi.mocked(resolveGoogleMapsLocation);
+const geocodeAddressMock = vi.mocked(geocodeAddress);
 
 const USER_A_ID = 'a0a0a0a0-0000-4000-8000-000000000001';
 const USER_B_ID = 'b0b0b0b0-0000-4000-8000-000000000002';
@@ -126,6 +134,10 @@ function validMp4(): Buffer {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // ST-59's address-geocode fallback runs on every branch create/update that still has no
+  // coordinates — harmless "nothing found" default for every test in this file that isn't
+  // specifically asserting the fallback itself (see the dedicated describe block below).
+  geocodeAddressMock.mockResolvedValue(null);
   prismaMock.auditLog.create.mockResolvedValue({
     id: 'default-audit-log',
     createdAt: new Date(),
@@ -973,6 +985,120 @@ describe('mapLocationUrl — update-time resolve/skip semantics + resolver-rejec
     expect(res.body.data.latitude).toBe(26.7606);
     expect(res.body.data.longitude).toBe(83.3732);
     expect(res.body.data.mapLocationUrl).toBeNull();
+  });
+});
+
+/**
+ * Feature: ST-59 (PLANNING §4 Location, D40) — a branch with no `mapLocationUrl` (so no
+ * coordinates from that path) falls back to geocoding its own address fields via Google, rather
+ * than being permanently unfindable by the Location radius search.
+ */
+describe('Branch address-geocode fallback (ST-59)', () => {
+  it('geocodes the address on create when no mapLocationUrl was given', async () => {
+    resolveMock.mockResolvedValue(['vendors.branches:create']);
+    prismaMock.member.findUnique.mockResolvedValue(vendorAFixture);
+    prismaMock.branch.create.mockImplementation(({ data }: { data: Record<string, unknown> }) =>
+      Promise.resolve({ id: BRANCH_A_ID, ...data }),
+    );
+    geocodeAddressMock.mockResolvedValue({ latitude: 26.7606, longitude: 83.3732 });
+
+    const res = await request(app)
+      .post(`/api/v1/vendors/${VENDOR_A_ID}/branches`)
+      .set('Authorization', bearerFor({ sub: 'admin-1', roles: ['admin'] }))
+      .send({ ...LOCATION, name: 'Golghar Branch', address: 'Golghar Chowk', pincode: '273001' });
+
+    expect(res.status).toBe(201);
+    expect(geocodeAddressMock).toHaveBeenCalledWith(expect.stringContaining('Golghar Chowk, Gorakhpur, Uttar Pradesh, 273001, India'));
+    expect(res.body.data.latitude).toBe(26.7606);
+    expect(res.body.data.longitude).toBe(83.3732);
+  });
+
+  it('never runs the fallback when a mapLocationUrl already resolved coordinates', async () => {
+    resolveMock.mockResolvedValue(['vendors.branches:create']);
+    prismaMock.member.findUnique.mockResolvedValue(vendorAFixture);
+    prismaMock.branch.create.mockImplementation(({ data }: { data: Record<string, unknown> }) =>
+      Promise.resolve({ id: BRANCH_A_ID, ...data }),
+    );
+    resolveMapLocationMock.mockResolvedValue({ latitude: 1, longitude: 2 });
+
+    const res = await request(app)
+      .post(`/api/v1/vendors/${VENDOR_A_ID}/branches`)
+      .set('Authorization', bearerFor({ sub: 'admin-1', roles: ['admin'] }))
+      .send({ ...LOCATION, name: 'Golghar Branch', mapLocationUrl: 'https://maps.app.goo.gl/o3WNRifqzdctDuiF9' });
+
+    expect(res.status).toBe(201);
+    expect(geocodeAddressMock).not.toHaveBeenCalled();
+    expect(res.body.data.latitude).toBe(1);
+  });
+
+  it('a geocode miss (null) leaves the branch created with no coordinates — never blocks creation', async () => {
+    resolveMock.mockResolvedValue(['vendors.branches:create']);
+    prismaMock.member.findUnique.mockResolvedValue(vendorAFixture);
+    prismaMock.branch.create.mockImplementation(({ data }: { data: Record<string, unknown> }) =>
+      Promise.resolve({ id: BRANCH_A_ID, ...data }),
+    );
+    geocodeAddressMock.mockResolvedValue(null);
+
+    const res = await request(app)
+      .post(`/api/v1/vendors/${VENDOR_A_ID}/branches`)
+      .set('Authorization', bearerFor({ sub: 'admin-1', roles: ['admin'] }))
+      .send({ ...LOCATION, name: 'Golghar Branch' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.latitude).toBeUndefined();
+  });
+
+  it('a geocode provider error (502) still lets the branch create succeed, with no coordinates', async () => {
+    resolveMock.mockResolvedValue(['vendors.branches:create']);
+    prismaMock.member.findUnique.mockResolvedValue(vendorAFixture);
+    prismaMock.branch.create.mockImplementation(({ data }: { data: Record<string, unknown> }) =>
+      Promise.resolve({ id: BRANCH_A_ID, ...data }),
+    );
+    geocodeAddressMock.mockRejectedValue(new ApiError('UPSTREAM_ERROR', 'Location lookup is temporarily unavailable. Please try again.'));
+
+    const res = await request(app)
+      .post(`/api/v1/vendors/${VENDOR_A_ID}/branches`)
+      .set('Authorization', bearerFor({ sub: 'admin-1', roles: ['admin'] }))
+      .send({ ...LOCATION, name: 'Golghar Branch' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.latitude).toBeUndefined();
+  });
+
+  it('on update, geocodes when the branch still has no coordinates at all', async () => {
+    resolveMock.mockResolvedValue(['vendors.branches:edit']);
+    prismaMock.branch.findUnique.mockResolvedValue(branchAFixture);
+    prismaMock.branch.update.mockImplementation(({ data }: { data: Record<string, unknown> }) =>
+      Promise.resolve({ ...branchAFixture, ...data }),
+    );
+    geocodeAddressMock.mockResolvedValue({ latitude: 11, longitude: 22 });
+
+    const res = await request(app)
+      .patch(`/api/v1/vendors/${VENDOR_A_ID}/branches/${BRANCH_A_ID}`)
+      .set('Authorization', bearerFor({ sub: 'admin-1', roles: ['admin'] }))
+      .send({ address: 'New address line' });
+
+    expect(res.status).toBe(200);
+    expect(geocodeAddressMock).toHaveBeenCalled();
+    expect(res.body.data.latitude).toBe(11);
+    expect(res.body.data.longitude).toBe(22);
+  });
+
+  it('on update, never re-geocodes a branch that already has coordinates', async () => {
+    resolveMock.mockResolvedValue(['vendors.branches:edit']);
+    const located = { ...branchAFixture, latitude: 26.7606, longitude: 83.3732 };
+    prismaMock.branch.findUnique.mockResolvedValue(located);
+    prismaMock.branch.update.mockImplementation(({ data }: { data: Record<string, unknown> }) =>
+      Promise.resolve({ ...located, ...data }),
+    );
+
+    const res = await request(app)
+      .patch(`/api/v1/vendors/${VENDOR_A_ID}/branches/${BRANCH_A_ID}`)
+      .set('Authorization', bearerFor({ sub: 'admin-1', roles: ['admin'] }))
+      .send({ address: 'A different address' });
+
+    expect(res.status).toBe(200);
+    expect(geocodeAddressMock).not.toHaveBeenCalled();
   });
 });
 

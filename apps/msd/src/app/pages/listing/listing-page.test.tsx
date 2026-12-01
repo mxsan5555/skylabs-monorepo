@@ -138,6 +138,20 @@ describe('ListingPage', () => {
     ]);
   });
 
+  it('/deals: Available cities links to each city page, marking the current one (ST-58)', async () => {
+    m.dealFacets.mockResolvedValue({
+      data: { vendors: [], branches: [], distance: [], price: null, tags: [], cities: [{ city: 'Nagpur', state: 'Maharashtra', slug: 'nagpur', count: 3 }, { city: 'Pune', state: 'Maharashtra', slug: 'pune', count: 6 }] },
+    });
+    renderAt('/deals/pune');
+    const aside = await screen.findByRole('complementary', { name: content.category.filterPanel.title });
+    const section = Array.from(aside.querySelectorAll('sky-accordion-item')).find(
+      (s) => ((s as HTMLElement & { header?: string }).header ?? s.getAttribute('header')) === content.category.filterPanel.cities.title,
+    ) as HTMLElement;
+    const links = Array.from(section.querySelectorAll('.filter-panel__city-link')) as HTMLAnchorElement[];
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/deals/nagpur', '/deals/pune']);
+    expect(links[1].getAttribute('aria-current')).toBe('true');
+  });
+
   it('shows the API tag on the card image', async () => {
     renderAt('/deals');
     // React sets the option as a property or an attribute depending on the element's upgrade state.

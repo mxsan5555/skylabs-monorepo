@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DISTANCE_BUCKETS_KM, computeDealFacets, haversineKm, rankDeals, type FacetRow } from './deal-ranking';
+import { DISTANCE_BUCKETS_KM, computeDealFacets, haversineKm, rankDeals, slugifyCity, type FacetRow } from './deal-ranking';
 
 const here = { latitude: 26.76, longitude: 83.37 }; // Gorakhpur
 const row = (id: string, km: number | null, extra: Partial<FacetRow> = {}): FacetRow => ({
@@ -116,5 +116,51 @@ describe('computeDealFacets tags (ST-40)', () => {
   it('leaves rows without a price out of the price range', () => {
     const facets = computeDealFacets([row('a', 1, { salePrice: 'NaN' }), row('b', 1, { salePrice: '250' })], { vendorIds: [], branchIds: [] });
     expect(facets.price).toEqual({ min: 250, max: 250 });
+  });
+});
+
+describe('computeDealFacets cities (ST-54)', () => {
+  const rows = [
+    row('a', 2, { vendorId: 'v1', branchId: 'b1', salePrice: '500', branch: { name: 'Main', city: 'Gorakhpur', state: 'Uttar Pradesh', latitude: String(here.latitude + 2 * 0.009), longitude: String(here.longitude) } }),
+    row('b', 40, { vendorId: 'v2', branchId: 'b2', salePrice: '1500', vendor: { businessName: 'Zen' }, branch: { name: 'West', city: 'Basti', state: 'Uttar Pradesh', latitude: String(here.latitude + 40 * 0.009), longitude: String(here.longitude) } }),
+    row('c', 2, { vendorId: 'v1', branchId: 'b3', salePrice: '600', branch: { name: 'Navi', city: 'Navi Mumbai', state: 'Maharashtra', latitude: String(here.latitude + 2 * 0.009), longitude: String(here.longitude) } }),
+  ];
+
+  it('lists every {state, city} alphabetically by city, with its slug and count', () => {
+    const facets = computeDealFacets(rows, { vendorIds: [], branchIds: [] });
+    expect(facets.cities).toEqual([
+      { city: 'Basti', state: 'Uttar Pradesh', slug: slugifyCity('Basti'), count: 1 },
+      { city: 'Gorakhpur', state: 'Uttar Pradesh', slug: slugifyCity('Gorakhpur'), count: 1 },
+      { city: 'Navi Mumbai', state: 'Maharashtra', slug: 'navi-mumbai', count: 1 },
+    ]);
+  });
+
+  it('ignores the radius/coordinates selection even though it applies to the distance facet', () => {
+    const facets = computeDealFacets(rows, { vendorIds: [], branchIds: [], radiusKm: 5, ...here });
+    // Basti (40 km away) stays counted in `cities` despite the 5 km radius dropping it from `distance`.
+    expect(facets.cities.find((c) => c.city === 'Basti')?.count).toBe(1);
+    expect(facets.distance.find((d) => d.km === 5)?.count).toBe(2); // Gorakhpur + Navi Mumbai only
+  });
+
+  it('still applies the vendor selection to city counts', () => {
+    const facets = computeDealFacets(rows, { vendorIds: ['v2'], branchIds: [] });
+    expect(facets.cities).toEqual([
+      { city: 'Basti', state: 'Uttar Pradesh', slug: slugifyCity('Basti'), count: 1 },
+      { city: 'Gorakhpur', state: 'Uttar Pradesh', slug: slugifyCity('Gorakhpur'), count: 0 },
+      { city: 'Navi Mumbai', state: 'Maharashtra', slug: 'navi-mumbai', count: 0 },
+    ]);
+  });
+
+  it('skips a row with no branch city/state', () => {
+    expect(computeDealFacets([row('a', 1, { branch: null })], { vendorIds: [], branchIds: [] }).cities).toEqual([]);
+  });
+});
+
+describe('slugifyCity', () => {
+  it('matches the frontend citySlug exactly for the common cases', () => {
+    expect(slugifyCity('Navi Mumbai')).toBe('navi-mumbai');
+    expect(slugifyCity('  Pune ')).toBe('pune');
+    expect(slugifyCity('Thiruvananthapuram (Trivandrum)')).toBe('thiruvananthapuram-trivandrum');
+    expect(slugifyCity('!!!')).toBe('');
   });
 });

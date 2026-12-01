@@ -1,12 +1,10 @@
-/* `[ City/Area ▾ ] [ search… 🔍 ]` — the chip sits flush against the search field inside
-   `.site-header__search-wrap` (that wrap's flex layout lives in site-header.css). */
+/* Search city filter inside the search results panel. */
 .search-city-select {
-  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   min-block-size: 48px;
-  max-inline-size: 40vw;
+  max-inline-size: 100%;
   padding-inline: 12px 8px;
   border: 1px solid var(--md-sys-color-outline);
   border-radius: var(--md-sys-shape-corner-full);
@@ -20,7 +18,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-inline-size: 100px;
 }
 
 .search-city-select__caret {
@@ -35,13 +32,7 @@
   );
 }
 
-@media (max-width: 480px) {
-  .search-city-select__text {
-    max-inline-size: 56px;
-  }
-}
-
-/* Dialog content — same pattern as city-picker-dialog.css. */
+/* City filter dialog. */
 .search-city-dialog {
   display: flex;
   flex-direction: column;

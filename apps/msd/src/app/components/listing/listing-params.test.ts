@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { countText, kindOfCategoryType, pickSort, sortOptionsFor, toIds, toPrice, toRadius, toTags } from './listing-params';
+import { apiRadiusKm, countText, defaultSortFor, DEFAULT_RADIUS_KM, effectiveRadiusKm, kindOfCategoryType, pickSort, sortOptionsFor, toIds, toPrice, toRadius, toTags } from './listing-params';
 import { dealMapPoints, listingCopy } from './listing-cards';
 import content from '../../../content.json';
 
@@ -13,9 +13,31 @@ describe('listing URL parsers', () => {
     expect(toPrice('')).toBeUndefined();
   });
 
-  it('toRadius keeps only the offered distances', () => {
+  it('toRadius keeps only the offered distances, plus the explicit "Any" sentinel 0', () => {
     expect(toRadius('10')).toBe(10);
     expect(toRadius('7')).toBeUndefined();
+    expect(toRadius('0')).toBe(0);
+  });
+});
+
+describe('radius defaulting (PLANNING §4 Location, D40, ST-57)', () => {
+  it('effectiveRadiusKm defaults to 20 km when nothing was chosen, and keeps 0 ("Any") and real picks', () => {
+    expect(effectiveRadiusKm(undefined)).toBe(DEFAULT_RADIUS_KM);
+    expect(effectiveRadiusKm(0)).toBe(0);
+    expect(effectiveRadiusKm(50)).toBe(50);
+  });
+
+  it('apiRadiusKm sends the default 20 km, omits the limit entirely for "Any", and passes through a real pick', () => {
+    expect(apiRadiusKm(undefined)).toBe(DEFAULT_RADIUS_KM);
+    expect(apiRadiusKm(0)).toBeUndefined();
+    expect(apiRadiusKm(50)).toBe(50);
+  });
+
+  it('defaultSortFor picks distance for deals/therapists once coordinates exist, never for products', () => {
+    expect(defaultSortFor('deals', true)).toBe('distance');
+    expect(defaultSortFor('therapists', true)).toBe('distance');
+    expect(defaultSortFor('products', true)).toBeUndefined();
+    expect(defaultSortFor('deals', false)).toBeUndefined();
   });
 
   it('toIds drops anything that is not a UUID', () => {

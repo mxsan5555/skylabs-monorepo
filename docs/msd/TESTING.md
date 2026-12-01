@@ -390,14 +390,14 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
 - Payment state changes only through provider verification (Razorpay signature, webhook HMAC).
 - Refunds (after P7): Support can raise, cannot approve; a double click refunds once; amount
   capped at paid minus refunded.
-- **Deal/Therapist QR redemption, scan-only no-OTP redesign (D40/D40.1):** backend verified via
+- **Deal/Therapist QR redemption, scan-only no-OTP redesign (D41/D41.1):** backend verified via
   `voucher.service.test.ts` (41 tests) + `vouchers.routes.test.ts` (18 tests); frontend via
   `scan-qr-panel.test.tsx` (9), `voucher-fulfilment-page.test.tsx` (15),
   `vendor-orders-page.test.tsx` (8), `vendor-order-detail-page.test.tsx` (12),
   `scan-qr-page.test.tsx` (1), plus 4 scope-aware cases added to `orders.test.tsx`. All green.
   - A `CONFIRMED` payment creates a `PurchaseEntitlement` with `qrExpiresAt = createdAt + 30 days`
     for a deal or direct-therapist-booking line; a product line's entitlement gets `qrExpiresAt:
-    null`. Entitlements predating the D40 migration were backfilled once (migration
+    null`. Entitlements predating the D41 migration were backfilled once (migration
     `20261123120000_backfill_service_qr_expires_at`, scoped to still-open rows) so none were
     orphaned when the OTP escape hatch was removed.
   - `classifyVoucher` maps every ownership/fulfilment/status/settlement/order/expiry combination
@@ -624,28 +624,56 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
   members without the customer role go to `/account/dashboard`, customers to `/my-dashboard`. Staff who open a
   customer account URL directly (`/my-dashboard`, `/my-account/*`, `/orders`) land on
   `/account/dashboard`; customer + member users keep the customer layout.
-- Visitor location (D40, ST-52 to ST-60; acceptance written before code):
+- Visitor location (D40, ST-52 to ST-60; ST-55/ST-56/ST-57 verified 2026-11-30):
   - A saved location in `localStorage` wins on load and survives a new tab; no prompt shows.
   - With nothing saved and the permission unanswered, the browser prompt shows on load. Allowed:
     the exact point is reverse geocoded, saved, and the header shows "{label}, {city}". Blocked or
     failed: the IP location applies with no message; the next load does not ask again.
+    (`location-context.test.tsx`, 20 tests)
   - Typing 3+ characters shows Google suggestions after 300 ms, nearest first; arrows, Enter and
     Escape work; picking one saves its point, city and state and reloads the results. The same
-    control appears in the header dialog, the search panel and the sidebar.
+    control (`LocationSearch`) appears in the header dialog, the search panel and the sidebar
+    (`location-search.test.tsx`, `city-picker-dialog.test.tsx`; `CityPicker` deleted).
+  - ST-56 regression (2026-12-01): local Chromium at 1366 and 390 px on
+    `/category/nails-lashes` with stubbed geo responses. The top header had one location
+    trigger showing "Set location" before selection and "Indiranagar, Bengaluru" after a
+    suggestion was picked and after reload. At both widths the sidebar opened
+    `LocationSearch` and the header search panel accepted a place suggestion. The "Use my
+    current location" action was present. F4 city selection carried the selected city into
+    the submitted search.
   - Deal and therapist results use a 20 km radius from the point, nearest first; the Distance
-    filter changes it and writes `radius` to the URL.
+    filter changes it and writes `radius` to the URL (`listing-params.test.ts`,
+    `category.test.tsx`).
   - Nothing within 20 km: "No deals within 20 km of {place}" with Show within 50 km, then 100 km;
     nothing within 100 km: "No deals available near {place}" with the location control inline.
-    Header and footer stay; no dialog opens.
+    Header and footer stay; no dialog opens. Covered on category/explore/`/deals`/`/therapists`
+    (`ListingBody`, `category.test.tsx`) and on home's "Deals near you" rail (`deals-near-you.tsx`,
+    `home.test.tsx`). The header search panel shows the same "No deals within {km} km" text (no
+    inline widen button in that compact panel) when the query still matched something else —
+    unless the search bar's own city override (item F4, `SearchCitySelect`, independent of this
+    visitor location) is set, which keeps the pre-D40 "No deals in {city} yet, these are from
+    other states" city-text fallback instead (`use-search-suggestions.test.ts`,
+    `site-header.test.tsx`).
   - Available cities lists each city with its count, links to its city page, marks the current
-    city page, and its counts do not change with the visitor's location.
+    city page, and its counts do not change with the visitor's location (`filter-panel.test.tsx`).
+    ST-58 check (2026-12-01): Chromium confirmed the anchors and `aria-current` on
+    `/category/nails-lashes`, `/deals`, `/therapists` and their Bengaluru variants with
+    catalog fixtures. The SSR bundle produced these anchors and markers in the HTML before
+    hydration. A therapy category produced links to `/therapists/:city`. `/explore` is a follow-up.
+  - Focused D40 run (2026-12-01): 156 tests passed across `site-header.test.tsx`,
+    `location-context.test.tsx`, `filter-panel.test.tsx`, `listing-page.test.tsx`,
+    `category.test.tsx`, `search-city-select.test.tsx`, `location-search.test.tsx`,
+    `city-picker-dialog.test.tsx`, `loaders.test.ts` and `use-search-suggestions.test.ts`.
   - City pages (`/deals/:city`, `/category/:slug/:city`, `/therapists/:city`) still prerender and
     stay in the sitemap.
   - Home slider, tag sections and banners follow the saved point's state; "NCT of Delhi" maps to
     "Delhi"; an unknown state shows Global.
   - Geo routes: invalid input 422; rate limit returns 429; a Google failure returns 502 and the
     key never appears in a response or log; a second reverse lookup within about 1 km is served
-    from cache.
+    from cache (`googlePlaces.provider.test.ts`, `geo.routes.test.ts`).
+  - **Still blocked on ST-52** (no real `GOOGLE_MAPS_API_KEY`/`VITE_GOOGLE_MAPS_API_KEY` yet):
+    manual browser checks of the full flow (ST-50), and `DealMap`'s Google provider actually
+    rendering (ST-60).
 
 ### 4.5 Static content to 4.11 Social media
 

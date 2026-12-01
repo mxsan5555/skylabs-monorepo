@@ -20,7 +20,7 @@ import { SectionHead } from '../../components/section-head/section-head';
 import { ChipNav } from '../../components/chip-nav/chip-nav';
 import { ListingBody } from '../../components/listing/listing-body';
 import { dealMapPoints, listingCards, listingLoadError } from '../../components/listing/listing-cards';
-import { countText, kindOfCategoryType, pickSort, sortOptionsFor, sortValuesFor, useListingParams, type ListingKind } from '../../components/listing/listing-params';
+import { apiRadiusKm, countText, defaultSortFor, kindOfCategoryType, pickSort, sortOptionsFor, sortValuesFor, useListingParams, type ListingKind } from '../../components/listing/listing-params';
 import { LISTING_FACETS, useListingFacets, type FacetFetcher } from '../../components/listing/use-listing-facets';
 import type { ListingFacets } from '../../components/filter-panel/filter-panel';
 import { BannerSlot } from '../../components/banner-slot/banner-slot';
@@ -80,7 +80,7 @@ export function Search() {
       : 'all';
   const { coords, state: visitorState, searchCity, setSearchCity } = useVisitorLocation();
   const hasCoords = coords?.latitude != null && coords?.longitude != null;
-  const sort = kind === 'all' ? undefined : pickSort(params.sortParam, sortValuesFor(kind, hasCoords));
+  const sort = kind === 'all' ? undefined : pickSort(params.sortParam, sortValuesFor(kind, hasCoords)) ?? defaultSortFor(kind, hasCoords);
 
   // The search bar's own city/area selector (item F4): the URL's `?city=` is authoritative for
   // this page (shareable, survives refresh); reconciled with the header's global search-city
@@ -115,7 +115,7 @@ export function Search() {
     maxPrice,
     ...(category && (kind === 'all' || kindOfCategoryType(category.type) === kind) ? { categoryId: category.id } : {}),
   };
-  const near = { latitude: coords?.latitude ?? undefined, longitude: coords?.longitude ?? undefined, radiusKm: hasCoords ? radius : undefined };
+  const near = { latitude: coords?.latitude ?? undefined, longitude: coords?.longitude ?? undefined, radiusKm: hasCoords ? apiRadiusKm(radius) : undefined };
   const locationFilter = { city: cityParam, state: visitorState ?? undefined };
   const members = kind === 'all' ? {} : { vendorIds, branchIds };
   const dealOpts = { ...shared, ...near, ...locationFilter, ...members, ...(kind === 'deals' ? { tags } : {}) };

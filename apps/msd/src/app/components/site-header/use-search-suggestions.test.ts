@@ -87,7 +87,7 @@ function therapist(overrides: Partial<CatalogTherapist>): CatalogTherapist {
   } as CatalogTherapist;
 }
 
-const NO_LOCATION = { city: null, state: null, coords: null };
+const NO_LOCATION = { city: null, searchCity: null, state: null, coords: null };
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -116,9 +116,9 @@ describe('useSearchSuggestions', () => {
     expect(result.current.loading).toBe(true);
   });
 
-  it('debounces the deal/product/therapist fetch and passes the visitor location through', async () => {
+  it('debounces the deal/product/therapist fetch and binds deals/therapists to the default 20 km radius (D40, ST-57)', async () => {
     listCatalogDealsMock.mockResolvedValue({ data: [deal({ id: 'd1', title: 'Hot Stone Massage' })] });
-    const location = { city: 'Pune', state: 'Maharashtra', coords: { latitude: 18.5, longitude: 73.8 } };
+    const location = { city: 'Pune', searchCity: null, state: 'Maharashtra', coords: { latitude: 18.5, longitude: 73.8 } };
     const { result } = renderHook(() => useSearchSuggestions('massage', CATEGORIES, location));
 
     expect(listCatalogDealsMock).not.toHaveBeenCalled();
@@ -128,10 +128,11 @@ describe('useSearchSuggestions', () => {
 
     expect(result.current.loading).toBe(false);
     expect(listCatalogDealsMock).toHaveBeenCalledWith(
-      expect.objectContaining({ search: 'massage', city: 'Pune', state: 'Maharashtra', latitude: 18.5, longitude: 73.8 }),
+      expect.objectContaining({ search: 'massage', latitude: 18.5, longitude: 73.8, radiusKm: 20 }),
     );
+    expect(listCatalogDealsMock.mock.calls[0][0]).not.toHaveProperty('city');
     expect(listCatalogTherapistsMock).toHaveBeenCalledWith(
-      expect.objectContaining({ search: 'massage', latitude: 18.5, longitude: 73.8 }),
+      expect.objectContaining({ search: 'massage', latitude: 18.5, longitude: 73.8, radiusKm: 20 }),
     );
     const dealsGroup = result.current.groups.find((g) => g.key === 'deals');
     expect(dealsGroup?.rich).toBe(true);
@@ -236,12 +237,12 @@ describe('useSearchSuggestions', () => {
 
   it('re-runs the search when the location changes', async () => {
     const { rerender } = renderHook(({ loc }) => useSearchSuggestions('massage', CATEGORIES, loc), {
-      initialProps: { loc: NO_LOCATION as { city: string | null; state: string | null; coords: null } },
+      initialProps: { loc: NO_LOCATION },
     });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(250);
     });
-    rerender({ loc: { city: 'Gorakhpur', state: 'Uttar Pradesh', coords: null } });
+    rerender({ loc: { city: null, searchCity: 'Gorakhpur', state: 'Uttar Pradesh', coords: null } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(250);
     });
@@ -250,35 +251,76 @@ describe('useSearchSuggestions', () => {
     );
   });
 
-  it('falls back to deals outside the visitor city, nearest first, with a note and no total', async () => {
+  it('with an explicit city override (item F4), falls back to deals outside it, nearest first, with a note and no total', async () => {
     listCatalogDealsMock
       .mockResolvedValueOnce({ data: [], meta: { total: 0 } })
       .mockResolvedValueOnce({ data: [deal({ id: 'far', title: 'Classic Body Massage' })], meta: { total: 6 } });
-    const location = { city: 'Gorakhpur', state: 'Uttar Pradesh', coords: { latitude: 26.7, longitude: 83.3 } };
+    const location = { city: 'Gorakhpur', searchCity: 'Gorakhpur', state: 'Uttar Pradesh', coords: { latitude: 26.7, longitude: 83.3 } };
     const { result } = renderHook(() => useSearchSuggestions('massage', CATEGORIES, location));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(250);
     });
     expect(listCatalogDealsMock).toHaveBeenCalledTimes(2);
+    expect(listCatalogDealsMock.mock.calls[0][0]).toMatchObject({ city: 'Gorakhpur', state: 'Uttar Pradesh' });
     const wider = listCatalogDealsMock.mock.calls[1][0];
     expect(wider).toMatchObject({ search: 'massage', latitude: 26.7, longitude: 83.3 });
     expect(wider.city).toBeUndefined();
     expect(wider.state).toBeUndefined();
+    expect(wider.radiusKm).toBeUndefined();
     const dealsGroup = result.current.groups.find((g) => g.key === 'deals');
     expect(dealsGroup?.items.map((i) => i.id)).toEqual(['far']);
     expect(dealsGroup?.note).toBe('No deals in Gorakhpur yet. These are from other states.');
     expect(result.current.total).toBeNull();
   });
 
-  it('keeps the deals group note-free when the visitor city has deals', async () => {
+  it('keeps the deals group note-free when an explicit city override already has deals', async () => {
     listCatalogDealsMock.mockResolvedValue({ data: [deal({ id: 'local' })] });
-    const location = { city: 'Pune', state: 'Maharashtra', coords: null };
+    const location = { city: 'Pune', searchCity: 'Pune', state: 'Maharashtra', coords: null };
     const { result } = renderHook(() => useSearchSuggestions('massage', CATEGORIES, location));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(250);
     });
     expect(listCatalogDealsMock).toHaveBeenCalledTimes(1);
     expect(result.current.groups.find((g) => g.key === 'deals')?.note).toBeUndefined();
+  });
+
+  it('with no explicit city override, shows the inline "No deals within {km} km" note (D40, ST-57), same copy as ListingBody', async () => {
+    listCatalogDealsMock.mockResolvedValue({ data: [], meta: { total: 0 } });
+    // Therapists still matched the query — without this, the hook treats it as "nothing matched
+    // at all" and drops the note in favour of the generic no-results message (see the no-radius
+    // test below for that case).
+    listCatalogTherapistsMock.mockResolvedValue({ data: [therapist({ id: 't1' })] });
+    const location = { city: 'Gorakhpur', searchCity: null, state: 'Uttar Pradesh', coords: { latitude: 26.7, longitude: 83.3 } };
+    const { result } = renderHook(() => useSearchSuggestions('massage', CATEGORIES, location));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(250);
+    });
+    expect(listCatalogDealsMock).toHaveBeenCalledTimes(1); // one bounded fetch, never a widening second call
+    expect(listCatalogDealsMock).toHaveBeenCalledWith(expect.objectContaining({ radiusKm: 20 }));
+    const dealsGroup = result.current.groups.find((g) => g.key === 'deals');
+    expect(dealsGroup?.note).toBe('No deals within 20 km of Gorakhpur');
+    expect(result.current.total).toBeNull();
+  });
+
+  it('with no explicit city override and no coordinates, sends no radius and shows no note', async () => {
+    listCatalogDealsMock.mockResolvedValue({ data: [] });
+    const location = { city: null, searchCity: null, state: null, coords: null };
+    const { result } = renderHook(() => useSearchSuggestions('massage', CATEGORIES, location));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(250);
+    });
+    expect(listCatalogDealsMock.mock.calls[0][0].radiusKm).toBeUndefined();
+    expect(result.current.groups.find((g) => g.key === 'deals')?.note).toBeUndefined();
+  });
+
+  it('suppresses the "No deals within" note when the query matches nothing anywhere, not just no deals nearby', async () => {
+    listCatalogDealsMock.mockResolvedValue({ data: [] });
+    const location = { city: 'Gorakhpur', searchCity: null, state: 'Uttar Pradesh', coords: { latitude: 26.7, longitude: 83.3 } };
+    const { result } = renderHook(() => useSearchSuggestions('zzz-no-match', CATEGORIES, location));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(250);
+    });
+    expect(result.current.groups).toEqual([]);
   });
 
   it('reports no groups once every source settles empty', async () => {

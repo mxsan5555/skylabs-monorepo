@@ -7,6 +7,19 @@ export const DISTANCE_BUCKETS_KM = [1, 5, 10, 20, 50, 100] as const;
 type Num = number | string | { toString(): string };
 type BranchGeo = { latitude: Num | null; longitude: Num | null } | null;
 
+/** URL-safe city segment: "Navi Mumbai" -> "navi-mumbai" — mirrors `citySlug` in
+ *  `apps/msd/src/catalog/catalog-shell.tsx` exactly (kept as its own small copy rather than a
+ *  shared package: one five-line pure function, no shared runtime between the API and the
+ *  frontend to hang it on). Empty when the city name has no URL-safe characters. */
+export function slugifyCity(city: string): string {
+  return city
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 /** Great-circle distance in kilometers between two lat/lng points. */
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -54,7 +67,7 @@ export interface FacetRow {
   branchId: string;
   salePrice: Num;
   vendor: { businessName: string } | null;
-  branch: { name: string; city: string | null; latitude: Num | null; longitude: Num | null } | null;
+  branch: { name: string; city: string | null; state?: string | null; latitude: Num | null; longitude: Num | null } | null;
   /** The card tag (`offer-tag.ts`); omitted for therapists. */
   tag?: string | null;
 }
@@ -77,6 +90,12 @@ export interface DealFacets {
   price: { min: number; max: number } | null;
   /** Count per card tag, every tag listed (zeros included) in rule order. */
   tags: { tag: (typeof OFFER_TAGS)[number]; count: number }[];
+  /** Every {state, city} with at least one matching row, alphabetical by city (PLANNING §4
+   *  Location, D40, ST-54/ST-58) — applies every other active filter (vendor/branch/price/tag)
+   *  but always ignores the radius/coordinates selection, so the "Available cities" list never
+   *  shrinks just because the visitor is far away or has picked a tight radius. Rows with no
+   *  branch city/state (shouldn't happen — both are required columns, S22) are skipped. */
+  cities: { city: string; state: string; slug: string; count: number }[];
 }
 
 type Facet = 'vendor' | 'branch' | 'radius' | 'price' | 'tag';
@@ -114,6 +133,19 @@ export function computeDealFacets(rows: FacetRow[], sel: FacetSelection): DealFa
     branches.set(r.branchId, b);
   }
 
+  const cities = new Map<string, DealFacets['cities'][number]>();
+  for (const r of rows) {
+    const city = r.branch?.city;
+    const state = r.branch?.state;
+    if (!city || !state) continue;
+    const key = `${state}|${city}`;
+    const c = cities.get(key) ?? { city, state, slug: slugifyCity(city), count: 0 };
+    // Always ignores the radius/coordinates selection (PLANNING §4: "Counts ignore the visitor's
+    // location and radius"), regardless of which facet this computeDealFacets call is for.
+    if (passes(r, 'radius')) c.count += 1;
+    cities.set(key, c);
+  }
+
   const inRange = rows.filter((r) => passes(r, 'radius')).map((r) => dist.get(r.id) ?? null);
   const distance = hasCoords
     ? DISTANCE_BUCKETS_KM.map((km) => ({ km, count: inRange.filter((d) => d !== null && d <= km).length }))
@@ -129,5 +161,7 @@ export function computeDealFacets(rows: FacetRow[], sel: FacetSelection): DealFa
   const tagged = rows.filter((r) => passes(r, 'tag'));
   const tags = OFFER_TAGS.map((tag) => ({ tag, count: tagged.filter((r) => r.tag === tag).length }));
 
-  return { vendors: [...vendors.values()].sort(byCount), branches: [...branches.values()].sort(byCount), distance, price, tags };
+  const citiesSorted = [...cities.values()].sort((a, b) => a.city.localeCompare(b.city));
+
+  return { vendors: [...vendors.values()].sort(byCount), branches: [...branches.values()].sort(byCount), distance, price, tags, cities: citiesSorted };
 }
