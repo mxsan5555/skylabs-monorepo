@@ -23,8 +23,10 @@ export function CityChip() {
     <>
       <button
         ref={chipRef}
+        
         type="button"
         className="city-chip label-large"
+         title={label}
         aria-haspopup="dialog"
         aria-label={`${t.changeLabel}: ${label}`}
         onClick={() => setOpen(true)}

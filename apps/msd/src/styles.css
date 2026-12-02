@@ -280,6 +280,15 @@ input[type='checkbox'] {
   align-items: start;
 }
 
+.profile-card__actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
 .dashboard-stats,
 .dashboard-links {
   margin: 0;

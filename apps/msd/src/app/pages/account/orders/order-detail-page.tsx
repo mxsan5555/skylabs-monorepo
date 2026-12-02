@@ -365,7 +365,7 @@ export function OrderDetailPage() {
     {order.customerId ? (
       <OutlinedButton onClick={openCustomersOtherOrders}>
         <Icon slot="icon" aria-hidden="true">receipt_long</Icon>
-        Customer's Other Orders
+         Other Orders
       </OutlinedButton>
     ) : (
       <p className="field-hint">Customer link unavailable</p>
