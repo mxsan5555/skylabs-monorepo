@@ -12,7 +12,7 @@ export class DriverApplication implements OnInit {
   protected readonly error=signal('');protected readonly success=signal('');
   protected readonly fields=signal<Record<string,string>>({});
   protected fullName='';protected phone='';protected driverTypeId='';
-  ngOnInit(){this.http.get<{data:{id:string;label:string}[]}>(`${environment.apiUrl}/drivers/application-options`).subscribe({next:r=>{this.options.set(r.data);this.loading.set(false);if(r.data.length!==3)this.error.set('Driver Type options are incomplete. Please contact the team.');},error:async e=>{this.loading.set(false);this.error.set(await httpErrorMessage(e));}});}
+  ngOnInit(){this.http.get<{data:{id:string;label:string}[]}>(`${environment.apiUrl}/drivers/application-options`).subscribe({next:r=>{this.options.set(r.data);this.loading.set(false);if(r.data.length===0)this.error.set('No active Driver Types are available. Please contact the team.');},error:async e=>{this.loading.set(false);this.error.set(await httpErrorMessage(e));}});}
   protected close(){if(this.saving())return;this.closed.emit();if(this.router.url.split('?')[0]==='/become-driver')void this.router.navigateByUrl('/');}
   protected submit(){
     if(this.saving()||this.success())return;

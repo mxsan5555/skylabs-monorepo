@@ -11,16 +11,16 @@ definition of done follow `docs/msd/TASKS.md` (including "docs match the code").
 |---|---|---|---|
 | 1 | Administration | 0 | 5 |
 | 2 | Customers | 0 | 1 |
-| 3 | Drivers | 0 | 4 |
+| 3 | Drivers | 1 | 5 |
 | 4 | KYC and verification | 0 | 3 |
-| 5 | Bookings and trips | 0 | 3 |
+| 5 | Bookings and trips | 1 | 4 |
 | 6 | Vehicles | 0 | 1 |
 | 7 | Accounts | 0 | 2 |
 | 8 | Partners | 0 | 3 |
 | 9 | Support and content | 0 | 1 |
-| 10 | Masters | 0 | 1 |
+| 10 | Masters | 1 | 2 |
 | 11 | Platform, security and release | 1 | 6 |
-| | **Total** | **1** | **30** |
+| | **Total** | **4** | **34** |
 
 ## 1. Administration
 
@@ -46,6 +46,7 @@ definition of done follow `docs/msd/TASKS.md` (including "docs match the code").
 | [ ] | D-02 | BE | Staff driver resume export separate from the full internal driver report | M | A-01 | Resume permission does not open the full report |
 | [ ] | D-03 | BE | A route that writes `Driver.verificationNotes` (staff only) | S | - | Notes saved and shown read-only in the portal |
 | [ ] | D-04 | DB | Foreign keys from `AttendanceRecord` and `DriverLocation` to `Driver` | M | M-D8 | Migration with `down.sql`; queries by driver id |
+| [x] | D-05 | FE/BE | Keep public and customer candidate listings bounded by eligibility while loading all eligible pages | S | - | Public candidates use `page`/`pageSize`, frontend loads subsequent pages, eligibility filters remain unchanged |
 
 ## 4. KYC and verification
 
@@ -62,6 +63,7 @@ definition of done follow `docs/msd/TASKS.md` (including "docs match the code").
 | [ ] | B-01 | DB | Real foreign keys on `Booking` for driver and vehicle (customer is linked already) and on `FareRule` | M | M-D8 | Booking history queryable by driver id |
 | [ ] | B-02 | BE | `Requirement` entity and wire the `/ride/*` UI to it | L | M-D3 | Requirement created from the public flow |
 | [ ] | B-03 | BE | `Assignment` entity (driver to customer, company or requirement), append-only | L | B-02, P-01 | One active assignment per driver (test) |
+| [x] | B-04 | BE | Remove the implicit 10-row candidate limit from the public/customer booking candidate flow | S | - | API accepts `pageSize` and frontend paginates to the end |
 
 ## 6. Vehicles
 
@@ -95,6 +97,7 @@ definition of done follow `docs/msd/TASKS.md` (including "docs match the code").
 | Done | ID | Area | Task | Size | Depends | Done when |
 |---|---|---|---|---|---|---|
 | [ ] | M-01 | FE | Give `pricing` and `attendance` distinct `order` values in `mera-driver-menu.json` | S | - | Sidebar order stable |
+| [x] | M-02 | FE/BE | Load all active `MasterListItem` Driver Types dynamically in the public application form | S | - | Dropdown no longer hardcodes three options; inactive types rejected |
 
 ## 11. Platform, security and release
 
