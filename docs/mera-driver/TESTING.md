@@ -49,3 +49,6 @@ Run `npx nx run mera-driver:test` whenever `packages/shared-ui` changes.
 | "Login As" preview, then open a new tab or close the tab (X-06) | The new tab and the next visit use the real session; the preview lives in that tab's `sessionStorage` only |
 | Preview token expires or is refused (X-06) | Falls back to the real Super Admin session, no sign-out |
 | Sign out during or after a preview (X-06) | `POST /auth/logout` with the real access token and refresh token; tokens, preview and bootstrap cleared |
+| Public Become a Driver master data | All active `driver-types` rows appear; inactive rows do not appear; at least one option is not required to be Commercial/Other |
+| Public Become a Driver submission | Valid active Master ID submits, duplicate phone is rejected, invalid/inactive Master ID is rejected |
+| Public/customer candidate listing | All eligible pages are fetched; account, KYC, licence, fee, location, availability, job, vehicle and schedule conflicts remain enforced |

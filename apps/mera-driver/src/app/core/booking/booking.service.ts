@@ -183,15 +183,27 @@ export class BookingService {
       pickupLat: pickup.coord.lat, pickupLng: pickup.coord.lng, dropLat: drop.coord.lat, dropLng: drop.coord.lng,
       ...(this._languageFilter().length ? { languages: this._languageFilter() } : {}),
     };
-    this.http.post<{ data: { id: string; name: string; city: string | null; driverType: string | null; avatar: string | null; languages: string[] | null; experience: string | null; reasons: string[] }[] }>(
-      `${environment.apiUrl}/workflow/public/candidates`, body,
-    ).subscribe({
-      next: r => {
-        this.loadingDrivers.set(false);
-        this._drivers.set(r.data.map(d => ({ id: d.id, name: d.name.trim(), photo: d.avatar, vehicle: d.driverType ?? 'Driver', languages: d.languages ?? [], experience: d.experience, bookmarked: false })));
-      },
-      error: () => { this.loadingDrivers.set(false); this.driversError.set('Unable to load available drivers right now.'); this._drivers.set([]); },
-    });
+    const pageSize = 25;
+    type Candidate = { id: string; name: string; city: string | null; driverType: string | null; avatar: string | null; languages: string[] | null; experience: string | null; reasons: string[] };
+    const candidates: Candidate[] = [];
+    const fetchPage = (page: number) => {
+      this.http.post<{ data: Candidate[] }>(
+        `${environment.apiUrl}/workflow/public/candidates`, { ...body, page, pageSize },
+      ).subscribe({
+        next: r => {
+          candidates.push(...r.data);
+          if (r.data.length === pageSize) {
+            fetchPage(page + 1);
+            return;
+          }
+          this.loadingDrivers.set(false);
+          const unique = new Map(candidates.map(candidate => [candidate.id, candidate]));
+          this._drivers.set([...unique.values()].map(d => ({ id: d.id, name: d.name.trim(), photo: d.avatar, vehicle: d.driverType ?? 'Driver', languages: d.languages ?? [], experience: d.experience, bookmarked: false })));
+        },
+        error: () => { this.loadingDrivers.set(false); this.driversError.set('Unable to load available drivers right now.'); this._drivers.set([]); },
+      });
+    };
+    fetchPage(1);
   }
 
   selectPayment(method: PaymentMethod): void {

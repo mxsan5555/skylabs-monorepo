@@ -25,7 +25,7 @@ const book = z.object({ city: z.string().trim().min(1).max(100), service: z.stri
   // `quoteBooking` computes a real server-side route instead of trusting distanceKm/
   // durationMinutes above, which remain only as a fallback.
   pickupLat:z.number().min(-90).max(90).optional(),pickupLng:z.number().min(-180).max(180).optional(),dropLat:z.number().min(-90).max(90).optional(),dropLng:z.number().min(-180).max(180).optional() }).strict();
-const candidateSearch = book.extend({page:z.number().int().min(1).default(1),languages:z.array(z.string().trim().min(1).max(50)).max(10).optional()});
+const candidateSearch = book.extend({page:z.number().int().min(1).default(1),pageSize:z.number().int().min(1).max(100).default(25),languages:z.array(z.string().trim().min(1).max(50)).max(10).optional()});
 const transition = z.object({ status: z.enum(['on_the_way','arrived','in_progress','completed','cancelled']), otp: z.string().optional(), reason: z.string().max(2000).optional() }).strict();
 router.get('/catalog',async(_req,res,next)=>{try{const rules=await prisma.fareRule.findMany({where:{isActive:true},orderBy:{effectiveFrom:'desc'}});res.json({data:rules.filter(rule=>new Date(rule.effectiveFrom)<=new Date()).map(rule=>({id:rule.id,zoneName:rule.zoneName,tripTypeName:rule.tripTypeName,vehicleCategoryName:rule.vehicleCategoryName,minFare:rule.minFare,baseFare:rule.baseFare})),error:null});}catch(e){next(e);}});
 // Public (no login): the real, Super-Admin-managed language master — drives the website's
@@ -35,7 +35,7 @@ router.get('/public/languages',async(_req,res,next)=>{try{const rows=await prism
 // in. Reuses the same matching/eligibility engine as the authenticated customer flow
 // (`customerCandidates`, already `publicOnly`-safe — no PII, ineligible rows dropped, not
 // just hidden) — rate-limited since it has no auth to bound abuse.
-router.post('/public/candidates', publicRateLimit(20), validateBody(candidateSearch), async(req,res,next)=>{try{res.json({data:await trips.customerCandidates(req.body,req.body.page),error:null});}catch(e){next(e);}});
+router.post('/public/candidates', publicRateLimit(20), validateBody(candidateSearch), async(req,res,next)=>{try{res.json({data:await trips.customerCandidates(req.body,req.body.page,req.body.pageSize),error:null});}catch(e){next(e);}});
 router.use(authenticate);
 router.get('/customer/dashboard',resolveOwnCustomer,async(req,res,next)=>{try{
   const [data]=await prisma.$queryRaw<{total:number;upcoming:number;completed:number;pendingPaise:number}[]>(Prisma.sql`SELECT COUNT(*)::int AS total,COUNT(*) FILTER(WHERE status IN ('requested','confirmed','on_the_way','arrived') AND "startsAt">=now())::int AS upcoming,COUNT(*) FILTER(WHERE status='completed')::int AS completed,COALESCE(SUM(GREATEST(0,"farePaise"-"customerCollected")) FILTER(WHERE status<>'cancelled'),0)::float8 AS "pendingPaise" FROM (${accounts.accountBookingSql()}) b WHERE b."customerId"=${req.customer!.id}`);
@@ -50,7 +50,7 @@ router.post('/driver/payment-order', resolveOwnDriver, async(req,res,next)=>{try
 router.post('/payment-confirm', validateBody(z.object({paymentId:z.string().regex(/^pay_[A-Za-z0-9]+$/),orderId:z.string().regex(/^order_[A-Za-z0-9]+$/),signature:z.string().regex(/^[a-f0-9]{64}$/i)}).strict()), async(req,res,next)=>{try{res.json({data:await confirmPayment(req.user!.sub,req.body.paymentId,req.body.orderId,req.body.signature),error:null});}catch(e){next(e);}});
 router.get('/customer/pricing', resolveOwnCustomer, async (_req,res,next) => { try { res.json({ data: await prisma.fareRule.findMany({ where: { isActive: true } }), error: null }); } catch(e){next(e);} });
 router.post('/customer/quote', resolveOwnCustomer, validateBody(book), async(req,res,next)=>{try{res.json({data:await trips.quoteBooking(req.body),error:null});}catch(e){next(e);}});
-router.post('/customer/candidates',resolveOwnCustomer,validateBody(candidateSearch),async(req,res,next)=>{try{res.json({data:await trips.customerCandidates(req.body,req.body.page),error:null});}catch(e){next(e);}});
+router.post('/customer/candidates',resolveOwnCustomer,validateBody(candidateSearch),async(req,res,next)=>{try{res.json({data:await trips.customerCandidates(req.body,req.body.page,req.body.pageSize),error:null});}catch(e){next(e);}});
 router.post('/customer/bookings', resolveOwnCustomer, validateBody(book.extend({clientRequestId:z.string().uuid().optional()})), async(req,res,next)=>{try{res.status(201).json({data:await trips.bookCustomer(req.customer!.id,req.user!.sub,req.body),error:null});}catch(e){next(e);}});
 router.post('/customer/bookings/:id/otp/resend', resolveOwnCustomer, async(req,res,next)=>{try{res.json({data:await trips.resendTripOtp(req.params.id,req.customer!.id,req.user!.sub),error:null});}catch(e){next(e);}});
 router.get('/customer/bookings', resolveOwnCustomer, async(req,res,next)=>{try{const rows=await prisma.booking.findMany({where:{customerId:req.customer!.id},orderBy:{createdAt:'desc'}});res.json({data:await Promise.all(rows.map(b=>trips.customerTrip(req.customer!.id,b.id))),error:null});}catch(e){next(e);}});

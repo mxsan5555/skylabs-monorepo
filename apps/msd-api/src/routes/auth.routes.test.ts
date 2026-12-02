@@ -23,6 +23,7 @@ vi.mock('../providers/email/smtp.provider', () => ({ sendOtpEmail: sendOtpEmailM
 import app from '../app';
 import { prisma } from '../lib/prisma';
 import { env } from '../config/env';
+import { passport } from '../lib/passport';
 
 const prismaMock = vi.mocked(prisma, true);
 
@@ -112,7 +113,7 @@ describe('POST /api/v1/auth/otp/verify', () => {
     } as any);
   }
 
-  it('returns 200 with access/refresh tokens on a correct OTP (happy path)', async () => {
+  it('returns an access token and HttpOnly refresh cookie on a correct OTP', async () => {
     const realOtp = '123456';
     const hashedOtp = await bcrypt.hash(realOtp, 10);
     mockPendingChallenge({ hashedOtp });
@@ -134,8 +135,12 @@ describe('POST /api/v1/auth/otp/verify', () => {
 
     expect(res.status).toBe(200);
     expect(typeof res.body.data.accessToken).toBe('string');
-    expect(typeof res.body.data.refreshToken).toBe('string');
+    expect(res.body.data.refreshToken).toBeUndefined();
     expect(res.body.data.user.email).toBe(identifier);
+    expect(res.headers['set-cookie']).toEqual(
+      expect.arrayContaining([expect.stringContaining('msd_refresh_token=')]),
+    );
+    expect(String(res.headers['set-cookie'])).toContain('HttpOnly');
   });
 
   it('returns 422 when the OTP is not exactly 6 digits', async () => {
@@ -213,26 +218,145 @@ describe('POST /api/v1/auth/otp/verify', () => {
 });
 
 describe('POST /api/v1/auth/refresh', () => {
-  it('returns 422 when refreshToken is missing/too short', async () => {
-    const res = await request(app).post('/api/v1/auth/refresh').send({ refreshToken: 'short' });
-    expect(res.status).toBe(422);
+  it('returns 401 and clears auth cookies when the refresh cookie is missing', async () => {
+    const res = await request(app).post('/api/v1/auth/refresh');
+    expect(res.status).toBe(401);
+    expect(String(res.headers['set-cookie'])).toContain('Max-Age=0');
   });
 
-  it('returns 401 when the refresh token does not match any active session', async () => {
+  it('rejects a request without the matching CSRF header', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', ['msd_refresh_token=refresh-value', 'msd_csrf_token=csrf-value']);
+    expect(res.status).toBe(403);
+  });
+
+  it('returns 401 when the refresh cookie does not match any active session', async () => {
     prismaMock.refreshSession.findFirst.mockResolvedValue(null);
     prismaMock.refreshSession.findMany.mockResolvedValue([]);
     const res = await request(app)
       .post('/api/v1/auth/refresh')
-      .send({ refreshToken: 'a-refresh-token-that-is-long-enough' });
+      .set('Cookie', ['msd_refresh_token=a-refresh-token-that-is-long-enough', 'msd_csrf_token=csrf-value'])
+      .set('X-CSRF-Token', 'csrf-value');
     expect(res.status).toBe(401);
+    expect(String(res.headers['set-cookie'])).toContain('Max-Age=0');
   });
 });
 
 describe('POST /api/v1/auth/logout', () => {
-  it('returns 401 with no bearer token even with a valid-shaped body', async () => {
+  it('revokes from the refresh cookie without requiring a still-valid access token', async () => {
+    const refreshToken = 'refresh-value';
+    const now = new Date();
+    prismaMock.refreshSession.findMany.mockResolvedValue([
+      {
+        id: 'session-1',
+        userId: USER_ID,
+        hashedToken: await bcrypt.hash(refreshToken, 10),
+        lookupHash: null,
+        deviceInfo: null,
+        ip: null,
+        userAgent: null,
+        expiresAt: new Date(now.getTime() + 60_000),
+        revokedAt: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+    prismaMock.refreshSession.update.mockResolvedValue({} as never);
     const res = await request(app)
       .post('/api/v1/auth/logout')
-      .send({ refreshToken: 'a-refresh-token-that-is-long-enough' });
-    expect(res.status).toBe(401);
+      .set('Cookie', [`msd_refresh_token=${refreshToken}`, 'msd_csrf_token=csrf-value'])
+      .set('X-CSRF-Token', 'csrf-value');
+    expect(res.status).toBe(200);
+    expect(res.body.data.message).toBe('Logged out');
+    expect(prismaMock.refreshSession.update).toHaveBeenCalledWith({
+      where: { id: 'session-1' },
+      data: { revokedAt: expect.any(Date) },
+    });
+    expect(String(res.headers['set-cookie'])).toContain('Max-Age=0');
+  });
+
+  it('rejects logout when the CSRF cookie and header do not match', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/logout')
+      .set('Cookie', ['msd_refresh_token=refresh-value', 'msd_csrf_token=csrf-value'])
+      .set('X-CSRF-Token', 'other-value');
+    expect(res.status).toBe(403);
+  });
+});
+
+describe('GET /api/v1/auth/csrf', () => {
+  it('returns the token paired with the CSRF cookie', async () => {
+    const res = await request(app).get('/api/v1/auth/csrf');
+    expect(res.status).toBe(200);
+    expect(typeof res.body.data.csrfToken).toBe('string');
+    expect(String(res.headers['set-cookie'])).toContain('msd_csrf_token=');
+  });
+});
+
+describe('Google OAuth browser callback', () => {
+  const oauthUser = {
+    accessToken: 'access-token-must-not-leak',
+    refreshToken: 'refresh-token-must-stay-http-only',
+    user: { id: USER_ID, roles: ['customer'] },
+  };
+
+  it('validates state and redirects successful authentication to the frontend callback with only a safe return path', async () => {
+    const agent = request.agent(app);
+    const authenticate = vi.spyOn(passport, 'authenticate').mockImplementation(((strategy: string, options: any, callback?: any) => {
+      if (callback) {
+        return (_req: any, res: any) => callback(null, oauthUser);
+      }
+      return (_req: any, res: any) => res.redirect(`https://accounts.google.com/mock?state=${options.state}`);
+    }) as never);
+
+    const started = await agent.get('/api/v1/auth/google').query({ next: '/my-dashboard?tab=orders' });
+    expect(started.status).toBe(302);
+    const googleLocation = new URL(started.headers.location);
+    const state = googleLocation.searchParams.get('state');
+    expect(state).toBeTruthy();
+    expect(String(started.headers['set-cookie'])).toContain('HttpOnly');
+
+    const completed = await agent.get('/api/v1/auth/google/callback').query({ state });
+    expect(completed.status).toBe(303);
+    const location = new URL(completed.headers.location);
+    expect(env.corsOrigin).toContain(location.origin);
+    expect(location.pathname).toBe('/auth/google/callback');
+    expect(location.searchParams.get('next')).toBe('/my-dashboard?tab=orders');
+    expect(completed.headers.location).not.toContain(oauthUser.accessToken);
+    expect(completed.headers.location).not.toContain(oauthUser.refreshToken);
+    expect(String(completed.headers['set-cookie'])).toContain('msd_refresh_token=');
+    expect(String(completed.headers['set-cookie'])).toContain('HttpOnly');
+    authenticate.mockRestore();
+  });
+
+  it('redirects failed Google authentication to sign-in without exposing provider details', async () => {
+    const agent = request.agent(app);
+    vi.spyOn(passport, 'authenticate').mockImplementation(((strategy: string, options: any, callback?: any) => {
+      if (callback) return (_req: any, _res: any) => callback(new Error('provider detail with secret'), false);
+      return (_req: any, res: any) => res.redirect(`https://accounts.google.com/mock?state=${options.state}`);
+    }) as never);
+    const started = await agent.get('/api/v1/auth/google');
+    const state = new URL(started.headers.location).searchParams.get('state');
+    const completed = await agent.get('/api/v1/auth/google/callback').query({ state });
+    expect(completed.status).toBe(303);
+    expect(completed.headers.location).toMatch(/\/sign-in\?error=google$/);
+    expect(completed.headers.location).not.toContain('provider detail');
+    vi.restoreAllMocks();
+  });
+
+  it('rejects missing or invalid OAuth state before invoking Passport', async () => {
+    const authenticate = vi.spyOn(passport, 'authenticate');
+    const missing = await request(app).get('/api/v1/auth/google/callback');
+    expect(missing.status).toBe(303);
+    expect(missing.headers.location).toMatch(/\/sign-in\?error=google$/);
+    const invalid = await request(app)
+      .get('/api/v1/auth/google/callback')
+      .set('Cookie', 'msd_google_oauth_state=expected-state')
+      .query({ state: 'invalid-state' });
+    expect(invalid.status).toBe(303);
+    expect(invalid.headers.location).toMatch(/\/sign-in\?error=google$/);
+    expect(authenticate).not.toHaveBeenCalled();
+    authenticate.mockRestore();
   });
 });

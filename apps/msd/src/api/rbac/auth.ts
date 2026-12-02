@@ -12,7 +12,6 @@ export interface AuthUser {
 
 export interface AuthTokensResponse {
   accessToken: string;
-  refreshToken: string;
   user: AuthUser;
 }
 
@@ -21,12 +20,14 @@ export function requestOtp(identifier: string, purpose: OtpPurpose = 'login') {
   return apiPost<{ message: string }>('/auth/otp/request', null, { identifier, purpose });
 }
 
-/** `POST /auth/otp/verify` — verifies the code and logs in, returning a fresh access/refresh token pair. */
+/** `POST /auth/otp/verify` — verifies the code and logs in; the refresh token is an HttpOnly cookie. */
 export function verifyOtp(identifier: string, otp: string) {
   return apiPost<AuthTokensResponse>('/auth/otp/verify', null, { identifier, otp });
 }
 
 /** Full URL to kick off the Google OAuth redirect flow (not a fetch — used as a link href). */
-export function googleSignInUrl(apiBaseUrl: string): string {
-  return `${apiBaseUrl}/auth/google`;
+export function googleSignInUrl(apiBaseUrl: string, returnTo?: string | null): string {
+  const url = new URL(`${apiBaseUrl}/auth/google`);
+  if (returnTo) url.searchParams.set('next', returnTo);
+  return url.toString();
 }

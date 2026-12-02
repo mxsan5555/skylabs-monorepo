@@ -3,11 +3,11 @@ import { prisma } from '../lib/prisma';
 import { normalizeIdentifier } from '../lib/normalizeIdentifier';
 import { HttpError } from '../middleware/errorHandler';
 import { createDriver } from './driver.service';
-const label = (name:string) => /non[ -]?commercial/i.test(name) ? 'Non-commercial' : /^commercial$/i.test(name) ? 'Commercial' : /^other$/i.test(name) ? 'Other' : null;
+const label = (name:string) => name.trim();
 export const DriverApplicationSchema=z.object({fullName:z.string().trim().min(2).max(150).refine(v=>/\p{L}/u.test(v),'Enter your full name'),phone:z.string().trim().max(30).transform(normalizeIdentifier).refine(v=>/^\+91[6-9]\d{9}$/.test(v),'Enter a valid Indian mobile number'),driverTypeId:z.string().uuid()}).strict();
 export async function driverApplicationOptions() {
   const options=await prisma.masterListItem.findMany({where:{category:'driver-types',status:'Active'},orderBy:{createdAt:'asc'}});
-  return options.flatMap(option=>{const text=label(option.name);return text?[{id:option.id,label:text}]:[]}).sort((a,b)=>['Commercial','Non-commercial','Other'].indexOf(a.label)-['Commercial','Non-commercial','Other'].indexOf(b.label));
+  return options.map(option=>({id:option.id,label:label(option.name)})).filter(option=>option.label.length>0);
 }
 export async function submitDriverApplication(input:z.infer<typeof DriverApplicationSchema>) {
   await prisma.$transaction(async tx=>{

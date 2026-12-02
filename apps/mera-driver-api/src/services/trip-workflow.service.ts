@@ -78,7 +78,7 @@ export async function matchingDrivers(tx:Prisma.TransactionClient, booking:Pick<
 export async function dispatchCandidates(bookingId:string,input:{search?:string;page?:number;pageSize?:number}={}){
   const booking=await prisma.booking.findUniqueOrThrow({where:{id:bookingId}});return matchingDrivers(prisma,booking,input);
 }
-export async function customerCandidates(input:BookInput&{languages?:string[]},page=1){const quote=await quoteBooking(input);return matchingDrivers(prisma,{id:'',city:input.city,requiredSkill:quote.requiredSkill,startsAt:new Date(input.startsAt),endsAt:new Date(new Date(input.startsAt).getTime()+input.durationMinutes*60000),vehicleCategory:input.vehicleCategory,pricingSnapshot:quote.pricingSnapshot},{publicOnly:true,page,languages:input.languages});}
+export async function customerCandidates(input:BookInput&{languages?:string[]},page=1,pageSize=25){const quote=await quoteBooking(input);return matchingDrivers(prisma,{id:'',city:input.city,requiredSkill:quote.requiredSkill,startsAt:new Date(input.startsAt),endsAt:new Date(new Date(input.startsAt).getTime()+input.durationMinutes*60000),vehicleCategory:input.vehicleCategory,pricingSnapshot:quote.pricingSnapshot},{publicOnly:true,page,pageSize,languages:input.languages});}
 let sweeping=false;
 export async function sweepExpiredOffers(){
   if(sweeping)return;sweeping=true;
