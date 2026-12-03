@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FilledButton, OutlinedTextField, Icon, IconButton, TextButton, } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import content from '../../../content.json';
 import { Seo } from '../../seo/seo';
 import { requestOtp, verifyOtp } from '../../../api/rbac/auth';
-import { ApiRequestError } from '../../../api/rbac/client';
+import { authErrorNeedsResend, classifyAuthError, type AuthErrorKind } from '../../../auth/auth-errors';
 import { resolvePostLoginPath, sanitizeReturnUrl, signInPathWithNext } from '../../../auth/role-routing';
-const RESEND_SECONDS = 24;
+// The API reports neither a resend delay nor a code lifetime, so the wait before "Resend code"
+// unlocks is a client-side choice, kept in one place.
+const RESEND_COOLDOWN_SECONDS = 24;
 
 /**
  * OTP screen. Shows where the code was sent, takes the 6-digit code, and on
@@ -46,11 +48,20 @@ export function Otp() {
     returnUrl?: string | null;
   }) || {};
   const [code, setCode] = useState('');
-  const [seconds, setSeconds] = useState(RESEND_SECONDS);
+  // The countdown runs off a deadline, not a decrement, so it stays accurate when the browser
+  // throttles timers in a background tab.
+  const [resendAt, setResendAt] = useState(() => Date.now() + RESEND_COOLDOWN_SECONDS * 1000);
+  const [seconds, setSeconds] = useState(RESEND_COOLDOWN_SECONDS);
+  const [resending, setResending] = useState(false);
+  const resendingRef = useRef(false);
   useEffect(() => {
-    const timer = setInterval(() => setSeconds((s) => (s > 0 ? s - 1 : 0)), 1000,);
+    const tick = () => setSeconds(Math.max(0, Math.ceil((resendAt - Date.now()) / 1000)));
+    tick();
+    const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [resendAt]);
+  const startCooldown = () => setResendAt(Date.now() + RESEND_COOLDOWN_SECONDS * 1000);
+  const enableResend = () => setResendAt(Date.now());
   useEffect(() => {
     if (!identifier) { navigate(signInPathWithNext(returnUrl), { replace: true }); }
   }, [identifier, returnUrl, navigate]);
@@ -73,6 +84,7 @@ export function Otp() {
   }, [awaitingBootstrap, bootstrap, token, returnUrl, navigate, otpContent.validation.invalidOtp]);
 
   const verify = async () => {
+    if (loading || awaitingBootstrap) return;
     setError('');
     if (!code.trim()) {
       setError(otpContent.validation.emptyOtp);
@@ -92,50 +104,58 @@ export function Otp() {
       await signIn(data.accessToken);
       setAwaitingBootstrap(true);
     } catch (err) {
-      setError(otpErrorMessage(err));
+      const { kind } = classifyAuthError(err);
+      setError(otpErrorMessage(kind));
       // A stale/expired/replayed code can't ever succeed on retry — let the visitor resend
       // right away instead of waiting out the countdown meant for "give the SMS a moment".
-      if (err instanceof ApiRequestError && otpErrorNeedsResend(err)) setSeconds(0);
+      if (authErrorNeedsResend(kind)) enableResend();
     } finally {
       setLoading(false);
     }
   };
 
-  function otpErrorReason(err: unknown): string | undefined {
-    if (!(err instanceof ApiRequestError)) return undefined;
-    const details = err.details as { reason?: string } | undefined;
-    return details?.reason;
-  }
-
-  function otpErrorNeedsResend(err: ApiRequestError): boolean {
-    const reason = otpErrorReason(err);
-    return reason === 'not_requested' || reason === 'expired' || reason === 'already_used';
-  }
-
-  // Never surfaces a raw backend message — only the handful of OTP-specific reasons the API
-  // reports via `details.reason`, each mapped to its own copy; anything else (including
-  // rate-limit or 5xx text) falls back to the generic invalid-code message.
-  function otpErrorMessage(err: unknown): string {
-    switch (otpErrorReason(err)) {
-      case 'not_requested':
-        return otpContent.validation.otpNotRequested;
+  // Never surfaces a raw backend message: each kind maps to its own copy.
+  function otpErrorMessage(kind: AuthErrorKind): string {
+    const v = otpContent.validation;
+    switch (kind) {
+      case 'notRequested':
+        return v.otpNotRequested;
       case 'expired':
-        return otpContent.validation.otpExpired;
-      case 'already_used':
-        return otpContent.validation.otpAlreadyUsed;
-      case 'too_many_attempts':
-        return otpContent.validation.tooManyAttempts;
+        return v.otpExpired;
+      case 'alreadyUsed':
+        return v.otpAlreadyUsed;
+      case 'tooManyAttempts':
+        return v.tooManyAttempts;
+      case 'network':
+        return v.networkError;
+      case 'rateLimited':
+        return v.tooManyRequests;
+      case 'server':
+      case 'api':
+        return v.somethingWentWrong;
       default:
-        return otpContent.validation.invalidOtp;
+        return v.invalidOtp;
     }
   }
 
   const resend = async () => {
-    setSeconds(RESEND_SECONDS);
+    // The ref closes the gap before React re-renders, so a fast double click sends once.
+    if (resendingRef.current || seconds > 0) return;
+    resendingRef.current = true;
+    setResending(true);
+    setError('');
     try {
       await requestOtp(identifier, 'login');
-    } catch {
-      // Resend failures are non-fatal — the countdown still resets so the user can retry.
+      setCode('');
+      startCooldown();
+    } catch (err) {
+      const { kind } = classifyAuthError(err);
+      // A rate limit means "wait"; restart the cooldown so the visitor isn't hammering it.
+      if (kind === 'rateLimited') startCooldown();
+      setError(kind === 'network' || kind === 'rateLimited' ? otpErrorMessage(kind) : otpContent.validation.resendFailed);
+    } finally {
+      resendingRef.current = false;
+      setResending(false);
     }
   };
 
@@ -147,7 +167,7 @@ export function Otp() {
       <IconButton
         className="otp-back"
         aria-label={otpContent.backAriaLabel}
-        onClick={() => navigate(signInPathWithNext(returnUrl))}
+        onClick={() => navigate(signInPathWithNext(returnUrl), { state: { fromOtp: true } })}
       >
         <Icon aria-hidden="true">{otpContent.icons.back}</Icon>
       </IconButton>
@@ -176,6 +196,8 @@ export function Otp() {
           autocomplete="one-time-code"
           maxLength={6}
           value={code}
+          error={!!error}
+          errorText={error}
           onInput={(event: Event) => {
             const target = event.target as HTMLInputElement;
             const otp = target.value.replace(/\D/g, '').slice(0, 6);
@@ -192,7 +214,6 @@ export function Otp() {
             }
           }}
         />
-        {error && <p className="auth-error">{error}</p>}
         <FilledButton className="auth-submit" onClick={verify} disabled={loading || awaitingBootstrap || code.length !== 6}>
           {loading || awaitingBootstrap ? otpContent.verifyingButton : otpContent.verifyButton}
         </FilledButton>
@@ -203,12 +224,12 @@ export function Otp() {
 
         {seconds > 0 ? (
           <span className="otp-muted">
-            {otpContent.resend.countdown} {seconds}s
+            {otpContent.resend.countdown} {seconds}{otpContent.resend.secondsSuffix}
           </span>
         ) : (
           <span className="otp-resend__button">
-            <TextButton onClick={resend}>
-              {otpContent.resend.button}
+            <TextButton onClick={resend} disabled={resending}>
+              {resending ? otpContent.resend.sending : otpContent.resend.button}
             </TextButton>
           </span>
         )}

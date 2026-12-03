@@ -62,6 +62,27 @@
   "header": {
     "skipToContent": "Skip to main content",
     "closeNavigation": "Close navigation",
+    "mobileNav": {
+      "open": "Open menu",
+      "label": "Menu",
+      "categories": "Categories",
+      "categoryChevron": "chevron_right",
+      "serviceCount": "{count} Services",
+      "serviceCountOne": "1 Service",
+      "support": "Support",
+      "supportTo": "/my-account/support",
+      "contactTo": "/contact",
+      "profile": "Profile",
+      "more": "More",
+      "pages": [
+        { "label": "About Us", "to": "/about", "icon": "info" },
+        { "label": "Contact", "to": "/contact", "icon": "mail" },
+        { "label": "Careers", "to": "/careers", "icon": "work" },
+        { "label": "Privacy Policy", "to": "/privacy", "icon": "privacy_tip" },
+        { "label": "Terms of Service", "to": "/terms", "icon": "gavel" },
+        { "label": "Accessibility Statement", "to": "/accessibility", "icon": "accessibility_new" }
+      ]
+    },
     "signIn": "Sign In",
     "cart": "Cart",
     "wishlist": "Wishlist",
@@ -403,16 +424,6 @@
         }
       ]
     },
-    "categoryIcons": {
-      "massage": "self_improvement",
-      "spa-retreats": "hot_tub",
-      "skin-beauty": "face_retouching_natural",
-      "hair-nails": "content_cut",
-      "health-wellness": "favorite",
-      "therapy": "healing",
-      "product": "shopping_bag",
-      "default": "spa"
-    },
     "categoryTileText": "{count} treatments",
     "categoryTileTextOne": "1 treatment",
     "searchByDestination": {
@@ -478,8 +489,8 @@
     }
   },
   "search": {
-    "heading": "Explore deals, products and therapists",
-    "description": "Search every deal, product and therapist from verified partners. Filter by distance, price and tag.",
+    "heading": "Explore deals and products",
+    "description": "Search every deal and product from verified partners. Filter by distance, price and tag.",
     "resultsFor": "Results for “{q}”",
     "kindsLabel": "Result types",
     "kindChip": "{label} ({count})",
@@ -626,10 +637,18 @@
         "min": "Min",
         "max": "Max",
         "minLabel": "Minimum price",
-        "maxLabel": "Maximum price"
+        "maxLabel": "Maximum price",
+        "currency": "₹"
+      },
+      "explore": {
+        "title": "Explore",
+        "all": "All",
+        "products": "Product",
+        "deals": "Deal"
       },
       "category": {
-        "title": "Category",
+        "title": "Categories",
+        "all": "All Categories",
         "search": "Search categories"
       },
       "tags": {
@@ -1417,6 +1436,12 @@
       "path": "/checkout"
     }
   },
+  "logoutConfirm": {
+    "title": "Logout",
+    "message": "Are you sure you want to logout?",
+    "yes": "Yes",
+    "no": "No"
+  },
   "auth": {
     "signIn": {
       "pageTitle": "Sign in · MSD",
@@ -1450,8 +1475,10 @@
       "buttons": {
         "sendOtp": "Send OTP",
         "sendingOtp": "Sending OTP...",
-        "continueWithGoogle": "Continue with Google"
+        "continueWithGoogle": "Continue with Google",
+        "returnBack": "Return Back"
       },
+      "returnIcon": "arrow_back",
       "divider": "or continue with",
       "note": "New users are registered automatically.",
       "googleIcon": "language",
@@ -1464,7 +1491,9 @@
         "invalidEmail": "Please enter a valid email address.",
         "phoneNotRegistered": "Mobile number is not registered.",
         "emailNotRegistered": "Email address is not registered.",
-        "somethingWentWrong": "Something went wrong. Please try again."
+        "somethingWentWrong": "Something went wrong. Please try again.",
+        "networkError": "We couldn't reach the server. Check your connection and try again.",
+        "tooManyRequests": "Too many code requests. Please wait a few minutes and try again."
       }
     },
     "otp": {
@@ -1472,7 +1501,7 @@
       "heading": "Verify your phone",
       "subtitle": "We sent a 6-digit code to",
       "enterCode": "Enter the code",
-      "description": "The code expires in a few minutes.",
+      "description": "The code expires in 10 minutes.",
       "fieldLabel": "6-digit code",
       "verifyButton": "Verify & Continue",
       "verifyingButton": "Verifying...",
@@ -1480,7 +1509,9 @@
       "resend": {
         "question": "Didn't receive the code?",
         "countdown": "Resend in",
-        "button": "Resend code"
+        "secondsSuffix": "s",
+        "button": "Resend code",
+        "sending": "Sending..."
       },
       "icons": {
         "logo": "sms",
@@ -1493,7 +1524,11 @@
         "otpExpired": "This code has expired. Request a new one to continue.",
         "otpAlreadyUsed": "This code has already been used. Request a new one to continue.",
         "otpNotRequested": "We couldn't find a pending code for this account. Request a new one to continue.",
-        "tooManyAttempts": "Too many incorrect attempts. Request a new code to continue."
+        "tooManyAttempts": "Too many incorrect attempts. Request a new code to continue.",
+        "networkError": "We couldn't reach the server. Check your connection and try again.",
+        "tooManyRequests": "Too many requests. Please wait a few minutes and try again.",
+        "somethingWentWrong": "Something went wrong. Please try again.",
+        "resendFailed": "We couldn't send a new code. Please try again."
       }
     }
   },
@@ -1912,6 +1947,38 @@
     },
     "applyLabel": "Apply now: {title}"
   },
+  "categoryIcons": {
+    "default": "spa",
+    "bySlug": {
+      "massage": "massage",
+      "spa-retreats": "spa",
+      "spa-packages": "spa",
+      "skin-beauty": "face_3",
+      "facials": "face_3",
+      "beauty": "health_and_beauty",
+      "hair-nails": "content_cut",
+      "hair-spa": "content_cut",
+      "nails": "back_hand",
+      "health-wellness": "health_and_safety",
+      "wellness": "self_improvement",
+      "therapy": "healing",
+      "body-care": "self_care",
+      "product": "shopping_bag"
+    },
+    "keywords": [
+      { "match": "massage", "icon": "massage" },
+      { "match": "hair", "icon": "content_cut" },
+      { "match": "nail", "icon": "back_hand" },
+      { "match": "lash", "icon": "visibility" },
+      { "match": "skin", "icon": "face_3" },
+      { "match": "facial", "icon": "face_3" },
+      { "match": "beauty", "icon": "health_and_beauty" },
+      { "match": "therap", "icon": "healing" },
+      { "match": "spa", "icon": "spa" },
+      { "match": "wellness", "icon": "self_improvement" },
+      { "match": "body", "icon": "self_care" }
+    ]
+  },
   "legalPages": {
     "placeholder": "Content coming soon.",
     "notFound": "This page could not be found.",
@@ -2047,6 +2114,29 @@
         {
           "type": "paragraph",
           "text": "If something on MySpaDeal is hard to use, contact us and tell us the page and what happened."
+        }
+      ]
+    },
+    "accessibility": {
+      "path": "/accessibility",
+      "title": "Accessibility Statement",
+      "description": "Our commitment to a website everyone can use, and how to tell us about a barrier.",
+      "body": [
+        {
+          "type": "heading",
+          "text": "Our commitment"
+        },
+        {
+          "type": "paragraph",
+          "text": "We want everyone to be able to browse deals and book on MySpaDeal. We build to the Web Content Accessibility Guidelines (WCAG) 2.2, level AA."
+        },
+        {
+          "type": "heading",
+          "text": "Tell us about a barrier"
+        },
+        {
+          "type": "paragraph",
+          "text": "If something on the site is hard to use, contact us from the Contact page and tell us the page and what went wrong. We will look into it."
         }
       ]
     },

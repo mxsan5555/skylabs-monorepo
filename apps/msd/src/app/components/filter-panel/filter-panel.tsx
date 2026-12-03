@@ -9,6 +9,9 @@ import './filter-panel.css';
 type FilterPanelCopy = (typeof content)['category']['filterPanel'];
 type TagLabels = (typeof content)['offerCard']['tags'];
 
+export type ExploreChoice = 'all' | 'products' | 'deals';
+const EXPLORE_CHOICES: ExploreChoice[] = ['all', 'deals', 'products'];
+
 /** Any listing's facets: deal and therapist facets, product facets, or a mix (explore). */
 export type ListingFacets = Partial<CatalogDealFacets & CatalogProductFacets>;
 
@@ -43,6 +46,15 @@ export interface FilterPanelProps {
    *  explore's merged "All" kind). */
   cityHref?: (city: string) => string;
   currentCitySlug?: string;
+  /** Explore only: the Explore (All / Product / Deal) and Categories sections. Both write URL
+   *  params through the page, so desktop and the mobile sheet share one state. */
+  explore?: {
+    kind: string;
+    onKind: (kind: ExploreChoice) => void;
+    categories: { slug: string; name: string }[];
+    categorySlug?: string;
+    onCategory: (slug: string | undefined) => void;
+  };
   onClearAll: () => void;
   copy: FilterPanelCopy;
   tagLabels?: TagLabels;
@@ -75,6 +87,7 @@ export function FilterPanel({
   onCategories,
   cityHref,
   currentCitySlug,
+  explore,
   onClearAll,
   copy,
   tagLabels = defaultTagLabels,
@@ -102,6 +115,26 @@ export function FilterPanel({
               <p className="body-medium">{location.city ?? copy.location.notSet}</p>
               {textButton({ onClick: onChangeLocation }, copy.location.change)}
             </div>
+          </sky-accordion-item>
+        )}
+
+        {explore && (
+          <sky-accordion-item header={copy.explore.title} open>
+            <ul className="checkbox-facet__list">
+              {EXPLORE_CHOICES.map((choice) => (
+                <li key={choice}>
+                  <label className="filter-panel__radio">
+                    {createElement('md-radio', {
+                      name: 'explore',
+                      value: choice,
+                      checked: explore.kind === choice,
+                      onChange: () => explore.onKind(choice),
+                    })}
+                    <span className="checkbox-facet__label body-medium">{copy.explore[choice]}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
           </sky-accordion-item>
         )}
 
@@ -147,6 +180,38 @@ export function FilterPanel({
           </sky-accordion-item>
         )}
 
+        {kind === 'products' && onCategories && (
+          <sky-accordion-item header={copy.category.title} open>
+            <CheckboxFacet
+              options={(facets?.categories ?? []).map((c) => ({ value: c.id, label: c.name, count: c.count }))}
+              selected={categoryIds}
+              onChange={onCategories}
+              searchLabel={copy.category.search}
+              {...facetCopy}
+            />
+          </sky-accordion-item>
+        )}
+
+        {explore && (
+          <sky-accordion-item header={copy.category.title}>
+            <ul className="checkbox-facet__list">
+              {[{ slug: '', name: copy.category.all }, ...explore.categories].map((c) => (
+                <li key={c.slug || 'all'}>
+                  <label className="filter-panel__radio">
+                    {createElement('md-radio', {
+                      name: 'explore-category',
+                      value: c.slug,
+                      checked: (explore.categorySlug ?? '') === c.slug,
+                      onChange: () => explore.onCategory(c.slug || undefined),
+                    })}
+                    <span className="checkbox-facet__label body-medium">{c.name}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </sky-accordion-item>
+        )}
+
         {located && cityHref && (facets?.cities?.length ?? 0) > 0 && (
           <sky-accordion-item header={copy.cities.title}>
             <ul className="checkbox-facet__list filter-panel__cities">
@@ -162,18 +227,6 @@ export function FilterPanel({
                 </li>
               ))}
             </ul>
-          </sky-accordion-item>
-        )}
-
-        {kind === 'products' && onCategories && (
-          <sky-accordion-item header={copy.category.title} open>
-            <CheckboxFacet
-              options={(facets?.categories ?? []).map((c) => ({ value: c.id, label: c.name, count: c.count }))}
-              selected={categoryIds}
-              onChange={onCategories}
-              searchLabel={copy.category.search}
-              {...facetCopy}
-            />
           </sky-accordion-item>
         )}
 

@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import type { CatalogCategoryWithChildren } from '../../../api/catalog';
 import { categoryHref } from '../../../catalog/catalog-shell';
+import { categoryIcon } from '../../../catalog/category-icon';
 import { SectionHead } from '../../components/section-head/section-head';
 import { PageSection } from '../../components/page-section/page-section';
 import content from '../../../content.json';
 
 const { home } = content;
 const t = home.sections.browseByCategory;
-const icons = home.categoryIcons as Record<string, string>;
 
 /** "1 treatment" / "{n} treatments"; nothing at 0. */
 function tileText(count: number): string | undefined {
@@ -30,7 +30,7 @@ export function CategoryTiles({ categories }: { categories: CatalogCategoryWithC
               <sky-tile-card
                 color="secondary"
                 icon-style="surface"
-                icon={icons[cat.slug] ?? icons.default}
+                icon={categoryIcon(cat.slug)}
                 {...(text ? { text } : {})}
               >
                 <h3 slot="headline" className="home-cats__name title-medium">

@@ -345,6 +345,7 @@ export function AppRoutes() {
           <Route path="/terms" element={<WebsitePage page="terms" />} />
           <Route path="/return-refund-policy" element={<WebsitePage page="return-refund-policy" />} />
           <Route path="/cookies" element={<WebsitePage page="cookies" />} />
+          <Route path="/accessibility" element={<WebsitePage page="accessibility" />} />
           <Route path="/showcase" element={<Showcase />} />
           {/* ── Catch-all 404, inside the shell so it keeps header/footer. ── */}
           <Route path="*" element={<NotFound />} />

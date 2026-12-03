@@ -675,6 +675,18 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
     manual browser checks of the full flow (ST-50), and `DealMap`'s Google provider actually
     rendering (ST-60).
 
+- **ST-61 (2026-12-02):** Explore radios set `?kind=` and keep category only when it matches; All
+  Categories clears `?category=`; Categories absent on `/deals`; products' Category facet is the
+  first section; ₹ prefix on both price fields and the slider labels, API values unchanged; Logout
+  asks first, Yes signs out once, No closes; Sign-in Return Back (`?next=`, history, direct open);
+  OTP countdown, single resend, error copy per reason. Manual: phone width (390 px) toolbar and filter
+  sheet, desktop and mobile filter state in sync.
+- **ST-62 (2026-12-02):** menu drawer closed until opened; sections in order (categories, Support and
+  Profile, More); category rows (icon, name, "N Services" count beneath, chevron; no accordion) linking to the category page; six static links from content;
+  visitor Support/Profile go to Sign In (Support returns to the form), customer to the form and
+  dashboard; close by button, scrim, Escape with scroll restored; link click navigates and closes;
+  Wishlist and Cart actions show real counts and no badge at zero. Manual: 360 px and 430 px
+  widths, no horizontal scroll, desktop header unchanged.
 ### 4.5 Static content to 4.11 Social media
 
 - Content routes enforce `content:<action>` (after P8-07); Admin sees no delete (P10-31).

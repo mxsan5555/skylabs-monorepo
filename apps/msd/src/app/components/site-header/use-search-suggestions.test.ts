@@ -104,7 +104,7 @@ describe('useSearchSuggestions', () => {
   it('lists the top categories below the minimum query length, without calling any API', () => {
     const { result } = renderHook(() => useSearchSuggestions('m', CATEGORIES, NO_LOCATION));
     expect(result.current.groups.map((g) => g.key)).toEqual(['browse']);
-    expect(result.current.groups[0].items).toEqual([{ id: 'cat-1', label: 'Massage', href: '/category/massage' }]);
+    expect(result.current.groups[0].items).toEqual([{ id: 'cat-1', label: 'Massage', href: '/category/massage', categorySlug: 'massage' }]);
     expect(result.current.loading).toBe(false);
     expect(listCatalogDealsMock).not.toHaveBeenCalled();
   });
@@ -112,7 +112,7 @@ describe('useSearchSuggestions', () => {
   it('matches categories and subcategories synchronously, before the debounced API calls resolve', () => {
     const { result } = renderHook(() => useSearchSuggestions('swed', CATEGORIES, NO_LOCATION));
     const matched = result.current.groups.find((g) => g.key === 'categories');
-    expect(matched?.items).toEqual([{ id: 'sub-1', label: 'Swedish', sublabel: 'Massage', href: '/category/massage?sub=swedish' }]);
+    expect(matched?.items).toEqual([{ id: 'sub-1', label: 'Swedish', sublabel: 'Massage', href: '/category/massage?sub=swedish', categorySlug: 'massage' }]);
     expect(result.current.loading).toBe(true);
   });
 

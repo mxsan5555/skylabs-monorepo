@@ -5,6 +5,7 @@ import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { useWishlist } from '../../../wishlist/wishlist-context';
 import { useCartCount } from '../../../hooks/use-cart-count';
 import { countLabel, useAccountLinks } from '../shell/shell-labels';
+import { useLogoutConfirm } from '../logout-confirm';
 import content from '../../../content.json';
 
 const t = content.header;
@@ -24,10 +25,23 @@ function CountedAction({ href, icon, label, count }: { href: string; icon: strin
   );
 }
 
-/** Row 1 actions (desktop only; phones use MobileTabBar). */
+/** Phone header actions (hidden from 840px): Wishlist and Cart with their live counts. */
+export function MobileHeaderActions() {
+  const { itemCount } = useWishlist();
+  const cartCount = useCartCount();
+  return (
+    <div className="header-actions-mobile">
+      <CountedAction href="/wishlist" icon="favorite_border" label={t.wishlist} count={itemCount} />
+      <CountedAction href="/cart" icon="shopping_bag" label={t.cart} count={cartCount} />
+    </div>
+  );
+}
+
+/** Row 1 actions (desktop only; phones use MobileHeaderActions and MobileTabBar). */
 export function HeaderActions() {
   const navigate = useNavigate();
   const { signOut } = useAuth();
+  const { requestLogout, LogoutDialog } = useLogoutConfirm(signOut);
   const { itemCount } = useWishlist();
   const cartCount = useCartCount();
   const { isAuthenticated, isCustomer, accountPath } = useAccountLinks();
@@ -80,7 +94,7 @@ export function HeaderActions() {
             <MenuItem
               onClick={() => {
                 setMenuOpen(false);
-                signOut();
+                requestLogout();
               }}
             >
               <Icon slot="start" aria-hidden="true">
@@ -93,6 +107,7 @@ export function HeaderActions() {
       ) : (
         <FilledButton href="/sign-in">{t.signIn}</FilledButton>
       )}
+      {isAuthenticated && LogoutDialog}
     </div>
   );
 }

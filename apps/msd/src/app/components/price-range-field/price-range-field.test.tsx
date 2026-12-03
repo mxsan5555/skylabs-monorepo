@@ -90,3 +90,21 @@ describe('PriceRangeField', () => {
     expect(onChange).toHaveBeenLastCalledWith({ min: undefined, max: 2000 });
   });
 });
+
+describe('PriceRangeField rupee sign', () => {
+  const rupeeCopy = { ...copy, currency: '₹' };
+
+  it('prefixes both fields and the slider handle labels, but sends bare numbers', () => {
+    const onChange = vi.fn();
+    render(<PriceRangeField bounds={bounds} value={{ min: 500, max: 2000 }} onChange={onChange} copy={rupeeCopy} />);
+    const fields = Array.from(document.querySelectorAll('md-outlined-text-field'));
+    expect(fields.map((f) => f.getAttribute('prefix-text'))).toEqual(['₹', '₹']);
+    const slider = document.querySelector('md-slider') as HTMLElement & { valueStart: number; valueEnd: number; valueLabelStart?: string; valueLabelEnd?: string };
+    expect(slider.valueLabelStart).toBe('₹500');
+    expect(slider.valueLabelEnd).toBe('₹2000');
+    slider.valueStart = 600;
+    slider.valueEnd = 1500;
+    fireEvent.change(slider);
+    expect(onChange).toHaveBeenCalledWith({ min: 600, max: 1500 });
+  });
+});

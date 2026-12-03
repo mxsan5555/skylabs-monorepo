@@ -19,6 +19,7 @@ import { PageSection } from '../../components/page-section/page-section';
 import { SectionHead } from '../../components/section-head/section-head';
 import { ChipNav } from '../../components/chip-nav/chip-nav';
 import { ListingBody } from '../../components/listing/listing-body';
+import type { ExploreChoice } from '../../components/filter-panel/filter-panel';
 import { dealMapPoints, listingCards, listingLoadError } from '../../components/listing/listing-cards';
 import { apiRadiusKm, countText, defaultSortFor, kindOfCategoryType, pickSort, sortOptionsFor, sortValuesFor, useListingParams, type ListingKind } from '../../components/listing/listing-params';
 import { LISTING_FACETS, useListingFacets, type FacetFetcher } from '../../components/listing/use-listing-facets';
@@ -35,7 +36,7 @@ const t = content.search;
 const ct = content.category;
 
 type ExploreKind = ListingKind | 'all';
-const KINDS: ExploreKind[] = ['all', 'deals', 'products', 'therapists'];
+const KINDS: ExploreKind[] = ['all', 'deals', 'products'];
 type ExploreItem =
   | { type: 'deals'; item: CatalogDeal }
   | { type: 'products'; item: CatalogProduct }
@@ -202,6 +203,25 @@ export function Search() {
         : listingCards({ kind: 'therapists', items: [x.item] }, params.view),
   );
 
+  // The filter panel's Explore and Categories sections write the same `kind` / `category` params
+  // as the chips and treatment links. Picking a kind keeps the category only when it lists that
+  // kind; "All" clears it, since a typed category would otherwise pull the kind back.
+  const exploreFilters = {
+    kind,
+    onKind: (choice: ExploreChoice) =>
+      setParams({
+        kind: choice === 'all' ? undefined : choice,
+        sort: undefined,
+        tag: undefined,
+        vendor: undefined,
+        branch: undefined,
+        category: category && choice !== 'all' && kindOfCategoryType(category.type) === choice ? category.slug : undefined,
+      }),
+    categories: categories.filter((c) => kind === 'all' || kindOfCategoryType(c.type) === kind).map((c) => ({ slug: c.slug, name: c.name })),
+    categorySlug: category?.slug,
+    onCategory: (slug: string | undefined) => setParams({ category: slug }),
+  };
+
   return (
     <>
       <Seo title={`${heading}${ct.metaTitleSuffix}`} description={t.description} path="/explore" noindex="follow" />
@@ -231,6 +251,7 @@ export function Search() {
         list={list}
         cards={cards}
         mapPoints={mapPoints}
+        explore={exploreFilters}
       />
     </>
   );

@@ -21,3 +21,30 @@
   flex: 1 1 272px;
   min-inline-size: 0;
 }
+
+/* View switch: the icon buttons sit in one aligned, evenly spaced group. */
+.listing-toolbar__end > [role='group'] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Phones: 48px touch targets, no icon or label wrapping, and the Filters / view / Sort controls
+   share one baseline (the end group wraps below the Filters button only when the row is full). */
+@media (max-width: 599px) {
+  .listing-toolbar {
+    gap: 8px;
+  }
+  .listing-toolbar__start,
+  .listing-toolbar__end {
+    gap: 4px;
+  }
+  .listing-toolbar md-icon-button {
+    --md-icon-button-state-layer-height: 48px;
+    --md-icon-button-state-layer-width: 48px;
+  }
+  .listing-toolbar md-text-button {
+    --md-text-button-container-height: 48px;
+    white-space: nowrap;
+  }
+}

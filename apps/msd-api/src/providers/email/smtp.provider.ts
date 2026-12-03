@@ -112,6 +112,7 @@ export async function sendOtpEmail(to: string, otp: string): Promise<boolean> {
     console.info(
       `[email:smtp] sent to=${maskEmail(to)} durationMs=${durationMs} messageId=${info.messageId} response=${info.response}`,
     );
+    
     return true;
   } catch (err) {
     const durationMs = Date.now() - startedAt;

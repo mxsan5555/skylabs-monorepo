@@ -1,0 +1,134 @@
+/* Phone navigation drawer: a modal left side sheet (same shape as the filter sheet). */
+.mobile-nav-trigger {
+  grid-area: menu;
+}
+@media (min-width: 840px) {
+  .mobile-nav-trigger {
+    display: none;
+  }
+}
+
+.mobile-nav__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 109;
+  background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+}
+.mobile-nav__panel {
+  box-sizing: border-box;
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 110; /* above the sticky site header (100) and tab bar (50) */
+  display: flex;
+  flex-direction: column;
+  inline-size: min(320px, calc(100% - 48px));
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  border-radius: 0 var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0;
+  box-shadow: var(--sky-elevation-3);
+}
+.mobile-nav__panel:focus {
+  outline: none;
+}
+.mobile-nav__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+}
+.mobile-nav__brand {
+  display: inline-flex;
+  border-radius: var(--md-sys-shape-corner-small);
+}
+.mobile-nav__logo {
+  block-size: 48px;
+  inline-size: auto;
+}
+/* Long category lists and the static links scroll inside the panel, never the page. */
+.mobile-nav__body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.mobile-nav__heading {
+  margin: 8px 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.mobile-nav__section {
+  margin-block-start: 8px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+}
+.mobile-nav__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mobile-nav__link {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-block-size: 48px;
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+}
+/* Category row: icon tile, name with its subcategories beneath, chevron at the far end. */
+.mobile-nav__category {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-block-size: 64px;
+  padding-block: 8px;
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+}
+.mobile-nav__category-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.mobile-nav__category-text {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mobile-nav__category-name,
+.mobile-nav__category-services {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mobile-nav__category-services {
+  color: var(--md-sys-color-on-surface-variant);
+}
+.mobile-nav__category-chevron {
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.mobile-nav__category:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
+    transparent
+  );
+}
+.mobile-nav__category:focus-visible,
+.mobile-nav__link:focus-visible,
+.mobile-nav__brand:focus-visible,
+.mobile-nav-trigger:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}

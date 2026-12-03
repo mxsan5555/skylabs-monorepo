@@ -5,6 +5,7 @@ import type {
   SearchSuggestionGroup,
   SearchSuggestionItem,
 } from './use-search-suggestions';
+import { categoryIcon } from '../../../catalog/category-icon';
 import { fillTemplate } from '../../../utils/format';
 import content from '../../../content.json';
 import './search-suggestions.css';
@@ -252,7 +253,13 @@ export function SearchPanel(props: SearchPanelProps) {
                         <TextRow
                           item={item}
                           query={q}
-                          icon={group.key === 'browse' ? 'category' : 'search'}
+                          icon={
+                            item.categorySlug
+                              ? categoryIcon(item.categorySlug)
+                              : group.key === 'browse'
+                                ? 'category'
+                                : 'search'
+                          }
                         />
                       )}
                     </button>

@@ -10,6 +10,7 @@ import {
 import './my-account.css';
 import { showSnackbar } from '../../../snackbar/snackbar';
 import { Breadcrumb } from '../../components/breadcrumb';
+import { useLogoutConfirm } from '../../components/logout-confirm';
 import content from '../../../content.json';
 
 const t = content.myAccount;
@@ -56,10 +57,10 @@ export function MyAccountLayout() {
     setExperienceMode('vendor');
   };
 
-  const handleLogout = () => {
+  const { requestLogout, LogoutDialog } = useLogoutConfirm(() => {
     signOut();
     showSnackbar(t.loggedOut, { variant: 'success' });
-  };
+  });
 
   // Staff use the admin console; a pasted /my-dashboard (or any customer account URL) goes there.
   if (bootstrap && !isCustomerAccountUser(bootstrap)) {
@@ -140,7 +141,7 @@ export function MyAccountLayout() {
               <button
                 type="button"
                 className="entity-list__item"
-                onClick={handleLogout}
+                onClick={requestLogout}
               >
                 <span className="role-list__name">
                   <Icon className="my-account-nav__icon" aria-hidden="true">
@@ -156,6 +157,7 @@ export function MyAccountLayout() {
         <div className="my-account-shell__content">
           <Outlet />
         </div>
+        {LogoutDialog}
       </div>
     </AccountProvider>
   );

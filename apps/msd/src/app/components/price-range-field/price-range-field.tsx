@@ -11,7 +11,7 @@ export interface PriceRangeFieldProps {
   bounds: { min: number; max: number; step: number };
   value: PriceRange;
   onChange: (range: PriceRange) => void;
-  copy: { min: string; max: string; minLabel: string; maxLabel: string };
+  copy: { min: string; max: string; minLabel: string; maxLabel: string; currency?: string };
 }
 
 const clampTo = (n: number, bounds: { min: number; max: number }) => Math.min(Math.max(n, bounds.min), bounds.max);
@@ -37,13 +37,20 @@ export function PriceRangeField({ bounds, value, onChange, copy }: PriceRangeFie
   const min = Math.min(clampTo(value.min ?? bounds.min, bounds), max);
   // md-slider's handle names are properties (ariaLabelStart/End), not aria-* attributes; set them
   // directly so React's aria-prop validator never sees them.
-  const sliderRef = useRef<HTMLElement & { ariaLabelStart?: string; ariaLabelEnd?: string }>(null);
+  const sliderRef = useRef<HTMLElement & { ariaLabelStart?: string; ariaLabelEnd?: string; valueLabelStart?: string; valueLabelEnd?: string }>(null);
   useEffect(() => {
     const slider = sliderRef.current;
     if (!slider) return;
     slider.ariaLabelStart = copy.minLabel;
     slider.ariaLabelEnd = copy.maxLabel;
   }, [copy.minLabel, copy.maxLabel]);
+  // The handle bubbles show the rupee sign; the value the slider reports stays the bare number.
+  useEffect(() => {
+    const slider = sliderRef.current;
+    if (!slider || !copy.currency) return;
+    slider.valueLabelStart = `${copy.currency}${min}`;
+    slider.valueLabelEnd = `${copy.currency}${max}`;
+  }, [copy.currency, min, max]);
 
   const onSliderChange = (e: ChangeEvent<HTMLElement & { valueStart?: number; valueEnd?: number }>) => {
     const el = e.currentTarget;
@@ -67,6 +74,7 @@ export function PriceRangeField({ bounds, value, onChange, copy }: PriceRangeFie
         {createElement('md-outlined-text-field', {
           type: 'number',
           label: copy.min,
+          'prefix-text': copy.currency,
           value: String(min),
           min: String(bounds.min),
           max: String(bounds.max),
@@ -77,6 +85,7 @@ export function PriceRangeField({ bounds, value, onChange, copy }: PriceRangeFie
         {createElement('md-outlined-text-field', {
           type: 'number',
           label: copy.max,
+          'prefix-text': copy.currency,
           value: String(max),
           min: String(bounds.min),
           max: String(bounds.max),

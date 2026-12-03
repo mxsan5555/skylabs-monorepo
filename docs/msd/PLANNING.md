@@ -688,6 +688,22 @@ A member who opens another member's deal, branch, package or therapist gets 404.
 - **Maps:** Leaflet + OpenStreetMap by default (free, attribution visible); Google Maps behind a
   switch.
 - Open questions: ST-03 (staff "Account" on phones).
+- **Explore filter sections (decided 2026-12-02):** on `/explore` only, the filter panel shows
+  Explore (All / Deal / Product, writes `?kind=`) under Location and Categories (All Categories plus
+  the catalog shell's categories, narrowed to the active kind, writes `?category=`) under Distance.
+  On `/products` the existing Category facet (`?cat=`, `facets.categories`) is that Categories
+  section, placed first; no Categories section on `/deals`. Price fields and slider labels show ₹;
+  the API still receives bare numbers. Therapists stay a kind chip; only the heading and
+  description wording dropped them.
+- **Logout (2026-12-02):** every Logout control asks "Are you sure you want to logout?" in the
+  shared confirm dialog (`useLogoutConfirm`); Yes runs the existing sign-out and redirect.
+- **Sign-in / OTP (2026-12-02):** errors show on the field (`errorText`) through
+  `classifyAuthError`; the OTP resend cooldown is a client constant (the API sends no timing);
+  Sign-in has a Return Back button (return URL, else history, else `/`).
+- **Phone header (2026-12-02):** below 840px the header shows a menu button (modal left drawer:
+  brand, categories from `useCatalogShell`, Support, Profile, static pages), the brand, Wishlist and
+  Cart with live counts, then the city and search rows. Bell and customer notifications are out of
+  scope until customers are notified (ST-63).
 
 ## 5. Static content
 

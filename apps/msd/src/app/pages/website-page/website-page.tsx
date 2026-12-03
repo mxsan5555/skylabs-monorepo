@@ -7,7 +7,7 @@ import content from '../../../content.json';
 
 const t = content.legalPages;
 
-export type LegalPageKey = 'privacy' | 'terms' | 'return-refund-policy' | 'cookies';
+export type LegalPageKey = 'privacy' | 'terms' | 'return-refund-policy' | 'cookies' | 'accessibility';
 
 /** The seeded rows only hold "Content coming soon.", which must not replace the real default. */
 const isPlaceholder = (blocks: BlogBlock[]) =>

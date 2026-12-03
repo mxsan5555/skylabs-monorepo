@@ -129,7 +129,9 @@ describe('Explore', () => {
     await waitFor(() => expect(document.querySelectorAll('sky-product-card').length).toBe(3));
     expect(await panelHeaders()).toEqual([
       content.category.filterPanel.location.title,
+      content.category.filterPanel.explore.title,
       content.category.filterPanel.distance.title,
+      content.category.filterPanel.category.title,
       content.category.filterPanel.price.title,
     ]);
   });
@@ -141,10 +143,25 @@ describe('Explore', () => {
     await waitFor(() => expect(currentUrl()).toBe('/explore?q=oil&kind=products'));
     await waitFor(() => expect(m.listProducts.mock.calls.at(-1)?.[0]).toEqual(expect.objectContaining({ search: 'oil', pageSize: 12 })));
     expect(await panelHeaders()).toEqual([
+      content.category.filterPanel.explore.title,
+      content.category.filterPanel.category.title,
       content.category.filterPanel.price.title,
       content.category.filterPanel.tags.title,
       content.category.filterPanel.business.title,
     ]);
+  });
+
+  it('the Explore section sets ?kind= and Categories sets ?category=, All Categories clears it', async () => {
+    renderAt('/explore?q=oil');
+    await waitFor(() => expect(document.querySelectorAll('md-radio[name="explore"]').length).toBe(3));
+    const radio = (name: string, value: string) =>
+      (Array.from(document.querySelectorAll(`md-radio[name="${name}"]`)) as (HTMLElement & { value: string })[]).find((r) => r.value === value) as HTMLElement;
+    fireEvent.change(radio('explore', 'deals'));
+    await waitFor(() => expect(currentUrl()).toBe('/explore?q=oil&kind=deals'));
+    fireEvent.change(radio('explore-category', 'massage'));
+    await waitFor(() => expect(currentUrl()).toBe('/explore?q=oil&kind=deals&category=massage'));
+    fireEvent.change(radio('explore-category', ''));
+    await waitFor(() => expect(currentUrl()).toBe('/explore?q=oil&kind=deals'));
   });
 
   it('products: ?vendor= reaches the product list as vendorIds (item 4)', async () => {

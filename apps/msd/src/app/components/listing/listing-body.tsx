@@ -8,7 +8,7 @@ import { ListingToolbar } from '../listing-toolbar/listing-toolbar';
 import { ChoiceMenu } from '../choice-menu/choice-menu';
 import { ViewSwitch, type ViewOption } from '../view-switch/view-switch';
 import { SidebarLayout } from '../sidebar-layout/sidebar-layout';
-import { FilterPanel, type ListingFacets } from '../filter-panel/filter-panel';
+import { FilterPanel, type FilterPanelProps, type ListingFacets } from '../filter-panel/filter-panel';
 import { CardGrid } from '../card-grid/card-grid';
 import { DealMap, type DealMapPoint } from '../deal-map/deal-map';
 import { LoadMore } from '../load-more/load-more';
@@ -43,6 +43,8 @@ export interface ListingBodyProps {
   /** Available cities (ST-58) — omitted when the caller has no per-city routing to offer. */
   cityHref?: (city: string) => string;
   currentCitySlug?: string;
+  /** Explore only: the Explore and Categories filter sections (see `FilterPanel`). */
+  explore?: FilterPanelProps['explore'];
 }
 
 /**
@@ -64,6 +66,7 @@ export function ListingBody({
   withCategoryFacet = false,
   cityHref,
   currentCitySlug,
+  explore,
 }: ListingBodyProps) {
   const { city: visitorCity, label: visitorLabel, coords } = useVisitorLocation();
   const hasCoords = coords?.latitude != null && coords?.longitude != null;
@@ -83,6 +86,7 @@ export function ListingBody({
     (kind === 'deals' || kind === 'therapists') && branchIds.length > 0,
     (kind === 'deals' || kind === 'products') && tags.length > 0,
     withCategoryFacet && categoryIds.length > 0,
+    !!explore?.categorySlug,
   ].filter(Boolean).length;
 
   const priceBounds = facets?.price
@@ -207,6 +211,7 @@ export function ListingBody({
             {...(withCategoryFacet ? { categoryIds, onCategories: (ids: string[]) => setParams({ cat: joinIds(ids) }) } : {})}
             cityHref={cityHref}
             currentCitySlug={currentCitySlug}
+            explore={explore}
             onClearAll={() => setParams(Object.fromEntries(FILTER_PARAMS.map((k) => [k, undefined])))}
             copy={t.filterPanel}
           />

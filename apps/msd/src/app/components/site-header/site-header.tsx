@@ -8,7 +8,8 @@ import { useVisitorLocation } from '../../../location/location-context';
 import { CategoryStrip } from './category-strip';
 import { CityChip } from './city-chip';
 import { SearchCitySelect } from './search-city-select';
-import { HeaderActions } from './header-actions';
+import { HeaderActions, MobileHeaderActions } from './header-actions';
+import { MobileNav } from '../mobile-nav/mobile-nav';
 import { SearchPanel, flattenSuggestions, type SearchPanelMode } from './search-suggestions';
 import { MIN_QUERY_LENGTH, useSearchSuggestions, type SearchSuggestionItem } from './use-search-suggestions';
 import { fillTemplate } from '../../../utils/format';
@@ -21,7 +22,7 @@ const t = content.header.searchSuggestions;
 /**
  * Site header. Desktop (>= 840px): row 1 brand, location, search, actions; row 2 category strip
  * that slides away on scroll down. Phones: brand + location, then full-width search; actions live
- * in MobileTabBar. Focusing the search opens `SearchPanel`: the visitor's location (or a prompt
+ * in MobileTabBar, and the header carries the menu drawer button and Wishlist / Cart. Focusing the search opens `SearchPanel`: the visitor's location (or a prompt
  * to set it), then Services / Therapists / Products near that location as they type. Submitting
  * goes to /explore, the search results route.
  */
@@ -152,9 +153,11 @@ export function SiteHeader() {
       </a>
       <header className={`site-header${compact ? ' site-header--compact' : ''}`}>
         <div className="site-header__top">
+          <MobileNav />
           <Link to="/" className="site-header__brand">
             <img src={logo} alt={content.site.fullName} width={402} height={171} className="site-header__logo" />
           </Link>
+          <MobileHeaderActions />
           <CityChip />
           <div ref={wrapRef} className="site-header__search-wrap" onBlur={onBlur}>
             <sky-action-field

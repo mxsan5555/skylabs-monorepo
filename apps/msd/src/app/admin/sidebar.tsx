@@ -5,6 +5,7 @@ import { Icon, IconButton, TextButton } from '@skylabs-monorepo/shared-ui/react'
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { isDualRoleUser, setExperienceMode } from '../../auth/role-routing';
 import { LOGO_SRC as logo, LOGO_COMPACT_SRC as logo2 } from '../../brand';
+import { useLogoutConfirm } from '../components/logout-confirm';
 import { menuContainsRoute } from './menu-utils';
 import { activeMenuLeafId } from './sidebar-active';
 /**
@@ -33,10 +34,10 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
   const initial = (bootstrap?.user.name ?? '?').charAt(0).toUpperCase();
   const dualRole = bootstrap ? isDualRoleUser(bootstrap) : false;
 
-  const doSignOut = () => {
+  const { requestLogout, LogoutDialog } = useLogoutConfirm(() => {
     signOut();
     navigate('/sign-in');
-  };
+  });
 
   const switchToCustomer = () => {
     setExperienceMode('customer');
@@ -91,11 +92,12 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
           <div className="admin-sidebar__user-name">{bootstrap?.user.name ?? 'Loading…'}</div>
           <div className="admin-sidebar__user-mail">{bootstrap?.user.email ?? bootstrap?.user.phone ?? ''}</div>
         </span>
-        <TextButton onClick={doSignOut}>
+        <TextButton onClick={requestLogout}>
           <Icon slot="icon" aria-hidden="true">logout</Icon>
           Logout
         </TextButton>
       </div>
+      {LogoutDialog}
     </aside>
   );
 }

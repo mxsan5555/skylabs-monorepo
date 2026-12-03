@@ -1,8 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import * as RouterDom from 'react-router-dom';
 import { Otp } from './otp';
+import { requestOtp } from '../../../api/rbac/auth';
 import content from '../../../content.json';
 
 // Material-web custom text fields don't render their shadow-DOM internals under this app's
@@ -68,14 +69,53 @@ describe('Otp — returnUrl preserved when bouncing back to /sign-in', () => {
     });
     const backButton = container.querySelector('.otp-back') as HTMLElement;
     fireEvent.click(backButton);
-    expect(navigateMock).toHaveBeenCalledWith('/sign-in?next=%2Fexplore%3Fq%3Dspa');
+    expect(navigateMock).toHaveBeenCalledWith('/sign-in?next=%2Fexplore%3Fq%3Dspa', { state: { fromOtp: true } });
   });
 
   it('the back button goes to plain /sign-in when there is no returnUrl', () => {
     const { container } = renderOtp({ identifier: '9999999999', method: 'phone' });
     const backButton = container.querySelector('.otp-back') as HTMLElement;
     fireEvent.click(backButton);
-    expect(navigateMock).toHaveBeenCalledWith('/sign-in');
+    expect(navigateMock).toHaveBeenCalledWith('/sign-in', { state: { fromOtp: true } });
+  });
+});
+
+describe('Otp resend countdown', () => {
+  const state = { identifier: '9999999999', method: 'phone' };
+  const resendButton = (container: HTMLElement) => container.querySelector('.otp-resend__button md-text-button');
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.mocked(requestOtp).mockReset().mockResolvedValue(undefined as never);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('counts down in seconds and shows no resend button until zero', () => {
+    const { container } = renderOtp(state);
+    expect(container.querySelector('.otp-muted')?.textContent).toContain('24s');
+    act(() => vi.advanceTimersByTime(5000));
+    expect(container.querySelector('.otp-muted')?.textContent).toContain('19s');
+    expect(resendButton(container)).toBeNull();
+  });
+
+  it('enables resend at zero, sends once for a double click, then restarts the countdown', async () => {
+    const { container } = renderOtp(state);
+    act(() => vi.advanceTimersByTime(24000));
+    const button = resendButton(container) as HTMLElement;
+    expect(button).not.toBeNull();
+    await act(async () => {
+      fireEvent.click(button);
+      fireEvent.click(button);
+    });
+    expect(requestOtp).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('.otp-muted')?.textContent).toContain('24s');
+    expect(resendButton(container)).toBeNull();
+  });
+
+  it('clears its timer on unmount', () => {
+    const { unmount } = renderOtp(state);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 

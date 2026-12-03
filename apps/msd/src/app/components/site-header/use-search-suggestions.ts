@@ -33,6 +33,8 @@ export interface SearchSuggestionItem {
   /** Text rows: the parent category. Rich rows: the member or brand. */
   sublabel?: string;
   href: string;
+  /** Text rows for a category: its top-level slug, for the row icon. */
+  categorySlug?: string;
   image?: string;
   imageAlt?: string;
   place?: string;
@@ -156,7 +158,7 @@ function browseGroup(
 ): SearchSuggestionGroup[] {
   const items = categories
     .slice(0, TEXT_RESULTS + 1)
-    .map((c) => ({ id: c.id, label: c.name, href: categoryHref(c.slug) }));
+    .map((c) => ({ id: c.id, label: c.name, href: categoryHref(c.slug), categorySlug: c.slug }));
   return [{ key: 'browse', label: t.groups.browse, rich: false, items }];
 }
 
@@ -174,6 +176,7 @@ function categoryGroup(
         id: category.id,
         label: category.name,
         href: categoryHref(category.slug),
+        categorySlug: category.slug,
       });
     }
     for (const sub of category.children) {
@@ -183,6 +186,7 @@ function categoryGroup(
           label: sub.name,
           sublabel: category.name,
           href: categoryHref(category.slug, sub.slug),
+          categorySlug: category.slug,
         });
       }
     }

@@ -211,3 +211,67 @@ describe('FilterPanel', () => {
     expect(onClearAll).toHaveBeenCalled();
   });
 });
+
+describe('FilterPanel explore sections (explore page)', () => {
+  const explore = () => ({
+    kind: 'all',
+    onKind: vi.fn(),
+    categories: [
+      { slug: 'massage', name: 'Massage' },
+      { slug: 'skin', name: 'Skin care' },
+    ],
+    categorySlug: undefined as string | undefined,
+    onCategory: vi.fn(),
+  });
+  const radiosNamed = (name: string) =>
+    Array.from(document.querySelectorAll(`md-radio[name="${name}"]`)) as (HTMLElement & { checked: boolean; value: string })[];
+
+  it('puts Explore under Location and Categories under Distance', () => {
+    render(<FilterPanel {...baseProps({ kind: 'all', explore: explore() })} />);
+    expect(accordionItems().map((i) => i.header).slice(0, 4)).toEqual([
+      copy.location.title,
+      copy.explore.title,
+      copy.distance.title,
+      copy.category.title,
+    ]);
+  });
+
+  it('offers All, Deal and Product, marks the current kind and reports the pick', () => {
+    const props = explore();
+    render(<FilterPanel {...baseProps({ kind: 'all', explore: { ...props, kind: 'products' } })} />);
+    const radios = radiosNamed('explore');
+    expect(radios.map((r) => r.value)).toEqual(['all', 'deals', 'products']);
+    expect(radios.find((r) => r.checked)?.value).toBe('products');
+    const deals = radios.find((r) => r.value === 'deals') as HTMLElement;
+    fireEvent.change(deals);
+    expect(props.onKind).toHaveBeenCalledWith('deals');
+  });
+
+  it('lists All Categories plus the given categories; All clears the category', () => {
+    const props = explore();
+    render(<FilterPanel {...baseProps({ kind: 'all', explore: { ...props, categorySlug: 'skin' } })} />);
+    const radios = radiosNamed('explore-category');
+    expect(radios.map((r) => r.value)).toEqual(['', 'massage', 'skin']);
+    expect(radios.find((r) => r.checked)?.value).toBe('skin');
+    fireEvent.change(radios[0]);
+    expect(props.onCategory).toHaveBeenCalledWith(undefined);
+    fireEvent.change(radios[1]);
+    expect(props.onCategory).toHaveBeenCalledWith('massage');
+  });
+
+  it('has neither section without the explore prop (deals page)', () => {
+    render(<FilterPanel {...baseProps()} />);
+    expect(accordionItems().some((i) => i.header === copy.explore.title)).toBe(false);
+    expect(radiosNamed('explore-category')).toHaveLength(0);
+  });
+
+  it('products: the existing Category facet is the Categories accordion, ahead of Price', () => {
+    render(
+      <FilterPanel
+        {...baseProps({ kind: 'products', facets: { ...facets, categories: [{ id: 'c1', name: 'Skin', slug: 'skin', count: 3 }] }, categoryIds: [], onCategories: vi.fn() })}
+      />,
+    );
+    expect(accordionItems().map((i) => i.header).slice(0, 2)).toEqual([copy.category.title, copy.price.title]);
+    expect(copy.category.title).toBe('Categories');
+  });
+});

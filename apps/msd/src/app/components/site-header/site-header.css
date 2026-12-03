@@ -42,10 +42,11 @@
 
 .site-header__top {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'brand city'
-    'search search';
+    'menu brand . mactions'
+    'city city city city'
+    'search search search search';
   align-items: center;
   gap: 8px 12px;
   position: relative;
@@ -78,7 +79,7 @@
 
 .city-chip {
   grid-area: city;
-  justify-self: end;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -122,6 +123,24 @@
   display: none;
 }
 
+/* Phone Wishlist / Cart (row 1, end); the counted wrapper and badge are shared with desktop. */
+.header-actions-mobile {
+  grid-area: mactions;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.header-actions__counted {
+  position: relative;
+  display: inline-flex;
+}
+.header-actions__badge {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: -2px;
+  pointer-events: none;
+}
+
 @media (min-width: 840px) {
   .site-header__top {
     grid-template-columns: auto auto minmax(0, 1fr) auto;
@@ -158,15 +177,8 @@
   .header-actions__member:hover {
     text-decoration: underline;
   }
-  .header-actions__counted {
-    position: relative;
-    display: inline-flex;
-  }
-  .header-actions__badge {
-    position: absolute;
-    inset-block-start: -2px;
-    inset-inline-end: -2px;
-    pointer-events: none;
+  .header-actions-mobile {
+    display: none;
   }
 
   .category-strip {

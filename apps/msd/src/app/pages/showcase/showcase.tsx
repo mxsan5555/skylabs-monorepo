@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './showcase.css';
+import content from '../../../content.json';
 import { LOGO_SRC as logo } from '../../../brand';
 // Opt-in: registers <swiper-container> / <swiper-slide> for the carousel demos.
 import '@skylabs-monorepo/shared-ui/carousel';
@@ -1451,6 +1452,22 @@ export function Showcase() {
             error
             errorText="This field is required"
           />
+        </div>
+        <p className="demo-label">Sign-in and OTP error messages</p>
+        <div className="demo-grid">
+          {[
+            content.auth.signIn.validation.invalidPhone,
+            content.auth.signIn.validation.invalidEmail,
+            content.auth.signIn.validation.networkError,
+            content.auth.signIn.validation.tooManyRequests,
+            content.auth.otp.validation.invalidOtp,
+            content.auth.otp.validation.otpExpired,
+            content.auth.otp.validation.otpAlreadyUsed,
+            content.auth.otp.validation.tooManyAttempts,
+            content.auth.otp.validation.resendFailed,
+          ].map((message) => (
+            <OutlinedTextField key={message} label="Error" error errorText={message} />
+          ))}
         </div>
       </section>
 

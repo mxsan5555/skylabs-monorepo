@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FilledButton, OutlinedButton, OutlinedTextField, Tabs, PrimaryTab, Icon, } from '@skylabs-monorepo/shared-ui/react';
+import { FilledButton, OutlinedButton, OutlinedTextField, Tabs, PrimaryTab, Icon, TextButton } from '@skylabs-monorepo/shared-ui/react';
 import content from '../../../content.json';
 import { Seo } from '../../seo/seo';
 import { googleSignInUrl, requestOtp } from '../../../api/rbac/auth';
-import { ApiRequestError } from '../../../api/rbac/client';
+import { classifyAuthError } from '../../../auth/auth-errors';
 import { extractReturnUrl } from '../../../auth/role-routing';
 import { LOGO_SRC as logo, LOGO_COMPACT_SRC as logo2 } from '../../../brand';
 import { validateEmail, validatePhone } from '../../../utils/validation';
@@ -26,6 +26,7 @@ export function SignIn() {
   const [method, setMethod] = useState<Method>('phone');
   const [value, setValue] = useState('');
   const [loading, setLoading] = useState(false);
+  const submittingRef = useRef(false);
   const [error, setError] = useState(() =>
     new URLSearchParams(location.search).get('error') === 'google' ? content.auth.signIn.googleError : '',
   );
@@ -40,6 +41,8 @@ export function SignIn() {
     setError('');
   };
   const sendOtp = async () => {
+    // The ref closes the gap before React re-renders, so Enter plus a click sends once.
+    if (loading || submittingRef.current) return;
     setError('');
     const input = value.trim();
     if (!input) {
@@ -54,6 +57,7 @@ export function SignIn() {
       setError(validation.email.invalid);
       return;
     }
+    submittingRef.current = true;
     setLoading(true);
     try {
       await requestOtp(input, 'login');
@@ -62,9 +66,38 @@ export function SignIn() {
         state: { identifier: input, method, returnUrl },
       });
     } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : auth.validation.somethingWentWrong);
+      setError(signInErrorMessage(err));
     } finally {
+      submittingRef.current = false;
       setLoading(false);
+    }
+  };
+
+  const signInErrorMessage = (err: unknown): string => {
+    const { kind, message } = classifyAuthError(err);
+    switch (kind) {
+      case 'network':
+        return auth.validation.networkError;
+      case 'rateLimited':
+        return auth.validation.tooManyRequests;
+      case 'api':
+        return message || auth.validation.somethingWentWrong;
+      default:
+        return auth.validation.somethingWentWrong;
+    }
+  };
+
+  // Back to the page the visitor came from: the stored return URL first (exact page), then one
+  // step back in history when they navigated here inside the app, else the home page. Arriving
+  // from the OTP screen's back arrow never steps back into /otp.
+  const returnBack = () => {
+    const returnUrl = extractReturnUrl(location);
+    if (returnUrl) {
+      navigate(returnUrl);
+    } else if (location.key !== 'default' && !(location.state as { fromOtp?: boolean } | null)?.fromOtp) {
+      navigate(-1);
+    } else {
+      navigate('/');
     }
   };
 
@@ -117,6 +150,8 @@ export function SignIn() {
           inputMode={isPhone ? 'numeric' : 'email'}
           maxLength={isPhone ? 10 : undefined}
           value={value}
+          error={!!error}
+          errorText={error}
           onInput={(event: Event) => {
             const target = event.target as HTMLInputElement;
             if (isPhone) {
@@ -140,7 +175,6 @@ export function SignIn() {
             {isPhone ? auth.tabs.phone.icon : auth.tabs.email.icon}
           </Icon>
         </OutlinedTextField>
-        {error && <p className="auth-error">{error}</p>}
         <FilledButton className="auth-submit" onClick={sendOtp} disabled={loading}>
           {loading ? auth.buttons.sendingOtp : auth.buttons.sendOtp}
         </FilledButton>
@@ -157,6 +191,13 @@ export function SignIn() {
       </OutlinedButton>
 
       <p className="auth-note">{auth.note}</p>
+
+      <TextButton className="auth-return" onClick={returnBack}>
+        <Icon slot="icon" aria-hidden="true">
+          {auth.returnIcon}
+        </Icon>
+        {auth.buttons.returnBack}
+      </TextButton>
     </div>
   );
 }

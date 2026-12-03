@@ -106,7 +106,7 @@
 
 .fields-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -140,7 +140,7 @@
 /* --- Card component demos --- */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
   gap: 16px;
   align-items: start;
 }
@@ -182,20 +182,84 @@
 /* --- sky-image / sky-tile-card / sky-feature-card / sky-cta-banner demos --- */
 .demo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(168px, 100%), 1fr));
   gap: 16px;
 }
 
 .demo-grid--images {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
   align-items: start;
 }
 
 .demo-grid--wide {
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
 }
 
 .demo-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+
+/* --- Phones: keep every demo inside the viewport (page-scoped; wider layouts unchanged) --- */
+@media (max-width: 599px) {
+  .showcase__card > *,
+  .demo-stack > *,
+  .demo-grid > *,
+  .cards-grid > *,
+  .fields-grid > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  /* ChipNav and the toolbar demo sit in a flex row whose min-content would otherwise stretch the
+     card; let the row shrink and scroll its chips sideways. */
+  .showcase .listing-toolbar__start {
+    min-inline-size: 0;
+  }
+  .showcase .chip-nav-row {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+  .showcase-shell {
+    padding-inline: 12px;
+  }
+  .showcase {
+    padding-block-start: 16px;
+    gap: 16px;
+  }
+  .showcase__bar {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .showcase__title h1 {
+    font-size: 1.5rem;
+  }
+  .showcase__card {
+    padding: 16px 12px;
+  }
+  /* One scrolling row of jump buttons instead of a wall of wrapped ones. */
+  .showcase-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-block-start: 8px;
+    scrollbar-width: thin;
+  }
+  .showcase-nav md-text-button {
+    flex: none;
+  }
+  .showcase__row,
+  .showcase__inline {
+    gap: 8px;
+  }
+  .ripple-surface {
+    padding: 12px 20px;
+  }
+  .demo-grid,
+  .demo-grid--images,
+  .demo-grid--wide,
+  .cards-grid,
+  .fields-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
