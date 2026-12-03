@@ -57,7 +57,9 @@ The table below outlines the core job preference categories, their specific opti
 2. **Conditional Work Location Dependency:**
    - If **"Same State"** is selected, the operational state references the registered residential `State`.
    - If **"Other States"** is selected, requires selecting at least one destination work state (`"Select at least one other work state"`).
-3. **Optional Preferences:** Job Types, Shifts, Job Choices, Vehicle Choices, Experience, and Expected Salary are optional fields for operational routing.
+3. **Selection Modes:** Driver Type, Job Type, Preferred Shift, Job Choice and Vehicle Choice are multi-select; Driving Experience and Expected Salary are single-select. Work Location is one choice: `Same State`, or `Other States` with a multi-select state list.
+4. **Licence Cross-check (warning, not a block):** Construction / Commercial / Heavy vehicle choices and the Construction Vehicle or Ambulance driver types show a warning when License Details is not `Commercial` or `HMV`; the verifier sees it in review.
+5. **Optional Preferences:** Job Types, Shifts, Job Choices, Vehicle Choices, Experience, and Expected Salary are optional fields for operational routing.
 
 ---
 *Category 4: Job Preference · Driver Onboarding FRD | Prepared by Shruti Brijpuriya*

@@ -51,6 +51,15 @@ In addition to document uploads, the following core Driving License fields are c
 | **DL Expiry Date** | Date Picker (`type="date"`) | **Yes** | Empty | Future date required for trip readiness | Empty: `"DL Expiry Date is required"`<br>Invalid: `"Licence has expired — enter future date"` |
 | **License Details** | Select Dropdown | No | `'LMV'` | Standard categories: `LMV`, `Commercial`, `HMV` | — |
 
+### Identity Number Fields
+
+| Field Label | Input Type | Mandatory (Yes/No) | Validation Rules | Inline Error Message |
+|---|---|:---:|---|---|
+| **Aadhaar Number** | Text Field | **Yes** | 12 digits; stored encrypted, displayed masked (`XXXX XXXX 1234`); full number visible only to Admin and the assigned verifier | `"Enter a valid 12-digit Aadhaar number"` |
+| **PAN Number** | Text Field | No | `/^[A-Z]{5}\d{4}[A-Z]$/` | `"Enter a valid PAN, e.g. ABCDE1234F"` |
+
+Uploaded documents are private files: served only through authorised, scoped endpoints (assigned verifier, Admin, SuperAdmin, the driver for their own).
+
 ---
 
 ### Document Upload & Row Actions

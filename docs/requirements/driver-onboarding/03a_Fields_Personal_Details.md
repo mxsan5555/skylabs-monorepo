@@ -4,7 +4,9 @@
 
 ## Category 1: Personal Details
 
-*Note: Mandatory requirements represent the verified onboarding compliance criteria for driver registration.*
+*Note: Mandatory requirements represent the verified onboarding compliance criteria for driver registration. They are enforced on "Save & Register Driver"; "Save draft" needs only First Name and Phone.*
+
+*Open review points: (1) Email is mandatory here but website leads and many walk-in drivers have none; consider optional-but-unique-if-given. (2) Religion and Color are sensitive attributes with no stated use; remove them or document the purpose.*
 
 This category captures the driver's core identity, contact information, residential address, physical attributes, and demographics:
 

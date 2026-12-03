@@ -24,7 +24,7 @@
   4. **Category 4: Job Preference (Driver Types, Shifts, Job Choices, Work Locations, Vehicles, Experience, Salary)** — Detailed in `03d_Fields_Job_Preference.md`
 * **Form Actions:**
   * **Primary Action:** `"Save & Register Driver"` (completes driver registration).
-  * **Secondary Action:** `"Save draft"` (persists partial entered data safely to database).
+  * **Secondary Action:** `"Save draft"` (persists partial entered data safely to database). A draft needs only First Name and Phone; the full mandatory set is enforced on "Save & Register Driver".
   * **Cancel Action:** `"Cancel"` (closes the form and prompts confirmation modal: *"Discard unsaved changes?"* before returning to the registry table).
 
 ---
@@ -36,9 +36,10 @@
 | **Driver Info** | `firstName`, `lastName`, `phone`, `email` | Profile photo avatar + Full Name in bold + Phone number & Email beneath | Searchable by name and 10-digit phone |
 | **Driver Type** | `driverType` | Material chips (Active options from Driver Types master) | Filterable by Driver Type |
 | **City / State** | `city`, `state` | Text display: `{city}, {state}` | Filterable by active operational cities |
-| **KYC Status** | `kycStatus` | Status badge (`Verified` / `Pending` / `Rejected`) | Filterable by KYC status |
+| **KYC Status** | `kycStatus` | Status badge (`KYC pending` / `Changes requested` / `KYC Done` / `Rejected` / `KYC Done (old)` / `KYC Expire`) | Filterable by KYC status |
+| **Source** | `sourceType` | Text (`Walk-in` / `Website` / master values) | Filterable by Source Type |
 | **Fee Status** | `registrationFeeStatus` | Status badge (`Paid` / `Unpaid`) | Filterable by Registration Fee status |
-| **Actions** | Action dialog / menu button | • **Edit driver** (opens form with prefilled driver data)<br>• **Manage Driver User** (links or generates driver mobile app login)<br>• **Assign KYC verifier** (allocates driver to compliance officer)<br>• **Activate / Deactivate** (toggles active operational status)<br>• **Suspend driver** (places driver on disciplinary hold) | Row-level action menu |
+| **Actions** | Action dialog / menu button | • **Edit driver** (opens form with prefilled driver data)<br>• **Create Driver User** (links or generates driver mobile app login)<br>• **Assign Verifier** (allocates driver to compliance officer; reason required on reassignment)<br>• **Activate** / **Deactivate** (separate items, shown by current state)<br>• **Suspend** (disciplinary hold, reason required) | Row-level action menu |
 
 ---
 *Section 4 of Driver Onboarding FRD | Prepared by Shruti Brijpuriya*
