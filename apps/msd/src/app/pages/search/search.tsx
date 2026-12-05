@@ -35,7 +35,7 @@ const t = content.search;
 const ct = content.category;
 
 type ExploreKind = ListingKind | 'all';
-const KINDS: ExploreKind[] = ['all', 'deals', 'products', 'therapists'];
+const KINDS: ExploreKind[] = ['all', 'deals', 'products'];
 type ExploreItem =
   | { type: 'deals'; item: CatalogDeal }
   | { type: 'products'; item: CatalogProduct }
