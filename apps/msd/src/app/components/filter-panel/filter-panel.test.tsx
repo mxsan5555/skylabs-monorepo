@@ -30,6 +30,10 @@ const facets: CatalogDealFacets = {
     { tag: 'new', count: 4 },
     { tag: 'deal', count: 1 },
   ],
+  cities: [
+    { city: 'Basti', state: 'Uttar Pradesh', slug: 'basti', count: 1 },
+    { city: 'Gorakhpur', state: 'Uttar Pradesh', slug: 'gorakhpur', count: 6 },
+  ],
 };
 
 function baseProps(overrides: Partial<React.ComponentProps<typeof FilterPanel>> = {}) {
@@ -73,6 +77,26 @@ describe('FilterPanel', () => {
       copy.business.title,
       copy.branches.title,
     ]);
+  });
+
+  it('omits the Available cities section when no cityHref is given (ST-58)', () => {
+    render(<FilterPanel {...baseProps()} />);
+    expect(accordionItems().some((i) => i.header === copy.cities.title)).toBe(false);
+  });
+
+  it('lists every city with its count and links to its own page, marking the current one (ST-58)', () => {
+    render(<FilterPanel {...baseProps({ cityHref: (city: string) => `/deals/${city.toLowerCase()}`, currentCitySlug: 'gorakhpur' })} />);
+    const section = accordionItems().find((i) => i.header === copy.cities.title) as HTMLElement;
+    const links = Array.from(section.querySelectorAll('.filter-panel__city-link')) as HTMLAnchorElement[];
+    expect(links.map((l) => l.textContent?.trim())).toEqual(['Basti1, 1 result', 'Gorakhpur6, 6 results']);
+    expect(links[0].getAttribute('href')).toBe('/deals/basti');
+    expect(links[1].getAttribute('aria-current')).toBe('true');
+    expect(links[0].getAttribute('aria-current')).toBeNull();
+  });
+
+  it('omits the Available cities section when the facets have no cities yet', () => {
+    render(<FilterPanel {...baseProps({ cityHref: () => '/deals/x', facets: { ...facets, cities: [] } })} />);
+    expect(accordionItems().some((i) => i.header === copy.cities.title)).toBe(false);
   });
 
   it('therapists: location, distance, price, business and branches; no tags (ST-41)', () => {
@@ -155,10 +179,10 @@ describe('FilterPanel', () => {
     expect(onRadius).toHaveBeenCalledWith(5);
 
     onRadius.mockClear();
-    const anyRadio = radios.find((r) => r.value === '') as HTMLElement & { checked: boolean };
+    const anyRadio = radios.find((r) => r.value === '0') as HTMLElement & { checked: boolean };
     anyRadio.checked = true;
     fireEvent.change(anyRadio);
-    expect(onRadius).toHaveBeenCalledWith(undefined);
+    expect(onRadius).toHaveBeenCalledWith(0);
   });
 
   it('disables distance radios and shows a hint without coordinates', () => {

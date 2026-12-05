@@ -23,25 +23,25 @@ import { UserManagement } from './pages/account/users/users';
 import { UserDetailPage } from './pages/account/users/user-detail-page';
 import { RoleConflictsPage } from './pages/account/users/role-conflicts-page';
 import { AuditLogs } from './pages/account/audit-logs/audit-logs';
-import { MemberManagement } from './pages/account/members/members';
-import { MemberNewPage } from './pages/account/members/member-new-page';
-import { MemberDetailPage } from './pages/account/members/member-detail-page';
-import { BranchFormPage } from './pages/account/members/branch-form-page';
-import { DealFormPage } from './pages/account/members/deal-form-page';
-import { TherapistFormPage } from './pages/account/members/therapist-form-page';
-import { ProductFormPage } from './pages/account/members/product-form-page';
+import { VendorManagement } from './pages/account/vendors/vendors';
+import { VendorNewPage } from './pages/account/vendors/vendor-new-page';
+import { VendorDetailPage } from './pages/account/vendors/vendor-detail-page';
+import { BranchFormPage } from './pages/account/vendors/branch-form-page';
+import { DealFormPage } from './pages/account/vendors/deal-form-page';
+import { TherapistFormPage } from './pages/account/vendors/therapist-form-page';
+import { ProductFormPage } from './pages/account/vendors/product-form-page';
 import { CustomerManagement } from './pages/account/customers/customers';
 import { CustomerDetailPage } from './pages/account/customers/customer-detail-page';
 import { CustomerOrderInvoicePage } from './pages/account/customers/customer-order-invoice-page';
-import { BranchList } from './pages/account/members/branch-list';
-import { DealList } from './pages/account/members/deal-list';
-import { TherapistList } from './pages/account/members/therapist-list';
-import { VendorBusinessProfile } from './pages/account/members/vendor-business-profile';
-import { VendorBranchesDeals } from './pages/account/members/vendor-branches-deals';
-import { VendorCustomers } from './pages/account/members/vendor-customers';
-import { VendorTherapists } from './pages/account/members/vendor-therapists';
-import { VendorDeals } from './pages/account/members/vendor-deals';
-import { VendorProducts } from './pages/account/members/vendor-products';
+import { BranchList } from './pages/account/vendors/branch-list';
+import { DealList } from './pages/account/vendors/deal-list';
+import { TherapistList } from './pages/account/vendors/therapist-list';
+import { VendorBusinessProfile } from './pages/account/vendors/vendor-business-profile';
+import { VendorBranchesDeals } from './pages/account/vendors/vendor-branches-deals';
+import { VendorCustomers } from './pages/account/vendors/vendor-customers';
+import { VendorTherapists } from './pages/account/vendors/vendor-therapists';
+import { VendorDeals } from './pages/account/vendors/vendor-deals';
+import { VendorProducts } from './pages/account/vendors/vendor-products';
 import { CategoryManagement } from './pages/account/masters/categories';
 import { PopularTagManagement } from './pages/account/masters/popular-tags';
 import { PopularTreatmentManagement } from './pages/account/masters/popular-treatments';
@@ -67,11 +67,13 @@ import { OrderDetailPage } from './pages/account/orders/order-detail-page';
 import { Reports } from './pages/account/reports/reports';
 import { AccountsOverviewPage } from './pages/account/accounts/accounts-overview';
 import { CustomerPaymentsPage } from './pages/account/accounts/customer-payments';
-import { MemberSettlementsPage } from './pages/account/accounts/member-settlements';
-import { MemberSettlementDetailPage } from './pages/account/accounts/member-settlement-detail';
+import { VendorSettlementsPage } from './pages/account/accounts/vendor-settlements';
+import { VendorSettlementDetailPage } from './pages/account/accounts/vendor-settlement-detail';
 import { RefundsDisputesPage } from './pages/account/accounts/refunds-disputes';
-import { MemberOrdersPage } from './pages/account/vendor-portal/member-orders-page';
-import { VoucherVerificationPage } from './pages/account/vendor-portal/voucher-verification-page';
+import { VendorOrdersPage } from './pages/account/vendor-portal/vendor-orders-page';
+import { ScanQrPage } from './pages/account/vendor-portal/scan-qr-page';
+import { VoucherFulfilmentPage } from './pages/account/vendor-portal/voucher-fulfilment-page';
+import { VendorOrderDetailPage } from './pages/account/vendor-portal/vendor-order-detail-page';
 import { VendorCustomerDetailPage } from './pages/account/vendor-portal/vendor-customer-detail-page';
 import { EarningsPayouts } from './pages/account/vendor-portal/earnings-payouts';
 import { SystemSettingsPage } from './pages/account/system-settings/system-settings';
@@ -105,7 +107,7 @@ import { ScrollToTop } from './components/ScrollToTop';
 import CustomerDashboard from './pages/customer-dashboard/customer-dashboard';
 import { Support } from './pages/support/support';
 /**
- * `/account/members` serves three audiences under different permission keys: admins hold
+ * `/account/vendors` serves three audiences under different permission keys: admins hold
  * `members:view`, vendor-role users hold `members:custom` (never `view` — that would also
  * unlock the admin "list every vendor" endpoint, see vendors.tsx's doc comment) plus the
  * narrower `vendor-portal:view` that only surfaces the "My Business" sidebar item.
@@ -114,10 +116,18 @@ import { Support } from './pages/support/support';
  * `RequirePermission` component used by every other route in the app.
  */
 
-/** Old `/account/vendors/...` links (bookmarks, notification metadata) land on the members route. */
+/** Old `/account/members/...` links (bookmarks, notification metadata) land on the vendors route. */
 function LegacyMemberRedirect() {
   const { pathname, search } = useLocation();
-  return <Navigate to={`${pathname.replace('/account/vendors', '/account/members')}${search}`} replace />;
+  return <Navigate to={`${pathname.replace('/account/members', '/account/vendors')}${search}`} replace />;
+}
+
+/** Old `/account/accounts/member-settlements...` links land on the vendor-settlements route. */
+function LegacyMemberSettlementsRedirect() {
+  const { pathname, search } = useLocation();
+  return (
+    <Navigate to={`${pathname.replace('/account/accounts/member-settlements', '/account/accounts/vendor-settlements')}${search}`} replace />
+  );
 }
 
 function VendorsRouteGuard({ children }: { children: ReactNode }) {
@@ -325,9 +335,10 @@ export function AppRoutes() {
           <Route path="/careers" element={<Careers />} />
           {/* Public, unauthenticated Vendor self-registration ("Become a Vendor") — the storefront
             counterpart of the admin "Add Vendor" wizard, see become-vendor.tsx's own doc
-            comment. Linked from the header's "Become a Member" and the footer's "Partner With Us"
-            entries (content.json). */}
-          <Route path="/become-member" element={<BecomeVendor />} />
+            comment. Linked from the header's "Become a Vendor" and the footer's "Partner With Us"
+            entries (content.json). Old /become-member bookmarks/links only redirect below. */}
+          <Route path="/become-vendor" element={<BecomeVendor />} />
+          <Route path="/become-member" element={<Navigate to="/become-vendor" replace />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           {/* One legal page component for the 4 fixed WebsitePage rows (see website-page.tsx). */}
           <Route path="/privacy" element={<WebsitePage page="privacy" />} />
@@ -393,7 +404,7 @@ export function AppRoutes() {
             }
           />
           {/* One customer's own page: real routes (not tabs), same shape as Member Detail's
-            `/account/members/:memberId`/`:section` below — see `customer-detail-page.tsx`'s own
+            `/account/vendors/:memberId`/`:section` below — see `customer-detail-page.tsx`'s own
             doc comment. The static `/account/customers` list route above always wins over this
             dynamic segment. */}
           <Route
@@ -432,52 +443,52 @@ export function AppRoutes() {
               </RequirePermission>
             }
           />
-          <Route path="/account/vendors" element={<LegacyMemberRedirect />} />
-          <Route path="/account/vendors/*" element={<LegacyMemberRedirect />} />
+          <Route path="/account/members" element={<LegacyMemberRedirect />} />
+          <Route path="/account/members/*" element={<LegacyMemberRedirect />} />
           <Route
-            path="/account/members"
+            path="/account/vendors"
             element={
               <VendorsRouteGuard>
-                <MemberManagement />
+                <VendorManagement />
               </VendorsRouteGuard>
             }
           />
-          {/* Add member: the short form. Same route guard as /account/members; MemberNewPage itself
+          {/* Add vendor: the short form. Same route guard as /account/vendors; VendorNewPage itself
             checks the finer-grained `members:create` action and shows an empty state otherwise
             (the backend route is the real enforcement either way). */}
           <Route
-            path="/account/members/new"
+            path="/account/vendors/new"
             element={
               <VendorsRouteGuard>
-                <MemberNewPage />
+                <VendorNewPage />
               </VendorsRouteGuard>
             }
           />
-          {/* One member's own page: status actions in the header and seven tabs, each tab its
+          {/* One vendor's own page: status actions in the header and seven tabs, each tab its
             own URL (`:section`) so the back button and shared links land on the same tab.
-            Admin only: MemberDetailPage checks `members:view` itself, and every API call it
+            Admin only: VendorDetailPage checks `members:view` itself, and every API call it
             makes is permission-gated server-side. The static `new` route above wins over this
             dynamic segment. */}
           <Route
-            path="/account/members/:memberId"
+            path="/account/vendors/:memberId"
             element={
               <VendorsRouteGuard>
-                <MemberDetailPage />
+                <VendorDetailPage />
               </VendorsRouteGuard>
             }
           />
           <Route
-            path="/account/members/:memberId/:section"
+            path="/account/vendors/:memberId/:section"
             element={
               <VendorsRouteGuard>
-                <MemberDetailPage />
+                <VendorDetailPage />
               </VendorsRouteGuard>
             }
           />
           {/* Branch add/edit — real pages, never a popup (see the branch-management design spec).
             The static `new` segment wins over the dynamic `:branchId` below it. */}
           <Route
-            path="/account/members/:vendorId/branches/new"
+            path="/account/vendors/:vendorId/branches/new"
             element={
               <VendorsRouteGuard>
                 <BranchFormPageRoute />
@@ -485,7 +496,7 @@ export function AppRoutes() {
             }
           />
           <Route
-            path="/account/members/:vendorId/branches/:branchId"
+            path="/account/vendors/:vendorId/branches/:branchId"
             element={
               <VendorsRouteGuard>
                 <BranchFormPageRoute />
@@ -495,7 +506,7 @@ export function AppRoutes() {
           {/* Deal add/edit — same real-page pattern as Branch above, never a popup. The static
             `new` segment wins over the dynamic `:dealId` below it. */}
           <Route
-            path="/account/members/:vendorId/deals/new"
+            path="/account/vendors/:vendorId/deals/new"
             element={
               <VendorsRouteGuard>
                 <DealFormPageRoute />
@@ -503,7 +514,7 @@ export function AppRoutes() {
             }
           />
           <Route
-            path="/account/members/:vendorId/deals/:dealId"
+            path="/account/vendors/:vendorId/deals/:dealId"
             element={
               <VendorsRouteGuard>
                 <DealFormPageRoute />
@@ -513,7 +524,7 @@ export function AppRoutes() {
           {/* Therapist add/edit — same real-page pattern as Branch/Deal above, never a popup.
             The static `new` segment wins over the dynamic `:therapistId` below it. */}
           <Route
-            path="/account/members/:vendorId/therapists/new"
+            path="/account/vendors/:vendorId/therapists/new"
             element={
               <VendorsRouteGuard>
                 <TherapistFormPageRoute />
@@ -521,7 +532,7 @@ export function AppRoutes() {
             }
           />
           <Route
-            path="/account/members/:vendorId/therapists/:therapistId"
+            path="/account/vendors/:vendorId/therapists/:therapistId"
             element={
               <VendorsRouteGuard>
                 <TherapistFormPageRoute />
@@ -531,7 +542,7 @@ export function AppRoutes() {
           {/* Product add/edit — same real-page pattern as Branch/Deal/Therapist above, never a
             popup. The static `new` segment wins over the dynamic `:productId` below it. */}
           <Route
-            path="/account/members/:vendorId/products/new"
+            path="/account/vendors/:vendorId/products/new"
             element={
               <VendorsRouteGuard>
                 <ProductFormPageRoute />
@@ -539,7 +550,7 @@ export function AppRoutes() {
             }
           />
           <Route
-            path="/account/members/:vendorId/products/:productId"
+            path="/account/vendors/:vendorId/products/:productId"
             element={
               <VendorsRouteGuard>
                 <ProductFormPageRoute />
@@ -627,31 +638,58 @@ export function AppRoutes() {
               </RequirePermission>
             }
           />
-          {/* Vendor-facing "Orders" — a real 2-tab page (`MemberOrdersPage`): Order History
-            (`<OrderManagement scope="member" />`, its GET/PATCH calls already force-scoped to the
-            caller's own vendorId server-side — order.service.ts#listOrders) and Verify & Complete
-            (voucher lookup + the backend-sourced Service Queue, `GET /vouchers/queue`). Replaces
-            the old single-page `OrdersAndVerify`. Same route, no new menu node — the whole voucher
-            router is gated `vendor-portal.orders:custom` server-side either way. */}
+          {/* Vendor-facing "Orders" — no tabs: a "Scan customer QR" entry point, the vendor's own
+            still-open deals/therapist-bookings and products (`GET /vouchers/pending-fulfilment`),
+            then the existing order history (`<OrderManagement scope="member" />`, its GET/PATCH
+            calls already force-scoped to the caller's own vendorId server-side —
+            order.service.ts#listOrders). No manual voucher-code entry anywhere — a service
+            voucher can only be advanced by scanning it. Same route, no new menu node — the whole
+            voucher router is gated `vendor-portal.orders:custom` server-side either way. */}
           <Route
             path="/account/vendor-orders"
             element={
               <RequirePermission menuKey="vendor-portal.orders">
-                <MemberOrdersPage />
+                <VendorOrdersPage />
               </RequirePermission>
             }
           />
-          {/* Resumable, step-based voucher verification detail page — reached from the Service
-            Queue, the "Open Voucher" lookup, and the per-entitlement "Continue Verification"/
-            "View Record" links on Order Details. `voucherCode` (not the entitlement's id) is the
-            only identifier the voucher API accepts, is DB-unique and permanent. Gated
+          {/* Camera-only QR scanner — the only way a service voucher's code is ever identified
+            (no manual entry). Runs the real `verifyVoucher` check on every decode before
+            navigating anywhere. Gated `vendor-portal.orders:custom`, same as the rest of this
+            surface. */}
+          <Route
+            path="/account/vendor-orders/scan"
+            element={
+              <RequirePermission menuKey="vendor-portal.orders" action="custom">
+                <ScanQrPage />
+              </RequirePermission>
+            }
+          />
+          {/* Voucher Fulfilment page (Valid voucher → In service → Done) — reached from a scan,
+            but re-runs the FULL server-side check on every mount regardless of how it was opened
+            (typing this URL directly works identically). `voucherCode` (not the entitlement's id)
+            is the only identifier the voucher API accepts, is DB-unique and permanent. Gated
             `vendor-portal.orders:custom` — the same action key the whole `vouchers.routes.ts`
             router requires. */}
           <Route
             path="/account/vendor-orders/verify/:code"
             element={
               <RequirePermission menuKey="vendor-portal.orders" action="custom">
-                <VoucherVerificationPage />
+                <VoucherFulfilmentPage />
+              </RequirePermission>
+            }
+          />
+          {/* Vendor-only Order Detail — order id/date/customer phone/paid amount + one row per
+            item with its own status/action (Picked up / Ship / Waiting for scan / In service /
+            Completed). A new, small page rather than a further extension of the shared, 3-call-
+            site `OrderDetailPage` below — reuses the same `GET /orders/:id`, already vendor-
+            scoped server-side (order.service.ts#getOrderOrThrow). View-level gate; the page's own
+            per-item action buttons each check the `custom` action before rendering. */}
+          <Route
+            path="/account/vendor-orders/:orderId"
+            element={
+              <RequirePermission menuKey="vendor-portal.orders">
+                <VendorOrderDetailPage />
               </RequirePermission>
             }
           />
@@ -670,7 +708,7 @@ export function AppRoutes() {
           />
           {/* "Earnings & Payouts" — repurposes the old "Payments" stub (see settlements.routes.ts
             / accounts routing for the Super-Admin equivalent); read-only for the member, no
-            payout controls (those are super-admin-only, see member-settlement-detail.tsx). */}
+            payout controls (those are super-admin-only, see vendor-settlement-detail.tsx). */}
           <Route
             path="/account/vendor-payments"
             element={
@@ -706,19 +744,21 @@ export function AppRoutes() {
               </RequirePermission>
             }
           />
+          <Route path="/account/accounts/member-settlements" element={<LegacyMemberSettlementsRedirect />} />
+          <Route path="/account/accounts/member-settlements/*" element={<LegacyMemberSettlementsRedirect />} />
           <Route
-            path="/account/accounts/member-settlements"
+            path="/account/accounts/vendor-settlements"
             element={
               <RequirePermission menuKey="accounts.member-settlements">
-                <MemberSettlementsPage />
+                <VendorSettlementsPage />
               </RequirePermission>
             }
           />
           <Route
-            path="/account/accounts/member-settlements/:vendorId"
+            path="/account/accounts/vendor-settlements/:vendorId"
             element={
               <RequirePermission menuKey="accounts.member-settlements">
-                <MemberSettlementDetailPage />
+                <VendorSettlementDetailPage />
               </RequirePermission>
             }
           />

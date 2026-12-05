@@ -1,6 +1,6 @@
 import { createElement, useId, type ReactNode } from 'react';
 import { Icon } from '@skylabs-monorepo/shared-ui/react';
-import { CityPicker } from '../city-picker-dialog/city-picker';
+import { LocationSearch } from '../location-search/location-search';
 import type {
   SearchSuggestionGroup,
   SearchSuggestionItem,
@@ -120,6 +120,7 @@ export interface SearchPanelProps {
   mode: SearchPanelMode;
   /** "Near {city}" text, or null when the visitor has no location yet. */
   locationLabel: string | null;
+  cityFilter?: ReactNode;
   loading: boolean;
   groups: SearchSuggestionGroup[];
   total: number | null;
@@ -141,7 +142,7 @@ export interface SearchPanelProps {
  * Services / Therapists / Products rich rows, then "Show all results". Options are highlighted
  * through the field's active descendant, so focus stays in the input; the location row and the
  * footer are ordinary buttons reached with Tab. Location mode swaps the results for the shared
- * `CityPicker`.
+ * `LocationSearch` control.
  */
 export function SearchPanel(props: SearchPanelProps) {
   const {
@@ -177,7 +178,7 @@ export function SearchPanel(props: SearchPanelProps) {
           </h2>
         </div>
         <div className="search-panel__step-body">
-          <CityPicker autoFocus onDone={props.onLocationDone} />
+          <LocationSearch autoFocus onDone={props.onLocationDone} />
         </div>
       </section>
     );
@@ -199,6 +200,7 @@ export function SearchPanel(props: SearchPanelProps) {
         </button>
       </div>
 
+      {props.cityFilter && <div className="search-panel__location">{props.cityFilter}</div>}
       <div className="search-panel__scroll">
         <div
           ref={props.listboxRef}

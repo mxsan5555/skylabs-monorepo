@@ -23,7 +23,7 @@ import { PageHeadLogo } from '../../components/section-head/page-head-logo';
 import { ChipNav } from '../../components/chip-nav/chip-nav';
 import { ClampText } from '../../components/clamp-text/clamp-text';
 import { ListingBody } from '../../components/listing/listing-body';
-import { countText, kindOfCategoryType, pickSort, sortOptionsFor, sortValuesFor, useListingParams } from '../../components/listing/listing-params';
+import { apiRadiusKm, countText, defaultSortFor, kindOfCategoryType, pickSort, sortOptionsFor, sortValuesFor, useListingParams } from '../../components/listing/listing-params';
 import { LISTING_FACETS, useListingFacets } from '../../components/listing/use-listing-facets';
 import { dealMapPoints, listingCards, listingLoadError, listingNoun } from '../../components/listing/listing-cards';
 import { usePagedList } from '../../../hooks/use-paged-list';
@@ -105,7 +105,7 @@ export function Category() {
   const subcategoryIdx = (category?.children.findIndex((c) => c.slug === subSlug) ?? -1) + 1;
   const activeSubcategory = subcategoryIdx === 0 ? undefined : category?.children[subcategoryIdx - 1];
   const hasCoords = coords?.latitude != null && coords?.longitude != null;
-  const sort = pickSort(params.sortParam, sortValuesFor(kind, hasCoords));
+  const sort = pickSort(params.sortParam, sortValuesFor(kind, hasCoords)) ?? defaultSortFor(kind, hasCoords);
   const lat = coords?.latitude ?? undefined;
   const lng = coords?.longitude ?? undefined;
   const ready = !!category && !cityPending && !cityMissing;
@@ -125,7 +125,7 @@ export function Category() {
           state: city?.state,
           latitude: lat,
           longitude: lng,
-          radiusKm: hasCoords ? radius : undefined,
+          radiusKm: hasCoords ? apiRadiusKm(radius) : undefined,
           vendorIds,
           branchIds,
         }
@@ -232,12 +232,16 @@ export function Category() {
         kind={kind}
         ariaLabel={`${category.name} ${t.dealsAriaLabelSuffix}`}
         params={params}
-        facets={facets}
+        facets={facets ?? (initial?.cities && { cities: initial.cities }) ?? null}
         sortOptions={sortOptionsFor(kind, hasCoords, t.sortOptions)}
         sort={sort}
         list={list}
         cards={cards}
         mapPoints={kind === 'deals' ? dealMapPoints(deals) : undefined}
+        cityHref={kind === 'therapists'
+          ? (c) => `/therapists/${citySlug(c)}`
+          : (c) => cityHref(category.slug, c)}
+        currentCitySlug={kind === 'deals' ? citySlugParam : undefined}
       />
     </>
   );

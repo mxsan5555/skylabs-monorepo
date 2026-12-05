@@ -1,4 +1,4 @@
-import '../vendor-portal/member-portal.css';
+import '../vendor-portal/vendor-portal.css';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CircularProgress, Divider, FilledButton, Icon, OutlinedButton } from '@skylabs-monorepo/shared-ui/react';
@@ -63,7 +63,7 @@ const ACTIVITY_LABEL: Record<string, string> = {
   'dispute.resolve': 'Dispute resolved',
   'dispute.status_change': 'Dispute status changed',
   'refund.create': 'Refund recorded',
-  'settlement.payout.recorded': 'Member payout recorded',
+  'settlement.payout.recorded': 'Vendor payout recorded',
 };
 
 function humanizeAction(action: string): string {
@@ -176,7 +176,7 @@ export function OrderDetailPage() {
 
   const backTo =
     (location.state as BackState | null)?.backTo ??
-    (customerId ? `/account/customers/${customerId}/orders` : isAdminViewer ? '/account/orders' : '/account/vendor-orders?tab=history');
+    (customerId ? `/account/customers/${customerId}/orders` : isAdminViewer ? '/account/orders' : '/account/vendor-orders');
 
   useSetBreadcrumbs(
     order
@@ -214,13 +214,13 @@ export function OrderDetailPage() {
   // "Customer's Other Orders" (Customer card) opens the full, filterable Order History page
   // instead of an inline table — see orders.tsx's own `customerId`/`excludeOrderId` handling.
   // Context-aware target: an admin lands on the full `/account/orders` list; a member (who never
-  // holds `orders:view`) lands on their own 2-tab `/account/vendor-orders` page's History tab —
-  // same `OrderManagement` component either way, just a different route/scope wrapping it.
+  // holds `orders:view`) lands on their own `/account/vendor-orders` page's own order history
+  // section — same `OrderManagement` component either way, just a different route/scope wrapping it.
   const openCustomersOtherOrders = useCallback(() => {
     if (!order?.customerId) return;
     const target = isAdminViewer
       ? `/account/orders?customerId=${order.customerId}&excludeOrderId=${order.id}`
-      : `/account/vendor-orders?tab=history&customerId=${order.customerId}&excludeOrderId=${order.id}`;
+      : `/account/vendor-orders?customerId=${order.customerId}&excludeOrderId=${order.id}`;
     navigate(target, {
       state: {
         fromOrderId: order.id,
@@ -242,7 +242,7 @@ export function OrderDetailPage() {
 
   if (error || !order) {
     return (
-      <div className="admin-page admin-page--wide member-portal">
+      <div className="admin-page admin-page--wide vendor-portal">
         <meta name="robots" content="noindex" />
         <p className="error-state" role="alert">{error || 'Order not found.'}</p>
         <Link to={backTo}>Back to Orders</Link>
@@ -251,7 +251,7 @@ export function OrderDetailPage() {
   }
 
   return (
-    <div className="admin-page admin-page--wide member-portal">
+    <div className="admin-page admin-page--wide vendor-portal">
       <title>{`Order #${shortOrderNumber(order.id)} · MSD`}</title>
       <meta name="robots" content="noindex" />
 
@@ -290,7 +290,7 @@ export function OrderDetailPage() {
         <sky-info-card
           icon="error"
           heading="Needs Review"
-          subheading="This order is marked Completed but has no confirmed (PAID) payment on record. Voucher completion and member payout for this order remain subject to the usual restrictions — completing the order never marks it Paid on its own."
+          subheading="This order is marked Completed but has no confirmed (PAID) payment on record. Voucher completion and vendor payout for this order remain subject to the usual restrictions — completing the order never marks it Paid on its own."
         />
       )}
 
@@ -351,9 +351,9 @@ export function OrderDetailPage() {
 
       <section aria-labelledby="order-items-title">
         <h2 id="order-items-title" className="section-title">Purchased Items</h2>
-        <sky-card variant="outlined" className="member-items-card">
-          <div className="member-table-scroll">
-            <table className="member-items-table">
+        <sky-card variant="outlined" className="vendor-items-card">
+          <div className="vendor-table-scroll">
+            <table className="vendor-items-table">
               <caption className="sr-only">Purchased Items</caption>
               <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Amount</th><th scope="col">Voucher / Status</th><th scope="col">Action</th></tr></thead>
               <tbody>
@@ -362,7 +362,7 @@ export function OrderDetailPage() {
                     <td>{item.itemName}</td>
                     <td>{index === 0 ? item.quantity : '?'}</td>
                     <td>{index === 0 ? formatINR(Number(item.lineTotal)) : '?'}</td>
-                    <td>{ent ? <>{ent.voucherCode}<span className="member-table-secondary">{ENTITLEMENT_STATUS_LABEL[ent.entitlementStatus] ?? ent.entitlementStatus}</span></> : 'No voucher'}</td>
+                    <td>{ent ? <>{ent.voucherCode}<span className="vendor-table-secondary">{ENTITLEMENT_STATUS_LABEL[ent.entitlementStatus] ?? ent.entitlementStatus}</span></> : 'No voucher'}</td>
                     <td>{ent && canActOnVouchers && <Link to={`/account/vendor-orders/verify/${encodeURIComponent(ent.voucherCode)}`}>{voucherActionLabel(ent.entitlementStatus)}</Link>}</td>
                   </tr>
                 )))}
@@ -372,7 +372,7 @@ export function OrderDetailPage() {
         </sky-card>
       </section>
 
-      <details className="member-disclosure">
+      <details className="vendor-disclosure">
         <summary>Activity History</summary>
         {activityError && <p className="error-state" role="alert">{activityError}</p>}
         {activityLoading ? (

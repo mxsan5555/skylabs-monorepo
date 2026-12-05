@@ -431,9 +431,87 @@ A member who opens another member's deal, branch, package or therapist gets 404.
   not open. City is the shipping city of the customer's latest order with this member that has
   one, else empty. Staff on the member's page keep full contact details (D12).
 
+- **Deal/Therapist QR redemption (D41, 2026-11-21) and the scan-only, no-OTP redesign (D41.1,
+  2026-11-23):** payment confirmation creates one `PurchaseEntitlement` per purchased unit (an
+  opaque `voucherCode`, no PII, no sequential id ever exposed). D41 first added a QR scan/one-tap
+  path alongside the existing manual-code/OTP wizard; D41.1 then retired the OTP wizard and manual
+  code entry entirely — **scanning the QR is now the only way a service voucher is identified**,
+  and every vendor screen is a single plain-language action. This section describes the current
+  (D41.1) design; D41's original OTP wizard no longer exists.
+  - **Who gets a QR:** every `SERVICE_SESSION` entitlement — a Deal purchase or a direct Therapist
+    booking, one QR per purchased unit (quantity 2 gets 2 separate, independently redeemable
+    QRs). Products never get a QR and are never scanned — a `PRODUCT_PICKUP` is closed with one
+    "Picked up" tap, a `PRODUCT_SHIPPED` with the existing carrier/tracking Ship form, both from
+    the vendor's own order list (the voucher code there comes from the row, never typed).
+  - **30-day QR validity, independent of the deal's own window:** the QR is scannable for exactly
+    30 days from payment confirmation (the entitlement's own creation time). This does **not**
+    replace or extend the deal's existing, separately configurable `validityDays` (§2.7: 1 to 365
+    days, optional, never expires if unset) — the two never interact. Entitlements created before
+    this expiry column existed were backfilled once (`createdAt + 30 days`, scoped to still-open
+    rows only — migration `20261123120000_backfill_service_qr_expires_at`) so the cutover never
+    orphaned anything already in flight.
+  - **Customer view:** the order detail page shows, per purchased unit, the QR image, order
+    reference, purchase date, expiry date, remaining validity, and a status — Active, Redeemed, or
+    Expired. No QR is ever shown for an unpaid order (no entitlement exists until payment
+    confirms) or once the entitlement is redeemed, cancelled or refunded.
+  - **Vendor screens (no tabs, no stepper, no typed codes):**
+    1. **Orders** (`/account/vendor-orders`) — one "Scan customer QR" button, "Services waiting"
+       (open deal/therapist entitlements, oldest first — no action here, only a scan advances
+       one), "Products to give or send" (`PRODUCT_PICKUP` → Picked up / Ship instead,
+       `PRODUCT_SHIPPED` → a Shipped status line), then the existing order history, unchanged.
+    2. **Scan QR** (`/account/vendor-orders/scan`) — camera only. Every decode runs the real
+       server-side check before navigating anywhere ("Checking…"); only a `VALID` result
+       navigates onward. Every other result (including a decoded string that isn't a voucher at
+       all) shows its plain-language message inline and the camera keeps scanning — one check in
+       flight at a time, never a duplicate request for the same decode.
+    3–5. **Voucher Fulfilment** (`/account/vendor-orders/verify/:code`) — re-runs the full check
+       on every mount, so typing this URL directly behaves identically to a fresh scan. Renders
+       purely from `{result, entitlementStatus}`: `ACTIVE` → "Valid voucher" + one "Start service"
+       button; `STARTED` or legacy `OTP_REQUESTED` → "Service in progress" + one "Service done"
+       button; `ALREADY_USED` (⇔ `COMPLETED`) → the finished/payout-eligible screen with "Scan
+       next customer" and "Back to orders"; anything else is a read-only error card.
+    6. **Order Detail** (`/account/vendor-orders/:orderId`, new) — order id/date, customer phone,
+       paid amount, one row per item with its own status/action (the same Picked up/Ship/Record
+       delivery evidence actions as the Orders page, plus the static Waiting for scan/In
+       service/Completed labels for a service line).
+  - **Scan error copy (exact, plain words):** "Already used on `<date, time>`", "Expired on
+    `<date>`", "This voucher is for another spa", "Payment not completed", "Products don't need a
+    QR. Use the Picked up button on the orders page.", "This QR isn't a My Spa Deal voucher"
+    (an unreadable/unknown code), "This purchase was cancelled or refunded", "This voucher needs
+    admin review — contact support".
+  - **Classification (`voucher.service.ts#classifyVoucher`, backend):** an 8-value
+    `VoucherScanResult` — `VALID`, `ALREADY_USED`, `EXPIRED` (now actually enforced — it was dead
+    code under D41), `CANCELLED_REFUNDED`, `WRONG_MEMBER_BRANCH`, `PAYMENT_NOT_COMPLETE` and
+    `NEEDS_REVIEW` (split from one combined bucket), `NOT_QR_ELIGIBLE` (a product code). Order of
+    checks: ownership first (never leak a voucher's state to the wrong vendor), then QR
+    eligibility, then closed/blocked states, then payment/order problems, then already-used, then
+    the 30-day window, then `VALID`.
+  - **No OTP anywhere, no manual code entry anywhere:** `requestCompletionOtp`/`completeVoucher`
+    and their routes are deleted outright; `CompletionOtpChallenge` rows from before this change
+    are left as harmless historical data. `finishService` (renamed from the QR-era `redeemViaQr`)
+    and the new `markProductPickedUp` both accept the entitlement's prior-OTP state
+    (`OTP_REQUESTED`) as equivalent to `STARTED`/`ACTIVE` respectively, so nothing stuck mid-OTP
+    before this change was orphaned by removing the escape hatch.
+  - **Vendor-visible customer phone is now plain, not masked** — the vendor needs to actually
+    contact this specific paying customer; email is dropped from every vendor screen entirely (no
+    screen needs it).
+  - **Duplicate and concurrent redemption:** still atomic, the same guarded-update discipline
+    every voucher state change uses — two simultaneous attempts on the same voucher can only ever
+    produce one success; the loser always sees a clean conflict, never a second completion.
+  - **Settlement:** `finishService`/`markProductPickedUp` feed the identical payout-hold pipeline
+    (§9) the deleted OTP wizard fed — which path closed the entitlement makes no difference to
+    payout timing or amount.
+  - Redeeming a purchased unit never changes the master Deal's or Therapist's own catalog status;
+    the listing stays exactly as it was before redemption.
+  - **Voucher-code guessability (flagged, not fixed):** `voucherCode` is a sequential,
+    base36-encoded Postgres counter (`lib/voucher.ts#nextVoucherCode`), not cryptographically
+    random. Left as-is for this change — cross-vendor ownership checks already block the main
+    risk (one vendor can never redeem another vendor's voucher regardless of knowing the code) —
+    revisit separately if ever needed.
+
 ## 4. Storefront
 
-- **Shell:** desktop two-row header (logo, city chip, search, wishlist, cart, account; then
+- **Shell:** desktop two-row header (logo, location chip, search, wishlist, cart, account; then
   category links and an "All categories" panel); phone header plus a bottom tab bar (Home,
   Categories, Wishlist, Cart, Account), no hamburger. Footer: trust strip, newsletter band (UI
   only until task ST-28), link columns, popular searches ("{Category} in {City}", built from the
@@ -441,27 +519,101 @@ A member who opens another member's deal, branch, package or therapist gets 404.
   after hydration), legal bar, theme switch.
 - **Trust claims:** verified spas and therapists, secure payments via Razorpay, instant booking
   confirmation. No rating badge until reviews exist (task ST-22).
-- **Location:** saved choice, then browser location (only if already granted or on user action),
-  then Vercel IP, then none. Coordinates map to the nearest partner city within 75 km
-  (`NEAREST_CITY_MAX_KM`). "Use my current location" keeps the picker open with a message when
-  the browser refuses or fails, and when no partner city is within 75 km (the coordinates still
-  sort by distance; the visitor picks a city).
+- **Location (D40, decided 2026-11-20, tasks ST-52 to ST-60; replaces the "nearest partner city
+  within 75 km" rule and `NEAREST_CITY_MAX_KM`):** the visitor's location is always an **exact
+  point plus its city and state**, never a partner city centre. Deals are found by distance from
+  that point, not by "all deals in a city".
+  - **Where it comes from, on every page load, first match wins:**
+    1. Saved location (`localStorage`, key `msd.location`): `{ label, latitude, longitude, city,
+       state, source }`. Kept until the visitor picks another place.
+    2. Browser location: while the browser permission is still unanswered (`prompt`) and nothing
+       is saved, the page asks for it on load. Allowed: exact coordinates, turned into city and
+       state by reverse geocoding, then saved.
+    3. IP location (Vercel headers via `/api/geo`: city, state, rough coordinates), used
+       silently when the visitor blocks or the lookup fails. The browser remembers a block, so
+       the site never asks again and shows no hint; the visitor can still type a place.
+    4. None: pages show the location search (see "No deals" below).
+  - **One shared header location trigger** on desktop and phones. It shows "Set location" until
+    a place resolves, then shows the place label (for example "Indiranagar, Bengaluru"). It opens
+    `LocationSearch`, also used in the header search panel's location step, the sidebar "Your
+    location" section and the "No deals" panel. The control shows the current place, a field
+    labelled "Search your location" and a "Use my current location" button.
+    - Suggestions come from **Google Places Autocomplete**, India only, biased towards the
+      current point so nearby places rank first, then localities, cities and states. They start
+      at 3 characters, 300 ms after typing stops. Combobox keyboard path: arrows, Enter picks,
+      Escape closes.
+    - Picking a suggestion fetches its details (coordinates, city, state), saves it and reloads
+      the results on the current page.
+  - **Deal results** (home, header search, explore, category pages, `/deals`, `/therapists`):
+    deals and therapists within a **20 km** radius of the point, **nearest first** by default.
+    The sidebar Distance filter (1, 5, 10, 20, 50, 100 km) changes the radius; with no `radius`
+    in the URL it is 20 km. Relevance and price sorts stay selectable. Products stay not location
+    bound (D29).
+  - **No deals** (inline panel in place of the cards, never a popup; header and footer stay):
+    1. Nothing within the radius: "No deals within {km} km of {place}" with "Show within 50 km",
+       then "Show within 100 km" (each sets `radius`).
+    2. Nothing within 100 km: "No deals available near {place}. Try another location." with the
+       location control inline.
+  - **City pages stay for search engines** (`/deals/:city`, `/category/:slug/:city`,
+    `/therapists/:city`, prerendered, in the sitemap). They list that city's deals as today. The
+    visitor's point only sorts them by distance.
+  - **Available cities filter (ST-58, done)** — sidebar section on category pages, `/deals` and
+    `/therapists` (deal and therapist kinds): every city with matching deals and its count, each
+    a link to that city page; on a city page that city is marked current. Counts ignore the
+    visitor's location and radius. Therapy categories link to the supported `/therapists/:city`
+    pages. The city counts are included in the prerendered listing data. **`/explore` follow-up:**
+    its merged "All" kind (deals, products and therapists together) needs a city-link strategy.
+  - **State-based content** (home slider, home tag sections, CTA banners) uses the state of the
+    saved point. Google's state name is matched to the India location list (aliases such as
+    "NCT of Delhi" → "Delhi"); an unknown state falls back to Global as today.
+  - **Map:** `DealMap` defaults to Google Maps (`VITE_MAP_PROVIDER=google`), since Google's terms
+    expect Places results on a Google map; Leaflet stays as the fallback setting.
+  - **Cost control:** Google calls go through msd-api so the key stays on the server; one session
+    token per search, so a finished search bills as one Place Details call; reverse geocoding is
+    cached on the server by coordinates rounded to 2 decimals (about 1 km); a Google Cloud budget
+    alert and daily quota are set. At 1 lakh visits a month this stays inside Google's India free
+    usage (70,000 per product).
+  - **Branches need coordinates (ST-59, done):** radius search only finds branches with latitude
+    and longitude. `mapLocationUrl` stays the primary source (no Google key needed); a branch
+    saved or edited with none set (and none already stored) falls back to geocoding its own
+    address fields (`address`, `addressLine2`, `city`, `state`, `pincode`) via Google — never a
+    gate on saving, same as documents (§2.3): a missing key or no match just leaves it without
+    coordinates. Existing branches are backfilled once via
+    `npm run msd-api:prisma:backfill-branch-coordinates` (reports what it could not place).
+  - **API (ST-53/ST-54, recorded in `API.md` §4):**
+    - `GET /api/v1/geo/autocomplete?q=&sessionToken=&latitude=&longitude=` →
+      `[{ placeId, primary, secondary }]`
+    - `GET /api/v1/geo/places/:placeId?sessionToken=` → `{ label, latitude, longitude, city,
+      state }`
+    - `GET /api/v1/geo/reverse?latitude=&longitude=` → `{ label, city, state }`
+    - All public, Zod `.strict()`, rate-limited per IP; Google errors map to 502 with no key in
+      logs.
+    - `cities: [{ city, state, slug, count }]` added to `GET /catalog/deals/facets` and
+      `GET /catalog/therapists/facets`.
+    - Env: `GOOGLE_MAPS_API_KEY` on msd-api (Places + Geocoding only); `VITE_GOOGLE_MAPS_API_KEY`
+      in msd (Maps JavaScript only, restricted to the site's domains).
 - **Header search** (`SearchPanel` under the header field, task ST-38): focusing the field opens
-  a panel. Its first row names the visitor's location ("Near {city}", Change) or asks for one
+  a panel. Its first row names the visitor's location ("Near {label}", Change) or asks for one
   ("Set your location to see what's near you"). With no query it lists the top categories. From 2
   characters it shows, in order: matching categories and subcategories (text rows), Deals
-  (nearest first with distance when there are coordinates, else the visitor's city; when the
-  city has none, deals from other cities, nearest first, under "No deals in {city} yet. These are
-  from other states.", and Show all then has no count),
-  Therapists (nearest first), Products (not location bound); each a row with image, member, title,
-  place, distance and price, 4 per group. The footer "Show all results" opens `/explore?q=` and
-  carries the result count from the API. Change switches the panel to a location step: filter
-  the partner cities, pick one, or "Use my current location"; when the browser refuses or fails,
-  an error says so and points to the browser's location setting and the city list. Picking a
-  location re-runs the search for it and returns to the results. Combobox keyboard path: arrows
-  move through result rows, Enter opens one, Escape closes, Tab reaches Change and Show all. No
-  new API: existing `/catalog/deals`, `/catalog/therapists`, `/catalog/products`.
-- **Home:** hero with search, deals by category (5x2 tile grid from 840px, 2 columns below), deals near you (category tabs, distance sorted),
+  (within the radius of the visitor's point, nearest first with distance; none within it and the
+  query still matched something else, the "No deals within {km} km" text of the Location rule —
+  text only in this compact panel, no inline widen button; "Show all results" is the way to the
+  full radius-widening panel on `/explore`), Therapists (nearest first), Products (not location
+  bound); each a row with image, member, title, place, distance and price, 4 per group. The
+  footer "Show all results" opens `/explore?q=` and carries the result count from the API, except
+  while that note shows (ST-57: the shown rows no longer match the plain count, same as the
+  "elsewhere" case below). **Search bar's own city override (item F4, independent of this
+  location):** `SearchCitySelect` is in the search results panel. It lets the visitor pin results
+  to one city regardless of their resolved point; while set, Deals and Therapists are filtered
+  by that city/state text instead of the radius, widened to every city (nearest first, under a
+  "No deals in {city} yet" note) if it
+  has none — the pre-D40 behaviour, kept only for this explicit override. Change switches the
+  panel to a location step holding the location control (`LocationSearch`, Location rule above).
+  Picking a location re-runs the search for it and returns to the results. Combobox keyboard
+  path: arrows move through result rows, Enter opens one, Escape closes, Tab reaches Change and
+  Show all. No new API: existing `/catalog/deals`, `/catalog/therapists`, `/catalog/products`.
+- **Home:** hero with search, deals by category (5x2 tile grid from 840px, 2 columns below), deals near you (category tabs, within the radius, nearest first),
   how it works, therapists, offers, products, popular treatments, FAQ, partner banner.
 - **Offer card** (`sky-product-card price-first`, showcase "Offer card", to replace listing cards
   page by page in task ST-31): tag on the image (New, Deal, Hot, Expire soon, each a theme role
@@ -484,7 +636,8 @@ A member who opens another member's deal, branch, package or therapist gets 404.
   to cart from its own page with the chosen package, never through a deal.
 - **Category page** (`/category/:slug`, `/category/:slug/:city`): h1, clamped description,
   subcategory pills with the total at the end of their row, Filters, List/Grid/Map, sort
-  (Relevance, Price low to high, high to low, Distance when the visitor has coordinates), filter
+  (Distance, the default when the visitor has a location; Relevance; Price low to high, high to
+  low), filter
   panel per category type (table below) with Clear all, 12 cards per page with infinite scroll.
   All view state is in the URL.
 - **Listing pages share the category layout** (D29, tasks ST-40 to ST-43): `/deals`,
@@ -507,10 +660,10 @@ A member who opens another member's deal, branch, package or therapist gets 404.
   - **Filters per kind** (`FilterPanel kind`):
     | Kind | Sections | Sort |
     |---|---|---|
-    | Deals (`/deals`, SERVICE category) | Your location, Distance, Price, Tags, Business, Branches | Relevance, Price low-high / high-low, Distance (with coordinates) |
+    | Deals (`/deals`, SERVICE category) | Your location, Distance, Available cities (D40), Price, Tags, Business, Branches | Distance (default with a location), Relevance, Price low-high / high-low |
     | Products (`/products`, PRODUCT category) | Category (`/products` only), Price, Tags, Business (D39); no location, distance or branches | Relevance, Newest, Price low-high / high-low, Discount |
-    | Therapists (`/therapists`, THERAPY category) | Your location, Distance, Price ("From" price), Business, Branches | Relevance, Price low-high / high-low, Distance (with coordinates) |
-    | Explore | the selected kind's sections; "All" shows Your location, Distance, Price | the selected kind's sorts |
+    | Therapists (`/therapists`, THERAPY category) | Your location, Distance, Available cities (D40), Price ("From" price), Business, Branches | Distance (default with a location), Relevance, Price low-high / high-low |
+    | Explore | the selected kind's sections; "All" shows Your location, Distance, Available cities, Price | the selected kind's sorts |
     No Reviews filter until a review system exists (ST-22).
   - **Selections stay visible** (ST-25): a checked facet option is always shown, past "Show
     more" or outside the facet search (after the list, in its order), and one the facet stops
@@ -759,6 +912,8 @@ expire after 5 minutes (ARCHITECTURE.md §12.3).
 | D37 | Customer checkout details (2026-10-29, Q1) | Saved on the customer's account (address, state, city, pincode), pre-filled at checkout, editable, updated on each order |
 | D38 | Order and status SMS (2026-10-29, Q3) | Email for every notice now; an SMS goes out only for notice types whose DLT template id is set in env |
 | D39 | Product business (2026-10-29, item 4) | Overrides D29's "products have no Business filter": product cards show the member's business name and product listings (`/products`, product categories) get a Business filter; `GET /catalog/products` takes `vendorIds`, `/products/facets` returns `vendors` counts |
+| D41 | Deal/Therapist QR redemption (2026-11-21); scan-only, no-OTP redesign (D41.1, 2026-11-23) | Section 3; a dedicated 30-day QR expiry on `PurchaseEntitlement`, independent of `Deal.validityDays`. D41.1 retired the manual-code/OTP wizard entirely — scanning is now the only way a service voucher is identified; vendor screens are 6 single-purpose, no-tab, no-stepper pages (`finishService`/`markProductPickedUp` replace `completeVoucher`/`requestCompletionOtp`) |
+| D40 | Visitor location (2026-11-20) | Exact point plus city and state, never a city centre: saved in `localStorage`, else the browser prompt on load, else IP silently; one `LocationSearch` control on Google Places; deals within 20 km nearest first, then offer 50 and 100 km, then "No deals available" with the search inline; city pages stay for SEO plus an Available cities filter; Google for search, reverse geocoding and the map (§4 Location) |
 | B2 | Vendor rename | Prisma `Vendor` → `Member`, `VendorDocument` → `MemberDocument` with `@@map`; FK columns stay `vendorId` |
 | B5 | Permission key | `vendors` → `members`; role `vendor` → `member`; role `support` added |
 | N1 | Reminder decisions (2026-10-17) | Clear the flag when documents complete; bell alert to `members:status_change` holders; Remind now in this release |

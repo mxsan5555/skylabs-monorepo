@@ -20,8 +20,12 @@ export interface FilterPanelProps {
   facets: ListingFacets | null;
   location: { city: string | null; hasCoords: boolean };
   onChangeLocation: () => void;
+  /** The EFFECTIVE radius to show selected (PLANNING §4 Location, D40, ST-57): `0` is the
+   *  explicit "Any distance" pick, `undefined` only when there's no location at all. Callers
+   *  pass `effectiveRadiusKm(params.radius)` (`listing-params.ts`), never the raw URL value, so
+   *  20 km shows selected even when the URL carries no `radius` param yet. */
   radiusKm?: number;
-  onRadius: (km: number | undefined) => void;
+  onRadius: (km: number) => void;
   price: PriceRange;
   priceBounds: { min: number; max: number; step: number };
   onPrice: (range: PriceRange) => void;
@@ -34,6 +38,11 @@ export interface FilterPanelProps {
   /** Products only: a Category section when given (the all-products page). */
   categoryIds?: string[];
   onCategories?: (ids: string[]) => void;
+  /** Available cities (PLANNING §4 Location, D40, ST-58): a link to each city's own page, the
+   *  current one (if any) marked — omitted when the caller has no city routing to offer (e.g.
+   *  explore's merged "All" kind). */
+  cityHref?: (city: string) => string;
+  currentCitySlug?: string;
   onClearAll: () => void;
   copy: FilterPanelCopy;
   tagLabels?: TagLabels;
@@ -64,6 +73,8 @@ export function FilterPanel({
   onTags,
   categoryIds = [],
   onCategories,
+  cityHref,
+  currentCitySlug,
   onClearAll,
   copy,
   tagLabels = defaultTagLabels,
@@ -78,8 +89,7 @@ export function FilterPanel({
   const distanceDisabled = !location.hasCoords;
 
   const onRadioChange = (e: ChangeEvent<HTMLElement & { value: string }>) => {
-    const raw = e.currentTarget.value;
-    onRadius(raw === '' ? undefined : Number(raw));
+    onRadius(Number(e.currentTarget.value));
   };
 
   return (
@@ -103,8 +113,8 @@ export function FilterPanel({
                   <label className="filter-panel__radio">
                     {createElement('md-radio', {
                       name: 'radius',
-                      value: '',
-                      checked: radiusKm === undefined,
+                      value: '0',
+                      checked: radiusKm === 0,
                       disabled: distanceDisabled,
                       onChange: onRadioChange,
                     })}
@@ -134,6 +144,24 @@ export function FilterPanel({
               </ul>
               {distanceDisabled && <p className="filter-panel__hint body-small">{copy.distance.needsLocation}</p>}
             </div>
+          </sky-accordion-item>
+        )}
+
+        {located && cityHref && (facets?.cities?.length ?? 0) > 0 && (
+          <sky-accordion-item header={copy.cities.title}>
+            <ul className="checkbox-facet__list filter-panel__cities">
+              {(facets?.cities ?? []).map((c) => (
+                <li key={c.slug}>
+                  <a className="filter-panel__city-link body-medium" href={cityHref(c.city)} aria-current={c.slug === currentCitySlug ? 'true' : undefined}>
+                    <span>{c.city}</span>
+                    <span className="checkbox-facet__count label-small" aria-hidden="true">
+                      {c.count}
+                    </span>
+                    <span className="sr-only">{countLabel(c.count)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </sky-accordion-item>
         )}
 

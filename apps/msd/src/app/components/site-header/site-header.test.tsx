@@ -8,13 +8,16 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import '@skylabs-monorepo/shared-ui';
 import { SiteHeader } from './site-header';
 
-const { setCity, requestBrowser, shell, listCatalogDealsMock, listCatalogProductsMock, listCatalogTherapistsMock } = vi.hoisted(() => ({
-  setCity: vi.fn(),
+const { setLocation, requestBrowser, getAutocompleteMock, getPlaceDetailsMock, shell, listCatalogDealsMock, listCatalogProductsMock, listCatalogTherapistsMock } = vi.hoisted(() => ({
+  setLocation: vi.fn(),
   requestBrowser: vi.fn(),
+  getAutocompleteMock: vi.fn(),
+  getPlaceDetailsMock: vi.fn(),
   shell: {
     locations: [] as Array<{ state: string; city: string }>,
     categories: [] as Array<{ id: string; name: string; slug: string; description: null; children: Array<{ id: string; name: string; slug: string; description: null }> }>,
     links: [] as Array<{ id: string; label: string; to: string }>,
+    place: null as { label: string; city: string; state: string } | null,
   },
   listCatalogDealsMock: vi.fn(),
   listCatalogProductsMock: vi.fn(),
@@ -43,14 +46,20 @@ vi.mock('../../../catalog/catalog-shell', async (importOriginal) => ({
 }));
 vi.mock('../../../location/location-context', () => ({
   useVisitorLocation: () => ({
-    status: 'ready',
+    status: shell.place ? 'ready' : 'none',
     source: 'ip',
-    city: 'Pune',
-    state: 'Maharashtra',
-    coords: null,
-    setCity,
+    label: shell.place?.label ?? null,
+    city: shell.place?.city ?? null,
+    state: shell.place?.state ?? null,
+    coords: shell.place ? { latitude: 18.52, longitude: 73.86 } : null,
+    searchCity: null,
+    setLocation,
     requestBrowser,
   }),
+}));
+vi.mock('../../../api/geo', () => ({
+  getAutocomplete: (...args: unknown[]) => getAutocompleteMock(...args),
+  getPlaceDetails: (...args: unknown[]) => getPlaceDetailsMock(...args),
 }));
 vi.mock('../../../api/catalog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../api/catalog')>()),
@@ -111,6 +120,7 @@ const openPanel = () => {
 };
 
 beforeEach(() => {
+  shell.place = { label: 'Pune, Maharashtra', city: 'Pune', state: 'Maharashtra' };
   shell.locations = [{ state: 'Maharashtra', city: 'Pune' }];
   shell.categories = [
     {
@@ -122,8 +132,10 @@ beforeEach(() => {
     },
   ];
   shell.links = [{ id: 'c1', label: 'Massage', to: '/category/massage' }];
-  setCity.mockClear();
+  setLocation.mockClear();
   requestBrowser.mockReset();
+  getAutocompleteMock.mockReset();
+  getPlaceDetailsMock.mockReset();
   listCatalogDealsMock.mockReset().mockResolvedValue({ data: [] });
   listCatalogProductsMock.mockReset().mockResolvedValue({ data: [] });
   listCatalogTherapistsMock.mockReset().mockResolvedValue({ data: [] });
@@ -220,31 +232,41 @@ describe('SiteHeader', () => {
     expect(document.querySelector('[aria-label="Cart, 1 item"]')).toBeTruthy();
   });
 
-  it('shows the resolved city in the city chip', () => {
+  it.each([
+    [null, 'Set location'],
+    [{ label: 'Indiranagar, Bengaluru', city: 'Bengaluru', state: 'Karnataka' }, 'Indiranagar, Bengaluru'],
+  ] as const)('shows one top-row location trigger for %j', (place, label) => {
+    shell.place = place;
     renderHeader();
-    expect(screen.getByRole('button', { name: 'Change city: Pune' })).toBeTruthy();
+    const chip = screen.getByRole('button', { name: `Change location: ${label}` });
+    expect(chip).toHaveTextContent(label);
+    expect(document.querySelectorAll('.site-header__top button[aria-haspopup="dialog"]')).toHaveLength(1);
   });
 
-  it('opens a city dialog, sets the chosen city and returns focus to the chip', () => {
+  it('opens the location dialog, picks a suggestion and returns focus to the chip', async () => {
+    getAutocompleteMock.mockResolvedValue({ data: [{ placeId: 'p1', primary: 'Nagpur', secondary: 'Maharashtra' }] });
+    getPlaceDetailsMock.mockResolvedValue({ data: { label: 'Nagpur, Maharashtra', latitude: 21.15, longitude: 79.09, city: 'Nagpur', state: 'Maharashtra' } });
     renderHeader();
-    const chip = screen.getByRole('button', { name: 'Change city: Pune' });
+    const chip = screen.getByRole('button', { name: 'Change location: Pune, Maharashtra' });
     fireEvent.click(chip);
-    const list = screen.getByRole('list', { name: 'Cities with partner spas' });
-    fireEvent.click(within(list).getByRole('button', { name: /Pune/ }));
-    expect(setCity).toHaveBeenCalledWith({ state: 'Maharashtra', city: 'Pune' });
+    const field = document.querySelector('.location-search sky-action-field') as HTMLElement & { updateComplete: Promise<boolean> };
+    await act(async () => {
+      await field.updateComplete;
+    });
+    const input = field.shadowRoot?.querySelector('input') as HTMLInputElement;
+    await act(async () => {
+      input.value = 'Nag';
+      input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    });
+    const option = await screen.findByRole('option', { name: /Nagpur/ });
+    await act(async () => {
+      fireEvent.click(within(option).getByRole('button'));
+    });
+    expect(getPlaceDetailsMock).toHaveBeenCalledWith('p1', expect.any(String));
+    expect(setLocation).toHaveBeenCalledWith({ label: 'Nagpur, Maharashtra', latitude: 21.15, longitude: 79.09, city: 'Nagpur', state: 'Maharashtra' });
     expect(document.querySelector('md-dialog')).toBeNull();
     expect(document.activeElement).toBe(chip);
-  });
-
-  it('marks only the current state and city as current in the city dialog', () => {
-    shell.locations = [
-      { state: 'Maharashtra', city: 'Pune' },
-      { state: 'Other', city: 'Pune' },
-    ];
-    renderHeader();
-    fireEvent.click(screen.getByRole('button', { name: 'Change city: Pune' }));
-    const options = within(screen.getByRole('list', { name: 'Cities with partner spas' })).getAllByRole('button');
-    expect(options.map((o) => o.getAttribute('aria-current'))).toEqual(['true', null]);
   });
 });
 
@@ -306,7 +328,7 @@ describe('SiteHeader — search suggestions', () => {
       await vi.advanceTimersByTimeAsync(250);
     });
     expect(suggestionOption('Hot Stone Massage')).toBeTruthy();
-    expect(listCatalogDealsMock).toHaveBeenCalledWith(expect.objectContaining({ search: 'massage', city: 'Pune', state: 'Maharashtra' }));
+    expect(listCatalogDealsMock).toHaveBeenCalledWith(expect.objectContaining({ search: 'massage', latitude: 18.52, longitude: 73.86, radiusKm: 20 }));
   });
 
   it('reports no results once every source settles empty', async () => {
@@ -385,14 +407,29 @@ describe('SiteHeader — search suggestions', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
-  it('Change opens the location step; picking a city sets it and returns to the results', async () => {
+  it('Change opens the location step; picking a suggestion sets it and returns to the results', async () => {
+    getAutocompleteMock.mockResolvedValue({ data: [{ placeId: 'p1', primary: 'Nagpur', secondary: 'Maharashtra' }] });
+    getPlaceDetailsMock.mockResolvedValue({ data: { label: 'Nagpur, Maharashtra', latitude: 21.15, longitude: 79.09, city: 'Nagpur', state: 'Maharashtra' } });
     renderHeader();
     await typeQuery('swed');
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
     expect(screen.queryByRole('listbox')).toBeNull();
     const step = screen.getByRole('region', { name: 'Choose your location' });
-    fireEvent.click(within(within(step).getByRole('list')).getByRole('button', { name: /Pune/ }));
-    expect(setCity).toHaveBeenCalledWith({ state: 'Maharashtra', city: 'Pune' });
+    const stepField = step.querySelector('sky-action-field') as HTMLElement & { updateComplete: Promise<boolean> };
+    await act(async () => {
+      await stepField.updateComplete;
+    });
+    const input = stepField.shadowRoot?.querySelector('input') as HTMLInputElement;
+    await act(async () => {
+      input.value = 'Nag';
+      input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      await vi.advanceTimersByTimeAsync(350);
+    });
+    const option = within(step).getByRole('option', { name: /Nagpur/ });
+    await act(async () => {
+      fireEvent.click(within(option).getByRole('button'));
+    });
+    expect(setLocation).toHaveBeenCalledWith({ label: 'Nagpur, Maharashtra', latitude: 21.15, longitude: 79.09, city: 'Nagpur', state: 'Maharashtra' });
     expect(screen.getByRole('listbox')).toBeTruthy();
   });
 
@@ -419,18 +456,19 @@ describe('SiteHeader — search suggestions', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
-  it('shows nearest deals from other cities under a note when the visitor city has none', async () => {
-    listCatalogDealsMock
-      .mockResolvedValueOnce({ data: [] })
-      .mockResolvedValueOnce({ data: [{ id: 'far', title: 'Classic Body Massage', category: null, branch: { city: 'New Delhi' }, packages: [], salePrice: '999', originalPrice: '999' }] });
+  it('shows the inline "No deals within {km} km" note when nothing is within the default radius (D40, ST-57)', async () => {
+    listCatalogDealsMock.mockResolvedValue({ data: [] });
+    // A therapist still matched the query — otherwise the hook treats it as a no-match-at-all
+    // query and defers to the generic "no results" message instead of this note.
+    listCatalogTherapistsMock.mockResolvedValue({ data: [{ id: 't1', personName: 'Asha', therapistType: 'Massage Therapist', packages: [], vendor: null, branch: null }] });
     renderHeader();
     await typeQuery('massage');
     await act(async () => {
       await vi.advanceTimersByTimeAsync(250);
     });
-    expect(suggestionOption('Classic Body Massage')).toBeTruthy();
+    expect(listCatalogDealsMock).toHaveBeenCalledTimes(1); // one bounded fetch, never a widening second call
     const group = screen.getByRole('group', { name: 'Deals' });
-    expect(group).toHaveAccessibleDescription('No deals in Pune yet. These are from other states.');
+    expect(group).toHaveAccessibleDescription('No deals within 20 km of Pune');
   });
 
   it('submitting the field directly (sky-submit) navigates to /explore with the query, closing the dropdown', async () => {

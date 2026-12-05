@@ -81,7 +81,15 @@ export interface CatalogDeal {
   images: string[] | null;
   category: CatalogCategory | null;
   subcategory: CatalogCategory | null;
-  vendor: { id: string; slug: string | null; businessName: string | null; city: string | null; logoUrl: string | null } | null;
+  vendor: {
+    id: string;
+    slug: string | null;
+    businessName: string | null;
+    city: string | null;
+    logoUrl: string | null;
+    mediaImages?: MediaImage[];
+    mediaVideo?: MediaVideo | null;
+  } | null;
   /** `latitude`/`longitude` are Decimal → string over the wire (same convention as
    *  originalPrice/salePrice below), and nullable — most branches don't have coordinates set
    *  yet. Never fabricate a value when these are null; treat as "location not available". */
@@ -131,7 +139,7 @@ export interface CatalogDealDetail extends Omit<CatalogDeal, 'packages' | 'branc
   packages: CatalogDealDetailPackage[];
   faqs: { id: string; question: string; answer: string }[];
   mediaImages?: (MediaImage & { altText?: string | null })[];
-  vendor: (NonNullable<CatalogDeal['vendor']> & { businessDescription: string | null; website: string | null; mediaImages?: MediaImage[] }) | null;
+  vendor: (NonNullable<CatalogDeal['vendor']> & { businessDescription: string | null; website: string | null }) | null;
   branch:
     | (NonNullable<CatalogDeal['branch']> & {
         addressLine2: string | null;
@@ -195,7 +203,15 @@ export interface CatalogVendorTherapist {
  *  `vendor`/`branch`, since a customer browsing Therapists directly never picks a Deal/vendor
  *  first (see msd-api's PUBLIC_THERAPIST_LISTING_SELECT doc comment). */
 export interface CatalogTherapist extends CatalogVendorTherapist {
-  vendor: { id: string; slug: string | null; businessName: string | null; city: string | null; logoUrl: string | null } | null;
+  vendor: {
+    id: string;
+    slug: string | null;
+    businessName: string | null;
+    city: string | null;
+    logoUrl: string | null;
+    mediaImages?: MediaImage[];
+    mediaVideo?: MediaVideo | null;
+  } | null;
   branch: { id: string; name: string; city: string | null; address: string | null; latitude: string | null; longitude: string | null } | null;
   /** See `CatalogDeal`'s identical field doc comment. */
   distanceKm?: number | null;
@@ -227,6 +243,8 @@ export interface CatalogVendorDetail {
   state: string | null;
   address: string | null;
   branches: CatalogVendorBranch[];
+  mediaImages?: MediaImage[];
+  mediaVideo?: MediaVideo | null;
 }
 
 /** A comma-joined list param, or undefined when empty (so it is left out of the query). */
@@ -351,6 +369,15 @@ export function listCatalogDeals(opts: CatalogDealListOptions = {}) {
   return apiGet<CatalogDeal[]>(`/catalog/deals${dealQuery(opts)}`, null);
 }
 
+/** `GET /catalog/deals/facets` and `/catalog/therapists/facets` (PLANNING §4 Location, D40,
+ *  ST-54): every city with a matching result, ignoring the visitor's own location/radius. */
+export interface CatalogCityCount {
+  city: string;
+  state: string;
+  slug: string;
+  count: number;
+}
+
 export interface CatalogDealFacets {
   vendors: { id: string; name: string; count: number }[];
   branches: { id: string; name: string; city: string | null; vendorName: string; count: number }[];
@@ -358,6 +385,7 @@ export interface CatalogDealFacets {
   price: { min: number; max: number } | null;
   /** Count per card tag (every tag, zeros included); absent on therapist facets. */
   tags?: { tag: CatalogOfferTag; count: number }[];
+  cities: CatalogCityCount[];
 }
 
 /** Filter-panel counts for the same filters as `listCatalogDeals` (no paging/sort). */
@@ -394,7 +422,15 @@ export interface CatalogProduct {
   discount: number | null;
   category: CatalogCategory | null;
   subcategory: CatalogCategory | null;
-  vendor: { id: string; slug: string | null; businessName: string | null; city: string | null; logoUrl: string | null } | null;
+  vendor: {
+    id: string;
+    slug: string | null;
+    businessName: string | null;
+    city: string | null;
+    logoUrl: string | null;
+    mediaImages?: MediaImage[];
+    mediaVideo?: MediaVideo | null;
+  } | null;
   mediaImages?: MediaImage[];
   mediaVideo?: MediaVideo | null;
   popularTags?: CatalogPopularTag[];

@@ -197,6 +197,7 @@ value and hash) is not built yet (task P5-16).
 | Order | 20 | pendingForCart -> Cart; branch -> Branch; customer -> User; vendor -> Member; items -> OrderItem[]; payments -> Payment[] | index(customerId); index(vendorId); index(branchId); index(status) |
 | OrderItem | 17 | branch -> Branch; deal -> Deal; dealPackage -> DealPackage; order -> Order; therapist -> Therapist; therapistPackage -> TherapistPackage; vendor -> Member; product -> Product | index(orderId); index(dealId); index(vendorId); index(therapistId); index(therapistPackageId); index(dealPackageId); index(productId) |
 | Payment | 12 | order -> Order | index(orderId); index(status); index(providerOrderId); index(providerPaymentId) |
+| PurchaseEntitlement | 29 | orderItem -> OrderItem; customer -> User; vendor -> Member; branch -> Branch; adjustments -> SettlementAdjustment[]; completionOtpChallenges -> CompletionOtpChallenge[]; disputes -> PurchaseDispute[]; payoutItem -> MemberPayoutItem | unique(voucherCode); unique(orderItemId, sequenceNo); index(vendorId, settlementStatus); index(voucherCode); index(customerId); index(orderItemId) |
 | SupportRequest | 6 | customer -> User | index(customerId); index(createdAt) |
 
 - `OrderItem.vendorId` (not `Order`'s own vendor column) says which member sold each line; own
@@ -205,6 +206,33 @@ value and hash) is not built yet (task P5-16).
 - `User.address`, `city`, `state`, `pincode` (nullable, S25): the customer's saved delivery address
   (D37). Checkout pre-fills it and a placed order with a complete address replaces it; orders keep
   their own copy in `shipping*`, so history never changes.
+- **`PurchaseEntitlement`** (one row per purchased unit, created idempotently once per order on
+  payment confirmation — `settlement.service.ts#createEntitlementsForOrder`): `voucherCode` is an
+  opaque, sequence-backed, no-PII code (`MSD-DL-…`/`MSD-TH-…`/`MSD-PR-…`, not cryptographically
+  random — see PLANNING.md §3 D41's own flagged-not-fixed note); `fulfilmentKind`
+  (`SERVICE_SESSION` for a deal or direct therapist booking, `PRODUCT_PICKUP`/`PRODUCT_SHIPPED`
+  for a product) and `entitlementStatus` (`ACTIVE → STARTED → COMPLETED`, or `CANCELLED`/
+  `REFUNDED`) drive the vendor's scan-only Voucher Fulfilment page
+  (`/account/vendor-orders/verify/:code`). `OTP_REQUESTED` remains a valid enum value but nothing
+  sets it anymore since D41.1 retired the OTP wizard — `finishService`/`markProductPickedUp` treat
+  a legacy row still sitting in it as equivalent to `STARTED`/`ACTIVE`, so none were orphaned by
+  removing that path. `settlementStatus`/`holdUntil`/`payoutItemId` feed the payout pipeline (§9)
+  once `COMPLETED`.
+  - **D41 — QR redemption (2026-11-21, migration `20261121121014_add_qr_redemption`):** two new
+    nullable columns, additive, no backfill at the time. `qrExpiresAt DateTime?` is set once, at
+    creation, only for `SERVICE_SESSION` entitlements (`createdAt + 30 days`; `null` for a product
+    entitlement — it never gets a QR). It is a separate expiry from `Deal.validityDays` (which
+    remains display-only, computed per order read, never stored on the entitlement) — see
+    PLANNING.md §3 D41 for how the two do and don't interact. `redeemedByUserId String?` records
+    who closed the entitlement (`finishService`, `markProductPickedUp`, or `shipProduct` +
+    `recordDeliveryEvidence`'s completion); `null` if not yet closed.
+  - **D41.1 backfill (2026-11-23, migration `20261123120000_backfill_service_qr_expires_at`):**
+    one-time data repair — `qrExpiresAt = createdAt + 30 days` for every `SERVICE_SESSION`
+    entitlement still `ACTIVE`/`STARTED`/`OTP_REQUESTED` that predated the D41 migration and so
+    never got one. Needed before the OTP escape hatch could be removed, since the scan-only
+    `finishService`/`markProductPickedUp` guards never match a `null` expiry. Not reversible (see
+    the migration's own `down.sql` comment) and deliberately scoped to open rows only —
+    `COMPLETED`/`CANCELLED`/`REFUNDED` rows never needed a QR again.
 
 ## 4. Storefront
 

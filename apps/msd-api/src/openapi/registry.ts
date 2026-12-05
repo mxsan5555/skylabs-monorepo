@@ -79,6 +79,7 @@ import {
 } from '../schemas/popular-tag.schema';
 import { ProductCreateSchema, ProductUpdateSchema, ProductStatusUpdateSchema } from '../schemas/product.schema';
 import { CatalogDealQuerySchema, CatalogDealFacetQuerySchema, CatalogProductQuerySchema, CatalogProductFacetQuerySchema, CatalogTherapistQuerySchema, CatalogTherapistFacetQuerySchema, CatalogVendorQuerySchema } from '../schemas/catalog.schema';
+import { GeoAutocompleteQuerySchema, GeoPlaceParamsSchema, GeoPlaceQuerySchema, GeoReverseQuerySchema } from '../schemas/geo.schema';
 import { CartAddItemSchema, CartUpdateItemSchema } from '../schemas/cart.schema';
 import { WishlistAddItemSchema } from '../schemas/wishlist.schema';
 import { OrderCheckoutSchema, OrderCustomerCancelSchema, OrderStatusUpdateSchema } from '../schemas/order.schema';
@@ -102,7 +103,7 @@ import {
   MemberSettlementsQuerySchema,
   RecordPayoutSchema,
 } from '../schemas/settlement.schema';
-import { VoucherVerifySchema, VoucherCompleteSchema, VoucherShipSchema } from '../schemas/voucher.schema';
+import { VoucherVerifySchema, VoucherShipSchema } from '../schemas/voucher.schema';
 import { DisputeCreateSchema, DisputeListQuerySchema, DisputeResolveSchema } from '../schemas/dispute.schema';
 import { RefundCreateSchema } from '../schemas/refund.schema';
 
@@ -1664,6 +1665,35 @@ export function buildOpenApiDocument() {
     responses: { 200: { description: 'Locations' } },
   });
 
+  // ─── Location (public): Google Places/Geocoding proxy (PLANNING.md §4, D40, ST-53) ─────────
+
+  registry.registerPath({
+    method: 'get',
+    path: '/geo/autocomplete',
+    summary: 'India-biased Google Place Autocomplete suggestions (biased toward latitude/longitude when given)',
+    tags: ['Location (public)'],
+    request: { query: GeoAutocompleteQuerySchema },
+    responses: { 200: { description: 'Predictions' }, 422: errorResponse, 429: errorResponse, 502: errorResponse },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/geo/places/{placeId}',
+    summary: 'Resolves a Google place id (from /geo/autocomplete) to its coordinates, city and state',
+    tags: ['Location (public)'],
+    request: { params: GeoPlaceParamsSchema, query: GeoPlaceQuerySchema },
+    responses: { 200: { description: 'Place' }, 404: errorResponse, 422: errorResponse, 429: errorResponse, 502: errorResponse },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/geo/reverse',
+    summary: 'Reverse-geocodes coordinates to a label, city and state; cached server-side by coordinates rounded to ~1km',
+    tags: ['Location (public)'],
+    request: { query: GeoReverseQuerySchema },
+    responses: { 200: { description: 'Location' }, 404: errorResponse, 422: errorResponse, 429: errorResponse, 502: errorResponse },
+  });
+
   registry.registerPath({
     method: 'get',
     path: '/catalog/vendors/{slug}',
@@ -2803,17 +2833,26 @@ export function buildOpenApiDocument() {
   registry.registerPath({
     method: 'post',
     path: '/vouchers/verify',
-    summary: 'Verify a voucher code (member — never mutates state)',
+    summary: 'Scan/verify a voucher code (member — never mutates state)',
     tags: ['Purchase Verification'],
     security: bearer,
     request: { body: { content: { 'application/json': { schema: VoucherVerifySchema } } } },
-    responses: { 200: { description: 'Verification result' }, 403: errorResponse },
+    responses: { 200: { description: 'Scan result' }, 403: errorResponse },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/vouchers/pending-fulfilment',
+    summary: "The caller's own still-open deal/therapist and product entitlements (Orders page lists)",
+    tags: ['Purchase Verification'],
+    security: bearer,
+    responses: { 200: { description: 'Pending fulfilment lists' }, 403: errorResponse },
   });
 
   for (const [path, summary, schema] of [
     ['/vouchers/{code}/start', 'Start a service voucher', undefined],
-    ['/vouchers/{code}/request-completion-otp', 'Request a completion OTP, sent to the customer', undefined],
-    ['/vouchers/{code}/complete', 'Complete a voucher with the customer-shared OTP', VoucherCompleteSchema],
+    ['/vouchers/{code}/finish-service', 'Finish a started deal/therapist service voucher (no OTP)', undefined],
+    ['/vouchers/{code}/pick-up', 'Mark a product voucher picked up in person (no OTP, no QR)', undefined],
     ['/vouchers/{code}/ship', 'Mark a product voucher shipped', VoucherShipSchema],
   ] as const) {
     registry.registerPath({

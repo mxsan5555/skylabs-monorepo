@@ -5,6 +5,7 @@ import { ApiError } from '../lib/http';
 import { ensureUniqueSlug } from '../lib/slug';
 import { sanitizeRichText } from '../lib/rich-text';
 import { resolveGoogleMapsLocation } from '../providers/maps/googleMapsUrlResolver.provider';
+import { geocodeAddress } from '../providers/maps/googlePlaces.provider';
 import { replaceUserRole, serializeUser } from './user.service';
 import { listActiveCategories, assertCategoryOfType } from './category.service';
 import { getProductScopedOrThrow } from './product.service';
@@ -78,6 +79,33 @@ async function resolveMapLocationForUpdate(
   if (input.mapLocationUrl === currentMapLocationUrl) return {};
   const { latitude, longitude } = await resolveGoogleMapsLocation(input.mapLocationUrl);
   return { mapLocationUrl: input.mapLocationUrl, latitude, longitude };
+}
+
+/**
+ * ST-59 (PLANNING §4 Location, D40: "radius search only finds branches with latitude and
+ * longitude") — a fallback for when a Branch ends up with no coordinates from `mapLocationUrl`
+ * at all (never typed one, or it was removed): geocodes the branch's own address fields via
+ * Google instead of leaving it permanently unfindable by the Location radius search. Never
+ * throws — matches this codebase's "documents/location are a follow-up, never a gate" posture
+ * (§2.3): a missing `GOOGLE_MAPS_API_KEY`, a Google failure, or no match for the address just
+ * leaves the branch without coordinates, exactly like today.
+ */
+async function geocodeBranchAddressFallback(fields: {
+  address?: string | null;
+  addressLine2?: string | null;
+  city: string;
+  state: string;
+  pincode?: string | null;
+}): Promise<{ latitude: number; longitude: number } | null> {
+  const line = [fields.address, fields.addressLine2, fields.city, fields.state, fields.pincode, 'India']
+    .filter((part): part is string => Boolean(part))
+    .join(', ');
+  try {
+    return await geocodeAddress(line);
+  } catch (err) {
+    console.error(`[vendor.service] branch address geocode fallback failed: ${(err as Error).message}`);
+    return null;
+  }
 }
 
 /** Minimal, non-sensitive summary of the linked User — no session/token/auth data — shown as
@@ -499,7 +527,7 @@ export async function createMember(input: MemberCreateInput, createdByUserId: st
         data: { name: ownerName, email: input.ownerEmail, phone: input.ownerMobile },
       });
       const memberRole = await tx.role.findUnique({ where: { key: ROLE_KEYS.member } });
-      if (!memberRole) throw new ApiError('SERVER_ERROR', 'The member role is missing. Run the seed.');
+      if (!memberRole) throw new ApiError('SERVER_ERROR', 'The vendor role is missing. Run the seed.');
       await tx.userRole.upsert({
         where: { userId_roleId: { userId: owner.id, roleId: memberRole.id } },
         update: {},
@@ -821,15 +849,33 @@ export async function getBranchScopedOrThrow(vendorId: string, branchId: string)
 export async function createBranch(vendorId: string, input: BranchCreateInput) {
   await getVendorOrThrow(vendorId);
   const mapLocation = await resolveMapLocationForCreate(input.mapLocationUrl);
+  // No mapLocationUrl was given at all (or it resolved to nothing usable) — fall back to
+  // geocoding the address fields themselves (ST-59) rather than creating a branch the Location
+  // radius search can never find.
+  const geocoded = mapLocation.latitude === undefined ? await geocodeBranchAddressFallback(input) : null;
   return prisma.branch.create({
-    data: { ...input, ...mapLocation, vendorId } as Prisma.BranchUncheckedCreateInput,
+    data: { ...input, ...mapLocation, ...(geocoded ?? {}), vendorId } as Prisma.BranchUncheckedCreateInput,
   });
 }
 
 export async function updateBranch(vendorId: string, branchId: string, input: BranchUpdateInput) {
   const existing = await getBranchScopedOrThrow(vendorId, branchId);
   const data: Prisma.BranchUncheckedUpdateInput = { ...input } as Prisma.BranchUncheckedUpdateInput;
-  Object.assign(data, await resolveMapLocationForUpdate(input, existing.mapLocationUrl));
+  const mapLocation = await resolveMapLocationForUpdate(input, existing.mapLocationUrl);
+  Object.assign(data, mapLocation);
+  // Only when this update didn't just resolve a fresh mapLocationUrl AND the branch still has no
+  // coordinates at all (ST-59) — never re-geocode a branch that already has coordinates just
+  // because an unrelated field changed.
+  if (mapLocation.latitude === undefined && existing.latitude == null) {
+    const geocoded = await geocodeBranchAddressFallback({
+      address: input.address ?? existing.address,
+      addressLine2: input.addressLine2 ?? existing.addressLine2,
+      city: input.city ?? existing.city,
+      state: input.state ?? existing.state,
+      pincode: input.pincode ?? existing.pincode,
+    });
+    if (geocoded) Object.assign(data, geocoded);
+  }
   return prisma.branch.update({ where: { id: branchId }, data });
 }
 
