@@ -687,6 +687,13 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
   dashboard; close by button, scrim, Escape with scroll restored; link click navigates and closes;
   Wishlist and Cart actions show real counts and no badge at zero. Manual: 360 px and 430 px
   widths, no horizontal scroll, desktop header unchanged.
+- **ST-66 (2026-12-03), `sky-skeleton`:** defaults are rect, elevation 0, not animated; variant,
+  elevation and animated reflect; text renders 1 to 10 bones (0 gives 1, 50 gives 10) and only the
+  last of several is shorter; rect and circle ignore `lines`; `width` / `height` reach the bone and
+  a circle takes its height as width; elevation 0 to 3 map to `--sky-elevation-N`; the shimmer uses
+  the motion token; no `label` is decorative, a `label` gives `role="status"`, `aria-busy` and
+  one sr-only text, and removing it drops the role. Tests in `sky-skeleton.test.ts`. Manual: the
+  `/showcase#skeleton` section in light and dark, with reduced motion on (no sweep), at 320 px.
 ### 4.5 Static content to 4.11 Social media
 
 - Content routes enforce `content:<action>` (after P8-07); Admin sees no delete (P10-31).

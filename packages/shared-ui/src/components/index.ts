@@ -14,3 +14,5 @@ export * from './sky-image/sky-image.js';
 export * from './sky-tile-card/sky-tile-card.js';
 export * from './sky-feature-card/sky-feature-card.js';
 export * from './sky-snackbar/sky-snackbar.js';
+
+export * from './sky-skeleton/sky-skeleton.js';

@@ -62,6 +62,22 @@ declare module 'react' {
         status?: 'success' | 'warning' | 'error' | 'info' | 'neutral';
       }>;
 
+      // ── sky-skeleton ───────────────────────────────────────────────────────
+      'sky-skeleton': SkyEl<{
+        variant?: 'text' | 'rect' | 'circle';
+        /** Any CSS length; a circle takes its height when unset. */
+        width?: string;
+        height?: string;
+        /** Stacked text lines (`variant="text"`), 1 to 10. */
+        lines?: number;
+        /** Box-shadow level (`--sky-elevation-N`); 0 draws none. */
+        elevation?: 0 | 1 | 2 | 3;
+        shape?: 'none' | 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large' | 'full';
+        animated?: boolean;
+        /** Loading text; makes the host a polite status region. */
+        label?: string;
+      }>;
+
       // ── sky-card ───────────────────────────────────────────────────────────
       'sky-card': SkyEl<{
         variant?: 'filled' | 'outlined' | 'elevated';

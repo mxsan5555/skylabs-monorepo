@@ -615,6 +615,14 @@ A member who opens another member's deal, branch, package or therapist gets 404.
   Show all. No new API: existing `/catalog/deals`, `/catalog/therapists`, `/catalog/products`.
 - **Home:** hero with search, deals by category (5x2 tile grid from 840px, 2 columns below), deals near you (category tabs, within the radius, nearest first),
   how it works, therapists, offers, products, popular treatments, FAQ, partner banner.
+- **Skeleton** (`sky-skeleton`, showcase "Skeleton", ST-66): loading placeholder in `shared-ui`.
+  `variant` text / rect / circle, `lines` (text, 1 to 10, last line shorter), `width` / `height`,
+  `shape` (M3 corners), `animated` (shimmer, driven by `--md-sys-motion-duration-extra-long2`, so it
+  stops under reduced motion), and `elevation` 0 to 3 as a CSS `box-shadow` from
+  `--sky-elevation-N` (not Shadow DOM). Default is flat (elevation 0) and still. Without `label` it
+  is decorative (`aria-hidden`); with `label` the host is a polite `role="status"` with
+  `aria-busy`. Colours are `surface-container` / `surface-container-high` only. No React wrapper.
+  Shown on the msd showcase only; no existing screen is migrated yet.
 - **Offer card** (`sky-product-card price-first`, showcase "Offer card", to replace listing cards
   page by page in task ST-31): tag on the image (New, Deal, Hot, Expire soon, each a theme role
   via `badge-color` / `badge-tone`), price, old price and discount with a one-star score, title

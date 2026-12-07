@@ -675,6 +675,27 @@ export function Showcase() {
         </div>
       </section>
 
+      <section className="showcase__card" id="skeleton">
+        <h2>Skeleton</h2>
+        <p className="demo-label">Text</p>
+        <sky-skeleton variant="text" animated />
+        <p className="demo-label">Multiple lines</p>
+        <sky-skeleton variant="text" lines={3} animated label="Loading description" />
+        <p className="demo-label">Rectangle</p>
+        <sky-skeleton height="8rem" animated />
+        <p className="demo-label">Circle</p>
+        <sky-skeleton variant="circle" height="4rem" animated />
+        <p className="demo-label">Elevation 0 to 3 (box-shadow)</p>
+        <div className="demo-elevation">
+          {([0, 1, 2, 3] as const).map((level) => (
+            <figure key={level} className="demo-elevation__item">
+              <sky-skeleton height="6rem" elevation={level} />
+              <figcaption>Elevation {level}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
       <section className="showcase__card" id="buttons">
         <h2>Buttons</h2>
         <div className="showcase__row">
