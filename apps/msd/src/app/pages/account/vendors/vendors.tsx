@@ -9,10 +9,11 @@ import {
   type VendorFields,
 } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
+import { showSnackbar } from '../../../../snackbar/snackbar';
 import { listMembers, type MemberListFilter } from '../../../../api/rbac/members';
 import { DOCUMENTS_FILTER, FILTERABLE_STATUSES, VendorList, REVIEW_FILTER, type VendorTableParams } from './vendor-list';
 import { VendorProfileForm, extractVendorFieldErrors, type VendorFieldErrors } from './vendor-profile-form';
-import { VENDOR_STATUS_LABEL } from './vendor-status';
+import { VENDOR_STATUS_LABEL, VENDOR_STATUS_TONE } from './vendor-status';
 import { VendorBranches } from './vendor-branches';
 
 /**
@@ -134,7 +135,6 @@ export interface UseMyVendorResult {
   notFound: boolean;
   loading: boolean;
   saving: boolean;
-  message: string;
   error: string;
   fieldErrors: VendorFieldErrors | null;
   save: (input: VendorFields) => Promise<void>;
@@ -150,7 +150,6 @@ export function useMyVendor(token: string | null): UseMyVendorResult {
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<VendorFieldErrors | null>(null);
 
@@ -182,21 +181,21 @@ export function useMyVendor(token: string | null): UseMyVendorResult {
     try {
       const { data } = await updateMyVendor(token, input);
       setVendor(data);
-      setMessage('Profile saved.');
+      showSnackbar('Profile updated successfully.', { variant: 'success' });
     } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : 'Could not save your profile.');
+      showSnackbar(err instanceof ApiRequestError ? err.message : 'Could not save your profile.', { variant: 'error' });
       setFieldErrors(extractVendorFieldErrors(err));
     } finally {
       setSaving(false);
     }
   };
 
-  return { vendor, notFound, loading, saving, message, error, fieldErrors, save };
+  return { vendor, notFound, loading, saving, error, fieldErrors, save };
 }
 
 function SelfVendorManagement({ token }: { token: string | null }) {
   const { bootstrap } = useAuth();
-  const { vendor, notFound, loading, saving, message, error, fieldErrors, save } = useMyVendor(token);
+  const { vendor, notFound, loading, saving, error, fieldErrors, save } = useMyVendor(token);
   // An inactive member may look but not change anything; admin-layout shows the view-only banner.
   const canEdit = bootstrap?.member?.status !== 'INACTIVE';
 
@@ -213,12 +212,13 @@ function SelfVendorManagement({ token }: { token: string | null }) {
       <title>My Business · MSD</title>
       <header className="page-head">
         <div>
-          <h1>My Business</h1>
-          {vendor && <p>{`Status: ${VENDOR_STATUS_LABEL[vendor.status]}`}</p>}
+          <div className="page-head__title-row">
+            <h1>My Business</h1>
+            {vendor && <sky-badge status={VENDOR_STATUS_TONE[vendor.status]}>{VENDOR_STATUS_LABEL[vendor.status]}</sky-badge>}
+          </div>
         </div>
       </header>
 
-      {message && <p className="field-hint" role="status">{message}</p>}
       {error && <p className="error-state" role="alert">{error}</p>}
       {notFound && (
         <p className="error-state" role="alert">

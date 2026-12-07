@@ -122,7 +122,7 @@ export function VendorCustomerDetailPage() {
 
       <section aria-labelledby="vendor-customer-orders-title">
         <h2 id="vendor-customer-orders-title" className="section-title">Orders with My Business</h2>
-        <CustomerDetailOrders token={token} customerId={customer.id} mode="orders" onView={openOrder} />
+        <CustomerDetailOrders token={token} customerId={customer.id} mode="orders" showVendor={false} onView={openOrder} />
       </section>
     </div>
   );

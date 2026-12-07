@@ -26,18 +26,19 @@ const BASE_COLUMNS = [
   { key: 'Created At', label: 'Created At' },
 ];
 
-const ORDER_COLUMNS = JSON.stringify(BASE_COLUMNS);
+const columnsJson = (showVendor: boolean) => JSON.stringify(showVendor ? BASE_COLUMNS : BASE_COLUMNS.filter((c) => c.key !== 'Vendor'));
 
 /** Flat row for <sky-data-table> — same shape as the Vendor Detail "Orders" tab, minus the
  *  now-redundant "Customer" column (every row on this tab already belongs to the one selected
- *  customer) and with "Vendor" restored (a customer can order from many vendors). */
-function toOrderRow(order: Order): Record<string, string | number> {
+ *  customer). "Vendor" is on by default (a customer can order from many vendors); the vendor
+ *  portal turns it off, since every row there is the signed-in vendor's own. */
+function toOrderRow(order: Order, showVendor: boolean): Record<string, string | number> {
   const latestPayment = order.payments.length
     ? [...order.payments].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
     : null;
   return {
     'Order ID': order.id,
-    Vendor: order.vendorNameSnapshot,
+    ...(showVendor ? { Vendor: order.vendorNameSnapshot } : {}),
     Branch: order.branchNameSnapshot,
     Type: order.type,
     Item: order.items.map((i) => i.itemName).join(', ') || '—',
@@ -71,11 +72,14 @@ export function CustomerDetailOrders({
   token,
   customerId,
   mode = 'orders',
+  showVendor = true,
   onView,
 }: {
   token: string | null;
   customerId: string;
   mode?: 'orders' | 'invoices';
+  /** Show the Vendor column. Default true; the vendor portal passes false. */
+  showVendor?: boolean;
   onView: (orderId: string) => void;
 }) {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -109,7 +113,8 @@ export function CustomerDetailOrders({
     load();
   }, [load]);
 
-  const rows = useMemo(() => JSON.stringify(orders.map(toOrderRow)), [orders]);
+  const rows = useMemo(() => JSON.stringify(orders.map((o) => toOrderRow(o, showVendor))), [orders, showVendor]);
+  const columns = useMemo(() => columnsJson(showVendor), [showVendor]);
   const actions = useMemo(
     () => JSON.stringify([{ icon: mode === 'invoices' ? 'receipt_long' : 'visibility', label: mode === 'invoices' ? 'View Invoice' : 'View', event: 'view' }]),
     [mode],
@@ -143,7 +148,7 @@ export function CustomerDetailOrders({
       <sky-data-table
         ref={tableRef as RefObject<HTMLElement>}
         caption={mode === 'invoices' ? 'Invoices' : 'Orders'}
-        columns={ORDER_COLUMNS}
+        columns={columns}
         rows={rows}
         total={total}
         page={params.page}

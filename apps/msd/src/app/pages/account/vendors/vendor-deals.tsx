@@ -21,6 +21,14 @@ const DEAL_COLUMNS = JSON.stringify([
   },
 ]);
 
+const DEAL_FILTERS = JSON.stringify([
+  { label: 'All statuses', value: '' },
+  { label: 'Active', value: 'ACTIVE' },
+  { label: 'Draft', value: 'DRAFT' },
+  { label: 'Inactive', value: 'INACTIVE' },
+  { label: 'Expired', value: 'EXPIRED' },
+]);
+
 const DEAL_ACTIONS = JSON.stringify([
   { icon: 'edit', label: 'Edit', event: 'edit' },
   { icon: 'toggle_on', label: 'Go live / Pause', event: 'toggle-status' },
@@ -40,6 +48,15 @@ function toRow(d: Deal): Record<string, string | number> {
 interface TableParams {
   page: number;
   pageSize: number;
+  search: string;
+  filter: string;
+}
+
+/** Search matches the deal title, branch (name and city) and category, case-insensitively. */
+function matchesSearch(deal: Deal, search: string): boolean {
+  const needle = search.trim().toLowerCase();
+  if (!needle) return true;
+  return [deal.title, deal.branch?.name, deal.branch?.city, deal.category?.name].some((field) => field?.toLowerCase().includes(needle));
 }
 
 /**
@@ -55,7 +72,7 @@ export function VendorDeals() {
   const [deals, setDeals] = useState<Deal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [params, setParams] = useState<TableParams>({ page: 1, pageSize: 20 });
+  const [params, setParams] = useState<TableParams>({ page: 1, pageSize: 20, search: '', filter: '' });
   const tableRef = useRef<HTMLElement>(null);
 
   const load = useCallback(async () => {
@@ -89,9 +106,13 @@ export function VendorDeals() {
     }
   };
 
+  const filtered = useMemo(
+    () => deals.filter((d) => matchesSearch(d, params.search) && (!params.filter || d.status === params.filter)),
+    [deals, params.search, params.filter],
+  );
   const pageRows = useMemo(
-    () => deals.slice((params.page - 1) * params.pageSize, params.page * params.pageSize),
-    [deals, params],
+    () => filtered.slice((params.page - 1) * params.pageSize, params.page * params.pageSize),
+    [filtered, params.page, params.pageSize],
   );
   const rows = useMemo(() => JSON.stringify(pageRows.map(toRow)), [pageRows]);
 
@@ -100,7 +121,7 @@ export function VendorDeals() {
     if (!el) return;
     const onParamsChange = (e: Event) => {
       const detail = (e as CustomEvent<SkyDataTableParamsDetail>).detail;
-      setParams({ page: detail.page, pageSize: detail.pageSize });
+      setParams({ page: detail.page, pageSize: detail.pageSize, search: detail.search, filter: detail.filter });
     };
     const onRowAction = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string; rowIndex: number }>).detail;
@@ -154,10 +175,14 @@ export function VendorDeals() {
           caption="Deals"
           columns={DEAL_COLUMNS}
           rows={rows}
-          total={deals.length}
+          total={filtered.length}
           page={params.page}
           page-size={params.pageSize}
           loading={loading}
+          searchable
+          search-placeholder="Search by deal, branch or category…"
+          filter-label="Status"
+          filter-options={DEAL_FILTERS}
           actions={DEAL_ACTIONS}
         />
       )}

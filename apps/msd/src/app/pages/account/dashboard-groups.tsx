@@ -41,6 +41,27 @@ const CUSTOMER_CARDS: StatCard[] = [
   { key: 'revenue', label: 'Total revenue', icon: 'payments', value: (s) => formatINR(Number(s.revenue)), link: { to: '/account/reports', menuKey: 'reports' } },
 ];
 
+/** A vendor's own numbers (`GET /dashboard/stats` is scoped to their business server-side). */
+const VENDOR_CARDS: StatCard[] = [
+  { key: 'orders', label: 'Total orders', icon: 'shopping_bag', value: (s) => count(s.orders), link: { to: '/account/vendor-orders', menuKey: 'vendor-portal.orders' } },
+  { key: 'revenue', label: 'Total revenue', icon: 'payments', value: (s) => formatINR(Number(s.revenue)), link: { to: '/account/vendor-payments', menuKey: 'vendor-portal.payments' } },
+  { key: 'deals', label: 'Total deals', icon: 'local_offer', value: (s) => count(s.deals), link: { to: '/account/vendor-deals', menuKey: 'vendor-portal.deals' } },
+  { key: 'branches', label: 'Total branches', icon: 'location_on', value: (s) => count(s.branches), link: { to: '/account/vendor-branches-deals', menuKey: 'vendor-portal.branches' } },
+  { key: 'customers', label: 'Total customers', icon: 'groups', value: (s) => count(s.customers), link: { to: '/account/vendor-customers', menuKey: 'vendor-portal.customers' } },
+  { key: 'products', label: 'Total products', icon: 'inventory_2', value: (s) => count(s.products), link: { to: '/account/vendor-products', menuKey: 'vendor-portal.products' } },
+  { key: 'therapists', label: 'Total therapists', icon: 'spa', value: (s) => count(s.therapists), link: { to: '/account/vendor-therapists', menuKey: 'vendor-portal.therapists' } },
+];
+
+/**
+ * A vendor is a user who owns a member business (`bootstrap.member`) and has no marketplace
+ * reports. Keyed off the bootstrap record, not a permission key: the self-service key was renamed
+ * (`vendors` -> `members`), and a stale key check silently hid every card.
+ */
+export function useIsVendorDashboard(): boolean {
+  const { bootstrap, can } = useAuth();
+  return Boolean(bootstrap?.member) && !can('reports', 'view');
+}
+
 const QUICK_ACTIONS: LinkItem[] = [
   { label: 'Categories', to: '/account/masters/categories', icon: 'category', menuKey: 'masters.categories' },
   { label: 'Slider', to: '/account/masters/home-hero', icon: 'view_carousel', menuKey: 'masters.home-hero' },
@@ -114,15 +135,20 @@ function LinkGroup({ title, items }: { title: string; items: LinkItem[] }) {
   );
 }
 
-/** Two rows of two columns: Members | Customers stats, then Admin | Quick actions links. */
+/** A vendor sees one group of its own stats; everyone else gets two rows of two columns: Members | Customers stats, then Admin | Quick actions links. */
 export function DashboardGroups({ stats, loading, widgetKeys }: DashboardGroupsProps) {
   const { can } = useAuth();
   const showAll = can('reports', 'view');
+  const vendorView = useIsVendorDashboard();
   const visible = (card: StatCard) => showAll || (card.widget !== undefined && widgetKeys.includes(card.widget));
   const allowed = (item: LinkItem) => can(item.menuKey, 'view');
 
   const quick = QUICK_ACTIONS.filter(allowed);
   const admin = ADMIN_LINKS.filter(allowed);
+
+  if (vendorView) {
+    return <StatGroup title="Your business" cards={VENDOR_CARDS} stats={stats} loading={loading} />;
+  }
 
   return (
     <>

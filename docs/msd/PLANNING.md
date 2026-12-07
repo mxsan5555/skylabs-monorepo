@@ -509,6 +509,17 @@ A member who opens another member's deal, branch, package or therapist gets 404.
     risk (one vendor can never redeem another vendor's voucher regardless of knowing the code) —
     revisit separately if ever needed.
 
+### 3.x Vendor console polish (frontend, built 2026-12-07)
+
+- **Scanner placement:** the Orders "Scan customer QR" button is a sticky bar at the bottom of the console scroller, centred in the main column (never the viewport, so the sidebar is excluded whether open, collapsed or an overlay). The Scan page centres its camera panel in the main area on both axes. Scanner logic is unchanged.
+- **Verify voucher page** (`/account/vendor-orders/verify/:code`): header with code and a status badge, a Service / Customer / Payment facts card, and a sticky action bar with helper text and labelled buttons ("Start service", "Mark service as done", "Scan next customer", "Back to orders"). After an action the page re-verifies in place, so the next state's button is visible and enabled at once.
+- **Dashboard:** a vendor (owns a member business per `bootstrap.member`, no `reports:view`; not keyed off a permission key, since `vendors` was renamed `members`) sees one "Your business" group of seven `StatTile` cards from the vendor-scoped `GET /dashboard/stats` (orders, revenue, deals, branches, customers, products, therapists). A card links only when the user holds the matching `vendor-portal.*:view`. Staff keep the marketplace groups.
+- **Business Profile:** one `sky-badge` (status tone) sits right of the page heading; the form has no status line. The save bar is sticky on every tab. `Profile updated successfully.` shows as a snackbar only after `PATCH /vendors/me` resolves; a failure shows the error as a snackbar and keeps the field errors.
+- **Tables:** Deals search (title, branch, category) and status filter run on the loaded list. Products search and Active/Inactive filter go to `GET /vendors/me/products` with real paging. Customers search goes to `GET /vendors/me/customers?search=` (name, phone, email); the staff view of a member's customers has no search.
+- **Products:** Edit opens on the first click (dialog always mounted, opened from an effect). Delete asks "Delete '<name>'? This can be undone." with Yes / No and reports the result in a snackbar. Wording to confirm: the API delete is permanent today.
+- **Customer detail:** `CustomerDetailOrders` takes `showVendor` (default true); the vendor portal passes false.
+- **Orders:** the scan button floats at the bottom centre (navigation only). Above each list a count pair from `counts` on `GET /vouchers/pending-fulfilment` (Service Waiting, Service Already Scanned, Product to Send, Product Delivered); absent counts read 0. A started service reads "In progress" when the row carries `entitlementStatus: 'STARTED'`.
+
 ## 4. Storefront
 
 - **Shell:** desktop two-row header (logo, location chip, search, wishlist, cart, account; then

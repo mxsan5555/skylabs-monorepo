@@ -217,12 +217,18 @@ describe('GET /api/v1/vouchers/pending-fulfilment', () => {
         },
       ] as never)
       .mockResolvedValueOnce([]);
+    prismaMock.purchaseEntitlement.groupBy.mockResolvedValue([
+      { fulfilmentKind: 'SERVICE_SESSION', entitlementStatus: 'ACTIVE', _count: 2 },
+      { fulfilmentKind: 'SERVICE_SESSION', entitlementStatus: 'COMPLETED', _count: 1 },
+      { fulfilmentKind: 'PRODUCT_SHIPPED', entitlementStatus: 'ACTIVE', _count: 4 },
+    ] as never);
 
     const res = await request(app)
       .get('/api/v1/vouchers/pending-fulfilment')
       .set('Authorization', bearerFor({ sub: MEMBER_USER_ID, roles: ['vendor'] }));
 
     expect(res.status).toBe(200);
+    expect(res.body.data.counts).toEqual({ serviceWaiting: 2, serviceScanned: 1, productToSend: 4, productDelivered: 0 });
     expect(res.body.data.servicesWaiting).toEqual([
       {
         id: ENTITLEMENT_ID,
@@ -241,13 +247,19 @@ describe('GET /api/v1/vouchers/pending-fulfilment', () => {
     resolveMock.mockResolvedValue(['vendor-portal.orders:custom']);
     prismaMock.member.findUnique.mockResolvedValue({ id: OTHER_VENDOR_ID } as never);
     prismaMock.purchaseEntitlement.findMany.mockResolvedValue([]);
+    prismaMock.purchaseEntitlement.groupBy.mockResolvedValue([]);
 
     const res = await request(app)
       .get('/api/v1/vouchers/pending-fulfilment')
       .set('Authorization', bearerFor({ sub: OTHER_MEMBER_USER_ID, roles: ['vendor'] }));
 
     expect(res.status).toBe(200);
-    expect(res.body.data).toEqual({ servicesWaiting: [], productsPending: [] });
+    expect(res.body.data).toEqual({
+      servicesWaiting: [],
+      productsPending: [],
+      counts: { serviceWaiting: 0, serviceScanned: 0, productToSend: 0, productDelivered: 0 },
+    });
+    expect(prismaMock.purchaseEntitlement.groupBy).toHaveBeenCalledWith(expect.objectContaining({ where: { vendorId: OTHER_VENDOR_ID } }));
     expect(prismaMock.purchaseEntitlement.findMany).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({ where: expect.objectContaining({ vendorId: OTHER_VENDOR_ID }) }),

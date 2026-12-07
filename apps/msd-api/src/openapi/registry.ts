@@ -46,6 +46,7 @@ import {
   TherapistStatusUpdateSchema,
   TherapistPackageCreateSchema,
   TherapistPackageUpdateSchema,
+  VendorCustomerListQuerySchema,
 } from '../schemas/vendor.schema';
 import { CategoryCreateSchema, CategoryUpdateSchema, CategoryStatusUpdateSchema } from '../schemas/category.schema';
 import {
@@ -639,8 +640,8 @@ export function buildOpenApiDocument() {
     summary: 'The caller\'s own customers: name, city, order count, last order date; phone and email only with an open (CONFIRMED) order (D19)',
     tags: ['Vendors - Self-service'],
     security: bearer,
-    request: { query: PaginationQuerySchema },
-    responses: { 200: { description: 'Customers' } },
+    request: { query: VendorCustomerListQuerySchema },
+    responses: { 200: { description: 'Customers (meta.total is the filtered count when `search` is set)' } },
   });
 
   registry.registerPath({
@@ -2846,7 +2847,13 @@ export function buildOpenApiDocument() {
     summary: "The caller's own still-open deal/therapist and product entitlements (Orders page lists)",
     tags: ['Purchase Verification'],
     security: bearer,
-    responses: { 200: { description: 'Pending fulfilment lists' }, 403: errorResponse },
+    responses: {
+      200: {
+        description:
+          "Pending fulfilment lists (servicesWaiting, productsPending) plus counts { serviceWaiting: SERVICE_SESSION ACTIVE, serviceScanned: SERVICE_SESSION STARTED + COMPLETED, productToSend: PRODUCT_* ACTIVE, productDelivered: PRODUCT_* COMPLETED } for the caller's vendor",
+      },
+      403: errorResponse,
+    },
   });
 
   for (const [path, summary, schema] of [

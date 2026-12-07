@@ -3,19 +3,29 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FilledButton, Icon, OutlinedButton } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
-import { listPendingFulfilment, markProductPickedUp, shipVoucher, type PendingServiceRow, type PendingProductRow } from '../../../../api/rbac/vouchers';
+import {
+  EMPTY_FULFILMENT_COUNTS,
+  listPendingFulfilment,
+  markProductPickedUp,
+  shipVoucher,
+  type PendingFulfilmentCounts,
+  type PendingServiceRow,
+  type PendingProductRow,
+} from '../../../../api/rbac/vouchers';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
 import { formatLongDate } from '../../../../utils/format';
+import { StatTile } from '../../../components/stat-tile/stat-tile';
 import { OrderManagement } from '../orders/orders';
 import { ShipForm } from './ship-form';
 
 /**
  * Vendor "Orders" page (`/account/vendor-orders`) — replaces the old 3-tab `MemberOrdersPage`
- * (Order History / Verify & Complete / Scan QR) with one page, no tabs: a single "Scan customer
- * QR" entry point, the vendor's own still-open deals/therapist-bookings and products
+ * (Order History / Verify & Complete / Scan QR) with one page, no tabs: a floating "Scan customer
+ * QR" button (navigation only), the vendor's own still-open deals/therapist-bookings and products
  * (`GET /vouchers/pending-fulfilment`, replacing the old searchable Service Queue), then the
- * existing order history list below (`OrderManagement scope="member"`, unchanged). There is no
+ * existing order history list below (`OrderManagement scope="member"`, unchanged). Each list
+ * has a small count summary above it (`counts` from the same response). There is no
  * manual voucher-code entry anywhere on this page — a service voucher can only be advanced by
  * scanning it; a product action is one tap from its own row here.
  *
@@ -23,6 +33,8 @@ import { ShipForm } from './ship-form';
  * exists: `?tab=scan` goes straight to the scanner, `?tab=verify` lands here (this page's own
  * "Services waiting" list is the natural successor to the old Service Queue).
  */
+const countText = (n: number) => n.toLocaleString('en-IN');
+
 export function VendorOrdersPage() {
   const { token } = useAuth();
   const navigate = useNavigate();
@@ -46,6 +58,7 @@ export function VendorOrdersPage() {
 
   const [servicesWaiting, setServicesWaiting] = useState<PendingServiceRow[]>([]);
   const [productsPending, setProductsPending] = useState<PendingProductRow[]>([]);
+  const [counts, setCounts] = useState<PendingFulfilmentCounts>(EMPTY_FULFILMENT_COUNTS);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [shippingId, setShippingId] = useState<string | null>(null);
@@ -58,6 +71,7 @@ export function VendorOrdersPage() {
       const { data } = await listPendingFulfilment(token);
       setServicesWaiting(data.servicesWaiting);
       setProductsPending(data.productsPending);
+      setCounts({ ...EMPTY_FULFILMENT_COUNTS, ...data.counts });
     } catch (err) {
       setLoadError(err instanceof ApiRequestError ? err.message : 'Could not load your orders.');
     } finally {
@@ -97,26 +111,21 @@ export function VendorOrdersPage() {
   };
 
   return (
-    <div className="admin-page admin-page--wide vendor-portal">
+    <div className="admin-page admin-page--wide vendor-portal vendor-orders">
       <title>Orders · MSD</title>
       <meta name="robots" content="noindex" />
       <header className="page-head">
         <h1>Orders</h1>
       </header>
 
-      <section aria-labelledby="scan-cta-title" className="panel">
-        <h2 id="scan-cta-title" className="sr-only">Scan a customer&apos;s QR</h2>
-        <FilledButton className="vendor-orders-scan" onClick={() => navigate('/account/vendor-orders/scan')}>
-          <Icon slot="icon" aria-hidden="true">qr_code_scanner</Icon>
-          Scan customer QR
-        </FilledButton>
-        <p className="field-hint">For deals and therapist bookings</p>
-      </section>
-
       {loadError && <p className="error-state" role="alert">{loadError}</p>}
 
       <section aria-labelledby="services-waiting-title">
         <h2 id="services-waiting-title" className="section-title">Services waiting ({servicesWaiting.length})</h2>
+        <ul className="dashboard-stats vendor-orders-counts" aria-busy={loading}>
+          <li><StatTile icon="hourglass_top" value={countText(counts.serviceWaiting)} label="Service Waiting" /></li>
+          <li><StatTile icon="qr_code_scanner" value={countText(counts.serviceScanned)} label="Service Scanned" /></li>
+        </ul>
         {loading ? (
           <p className="loading-state" role="status">Loading…</p>
         ) : servicesWaiting.length === 0 ? (
@@ -133,7 +142,11 @@ export function VendorOrdersPage() {
                     {row.validTill ? ` · Valid till ${formatLongDate(row.validTill)}` : ''}
                   </p>
                 </div>
-                <sky-badge status="neutral">Waiting for scan</sky-badge>
+                {row.entitlementStatus === 'STARTED' ? (
+                  <sky-badge status="info">In progress</sky-badge>
+                ) : (
+                  <sky-badge status="neutral">Waiting for scan</sky-badge>
+                )}
               </li>
             ))}
           </ul>
@@ -142,6 +155,10 @@ export function VendorOrdersPage() {
 
       <section aria-labelledby="products-pending-title">
         <h2 id="products-pending-title" className="section-title">Products to give or send ({productsPending.length})</h2>
+        <ul className="dashboard-stats vendor-orders-counts" aria-busy={loading}>
+          <li><StatTile icon="inventory_2" value={countText(counts.productToSend)} label="Product to Send" /></li>
+          <li><StatTile icon="task_alt" value={countText(counts.productDelivered)} label="Product Delivered" /></li>
+        </ul>
         {loading ? (
           <p className="loading-state" role="status">Loading…</p>
         ) : productsPending.length === 0 ? (
@@ -177,6 +194,13 @@ export function VendorOrdersPage() {
         <h2 id="all-orders-title" className="section-title">All orders</h2>
         <OrderManagement scope="member" />
       </section>
+
+      <div className="vendor-orders-fab-bar">
+        <FilledButton className="vendor-orders-fab" onClick={() => navigate('/account/vendor-orders/scan')}>
+          <Icon slot="icon" aria-hidden="true">qr_code_scanner</Icon>
+          Scan customer QR
+        </FilledButton>
+      </div>
     </div>
   );
 }

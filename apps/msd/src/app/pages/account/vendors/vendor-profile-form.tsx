@@ -10,7 +10,6 @@ import {
   type VendorDocumentType,
 } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
-import { VENDOR_STATUS_LABEL } from './vendor-status';
 import { EMAIL_REGEX, MOBILE_REGEX } from '../../../../utils/format';
 import { VendorDocumentUpload } from '../../../components/vendor-document-upload';
 import { STATES, citiesForState } from '@skylabs-monorepo/shared-utils';
@@ -546,8 +545,6 @@ export function VendorProfileForm({
 
   return (
     <div className="form-grid">
-      {vendor && <p className="field-hint">Status: {VENDOR_STATUS_LABEL[vendor.status]}</p>}
-
       {vendor?.kycStatus === 'REJECTED' &&
         vendor.kycRejectionReason && (
           <p className="error-state" role="alert">

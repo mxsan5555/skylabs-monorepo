@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
-import { DashboardGroups } from './dashboard-groups';
+import { DashboardGroups, useIsVendorDashboard } from './dashboard-groups';
 import {
   getDashboardStats,
   type DashboardStats,
@@ -9,6 +9,7 @@ import { ApiRequestError } from '../../../api/rbac/client';
 
 export function Dashboard() {
   const { bootstrap, loading, token } = useAuth();
+  const vendorView = useIsVendorDashboard();
 
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -65,7 +66,7 @@ export function Dashboard() {
       <header className="page-head">
         <div>
           <h1>Dashboard</h1>
-          <p>Welcome back, {bootstrap?.user.name ?? 'there'}. Here's your marketplace overview.</p>
+          <p>Welcome back, {bootstrap?.user.name ?? 'there'}. {vendorView ? "Here's how your business is doing." : "Here's your marketplace overview."}</p>
         </div>
       </header>
 

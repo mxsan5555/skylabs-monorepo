@@ -298,6 +298,7 @@ export interface PendingServiceRow {
   customerPhone: string | null;
   validTill: Date | null;
   orderId: string;
+  entitlementStatus: EntitlementStatus;
 }
 
 export interface PendingProductRow {
@@ -307,6 +308,18 @@ export interface PendingProductRow {
   fulfilmentKind: 'PRODUCT_PICKUP' | 'PRODUCT_SHIPPED';
   customerPhone: string | null;
   orderId: string;
+}
+
+/** Whole-history per-vendor tallies shown above the Orders lists (not limited to the open rows). */
+export interface PendingFulfilmentCounts {
+  /** SERVICE_SESSION, ACTIVE (not yet scanned). */
+  serviceWaiting: number;
+  /** SERVICE_SESSION, STARTED or COMPLETED. */
+  serviceScanned: number;
+  /** PRODUCT_PICKUP / PRODUCT_SHIPPED, ACTIVE. */
+  productToSend: number;
+  /** PRODUCT_PICKUP / PRODUCT_SHIPPED, COMPLETED. */
+  productDelivered: number;
 }
 
 /**
@@ -322,7 +335,7 @@ export async function listPendingFulfilment(callerUserId: string) {
 
   const base = { vendorId: vendor.id, entitlementStatus: { in: OPEN_ENTITLEMENT_STATUSES } } as const;
 
-  const [services, products] = await Promise.all([
+  const [services, products, grouped] = await Promise.all([
     prisma.purchaseEntitlement.findMany({
       where: { ...base, fulfilmentKind: 'SERVICE_SESSION' },
       orderBy: { createdAt: 'asc' },
@@ -330,6 +343,7 @@ export async function listPendingFulfilment(callerUserId: string) {
         id: true,
         voucherCode: true,
         qrExpiresAt: true,
+        entitlementStatus: true,
         orderItem: { select: { itemName: true, dealId: true, therapistId: true, orderId: true } },
         customer: { select: { phone: true } },
       },
@@ -345,7 +359,23 @@ export async function listPendingFulfilment(callerUserId: string) {
         customer: { select: { phone: true } },
       },
     }),
+    prisma.purchaseEntitlement.groupBy({
+      by: ['fulfilmentKind', 'entitlementStatus'],
+      where: { vendorId: vendor.id },
+      _count: true,
+    }),
   ]);
+
+  const counts: PendingFulfilmentCounts = { serviceWaiting: 0, serviceScanned: 0, productToSend: 0, productDelivered: 0 };
+  for (const row of grouped) {
+    const n = row._count;
+    const isService = row.fulfilmentKind === 'SERVICE_SESSION';
+    const status = row.entitlementStatus;
+    if (isService && status === 'ACTIVE') counts.serviceWaiting += n;
+    else if (isService && (status === 'STARTED' || status === 'COMPLETED')) counts.serviceScanned += n;
+    else if (!isService && status === 'ACTIVE') counts.productToSend += n;
+    else if (!isService && status === 'COMPLETED') counts.productDelivered += n;
+  }
 
   const servicesWaiting: PendingServiceRow[] = services.map((e) => ({
     id: e.id,
@@ -357,6 +387,7 @@ export async function listPendingFulfilment(callerUserId: string) {
     customerPhone: e.customer.phone,
     validTill: e.qrExpiresAt,
     orderId: e.orderItem.orderId,
+    entitlementStatus: e.entitlementStatus,
   }));
 
   const productsPending: PendingProductRow[] = products.map((e) => ({
@@ -368,5 +399,5 @@ export async function listPendingFulfilment(callerUserId: string) {
     orderId: e.orderItem.orderId,
   }));
 
-  return { servicesWaiting, productsPending };
+  return { servicesWaiting, productsPending, counts };
 }

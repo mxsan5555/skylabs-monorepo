@@ -476,6 +476,7 @@ export function createPrismaMock() {
       update: vi.fn(),
       updateMany: vi.fn(),
       aggregate: vi.fn(),
+      groupBy: vi.fn(),
       count: vi.fn(),
     },
     settlementAdjustment: {

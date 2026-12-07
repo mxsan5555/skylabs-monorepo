@@ -1153,7 +1153,7 @@ const OPEN_ORDER_STATUSES: ReadonlySet<string> = new Set(['CONFIRMED']);
  */
 export async function listMyCustomers(
   vendorId: string,
-  opts: { page: number; pageSize: number; contact: 'open-orders' | 'full' },
+  opts: { page: number; pageSize: number; contact: 'open-orders' | 'full'; search?: string },
 ) {
   const vendorOrderItems = await prisma.orderItem.findMany({
     where: { vendorId },
@@ -1179,15 +1179,40 @@ export async function listMyCustomers(
     groups.set(order.customerId, g);
   }
 
-  const total = groups.size;
-  const ranked = Array.from(groups.entries()).sort(([, a], [, b]) => b.lastActivityAt.getTime() - a.lastActivityAt.getTime());
+  let ranked = Array.from(groups.entries()).sort(([, a], [, b]) => b.lastActivityAt.getTime() - a.lastActivityAt.getTime());
+
+  type CustomerUser = { id: string; name: string | null; phone: string | null; email: string | null };
+  const needle = opts.search?.trim().toLowerCase();
+  let userById: Map<string, CustomerUser>;
+  if (needle) {
+    // Filter before paging so `total` and the pages reflect the search. Phone and email only
+    // match where the caller may see them, so a hidden contact can never be probed (D19).
+    const candidates = await prisma.user.findMany({
+      where: { id: { in: ranked.map(([customerId]) => customerId) } },
+      select: { id: true, name: true, phone: true, email: true },
+    });
+    userById = new Map(candidates.map((u) => [u.id, u]));
+    ranked = ranked.filter(([customerId, g]) => {
+      const user = userById.get(customerId);
+      if (!user) return false;
+      const fields = [user.name];
+      if (opts.contact === 'full' || g.hasOpenOrder) fields.push(user.phone, user.email);
+      return fields.some((value) => value?.toLowerCase().includes(needle));
+    });
+  } else {
+    userById = new Map();
+  }
+
+  const total = ranked.length;
   const page = ranked.slice((opts.page - 1) * opts.pageSize, opts.page * opts.pageSize);
 
-  const users = await prisma.user.findMany({
-    where: { id: { in: page.map(([customerId]) => customerId) } },
-    select: { id: true, name: true, phone: true, email: true },
-  });
-  const userById = new Map(users.map((u) => [u.id, u]));
+  if (!needle) {
+    const users = await prisma.user.findMany({
+      where: { id: { in: page.map(([customerId]) => customerId) } },
+      select: { id: true, name: true, phone: true, email: true },
+    });
+    userById = new Map(users.map((u) => [u.id, u]));
+  }
 
   const items = page.map(([customerId, g]) => {
     const user = userById.get(customerId);

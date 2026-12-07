@@ -25,6 +25,8 @@ import {
   type VendorProductInput,
 } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
+import { showSnackbar } from '../../../../snackbar/snackbar';
+import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { MediaUploader } from '../../../components/media-uploader';
 import { resolveCategoryTiers } from '../../../../utils/category-tree';
 
@@ -36,10 +38,16 @@ const PRODUCT_COLUMNS = JSON.stringify([
   { key: 'Status', label: 'Status', type: 'status', statusMap: { Active: 'success', Inactive: 'error' } },
 ]);
 
+const PRODUCT_FILTERS = JSON.stringify([
+  { label: 'All statuses', value: '' },
+  { label: 'Active', value: 'active' },
+  { label: 'Inactive', value: 'inactive' },
+]);
+
 const PRODUCT_ACTIONS = JSON.stringify([
   { icon: 'edit', label: 'Edit', event: 'edit' },
   { icon: 'toggle_on', label: 'Activate / Deactivate', event: 'toggle-status' },
-  { icon: 'delete', label: 'Delete', event: 'delete' },
+  { icon: 'delete', label: 'Delete', event: 'delete', variant: 'danger' },
 ]);
 
 function toRow(p: VendorProduct): Record<string, string | number> {
@@ -55,9 +63,11 @@ function toRow(p: VendorProduct): Record<string, string | number> {
 interface TableParams {
   page: number;
   pageSize: number;
+  search: string;
+  filter: string;
 }
 
-const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 20 };
+const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 20, search: '', filter: '' };
 
 /**
  * Vendor self-service "Products" page — the ongoing counterpart to the onboarding wizard's
@@ -70,11 +80,12 @@ const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 20 };
 export function VendorProducts() {
   const { token } = useAuth();
   const [vendorId, setVendorId] = useState('');
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [products, setProducts] = useState<VendorProduct[]>([]);
+  const [total, setTotal] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
   const [params, setParams] = useState<TableParams>(DEFAULT_PARAMS);
 
   const [editingProduct, setEditingProduct] = useState<VendorProduct | null>(null);
@@ -96,23 +107,32 @@ export function VendorProducts() {
     setLoading(true);
     setError('');
     try {
-      const { data } = await listMyProducts(token, { pageSize: 100 });
+      const { data, meta } = await listMyProducts(token, {
+        page: params.page,
+        pageSize: params.pageSize,
+        search: params.search || undefined,
+        status: (params.filter || undefined) as 'active' | 'inactive' | undefined,
+      });
       setProducts(data);
+      setTotal(meta?.total ?? data.length);
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : 'Could not load your products.');
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, params]);
 
   useEffect(() => {
     load();
   }, [load]);
 
+  const showTable = loading || categories.length > 0;
+
   const save = async (input: VendorProductInput, existing?: VendorProduct) => {
     const { data } = existing ? await updateMyProduct(token, existing.id, input) : await createMyProduct(token, input);
-    setProducts((prev) => (existing ? prev.map((p) => (p.id === data.id ? data : p)) : [data, ...prev]));
-    setMessage('Saved.');
+    if (existing) setProducts((prev) => prev.map((p) => (p.id === data.id ? data : p)));
+    else await load();
+    showSnackbar(existing ? 'Product updated.' : 'Product added.', { variant: 'success' });
     return data;
   };
 
@@ -127,17 +147,21 @@ export function VendorProducts() {
   };
 
   const remove = async (product: VendorProduct) => {
-    if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
-    setError('');
+    const confirmed = await confirm({
+      message: `Delete '${product.name}'? This can be undone.`,
+      confirmLabel: 'Yes',
+      cancelLabel: 'No',
+    });
+    if (!confirmed) return;
     try {
       await deleteMyProduct(token, product.id);
-      setProducts((prev) => prev.filter((p) => p.id !== product.id));
+      showSnackbar(`'${product.name}' was deleted.`, { variant: 'success' });
+      await load();
     } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : 'Could not delete product.');
+      showSnackbar(err instanceof ApiRequestError ? err.message : 'Could not delete product.', { variant: 'error' });
     }
   };
 
-  const total = products.length;
   const rows = useMemo(() => JSON.stringify(products.map(toRow)), [products]);
 
   useEffect(() => {
@@ -146,7 +170,7 @@ export function VendorProducts() {
 
     const onParamsChange = (e: Event) => {
       const detail = (e as CustomEvent<SkyDataTableParamsDetail>).detail;
-      setParams({ page: detail.page, pageSize: detail.pageSize });
+      setParams({ page: detail.page, pageSize: detail.pageSize, search: detail.search, filter: detail.filter });
     };
     const onRowAction = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string; row: Record<string, unknown>; rowIndex: number }>).detail;
@@ -154,7 +178,6 @@ export function VendorProducts() {
       if (!product) return;
       if (detail.action === 'edit') {
         setEditingProduct(product);
-        editDialogRef.current?.show();
       } else if (detail.action === 'toggle-status') {
         toggleStatus(product);
       } else if (detail.action === 'delete') {
@@ -168,8 +191,14 @@ export function VendorProducts() {
       el.removeEventListener('sky-dt-params-change', onParamsChange);
       el.removeEventListener('sky-dt-row-action', onRowAction);
     };
+    // The table remounts when the empty state gives way to it, so listeners follow `showTable`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [products]);
+  }, [products, showTable]);
+
+  // The edit dialog stays mounted; opening it from an effect means the element always exists.
+  useEffect(() => {
+    if (editingProduct) editDialogRef.current?.show();
+  }, [editingProduct]);
 
   const canAdd = categories.length > 0;
 
@@ -191,10 +220,9 @@ export function VendorProducts() {
         </div>
       </header>
 
-      {message && <p className="field-hint" role="status">{message}</p>}
       {error && <p className="error-state" role="alert">{error}</p>}
 
-      {!loading && categories.length === 0 ? (
+      {!showTable ? (
         <p className="empty-state">No Product categories exist yet. Contact an admin.</p>
       ) : (
         <sky-data-table
@@ -206,6 +234,10 @@ export function VendorProducts() {
           page={params.page}
           page-size={params.pageSize}
           loading={loading}
+          searchable
+          search-placeholder="Search by name or brand…"
+          filter-label="Status"
+          filter-options={PRODUCT_FILTERS}
           actions={PRODUCT_ACTIONS}
         />
       )}
@@ -213,18 +245,19 @@ export function VendorProducts() {
       {canAdd && (
         <ProductFormDialog dialogRef={addDialogRef} categories={categories} vendorId={vendorId} token={token} onSave={(input) => save(input)} />
       )}
-      {editingProduct && (
+      {canAdd && (
         <ProductFormDialog
-          key={editingProduct.id}
+          key={editingProduct?.id ?? 'edit'}
           dialogRef={editDialogRef}
           categories={categories}
           vendorId={vendorId}
-          product={editingProduct}
+          product={editingProduct ?? undefined}
           token={token}
-          onSave={(input) => save(input, editingProduct)}
+          onSave={(input) => save(input, editingProduct ?? undefined)}
           onClose={() => setEditingProduct(null)}
         />
       )}
+      {ConfirmDialog}
     </div>
   );
 }

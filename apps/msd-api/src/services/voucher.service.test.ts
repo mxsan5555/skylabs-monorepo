@@ -440,6 +440,10 @@ describe('markProductPickedUp', () => {
  * product grouping. Replaces the old searchable/paginated Service Queue.
  */
 describe('listPendingFulfilment', () => {
+  beforeEach(() => {
+    prismaMock.purchaseEntitlement.groupBy.mockResolvedValue([] as never);
+  });
+
   it('throws NOT_FOUND when the caller has no vendor profile yet', async () => {
     prismaMock.member.findUnique.mockResolvedValue(null);
     await expect(listPendingFulfilment(CALLER_ID)).rejects.toMatchObject({ code: 'NOT_FOUND' });
@@ -500,6 +504,50 @@ describe('listPendingFulfilment', () => {
     expect(productsPending).toEqual([
       { id: 'p1', voucherCode: 'MSD-PR-1', itemName: 'Serum', fulfilmentKind: 'PRODUCT_PICKUP', customerPhone: '333', orderId: 'o3' },
     ]);
+  });
+
+  it('counts per fulfilment kind and status in one groupBy scoped to the vendor', async () => {
+    prismaMock.member.findUnique.mockResolvedValue({ id: VENDOR_ID } as never);
+    prismaMock.purchaseEntitlement.findMany.mockResolvedValue([]);
+    prismaMock.purchaseEntitlement.groupBy.mockResolvedValue([
+      { fulfilmentKind: 'SERVICE_SESSION', entitlementStatus: 'ACTIVE', _count: 3 },
+      { fulfilmentKind: 'SERVICE_SESSION', entitlementStatus: 'STARTED', _count: 2 },
+      { fulfilmentKind: 'SERVICE_SESSION', entitlementStatus: 'COMPLETED', _count: 5 },
+      { fulfilmentKind: 'SERVICE_SESSION', entitlementStatus: 'CANCELLED', _count: 9 },
+      { fulfilmentKind: 'PRODUCT_PICKUP', entitlementStatus: 'ACTIVE', _count: 1 },
+      { fulfilmentKind: 'PRODUCT_SHIPPED', entitlementStatus: 'ACTIVE', _count: 4 },
+      { fulfilmentKind: 'PRODUCT_PICKUP', entitlementStatus: 'COMPLETED', _count: 6 },
+      { fulfilmentKind: 'PRODUCT_SHIPPED', entitlementStatus: 'COMPLETED', _count: 7 },
+      { fulfilmentKind: 'PRODUCT_SHIPPED', entitlementStatus: 'REFUNDED', _count: 8 },
+    ] as never);
+
+    const { counts } = await listPendingFulfilment(CALLER_ID);
+
+    expect(counts).toEqual({ serviceWaiting: 3, serviceScanned: 7, productToSend: 5, productDelivered: 13 });
+    expect(prismaMock.purchaseEntitlement.groupBy).toHaveBeenCalledTimes(1);
+    expect(prismaMock.purchaseEntitlement.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({ by: ['fulfilmentKind', 'entitlementStatus'], where: { vendorId: VENDOR_ID } }),
+    );
+  });
+
+  it('returns zero counts when the vendor has no entitlements, and keeps the lists unchanged', async () => {
+    prismaMock.member.findUnique.mockResolvedValue({ id: VENDOR_ID } as never);
+    prismaMock.purchaseEntitlement.findMany.mockResolvedValue([]);
+
+    await expect(listPendingFulfilment(CALLER_ID)).resolves.toEqual({
+      servicesWaiting: [],
+      productsPending: [],
+      counts: { serviceWaiting: 0, serviceScanned: 0, productToSend: 0, productDelivered: 0 },
+    });
+  });
+
+  it('counts only the caller vendor (another vendor id is never queried)', async () => {
+    prismaMock.member.findUnique.mockResolvedValue({ id: OTHER_VENDOR_ID } as never);
+    prismaMock.purchaseEntitlement.findMany.mockResolvedValue([]);
+
+    await listPendingFulfilment(CALLER_ID);
+
+    expect(prismaMock.purchaseEntitlement.groupBy).toHaveBeenCalledWith(expect.objectContaining({ where: { vendorId: OTHER_VENDOR_ID } }));
   });
 });
 

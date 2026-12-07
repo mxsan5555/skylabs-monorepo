@@ -267,6 +267,12 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
   (`PENDING_PAYMENT`, `COMPLETED`, `CANCELLED` keep them hidden); city is the shipping city of the
   latest order that has one; order count counts distinct orders; the staff route always returns
   contact details; the console shows City and "Hidden until an order is open".
+  `?search=` (service cases): trimmed, case-insensitive on name; phone/email match only with an open
+  order (never probes hidden contact); `meta.total` follows the filter; blank = no filter; over 200 chars is 422.
+- Vendor console polish (frontend): `dashboard-groups.test.tsx` (vendor cards, links by permission, staff unchanged); `vendor-business-profile.test.tsx` (one badge, no "Status:", success snackbar only after save, error snackbar); `vendor-deals.test.tsx` (client search and status filter, total follows); `vendor-products.test.tsx` (server search/filter/paging, first-click edit, delete Yes / No / failure); `vendor-customers.test.tsx` (`search` param, back to page 1); `customer-detail-orders.test.tsx` (`showVendor`); `vendor-orders-page.test.tsx` (floating scan button, counts, zero fallback, In progress).
+- Pending fulfilment `counts` (`voucher.service.test.ts` "listPendingFulfilment", `vouchers.routes.test.ts`):
+  per-status tallies (service ACTIVE / STARTED+COMPLETED, product ACTIVE / COMPLETED, other statuses
+  ignored), zero counts for an empty vendor, `groupBy` scoped to the caller vendor only.
 - Breadcrumbs (P10-47; `member-crumbs.test.ts`, `branch-form-page.test.tsx`): every member page starts
   with Members > All members (linked to the list), then the member ("Member" until the name loads);
   the sidebar title reads "All members".

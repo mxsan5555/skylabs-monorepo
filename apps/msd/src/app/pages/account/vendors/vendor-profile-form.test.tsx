@@ -239,7 +239,7 @@ describe('VendorProfileForm — Create Vendor button gating', () => {
     expect(listMyKycDocuments).not.toHaveBeenCalled();
   });
 
-  it('shows a plain member status line with no approval or completion wording', () => {
+  it('has no status line of its own (the page heading carries the badge) and no approval or completion wording', () => {
     render(
       <VendorProfileForm
         vendor={{ ...BASE_VENDOR, status: 'INACTIVE' }}
@@ -250,7 +250,7 @@ describe('VendorProfileForm — Create Vendor button gating', () => {
         onSave={vi.fn()}
       />,
     );
-    expect(screen.getByText('Status: Inactive')).toBeTruthy();
+    expect(screen.queryByText(/^Status:/)).toBeNull();
     expect(screen.queryByText(/approval/i)).toBeNull();
     expect(screen.queryByText(/profile completion/i)).toBeNull();
     expect(screen.queryByText(/submit for verification/i)).toBeNull();

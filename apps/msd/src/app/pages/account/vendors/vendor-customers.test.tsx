@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import type { CustomerRow } from '../../../../api/rbac/vendors';
@@ -59,6 +59,22 @@ describe('VendorCustomers', () => {
       Phone: 'Hidden until an order is open',
       Email: 'Hidden until an order is open',
     });
+  });
+});
+
+describe('VendorCustomers search', () => {
+  it('sends the table search to the server and returns to page 1', async () => {
+    render(<MemoryRouter><VendorCustomers /></MemoryRouter>);
+    await waitFor(() => expect(tableRows()).toHaveLength(2));
+    expect(document.querySelector('sky-data-table')?.hasAttribute('searchable')).toBe(true);
+    expect(listMyCustomersMock).toHaveBeenLastCalledWith('tok', { page: 1, pageSize: 20, search: undefined });
+
+    act(() => {
+      document.querySelector('sky-data-table')?.dispatchEvent(
+        new CustomEvent('sky-dt-params-change', { detail: { page: 1, pageSize: 20, sortKey: '', sortDir: '', search: 'asha', filter: '' } }),
+      );
+    });
+    await waitFor(() => expect(listMyCustomersMock).toHaveBeenLastCalledWith('tok', { page: 1, pageSize: 20, search: 'asha' }));
   });
 });
 

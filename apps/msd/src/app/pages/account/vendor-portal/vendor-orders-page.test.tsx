@@ -24,6 +24,7 @@ const listPendingFulfilmentMock = vi.fn();
 const markProductPickedUpMock = vi.fn();
 const shipVoucherMock = vi.fn();
 vi.mock('../../../../api/rbac/vouchers', () => ({
+  EMPTY_FULFILMENT_COUNTS: { serviceWaiting: 0, serviceScanned: 0, productToSend: 0, productDelivered: 0 },
   listPendingFulfilment: (...args: unknown[]) => listPendingFulfilmentMock(...args),
   markProductPickedUp: (...args: unknown[]) => markProductPickedUpMock(...args),
   shipVoucher: (...args: unknown[]) => shipVoucherMock(...args),
@@ -68,12 +69,36 @@ describe('VendorOrdersPage — layout', () => {
     expect(orderManagementPropsSeen[0]).toMatchObject({ scope: 'member' });
   });
 
-  it('"Scan customer QR" navigates to the scanner', async () => {
+  it('"Scan customer QR" is a floating bottom-center button that navigates to the scanner', async () => {
     renderAt();
     await screen.findByText('order-history-stub');
     const scanButton = Array.from(document.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Scan customer QR'));
+    expect(scanButton?.classList.contains('vendor-orders-fab')).toBe(true);
     fireEvent.click(scanButton as HTMLElement);
     expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders/scan');
+  });
+});
+
+describe('VendorOrdersPage — count summaries', () => {
+  const tile = (label: string) => screen.getByText(label).closest('.dashboard-stat') as HTMLElement;
+
+  it('shows the four counts from the API above their lists', async () => {
+    listPendingFulfilmentMock.mockResolvedValue({
+      data: { servicesWaiting: [], productsPending: [], counts: { serviceWaiting: 3, serviceScanned: 12, productToSend: 2, productDelivered: 1234 } },
+    });
+    renderAt();
+    await waitFor(() => expect(tile('Service Waiting').textContent).toContain('3'));
+    expect(tile('Service Already Scanned').textContent).toContain('12');
+    expect(tile('Product to Send').textContent).toContain('2');
+    expect(tile('Product Delivered').textContent).toContain('1,234');
+  });
+
+  it('falls back to zero when the API sends no counts', async () => {
+    renderAt();
+    await screen.findByText('order-history-stub');
+    for (const label of ['Service Waiting', 'Service Already Scanned', 'Product to Send', 'Product Delivered']) {
+      expect(tile(label).querySelector('.dashboard-stat__value')?.textContent).toBe('0');
+    }
   });
 });
 
@@ -91,6 +116,21 @@ describe('VendorOrdersPage — Services waiting', () => {
     expect(await screen.findByText('Deep Tissue Massage')).toBeTruthy();
     expect(screen.getByText('+919999999999 · Valid till 21 December 2026')).toBeTruthy();
     expect(screen.getByText('Waiting for scan')).toBeTruthy();
+  });
+
+  it('a started service reads In progress, not Waiting for scan', async () => {
+    listPendingFulfilmentMock.mockResolvedValue({
+      data: {
+        servicesWaiting: [
+          { id: 's2', voucherCode: 'MSD-DL-2', itemName: 'Thai Massage', kind: 'DEAL', customerPhone: null, validTill: null, orderId: 'order-9', entitlementStatus: 'STARTED' },
+        ],
+        productsPending: [],
+      },
+    });
+    renderAt();
+    await screen.findByText('Thai Massage');
+    expect(screen.getByText('In progress')).toBeTruthy();
+    expect(screen.queryByText('Waiting for scan')).toBeNull();
   });
 });
 

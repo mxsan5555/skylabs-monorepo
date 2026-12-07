@@ -43,14 +43,15 @@ function toCustomerRow(customer: CustomerRow, showContact: boolean): Record<stri
 interface TableParams {
   page: number;
   pageSize: number;
+  search: string;
 }
 
-const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 20 };
+const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 20, search: '' };
 /** Vendor self-service "Customers" page — everyone who has ordered from the logged-in vendor,
  *  resolved server-side from the JWT (`GET /vendors/me/customers`, gated
  *  `vendors:custom` — the same permission every other vendor self-service route already
- *  uses). The backend doesn't support a search param on this endpoint, so `searchable` is
- *  intentionally omitted rather than inventing a new query param. */
+ *  uses). The table search is sent as `search` (name, phone or email, matched server-side); the
+ *  staff view on a member's page lists through the admin route, which has no search. */
 export function VendorCustomers({ vendorId }: { vendorId?: string } = {}) {
   const navigate = useNavigate();
   const { token } = useAuth();
@@ -69,7 +70,9 @@ export function VendorCustomers({ vendorId }: { vendorId?: string } = {}) {
     setError('');
     try {
       const paging = { page: params.page, pageSize: params.pageSize };
-      const { data, meta } = vendorId ? await listVendorCustomersForAdmin(token, vendorId, paging) : await listMyCustomers(token, paging);
+      const { data, meta } = vendorId
+        ? await listVendorCustomersForAdmin(token, vendorId, paging)
+        : await listMyCustomers(token, { ...paging, search: params.search || undefined });
       setCustomers(data);
       setTotal(meta?.total ?? data.length);
     } catch (err) {
@@ -91,7 +94,7 @@ export function VendorCustomers({ vendorId }: { vendorId?: string } = {}) {
 
     const onParamsChange = (e: Event) => {
       const detail = (e as CustomEvent<SkyDataTableParamsDetail>).detail;
-      setParams({ page: detail.page, pageSize: detail.pageSize });
+      setParams({ page: detail.page, pageSize: detail.pageSize, search: detail.search });
     };
     const onRowAction = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string; row: Record<string, unknown> }>).detail;
@@ -121,6 +124,8 @@ export function VendorCustomers({ vendorId }: { vendorId?: string } = {}) {
         page={params.page}
         page-size={params.pageSize}
         loading={loading}
+        searchable={!staffView}
+        search-placeholder="Search by name, phone or email…"
         actions={CUSTOMER_ACTIONS}
       />
     </>

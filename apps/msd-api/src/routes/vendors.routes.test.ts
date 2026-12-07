@@ -2987,6 +2987,42 @@ describe('Member customers (D19, P4-16)', () => {
     expect(prismaMock.orderItem.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { vendorId: VENDOR_A_ID } }));
   });
 
+  it('?search= filters by name, and meta.total follows the filter', async () => {
+    resolveMock.mockResolvedValue(['members:custom']);
+    prismaMock.member.findUnique.mockResolvedValue(vendorAFixture);
+    const hit = await request(app)
+      .get('/api/v1/vendors/me/customers?search=%20ASH%20')
+      .set('Authorization', bearerFor({ sub: USER_A_ID, roles: ['member'] }));
+    expect(hit.status).toBe(200);
+    expect(hit.body.data).toHaveLength(1);
+    expect(hit.body.meta.total).toBe(1);
+
+    const miss = await request(app)
+      .get('/api/v1/vendors/me/customers?search=zzz')
+      .set('Authorization', bearerFor({ sub: USER_A_ID, roles: ['member'] }));
+    expect(miss.status).toBe(200);
+    expect(miss.body.data).toEqual([]);
+    expect(miss.body.meta.total).toBe(0);
+  });
+
+  it('?search= does not reveal a hidden phone (no open order)', async () => {
+    resolveMock.mockResolvedValue(['members:custom']);
+    prismaMock.member.findUnique.mockResolvedValue(vendorAFixture);
+    const res = await request(app)
+      .get('/api/v1/vendors/me/customers?search=9800000001')
+      .set('Authorization', bearerFor({ sub: USER_A_ID, roles: ['member'] }));
+    expect(res.status).toBe(200);
+    expect(res.body.meta.total).toBe(0);
+  });
+
+  it('rejects an over-long search with 422', async () => {
+    resolveMock.mockResolvedValue(['members:custom']);
+    const res = await request(app)
+      .get(`/api/v1/vendors/me/customers?search=${'a'.repeat(201)}`)
+      .set('Authorization', bearerFor({ sub: USER_A_ID, roles: ['member'] }));
+    expect(res.status).toBe(422);
+  });
+
   it('staff on the member page always get phone and email (D12)', async () => {
     resolveMock.mockResolvedValue(['members:view']);
     const res = await request(app)

@@ -624,8 +624,9 @@ export interface CustomerRow {
 }
 
 /** The logged-in vendor's own customers, resolved server-side from the caller's JWT (never a
- *  client-supplied vendorId) — same pattern as every other `/vendors/me/*` self-service route. */
-export function listMyCustomers(token: string | null, opts: { page?: number; pageSize?: number } = {}) {
+ *  client-supplied vendorId) — same pattern as every other `/vendors/me/*` self-service route.
+ *  `search` matches the customer's name, phone or email server-side. */
+export function listMyCustomers(token: string | null, opts: { page?: number; pageSize?: number; search?: string } = {}) {
   return apiGet<CustomerRow[]>(`/vendors/me/customers${toQuery(opts)}`, token);
 }
 

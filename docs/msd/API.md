@@ -318,7 +318,9 @@ Member customers (D19, P4-16): `GET /vendors/me/customers` (`members:custom`) re
 customer `id`, `name`, `city`, `orderCount`, `lastActivityAt` (latest order date), `hasOpenOrder`,
 and `phone` / `email` only when `hasOpenOrder` is true (else `null`). The staff route
 `GET /vendors/:vendorId/customers` (`members:view`) returns the same rows with contact details
-always filled. The flat `GET /customers` with own scope (C-16) waits for P4-01.
+always filled. `GET /vendors/me/customers` also takes an optional `search` (trimmed, max 200, case-insensitive
+match on name, and on phone/email only where they are visible; blank = no filter); it filters before
+paging, so `meta.total` is the filtered count. The flat `GET /customers` with own scope (C-16) waits for P4-01.
 
 `/vendors/...` paths that mirror `/members/...` are deprecated aliases (`Deprecation` and `Link`
 headers) kept for one release (R7, D16). `/vendors/me/*` is member self-service and
@@ -483,7 +485,9 @@ regardless of how it was reached) run — it never mutates. Response `entitlemen
 `WRONG_MEMBER_BRANCH`, `PAYMENT_NOT_COMPLETE`, `NEEDS_REVIEW`, `NOT_QR_ELIGIBLE` (a product code).
 
 **`GET /vouchers/pending-fulfilment`** — the caller's own vendor's still-open deal/therapist and
-product entitlements, oldest-waiting-first, as `{ servicesWaiting: [...], productsPending: [...] }`.
+product entitlements, oldest-waiting-first, as `{ servicesWaiting: [...], productsPending: [...], counts }`.
+`counts` is `{ serviceWaiting, serviceScanned, productToSend, productDelivered }` (whole vendor history, one
+`groupBy`): service ACTIVE; service STARTED + COMPLETED; product ACTIVE; product COMPLETED.
 Unpaginated, unsearchable by design (voucher-code search is gone entirely). 404 `NOT_FOUND` if the
 caller has no vendor profile yet.
 

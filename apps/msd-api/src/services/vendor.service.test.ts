@@ -380,4 +380,41 @@ describe('listMyCustomers', () => {
     expect(total).toBe(2);
     expect(items.map((c) => c.id)).toEqual(['ravi']);
   });
+
+  describe('search', () => {
+    const search = (q: string, contact: 'open-orders' | 'full' = 'open-orders', paging = { page: 1, pageSize: 20 }) =>
+      listMyCustomers('m1', { ...paging, contact, search: q });
+
+    it('matches name case-insensitively, trims, and total is the filtered count', async () => {
+      const { items, total } = await search('  ASH ');
+      expect(total).toBe(1);
+      expect(items.map((c) => c.id)).toEqual(['asha']);
+    });
+
+    it('matches phone and email where the contact is visible (open order)', async () => {
+      expect((await search('9800000001')).items.map((c) => c.id)).toEqual(['asha']);
+      expect((await search('ASHA@EXAMPLE')).items.map((c) => c.id)).toEqual(['asha']);
+    });
+
+    it('never matches a hidden phone or email (no open order) in the member view', async () => {
+      const { items, total } = await search('9800000002');
+      expect(total).toBe(0);
+      expect(items).toEqual([]);
+      expect((await search('ravi@example')).total).toBe(0);
+    });
+
+    it('staff view matches hidden contact too', async () => {
+      expect((await search('9800000002', 'full')).items.map((c) => c.id)).toEqual(['ravi']);
+    });
+
+    it('keeps masking unchanged on matched rows', async () => {
+      const { items } = await search('ravi');
+      expect(items[0]).toMatchObject({ id: 'ravi', phone: null, email: null });
+    });
+
+    it('pages the filtered list, and an empty or blank search is no filter', async () => {
+      expect((await search('a', 'full', { page: 2, pageSize: 1 })).total).toBe(2);
+      expect((await search('   ')).total).toBe(2);
+    });
+  });
 });

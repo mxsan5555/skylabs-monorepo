@@ -84,6 +84,8 @@ export interface PendingServiceRow {
   customerPhone: string | null;
   validTill: string | null;
   orderId: string;
+  /** `STARTED` once the service is under way; absent or `ACTIVE` while still waiting for a scan. */
+  entitlementStatus?: EntitlementStatus;
 }
 
 export interface PendingProductRow {
@@ -95,10 +97,26 @@ export interface PendingProductRow {
   orderId: string;
 }
 
+/** Whole-history tallies for the signed-in vendor, shown above the Orders lists. */
+export interface PendingFulfilmentCounts {
+  /** Service vouchers not yet scanned. */
+  serviceWaiting: number;
+  /** Service vouchers scanned (started or finished). */
+  serviceScanned: number;
+  /** Products still to hand over or ship. */
+  productToSend: number;
+  /** Products already delivered. */
+  productDelivered: number;
+}
+
 export interface PendingFulfilmentResponse {
   servicesWaiting: PendingServiceRow[];
   productsPending: PendingProductRow[];
+  /** Additive on the API; treat an absent value as zeros (see `EMPTY_FULFILMENT_COUNTS`). */
+  counts?: PendingFulfilmentCounts;
 }
+
+export const EMPTY_FULFILMENT_COUNTS: PendingFulfilmentCounts = { serviceWaiting: 0, serviceScanned: 0, productToSend: 0, productDelivered: 0 };
 
 /** Unpaginated and unsearchable by design — see `voucher.service.ts#listPendingFulfilment`'s own
  *  doc comment; search by voucher code is gone entirely now that scanning is the only lookup. */

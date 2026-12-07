@@ -1,7 +1,7 @@
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { VendorProfileTabs } from './vendor-profile-tabs';
 import { useMyVendor } from './vendors';
-import { VENDOR_STATUS_LABEL } from './vendor-status';
+import { VENDOR_STATUS_LABEL, VENDOR_STATUS_TONE } from './vendor-status';
 
 /**
  * Split-out half of the old combined "My Business" page: just the Business/Owner/Address/
@@ -20,7 +20,7 @@ import { VENDOR_STATUS_LABEL } from './vendor-status';
  */
 export function VendorBusinessProfile() {
   const { token } = useAuth();
-  const { vendor, notFound, loading, saving, message, error, save, fieldErrors } = useMyVendor(token);
+  const { vendor, notFound, loading, saving, error, save, fieldErrors } = useMyVendor(token);
 
   if (loading) {
     return (
@@ -35,12 +35,13 @@ export function VendorBusinessProfile() {
       <title>Business Profile · MSD</title>
       <header className="page-head">
         <div>
-          <h1>Business Profile</h1>
-          {vendor && <p>{`Status: ${VENDOR_STATUS_LABEL[vendor.status]}`}</p>}
+          <div className="page-head__title-row">
+            <h1>Business Profile</h1>
+            {vendor && <sky-badge status={VENDOR_STATUS_TONE[vendor.status]}>{VENDOR_STATUS_LABEL[vendor.status]}</sky-badge>}
+          </div>
         </div>
       </header>
 
-      {message && <p className="field-hint" role="status">{message}</p>}
       {error && <p className="error-state" role="alert">{error}</p>}
 
       {vendor ? (

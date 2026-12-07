@@ -34,6 +34,13 @@ export const CrossVendorDealListQuerySchema = CrossVendorListQuerySchema.extend(
   state: z.string().max(100).optional(),
 });
 
+/** Query for the member-scoped `GET /vendors/me/customers`: paging plus an optional free-text
+ *  `search` (trimmed; case-insensitive match on name, and on phone/email only where those are
+ *  visible to the caller). An empty or whitespace-only value means "no filter". */
+export const VendorCustomerListQuerySchema = PaginationQuerySchema.extend({
+  search: z.string().trim().max(200).optional(),
+});
+
 /** Route param for the admin-scoped `/:vendorId/...` sub-resources — same shape as
  *  `UuidParamSchema` in `common.schema.ts`, just keyed `vendorId` to match the param name. */
 export const VendorIdParamSchema = z.object({

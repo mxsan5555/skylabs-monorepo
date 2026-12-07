@@ -61,11 +61,72 @@
 .vendor-items-table th, .vendor-items-table td { padding: 14px 16px; border-bottom: 1px solid var(--md-sys-color-outline-variant); vertical-align: middle; }
 .vendor-items-table tbody tr:last-child td { border-bottom: 0; }
 .vendor-items-table a { color: var(--md-sys-color-primary); white-space: nowrap; font-weight: 500; }
-/* D41 — vendor "Scan QR" panel. */
+/* Verify Voucher page: header, then a details card and a service-action card. One column on
+   phones (action first, so the primary button is the first thing visible); two from 960px. */
+.vendor-fulfil { gap: 20px; }
+.vendor-fulfil-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; }
+.vendor-fulfil-head > div { min-inline-size: 0; flex: 1 1 280px; }
+.vendor-fulfil-head p { margin: 4px 0 0; color: var(--md-sys-color-on-surface-variant); }
+.voucher-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 960px) {
+  .voucher-layout { grid-template-columns: minmax(0, 7fr) minmax(300px, 5fr); grid-template-areas: "details action"; }
+  .voucher-layout--single { grid-template-columns: minmax(0, 560px); grid-template-areas: "action"; }
+  .voucher-card--details { grid-area: details; }
+  .voucher-card--action { grid-area: action; position: sticky; top: 0; }
+}
+.voucher-card { display: block; }
+.voucher-card > section { display: flex; flex-direction: column; gap: 16px; }
+.voucher-card h2 { margin: 0; }
+.voucher-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.voucher-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 24px; }
+.voucher-fact { min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.voucher-fact dt { font-size: var(--md-sys-typescale-label-medium-size); color: var(--md-sys-color-on-surface-variant); }
+.voucher-fact dd { margin: 0; overflow-wrap: anywhere; color: var(--md-sys-color-on-surface); }
+.voucher-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--md-sys-typescale-title-medium-size); letter-spacing: 0.04em; }
+.voucher-action { display: flex; flex-direction: column; gap: 16px; }
+.voucher-action p { margin: 0; }
+/* The shared StepIndicator wraps in a card this narrow: lay its three steps out as equal columns instead. */
+.voucher-action .step-indicator { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.voucher-action .step-indicator__step { flex-direction: column; gap: 6px; text-align: center; }
+.voucher-action .step-indicator__step + .step-indicator__step::before { content: none; }
+.voucher-action .error-state { padding: 0; text-align: left; color: var(--md-sys-color-error); }
+.voucher-action__help { font-size: var(--md-sys-typescale-body-medium-size); line-height: 1.5; color: var(--md-sys-color-on-surface-variant); }
+.voucher-action__state { display: flex; align-items: center; gap: 8px; font-size: var(--md-sys-typescale-title-medium-size); font-weight: 600; color: var(--md-sys-color-on-surface); }
+.voucher-action__state--done, .voucher-action__state--progress { color: var(--md-sys-color-primary); }
+.voucher-action__buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 599px) {
+  .voucher-action__buttons > * { flex: 1 1 100%; }
+  .vendor-fulfil-head > md-outlined-button { flex: 1 1 100%; }
+}
+/* D41 — vendor "Scan QR" panel, centred in the main content area (sidebar excluded: it lives in
+   the .admin-content column, so centring there never involves the viewport). */
+.admin-content:has(> .vendor-scan-page) { display: flex; flex-direction: column; }
+.vendor-scan-page { flex: 1; inline-size: 100%; justify-content: center; align-items: center; text-align: center; }
+.vendor-scan-page > .page-head { align-self: stretch; }
+.vendor-scan-page .panel { display: flex; flex-direction: column; align-items: center; gap: 16px; inline-size: min(100%, 420px); }
 .scan-qr-video { display: block; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--md-sys-shape-corner-large); background-color: var(--md-sys-color-surface-container-highest); }
 .vendor-table-secondary { display: block; margin-top: 4px; color: var(--md-sys-color-on-surface-variant); }
-/* Vendor Orders page (no-tabs redesign): the big scan entry point + pending lists. */
-.vendor-orders-scan { display: block; inline-size: 100%; }
+/* Vendor Orders page: floating scan button, count summaries and pending lists. */
+.vendor-orders-counts { margin-block-end: 16px; }
+/* Sticks to the bottom of the .admin-content scroller and centres in it, so the button sits in
+   the middle of the main column (never the viewport) whether the sidebar is open, collapsed or an
+   overlay. In flow, so it can't cover the content above it. */
+.vendor-orders-fab-bar {
+  position: sticky;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  margin-block-start: auto;
+  pointer-events: none;
+}
+.vendor-orders-fab {
+  pointer-events: auto;
+  --md-filled-button-container-height: 56px;
+  --md-filled-button-container-shape: 28px;
+  box-shadow: var(--sky-elevation-3);
+  border-radius: 28px;
+}
 .pending-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .pending-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px; border-radius: 16px; background-color: var(--md-sys-color-surface-container); }
 .pending-row__info { flex: 1 1 240px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
