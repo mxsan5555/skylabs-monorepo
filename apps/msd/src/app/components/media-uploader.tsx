@@ -15,7 +15,13 @@ import {
 } from '../../api/media';
 import { compressImageToRange, ImageCompressionError } from '../../utils/image-compression';
 import { ApiRequestError } from '../../api/rbac/client';
+import { showSnackbar } from '../../snackbar/snackbar';
 import './media-uploader.css';
+
+function uploadedMessage(entityType: string, count: number): string {
+  if (entityType === 'vendor') return 'Profile image uploaded successfully.';
+  return count === 1 ? 'Image uploaded successfully.' : `${count} images uploaded successfully.`;
+}
 
 const VIDEO_MAX_BYTES = 1 * 1024 * 1024;
 
@@ -182,6 +188,7 @@ export function MediaUploader({
     }
 
     setBusy(true);
+    let uploaded = 0;
     for (const file of picked) {
       try {
         const compressed = await prepareImage(file);
@@ -191,11 +198,13 @@ export function MediaUploader({
           onImagesChange?.(next);
           return next;
         });
+        uploaded += 1;
       } catch (err) {
         setError(describeError(err));
       }
     }
     setBusy(false);
+    if (uploaded > 0) showSnackbar(uploadedMessage(entityType, uploaded), { variant: 'success' });
     if (imageInputRef.current) imageInputRef.current.value = '';
   }
 
@@ -237,6 +246,7 @@ export function MediaUploader({
         onImagesChange?.(next);
         return next;
       });
+      showSnackbar(entityType === 'vendor' ? 'Profile image deleted successfully.' : 'Image deleted successfully.', { variant: 'success' });
     } catch (err) {
       setError(describeError(err));
     }

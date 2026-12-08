@@ -5,6 +5,7 @@ import { getAboutUs, updateAboutUs, type AboutUsContent, type AboutUsInput } fro
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { MediaUploader } from '../../../components/media-uploader';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { BlogBlockEditor, sanitizeBlogBlocks } from './blog-block-editor';
 import { extractSiteContentFieldErrors } from './field-errors';
 
@@ -18,6 +19,28 @@ const EMPTY_FORM: AboutUsInput = {
   metaTitle: '',
   metaDescription: '',
 };
+
+/** The stored About Us content as the form holds it (also the "unchanged" baseline). */
+function formFromAboutUs(data: AboutUsContent): AboutUsInput {
+  return {
+    heroTitle: data.heroTitle,
+    heroSubtitle: data.heroSubtitle,
+    missionStatement: data.missionStatement,
+    body: data.body,
+    metaTitle: data.metaTitle ?? '',
+    metaDescription: data.metaDescription ?? '',
+  };
+}
+
+/** What a save sends: blocks cleaned up, blank meta fields left out. */
+function toPayload(form: AboutUsInput): AboutUsInput {
+  return {
+    ...form,
+    body: sanitizeBlogBlocks(form.body ?? []),
+    metaTitle: form.metaTitle?.trim() || undefined,
+    metaDescription: form.metaDescription?.trim() || undefined,
+  };
+}
 
 /**
  * About Us singleton form — GET on mount, PATCH on save (`AboutUsContent` has no create step;
@@ -44,14 +67,7 @@ export function AboutUsPage() {
     try {
       const { data } = await getAboutUs(token);
       setAboutUs(data);
-      setForm({
-        heroTitle: data.heroTitle,
-        heroSubtitle: data.heroSubtitle,
-        missionStatement: data.missionStatement,
-        body: data.body,
-        metaTitle: data.metaTitle ?? '',
-        metaDescription: data.metaDescription ?? '',
-      });
+      setForm(formFromAboutUs(data));
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : 'Could not load About Us content.');
     } finally {
@@ -65,16 +81,13 @@ export function AboutUsPage() {
 
   const submit = async () => {
     if (submittingRef.current) return;
+    const payload = toPayload(form);
+    // Nothing edited: no API call and no "saved" message.
+    if (aboutUs && skipIfUnchanged(payload, toPayload(formFromAboutUs(aboutUs)))) return;
     submittingRef.current = true;
     setSaving(true);
     setError('');
     setFieldErrors(null);
-    const payload: AboutUsInput = {
-      ...form,
-      body: sanitizeBlogBlocks(form.body ?? []),
-      metaTitle: form.metaTitle?.trim() || undefined,
-      metaDescription: form.metaDescription?.trim() || undefined,
-    };
     try {
       const { data } = await updateAboutUs(token, payload);
       setAboutUs(data);

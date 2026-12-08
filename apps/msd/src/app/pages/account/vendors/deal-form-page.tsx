@@ -27,6 +27,7 @@ import { ApiRequestError } from '../../../../api/rbac/client';
 import { MediaUploader } from '../../../components/media-uploader';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { hasChanges, skipIfUnchanged, skipUnless } from '../../../../utils/dirty';
 import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import { vendorTrail } from './vendor-crumbs';
 import { renderCheckbox, renderSelect, renderTextField } from '../../../components/form-controls/form-controls';
@@ -318,6 +319,9 @@ export function DealFormPage({ token, surface = 'staff' }: DealFormPageProps) {
     id?: string;
   };
 
+  // The package card was saved with no edits: no API call, no "Package saved." message.
+  if (skipIfUnchanged({ ...packageFields, name: value.name ?? null, originalPrice: value.originalPrice ?? null }, { ...current, id: undefined })) return;
+
   applyDeal(
     (
       await api.updatePackage(branchId, deal.id, current.id, {
@@ -372,6 +376,17 @@ const save = async () => {
 
   if (Object.values(nextErrors).some(Boolean)) {
     return setSaveError('Fix the highlighted fields before saving.');
+  }
+
+  // Nothing edited on an existing deal: no API call and no success message.
+  if (
+    deal &&
+    skipUnless(
+      hasChanges(form, formFromDeal(deal)) ||
+        hasChanges([...therapistIds], (deal.therapists ?? []).map((t) => t.id), undefined, { unordered: true }),
+    )
+  ) {
+    return;
   }
 
   setSaving(true);

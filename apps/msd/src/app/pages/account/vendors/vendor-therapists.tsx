@@ -32,6 +32,8 @@ import {
 } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { formatINR } from '../../../../utils/format';
+import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { MediaUploader } from '../../../components/media-uploader';
 
 const THERAPIST_COLUMNS = JSON.stringify([
@@ -90,7 +92,6 @@ export function VendorTherapists() {
   const [specializationCategories, setSpecializationCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
   const [params, setParams] = useState<TableParams>(DEFAULT_PARAMS);
 
   const [editingTherapist, setEditingTherapist] = useState<TherapistWithBranch | null>(null);
@@ -136,14 +137,14 @@ export function VendorTherapists() {
       const { data } = await updateTherapist(token, existing.id, input);
       const merged = { ...data, branchName: existing.branchName };
       setTherapists((prev) => prev.map((t) => (t.id === data.id ? merged : t)));
-      setMessage('Saved.');
+      showSnackbar('Saved.', { variant: 'success' });
       return merged;
     } else {
       const { data } = await createTherapist(token, branchId, input);
       const branchName = branches.find((b) => b.id === branchId)?.name ?? '—';
       const created = { ...data, branchName };
       setTherapists((prev) => [created, ...prev]);
-      setMessage('Saved.');
+      showSnackbar('Saved.', { variant: 'success' });
       return created;
     }
   };
@@ -214,8 +215,6 @@ export function VendorTherapists() {
           )}
         </div>
       </header>
-
-      {message && <p className="field-hint" role="status">{message}</p>}
       {error && <p className="error-state" role="alert">{error}</p>}
 
       {!loading && branches.length === 0 ? (
@@ -271,6 +270,19 @@ export function VendorTherapists() {
 
 const EMPTY_INPUT: TherapistInput = { therapistType: '', personName: '' };
 
+/** A therapist as the edit dialog's form holds it (also the "unchanged" baseline). */
+function formFromTherapist(therapist: TherapistWithBranch): TherapistInput {
+  return {
+    therapistType: therapist.therapistType,
+    personName: therapist.personName,
+    gender: therapist.gender ?? undefined,
+    specialization: therapist.specialization ?? undefined,
+    specializationCategoryId: therapist.specializationCategoryId ?? undefined,
+    bio: therapist.bio ?? undefined,
+    experienceYears: therapist.experienceYears ?? undefined,
+  };
+}
+
 function TherapistFormDialog({
   dialogRef,
   branches,
@@ -290,19 +302,7 @@ function TherapistFormDialog({
   onSave: (input: TherapistInput, branchId: string) => Promise<TherapistWithBranch | void>;
   onClose?: () => void;
 }) {
-  const [form, setForm] = useState<TherapistInput>(
-    therapist
-      ? {
-          therapistType: therapist.therapistType,
-          personName: therapist.personName,
-          gender: therapist.gender ?? undefined,
-          specialization: therapist.specialization ?? undefined,
-          specializationCategoryId: therapist.specializationCategoryId ?? undefined,
-          bio: therapist.bio ?? undefined,
-          experienceYears: therapist.experienceYears ?? undefined,
-        }
-      : { ...EMPTY_INPUT },
-  );
+  const [form, setForm] = useState<TherapistInput>(therapist ? formFromTherapist(therapist) : { ...EMPTY_INPUT });
   const [branchId, setBranchId] = useState(therapist?.branchId ?? branches[0]?.id ?? '');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -320,6 +320,11 @@ function TherapistFormDialog({
     if (submittingRef.current) return;
     if (!form.therapistType.trim() || !form.personName.trim() || !branchId) {
       setError('Type, name, and branch are required.');
+      return;
+    }
+    // Editing with nothing changed: no API call, no "Saved." message — just close.
+    if (therapist && skipIfUnchanged({ ...form, branchId }, { ...formFromTherapist(therapist), branchId: therapist.branchId })) {
+      dialogRef.current?.close();
       return;
     }
     submittingRef.current = true;

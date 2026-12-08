@@ -5,6 +5,7 @@ import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { listWebsitePages, updateWebsitePage, type WebsitePage, type WebsitePageInput } from '../../../../api/rbac/website-pages';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { formatDate } from '../../../../blog/blog';
 import { LegalPageFormDialog } from './legal-page-form-dialog';
 
@@ -67,6 +68,8 @@ export function LegalPagesList() {
   }, [load]);
 
   const save = async (input: WebsitePageInput, existing: WebsitePage) => {
+    // Nothing edited: no API call and no "Legal page updated." message; the dialog just closes.
+    if (skipIfUnchanged(input, existing, Object.keys(input))) return existing;
     const { data } = await updateWebsitePage(token, existing.id, input);
     setPages((prev) => prev.map((p) => (p.id === data.id ? data : p)));
     showSnackbar('Legal page updated.', { variant: 'success' });

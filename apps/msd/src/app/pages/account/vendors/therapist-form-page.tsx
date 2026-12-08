@@ -18,6 +18,7 @@ import { ApiRequestError } from '../../../../api/rbac/client';
 import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import { MediaUploader } from '../../../components/media-uploader';
 import { vendorTrail } from './vendor-crumbs';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 
 interface TherapistFormPageProps {
   token: string | null;
@@ -110,6 +111,19 @@ const EMPTY_FORM = {
   experienceYears: '',
 };
 
+/** A therapist as the form holds it (also the "unchanged" baseline). */
+function formFromTherapist(found: AdminTherapist): typeof EMPTY_FORM {
+  return {
+    branchId: found.branchId,
+    therapistType: found.therapistType,
+    personName: found.personName,
+    gender: found.gender ?? '',
+    specializationCategoryId: found.specializationCategoryId ?? '',
+    bio: found.bio ?? '',
+    experienceYears: found.experienceYears != null ? String(found.experienceYears) : '',
+  };
+}
+
 /** Add/Edit therapist — `/account/vendors/:vendorId/therapists/new` and
  *  `.../therapists/:therapistId`. One page: Branch (any of the member's branches), the therapist's
  *  own fields, and a Specialization picker of every active top-level Therapy category (D10: no
@@ -180,15 +194,7 @@ export function TherapistFormPage({ token }: TherapistFormPageProps) {
           return;
         }
         setTherapist(found);
-        setForm({
-          branchId: found.branchId,
-          therapistType: found.therapistType,
-          personName: found.personName,
-          gender: found.gender ?? '',
-          specializationCategoryId: found.specializationCategoryId ?? '',
-          bio: found.bio ?? '',
-          experienceYears: found.experienceYears != null ? String(found.experienceYears) : '',
-        });
+        setForm(formFromTherapist(found));
       })
       .catch((err) => setLoadError(err instanceof ApiRequestError ? err.message : 'Could not load this therapist.'))
       .finally(() => setLoading(false));
@@ -219,6 +225,9 @@ export function TherapistFormPage({ token }: TherapistFormPageProps) {
       return;
     }
 
+    // Editing with nothing changed: no API call.
+    if (isEdit && therapist && skipIfUnchanged(form, formFromTherapist(therapist))) return;
+
     setSaving(true);
     setSaveError('');
     try {
@@ -234,13 +243,15 @@ export function TherapistFormPage({ token }: TherapistFormPageProps) {
         isEdit && therapistId
           ? (await updateVendorTherapist(token, vendorId, therapistId, input)).data
           : (await createVendorTherapist(token, vendorId, form.branchId, input)).data;
+      // The saved row becomes the new baseline, so a later edit is compared with what is stored.
+      if (isEdit) setTherapist((prev) => (prev ? { ...prev, ...saved } : prev));
       navigate(`/account/vendors/${vendorId}/therapists/${saved.id}`, { replace: true });
     } catch (err) {
       setSaveError(err instanceof ApiRequestError ? err.message : 'Could not save this therapist.');
     } finally {
       setSaving(false);
     }
-  }, [vendorId, therapistId, isEdit, form, token, navigate]);
+  }, [vendorId, therapistId, isEdit, therapist, form, token, navigate]);
 
   if (loading) return <p className="loading-state">Loading therapist…</p>;
   if (loadError) return <p className="error-state" role="alert">{loadError}</p>;

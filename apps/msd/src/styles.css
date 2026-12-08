@@ -1194,11 +1194,8 @@ a.dashboard-stat:focus-visible {
   padding-inline-start: 20px;
 }
 
-/* Save bar stays in view on every profile tab; safe-area padding keeps it clear of home bars. */
+/* In flow after the last field; safe-area padding keeps it clear of home bars. */
 .vendor-form__actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
   padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--md-sys-color-outline-variant);
   background-color: var(--md-sys-color-surface);

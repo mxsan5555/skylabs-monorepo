@@ -23,6 +23,7 @@ import {
 import { getVendor, type Vendor } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 
 const ENTITLEMENT_STATUS_LABEL: Record<string, string> = {
@@ -122,6 +123,13 @@ export function VendorSettlementDetailPage() {
       const value = trimmed === '' ? null : Number(trimmed);
       if (value !== null && (Number.isNaN(value) || value < 0 || value > 100)) {
         setCommissionError('Enter a percentage between 0 and 100, or leave it blank to clear the override.');
+        setCommissionSaving(false);
+        return;
+      }
+      // Same rate as the one already stored: no API call and no "Commission rate updated." message.
+      const stored = vendor?.commissionRatePercent == null ? null : Number(vendor.commissionRatePercent);
+      if (skipIfUnchanged(value, stored)) {
+        commissionDialogRef.current?.close();
         setCommissionSaving(false);
         return;
       }

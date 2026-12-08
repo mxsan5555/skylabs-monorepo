@@ -84,8 +84,16 @@ function saveButton(container: ParentNode): HTMLElement {
   return btn as HTMLElement;
 }
 
+// Text fields cannot be driven under jsdom, so tests that submit an unedited form switch the
+// "nothing changed" guard off here; the tests about the guard itself turn it on.
+const guard = vi.hoisted(() => ({ on: false }));
+vi.mock('../../../../utils/dirty', async (orig) =>
+  (await import('../../../../utils/dirty-test-support')).withGuardToggle(await orig(), guard),
+);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  guard.on = false;
   grantedPermissions = new Set(['cms.blog-category:create', 'cms.blog-category:edit', 'cms.blog-category:delete']);
   listBlogCategoriesMock.mockResolvedValue({ data: [CATEGORY], meta: { total: 1 } });
 });
@@ -134,6 +142,23 @@ describe('BlogCategoriesList', () => {
     // API with blank required fields.
     await waitFor(() => expect(screen.getByText('Name and slug are required.')).toBeTruthy());
     expect(createBlogCategoryMock).not.toHaveBeenCalled();
+  });
+
+  it('saving an edited category with nothing changed makes no API call and shows no "updated" message', async () => {
+    guard.on = true;
+    renderList();
+    await waitForTableLoaded(1);
+
+    await dispatchRowActionUntil('edit', () => {
+      const dialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit blog category'));
+      if (!dialog) throw new Error('Edit dialog not yet showing');
+    });
+    const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit blog category'))!;
+    fireEvent.click(saveButton(editDialog));
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updateBlogCategoryMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Blog category updated.')).toBeNull();
   });
 
   it('edit opens the dialog pre-filled — Save resubmits via updateBlogCategory', async () => {

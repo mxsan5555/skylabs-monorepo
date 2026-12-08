@@ -35,6 +35,8 @@ import { MediaUploader } from '../../../components/media-uploader';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { CtaBannerCard } from '../../../components/banner-slot/banner-slot';
 import { extractFieldErrors } from '../../../../utils/field-errors';
+import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { StateItemPicker } from './state-item-picker';
 import { GLOBAL_LABEL, StatePicker, useBranchStates, type ChosenState } from './state-picker';
 
@@ -170,7 +172,6 @@ export function PromotionManagement() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [params, setParams] = useState<TableParams>(DEFAULT_PARAMS);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   const [editingPromotion, setEditingPromotion] = useState<Promotion | null>(null);
@@ -215,13 +216,13 @@ export function PromotionManagement() {
     if (existing) {
       const { data } = await updatePromotion(token, existing.id, input);
       setPromotions((prev) => prev.map((p) => (p.id === data.id ? data : p)));
-      setMessage('Saved.');
+      showSnackbar('Saved.', { variant: 'success' });
       return data;
     }
     const { data } = await createPromotion(token, input);
     setPromotions((prev) => [...prev, data]);
     setTotal((t) => t + 1);
-    setMessage('Saved. Add the banner image below.');
+    showSnackbar('Saved. Add the banner image below.', { variant: 'success' });
     return data;
   };
 
@@ -330,7 +331,6 @@ export function PromotionManagement() {
         onChange={(state) => {
           setSelectedState(state);
           setParams(DEFAULT_PARAMS);
-          setMessage('');
           if (state === undefined) setPromotions([]);
         }}
       />
@@ -339,7 +339,6 @@ export function PromotionManagement() {
 
       {stateChosen && (
         <>
-          {message && <p className="field-hint" role="status">{message}</p>}
           {error && <p className="error-state" role="alert">{error}</p>}
 
           <sky-data-table
@@ -463,13 +462,19 @@ function BannerFormDialog({
       setError('Choose the deal or product the button opens.');
       return;
     }
+    const input = buildBannerInput(form, state);
+    // Editing with nothing changed: no API call and no "Saved." message — just close.
+    if (promotion && skipIfUnchanged(input, buildBannerInput(formFromPromotion(promotion), state))) {
+      dialogRef.current?.close();
+      return;
+    }
     submittingRef.current = true;
     if (saveButtonRef.current) saveButtonRef.current.disabled = true;
     setSubmitting(true);
     setError('');
     setFieldErrors(null);
     try {
-      const result = await onSave(buildBannerInput(form, state));
+      const result = await onSave(input);
       if (!promotion && result) {
         setSavedPromotion(result);
       } else {

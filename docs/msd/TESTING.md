@@ -50,6 +50,13 @@ Needs Postgres (local, never Neon production): `prisma migrate dev`, seed twice,
   on unknown attributes.
 - ESLint rejects empty functions, including in tests: use `vi.fn()`.
 - Tests that assert snackbar copy render `<SnackbarHost />` next to the page.
+- Saving an unchanged form (PLANNING §1.3 rule 6): every edit form has tests for save with no edit
+  (API not called, no success text, "No changes to save." shown), a field changed and put back
+  (same result), and a real change (API called, success text shown). Text fields cannot be driven
+  under jsdom, so a test edits through a raw or plain control (a select, checkbox or
+  `fireEvent.input` on a raw element). A suite that only needs to submit an unedited form for its own
+  purpose (payload shape, error mapping) switches the guard off with
+  `src/utils/dirty-test-support.ts` (`withGuardToggle`) and turns it on in the guard tests.
 - API route tests: 401 without a token, 403 without the permission, 200 with it; 422 for invalid
   input; 404 for a foreign record under own scope.
 - Prove a test catches the bug: break the code on purpose, watch the test fail, restore (done for

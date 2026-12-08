@@ -26,6 +26,8 @@ import { ApiRequestError } from '../../../../api/rbac/client';
 import { MediaUploader } from '../../../components/media-uploader';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { extractFieldErrors } from '../../../../utils/field-errors';
+import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 
 type CategoryFieldKey = 'name' | 'slug' | 'description' | 'parentId' | 'sortOrder' | 'type';
 
@@ -109,7 +111,6 @@ export function CategoryManagement({ scope }: CategoryManagementProps) {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [params, setParams] = useState<TableParams>(DEFAULT_PARAMS);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -162,15 +163,17 @@ export function CategoryManagement({ scope }: CategoryManagementProps) {
 
   const save = async (input: CategoryInput, existing?: Category) => {
     if (existing) {
+      // Nothing edited: no API call and no "Saved." message; the dialog just closes.
+      if (skipIfUnchanged(input, existing, Object.keys(input))) return existing;
       const { data } = await updateCategory(token, existing.id, input);
       setCategories((prev) => prev.map((c) => (c.id === data.id ? data : c)));
-      setMessage('Saved.');
+      showSnackbar('Saved.', { variant: 'success' });
       return data;
     }
     const { data } = await createCategory(token, input);
     setCategories((prev) => [...prev, data]);
     setTotal((t) => t + 1);
-    setMessage('Saved.');
+    showSnackbar('Saved.', { variant: 'success' });
     return data;
   };
 
@@ -277,8 +280,6 @@ export function CategoryManagement({ scope }: CategoryManagementProps) {
           )}
         </div>
       </header>
-
-      {message && <p className="field-hint" role="status">{message}</p>}
       {error && <p className="error-state" role="alert">{error}</p>}
 
       <sky-data-table

@@ -14,6 +14,7 @@ import {
 } from '../../../../api/rbac/faqs';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { FaqFormDialog } from './faq-form-dialog';
 
@@ -86,6 +87,8 @@ export function FaqList() {
 
   const save = async (input: FaqInput, existing?: Faq) => {
     if (existing) {
+      // Nothing edited: no API call and no "FAQ updated." message; the dialog just closes.
+      if (skipIfUnchanged(input, existing, Object.keys(input))) return existing;
       const { data } = await updateFaq(token, existing.id, input);
       setFaqs((prev) => prev.map((f) => (f.id === data.id ? data : f)));
       showSnackbar('FAQ updated.', { variant: 'success' });

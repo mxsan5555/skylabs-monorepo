@@ -5,6 +5,9 @@ import type { AdminTherapist, Branch, Category, Vendor } from '../../../../api/r
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { TherapistFormPage } from './therapist-form-page';
 
+const showSnackbarMock = vi.fn();
+vi.mock('../../../../snackbar/snackbar', () => ({ showSnackbar: (...args: unknown[]) => showSnackbarMock(...args) }));
+
 const navigateMock = vi.fn();
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
@@ -230,9 +233,30 @@ describe('TherapistFormPage — Edit', () => {
     await screen.findByRole('heading', { name: 'Edit therapist' });
     await waitFor(() => expect(fieldByLabel('Person Name')?.value).toBe('Ramesh Kumar'));
     const save = findSaveButton() as HTMLElement;
+    setText(fieldByLabel('Person Name') as HTMLElement, 'Ramesh Kumar Jr');
     fireEvent.click(save);
-    await waitFor(() => expect(updateVendorTherapistMock).toHaveBeenCalledWith('tok', 'v1', 't1', expect.objectContaining({ personName: 'Ramesh Kumar' })));
+    await waitFor(() => expect(updateVendorTherapistMock).toHaveBeenCalledWith('tok', 'v1', 't1', expect.objectContaining({ personName: 'Ramesh Kumar Jr' })));
     expect(createVendorTherapistMock).not.toHaveBeenCalled();
+  });
+
+  it('Save with nothing edited makes no API call and says there is nothing to save', async () => {
+    renderAt('/account/vendors/v1/therapists/t1');
+    await screen.findByRole('heading', { name: 'Edit therapist' });
+    await waitFor(() => expect(fieldByLabel('Person Name')?.value).toBe('Ramesh Kumar'));
+    fireEvent.click(findSaveButton() as HTMLElement);
+    await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith('No changes to save.', { variant: 'success' }));
+    expect(updateVendorTherapistMock).not.toHaveBeenCalled();
+  });
+
+  it('a name changed and put back before saving counts as unchanged', async () => {
+    renderAt('/account/vendors/v1/therapists/t1');
+    await screen.findByRole('heading', { name: 'Edit therapist' });
+    await waitFor(() => expect(fieldByLabel('Person Name')?.value).toBe('Ramesh Kumar'));
+    setText(fieldByLabel('Person Name') as HTMLElement, 'Ramesh Kumar Jr');
+    setText(fieldByLabel('Person Name') as HTMLElement, 'Ramesh Kumar');
+    fireEvent.click(findSaveButton() as HTMLElement);
+    await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith('No changes to save.', { variant: 'success' }));
+    expect(updateVendorTherapistMock).not.toHaveBeenCalled();
   });
 
   it('shows the save error inline when updateVendorTherapist rejects', async () => {
@@ -241,6 +265,7 @@ describe('TherapistFormPage — Edit', () => {
     await screen.findByRole('heading', { name: 'Edit therapist' });
     await waitFor(() => expect(fieldByLabel('Person Name')?.value).toBe('Ramesh Kumar'));
     const save = findSaveButton() as HTMLElement;
+    setText(fieldByLabel('Person Name') as HTMLElement, 'Ramesh Kumar Jr');
     fireEvent.click(save);
     expect(await screen.findByText('Could not save this therapist.')).toBeTruthy();
   });

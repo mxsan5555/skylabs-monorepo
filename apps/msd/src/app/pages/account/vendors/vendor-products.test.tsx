@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Category, VendorProduct } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
@@ -18,6 +18,7 @@ const CATEGORY = { id: 'c1', name: 'Skincare', parentId: null } as unknown as Ca
 
 const listMyProductsMock = vi.fn();
 const deleteMyProductMock = vi.fn();
+const updateMyProductMock = vi.fn();
 vi.mock('../../../../api/rbac/vendors', async () => {
   const actual = await vi.importActual<typeof import('../../../../api/rbac/vendors')>('../../../../api/rbac/vendors');
   return {
@@ -26,6 +27,7 @@ vi.mock('../../../../api/rbac/vendors', async () => {
     listCategories: () => Promise.resolve({ data: [CATEGORY] }),
     listMyProducts: (...args: unknown[]) => listMyProductsMock(...args),
     deleteMyProduct: (...args: unknown[]) => deleteMyProductMock(...args),
+    updateMyProduct: (...args: unknown[]) => updateMyProductMock(...args),
   };
 });
 
@@ -131,6 +133,47 @@ describe('VendorProducts', () => {
     fireEvent.click(await screen.findByText('No'));
     await waitFor(() => expect(deleteMyProductMock).not.toHaveBeenCalled());
     expect(listMyProductsMock).toHaveBeenCalledTimes(1);
+  });
+
+  // Text fields cannot be driven here, so a real edit is the "New" checkbox (a plain input).
+  const openEditDialog = async () => {
+    renderPage();
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    await rowAction('edit');
+    await waitFor(() => expect(editDialog()).toBeTruthy());
+  };
+  const editDialog = () => Array.from(document.querySelectorAll<HTMLElement>('md-dialog')).find((d) => d.textContent?.includes('Edit product'));
+  const newCheckbox = () => within(editDialog() as HTMLElement).getByLabelText('New');
+  const clickSave = () =>
+    fireEvent.click(
+      Array.from(editDialog()?.querySelectorAll('md-filled-button') ?? []).find((b) => b.textContent?.trim() === 'Save') as HTMLElement,
+    );
+  const snackbarText = () => document.querySelector('sky-snackbar')?.textContent ?? '';
+
+  it('Save with nothing edited makes no API call and shows no success message', async () => {
+    await openEditDialog();
+    clickSave();
+    await waitFor(() => expect(snackbarText()).toContain('No changes to save.'));
+    expect(updateMyProductMock).not.toHaveBeenCalled();
+    expect(snackbarText()).not.toContain('Product updated.');
+  });
+
+  it('a field changed and put back before saving counts as unchanged', async () => {
+    await openEditDialog();
+    fireEvent.click(newCheckbox());
+    fireEvent.click(newCheckbox());
+    clickSave();
+    await waitFor(() => expect(snackbarText()).toContain('No changes to save.'));
+    expect(updateMyProductMock).not.toHaveBeenCalled();
+  });
+
+  it('a real change saves and shows the success message', async () => {
+    updateMyProductMock.mockResolvedValue({ data: { ...PRODUCT, isNew: true } });
+    await openEditDialog();
+    fireEvent.click(newCheckbox());
+    clickSave();
+    await waitFor(() => expect(updateMyProductMock).toHaveBeenCalledWith('tok', 'p1', expect.objectContaining({ isNew: true })));
+    await waitFor(() => expect(snackbarText()).toContain('Product updated.'));
   });
 
   it('shows an error snackbar when the delete fails', async () => {

@@ -26,6 +26,7 @@ import {
 } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { MediaUploader } from '../../../components/media-uploader';
 import { resolveCategoryTiers } from '../../../../utils/category-tree';
@@ -264,6 +265,29 @@ export function VendorProducts() {
 
 const EMPTY_INPUT: VendorProductInput = { name: '', slug: '', categoryId: '', price: '' };
 
+/** A product as the edit dialog's form holds it (also the "unchanged" baseline). */
+function formFromProduct(product: VendorProduct): VendorProductInput {
+  return {
+    name: product.name,
+    slug: product.slug,
+    brand: product.brand ?? undefined,
+    categoryId: product.categoryId,
+    subcategoryId: product.subcategoryId ?? undefined,
+    summary: product.summary ?? undefined,
+    description: product.description ?? undefined,
+    ingredients: product.ingredients ?? undefined,
+    returnPolicy: product.returnPolicy ?? undefined,
+    badge: product.badge ?? undefined,
+    price: product.price,
+    originalPrice: product.originalPrice ?? undefined,
+    discount: product.discount ?? undefined,
+    benefits: product.benefits ?? [],
+    howToUse: product.howToUse ?? [],
+    isNew: product.isNew,
+    isFeatured: product.isFeatured,
+  };
+}
+
 function ProductFormDialog({
   dialogRef,
   categories,
@@ -282,27 +306,7 @@ function ProductFormDialog({
   onClose?: () => void;
 }) {
   const [form, setForm] = useState<VendorProductInput>(
-    product
-      ? {
-          name: product.name,
-          slug: product.slug,
-          brand: product.brand ?? undefined,
-          categoryId: product.categoryId,
-          subcategoryId: product.subcategoryId ?? undefined,
-          summary: product.summary ?? undefined,
-          description: product.description ?? undefined,
-          ingredients: product.ingredients ?? undefined,
-          returnPolicy: product.returnPolicy ?? undefined,
-          badge: product.badge ?? undefined,
-          price: product.price,
-          originalPrice: product.originalPrice ?? undefined,
-          discount: product.discount ?? undefined,
-          benefits: product.benefits ?? [],
-          howToUse: product.howToUse ?? [],
-          isNew: product.isNew,
-          isFeatured: product.isFeatured,
-        }
-      : { ...EMPTY_INPUT, categoryId: categories.find((c) => !c.parentId)?.id ?? categories[0]?.id ?? '' },
+    product ? formFromProduct(product) : { ...EMPTY_INPUT, categoryId: categories.find((c) => !c.parentId)?.id ?? categories[0]?.id ?? '' },
   );
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -324,6 +328,11 @@ function ProductFormDialog({
     if (submittingRef.current) return;
     if (!form.name.trim() || !form.slug.trim() || !form.categoryId || !form.price.trim()) {
       setError('Name, slug, category, and price are required.');
+      return;
+    }
+    // Editing with nothing changed: no API call, no success message — just close.
+    if (product && skipIfUnchanged(form, formFromProduct(product))) {
+      dialogRef.current?.close();
       return;
     }
     submittingRef.current = true;

@@ -13,6 +13,7 @@ import {
 } from '../../../../api/rbac/social-media';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { SocialMediaFormDialog } from './social-media-form-dialog';
 
@@ -80,6 +81,8 @@ export function SocialMediaList() {
 
   const save = async (input: SocialMediaLinkInput, existing?: SocialMediaLink) => {
     if (existing) {
+      // Nothing edited: no API call and no "Social media link updated." message; the dialog just closes.
+      if (skipIfUnchanged(input, existing, Object.keys(input))) return existing;
       const { data } = await updateSocialMediaLink(token, existing.id, input);
       setLinks((prev) => prev.map((l) => (l.id === data.id ? data : l)));
       showSnackbar('Social media link updated.', { variant: 'success' });

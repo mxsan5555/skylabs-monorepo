@@ -17,6 +17,7 @@ import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import { vendorTrail } from './vendor-crumbs';
 import { resolveCategoryTiers } from '../../../../utils/category-tree';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { MediaUploader } from '../../../components/media-uploader';
 
 interface ProductFormPageProps {
@@ -117,6 +118,27 @@ const EMPTY_FORM = {
   isFeatured: false,
 };
 
+/** A product as the form holds it (also the "unchanged" baseline). */
+function formFromProduct(found: VendorProduct): typeof EMPTY_FORM {
+  return {
+    categoryId: found.categoryId,
+    subcategoryId: found.subcategoryId ?? '',
+    name: found.name,
+    slug: found.slug,
+    brand: found.brand ?? '',
+    price: found.price,
+    originalPrice: found.originalPrice ?? '',
+    discount: found.discount != null ? String(found.discount) : '',
+    badge: found.badge ?? '',
+    summary: found.summary ?? '',
+    description: found.description ?? '',
+    ingredients: found.ingredients ?? '',
+    returnPolicy: found.returnPolicy ?? '',
+    isNew: found.isNew,
+    isFeatured: found.isFeatured,
+  };
+}
+
 /** Add/Edit product — `/account/vendors/:vendorId/products/new` and `.../products/:productId`.
  *  Product is vendor-level, never branch-scoped (see msd-api's Product schema doc comment), so
  *  unlike `DealFormPage`/`TherapistFormPage` there is no branch step at all — the Category picker
@@ -183,23 +205,7 @@ export function ProductFormPage({ token }: ProductFormPageProps) {
           return;
         }
         setProduct(found);
-        setForm({
-          categoryId: found.categoryId,
-          subcategoryId: found.subcategoryId ?? '',
-          name: found.name,
-          slug: found.slug,
-          brand: found.brand ?? '',
-          price: found.price,
-          originalPrice: found.originalPrice ?? '',
-          discount: found.discount != null ? String(found.discount) : '',
-          badge: found.badge ?? '',
-          summary: found.summary ?? '',
-          description: found.description ?? '',
-          ingredients: found.ingredients ?? '',
-          returnPolicy: found.returnPolicy ?? '',
-          isNew: found.isNew,
-          isFeatured: found.isFeatured,
-        });
+        setForm(formFromProduct(found));
       })
       .catch((err) => setLoadError(err instanceof ApiRequestError ? err.message : 'Could not load this product.'))
       .finally(() => setLoading(false));
@@ -238,6 +244,9 @@ export function ProductFormPage({ token }: ProductFormPageProps) {
       return;
     }
 
+    // Editing with nothing changed: no API call, no success message.
+    if (isEdit && product && skipIfUnchanged(form, formFromProduct(product))) return;
+
     setSaving(true);
     setSaveError('');
     try {
@@ -262,6 +271,8 @@ export function ProductFormPage({ token }: ProductFormPageProps) {
         isEdit && productId
           ? (await updateVendorProduct(token, vendorId, productId, input)).data
           : (await createVendorProduct(token, vendorId, input)).data;
+      // The saved row becomes the new baseline, so a later edit is compared with what is stored.
+      if (isEdit) setProduct(saved);
       showSnackbar(
         isEdit ? 'Product updated successfully.' : 'Product created successfully.',
         { variant: 'success' },
@@ -272,7 +283,7 @@ export function ProductFormPage({ token }: ProductFormPageProps) {
     } finally {
       setSaving(false);
     }
-  }, [vendorId, productId, isEdit, form, token, navigate]);
+  }, [vendorId, productId, isEdit, form, product, token, navigate]);
 
   if (loading) return <p className="loading-state">Loading product…</p>;
   if (loadError) return <p className="error-state" role="alert">{loadError}</p>;

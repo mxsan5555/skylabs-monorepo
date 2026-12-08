@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { WebsitePage } from '../../../../api/rbac/website-pages';
+import { SnackbarHost } from '../../../../snackbar/snackbar';
 import { LegalPagesList } from './legal-pages-list';
 
 let grantedPermissions: Set<string>;
@@ -39,7 +40,10 @@ const PAGE: WebsitePage = {
 
 function renderList() {
   return render(
-    <LegalPagesList />
+    <>
+      <LegalPagesList />
+      <SnackbarHost />
+    </>,
   );
 }
 
@@ -68,8 +72,16 @@ async function dispatchRowActionUntil(action: string, assert: () => void, rowInd
   });
 }
 
+// Text fields cannot be driven under jsdom, so tests that submit an unedited form switch the
+// "nothing changed" guard off here; the tests about the guard itself turn it on.
+const guard = vi.hoisted(() => ({ on: false }));
+vi.mock('../../../../utils/dirty', async (orig) =>
+  (await import('../../../../utils/dirty-test-support')).withGuardToggle(await orig(), guard),
+);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  guard.on = false;
   grantedPermissions = new Set(['cms.website-pages:edit']);
   listWebsitePagesMock.mockResolvedValue({ data: [PAGE], meta: { total: 1 } });
 });
@@ -107,6 +119,23 @@ describe('LegalPagesList', () => {
     renderList();
     await waitForTableLoaded(1);
     expect(screen.queryByText(/^New /)).toBeNull();
+  });
+
+  it('saving an edited page with nothing changed makes no API call and shows no "updated" message', async () => {
+    guard.on = true;
+    renderList();
+    await waitForTableLoaded(1);
+
+    await dispatchRowActionUntil('edit', () => {
+      const dialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes(`Edit ${PAGE.title}`));
+      if (!dialog) throw new Error('Edit dialog not yet showing');
+    });
+    const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes(`Edit ${PAGE.title}`))!;
+    fireEvent.click(Array.from(editDialog.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save')) as HTMLElement);
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updateWebsitePageMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Legal page updated.')).toBeNull();
   });
 
   it('edit opens the dialog pre-filled — Save resubmits via updateWebsitePage', async () => {

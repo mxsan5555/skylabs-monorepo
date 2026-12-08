@@ -19,6 +19,7 @@ import {
 } from '../../../../api/rbac/careers';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { extractSiteContentFieldErrors } from './field-errors';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { CareersJobFormDialog } from './careers-job-form-dialog';
@@ -92,15 +93,17 @@ export function CareersPage() {
 
   const submitContent = async () => {
     if (contentSubmittingRef.current) return;
-    contentSubmittingRef.current = true;
-    setSavingContent(true);
-    setContentError('');
-    setContentFieldErrors(null);
     const payload: CareersPageContentInput = {
       ...contentForm,
       metaTitle: contentForm.metaTitle?.trim() || undefined,
       metaDescription: contentForm.metaDescription?.trim() || undefined,
     };
+    // Nothing edited: no API call and no "saved" message.
+    if (content && skipIfUnchanged(payload, content, Object.keys(payload))) return;
+    contentSubmittingRef.current = true;
+    setSavingContent(true);
+    setContentError('');
+    setContentFieldErrors(null);
     try {
       const { data } = await updateCareersContent(token, payload);
       setContent(data);
@@ -158,6 +161,8 @@ export function CareersPage() {
   const saveJob = async (input: CareersJobListingInput, status: CareersJobStatus, existing?: CareersJobListing) => {
     let data: CareersJobListing;
     if (existing) {
+      // Nothing edited (fields and status): no API call and no "Job listing updated." message.
+      if (existing.status === status && skipIfUnchanged(input, existing, Object.keys(input))) return existing;
       ({ data } = await updateCareersJob(token, existing.id, input));
     } else {
       ({ data } = await createCareersJob(token, input));

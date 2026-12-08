@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import type { Vendor } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { listMyKycDocuments, listVendorKycDocuments } from '../../../../api/rbac/vendors';
+import { SnackbarHost } from '../../../../snackbar/snackbar';
 import { VendorProfileForm, extractVendorFieldErrors } from './vendor-profile-form';
 
 // `vi.mock` calls are hoisted above all imports, so this runs before `VendorDocumentUpload`'s own
@@ -57,6 +58,32 @@ const BASE_VENDOR: Vendor = {
   bankIfsc: 'HDFC0001234',
 };
 
+// React sets label and disabled as properties on the registered md-outlined-select.
+type Select = HTMLElement & { value: string; label: string; disabled: boolean };
+const select = (label: string) =>
+  (Array.from(document.querySelectorAll('md-outlined-select')) as Select[]).find((el) => el.label === label) as Select;
+// Same as branch-form-page.test.tsx: shadow the Lit value accessor so the change handler reads
+// the picked value under jsdom.
+// The own property is removed right after, so Lit's accessor is back before the next render.
+const pick = (label: string, value: string) => {
+  const el = select(label);
+  Object.defineProperty(el, 'value', { configurable: true, writable: true, enumerable: true, value });
+  fireEvent.change(el);
+  delete (el as Partial<Select>).value;
+};
+
+/** A vendor whose Address section is complete. Saving an unchanged vendor is skipped, so save
+ *  tests make one real edit first; text fields cannot be driven here, a City list can. */
+const VENDOR_WITH_ADDRESS: Vendor = {
+  ...BASE_VENDOR,
+  address: '123 Main St',
+  city: 'Gorakhpur',
+  state: 'Uttar Pradesh',
+  pincode: '273001',
+  mapLocationUrl: 'https://maps.app.goo.gl/abc123',
+};
+const editCity = () => pick('City', 'Lucknow');
+
 /**
  * Feature: VendorProfileForm — scoped save (the actual root-cause fix for Step 1's "Invalid
  * request body")
@@ -81,11 +108,11 @@ describe('VendorProfileForm — scoped save (Part 2 root-cause fix)', () => {
     const onSave = vi.fn();
     render(
       <VendorProfileForm
-        vendor={BASE_VENDOR}
+        vendor={VENDOR_WITH_ADDRESS}
         canEdit
         saving={false}
         token="tok"
-        sections={['business']}
+        sections={['business', 'address']}
         onSave={onSave}
       />,
     );
@@ -95,6 +122,7 @@ describe('VendorProfileForm — scoped save (Part 2 root-cause fix)', () => {
       if (!button) throw new Error('Save button not found');
       return button as HTMLElement;
     });
+    editCity();
     fireEvent.click(saveButton);
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
@@ -110,11 +138,11 @@ describe('VendorProfileForm — scoped save (Part 2 root-cause fix)', () => {
     const onSave = vi.fn();
     render(
       <VendorProfileForm
-        vendor={BASE_VENDOR}
+        vendor={VENDOR_WITH_ADDRESS}
         canEdit
         saving={false}
         token="tok"
-        sections={['bank']}
+        sections={['bank', 'address']}
         onSave={onSave}
       />,
     );
@@ -124,6 +152,7 @@ describe('VendorProfileForm — scoped save (Part 2 root-cause fix)', () => {
       if (!button) throw new Error('Save button not found');
       return button as HTMLElement;
     });
+    editCity();
     fireEvent.click(saveButton);
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
@@ -292,7 +321,7 @@ describe('VendorProfileForm — a stale other-section error never blocks the cur
     const onSave = vi.fn();
     const { rerender } = render(
       <VendorProfileForm
-        vendor={BASE_VENDOR}
+        vendor={VENDOR_WITH_ADDRESS}
         canEdit
         saving={false}
         token="tok"
@@ -307,11 +336,11 @@ describe('VendorProfileForm — a stale other-section error never blocks the cur
     // prop, exactly like vendor-profile-tabs.tsx does (no `key` change, so React reuses state).
     rerender(
       <VendorProfileForm
-        vendor={BASE_VENDOR}
+        vendor={VENDOR_WITH_ADDRESS}
         canEdit
         saving={false}
         token="tok"
-        sections={['business']}
+        sections={['business', 'address']}
         serverFieldErrors={{ ownerMobile: 'Enter a valid 10-digit mobile number' }}
         onSave={onSave}
       />,
@@ -324,6 +353,7 @@ describe('VendorProfileForm — a stale other-section error never blocks the cur
     });
     expect(saveButton.disabled).toBe(false);
 
+    editCity();
     fireEvent.click(saveButton);
     await waitFor(() => expect(onSave).toHaveBeenCalled());
   });
@@ -368,6 +398,7 @@ describe('VendorProfileForm — Map Location URL', () => {
     });
     expect(saveButton.disabled).toBe(false);
 
+    editCity();
     fireEvent.click(saveButton);
     await waitFor(() => expect(onSave).toHaveBeenCalled());
     const submitted = onSave.mock.calls[0][0];
@@ -422,24 +453,56 @@ describe('VendorProfileForm — Map Location URL', () => {
   });
 });
 
+describe('VendorProfileForm — saving without changes', () => {
+  const save = () => fireEvent.click(Array.from(document.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save changes')) as HTMLElement);
+  const renderAddress = (onSave = vi.fn()) => {
+    render(
+      <>
+        <VendorProfileForm vendor={VENDOR_WITH_ADDRESS} canEdit saving={false} token="tok" sections={['address']} onSave={onSave} />
+        <SnackbarHost />
+      </>,
+    );
+    return onSave;
+  };
+
+  it('Save with nothing edited makes no save call and says there is nothing to save', async () => {
+    const onSave = renderAddress();
+    save();
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('a field changed and put back before saving counts as unchanged', async () => {
+    const onSave = renderAddress();
+    editCity();
+    pick('City', 'Gorakhpur');
+    save();
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('a real change is saved', async () => {
+    const onSave = renderAddress();
+    editCity();
+    save();
+    await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+    expect(onSave.mock.calls[0][0].city).toBe('Lucknow');
+  });
+
+  it('a vendor being created (no saved copy) is never skipped', async () => {
+    const onSave = vi.fn();
+    render(<VendorProfileForm vendor={null} canEdit saving={false} token="tok" sections={['address']} onSave={onSave} />);
+    fireEvent.click(Array.from(document.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Create vendor')) as HTMLElement);
+    // The empty form is validated as before; "nothing changed" never applies to a create.
+    expect(await screen.findByRole('alert', { name: /Fix these fields to save/ })).toBeTruthy();
+    expect(screen.queryByText('No changes to save.')).toBeNull();
+  });
+});
+
 /** Item 8: Save is never silently disabled; a click names what to fix, and the address uses lists. */
 describe('VendorProfileForm — clear save and address lists (item 8)', () => {
   const ALL: ('business' | 'owner' | 'address' | 'bank')[] = ['business', 'owner', 'address', 'bank'];
   const saveButton = () => Array.from(document.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save changes')) as HTMLElement;
-  // React sets label and disabled as properties on the registered md-outlined-select.
-  type Select = HTMLElement & { value: string; label: string; disabled: boolean };
-  const select = (label: string) =>
-    (Array.from(document.querySelectorAll('md-outlined-select')) as Select[]).find((el) => el.label === label) as Select;
-  // Same as branch-form-page.test.tsx: shadow the Lit value accessor so the change handler reads
-  // the picked value under jsdom.
-  // The own property is removed right after, so Lit's accessor is back before the next render.
-  const pick = (label: string, value: string) => {
-    const el = select(label);
-    Object.defineProperty(el, 'value', { configurable: true, writable: true, enumerable: true, value });
-    fireEvent.change(el);
-    delete (el as Partial<Select>).value;
-  };
-
   it('keeps Save enabled with an empty address and, on click, lists the missing fields instead of saving', async () => {
     const onSave = vi.fn();
     render(<VendorProfileForm vendor={BASE_VENDOR} canEdit saving={false} token="tok" sections={ALL} onSave={onSave} />);

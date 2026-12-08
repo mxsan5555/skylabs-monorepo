@@ -4,6 +4,7 @@ import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { getFinanceSettings, updateFinanceSettings, type FinanceSettings } from '../../../../api/rbac/accounts';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 
 interface FormState {
   defaultCommissionRatePercent: string;
@@ -30,6 +31,8 @@ export function SystemSettingsPage() {
   const canEdit = can('system-settings', 'edit');
 
   const [form, setForm] = useState<FormState | null>(null);
+  // The stored values: what "unchanged" is measured against (set on load and after each save).
+  const [saved, setSaved] = useState<FormState | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -38,7 +41,10 @@ export function SystemSettingsPage() {
     setLoading(true);
     setError('');
     getFinanceSettings(token)
-      .then(({ data }) => setForm(toForm(data)))
+      .then(({ data }) => {
+        setForm(toForm(data));
+        setSaved(toForm(data));
+      })
       .catch((err) => setError(err instanceof ApiRequestError ? err.message : 'Could not load finance settings.'))
       .finally(() => setLoading(false));
   }, [token]);
@@ -51,6 +57,8 @@ export function SystemSettingsPage() {
 
   const submit = async () => {
     if (!form) return;
+    // Nothing edited: no API call and no "saved" message.
+    if (skipIfUnchanged(form, saved)) return;
     setSaving(true);
     setError('');
     try {
@@ -60,6 +68,7 @@ export function SystemSettingsPage() {
         productReturnHoldHours: Number(form.productReturnHoldHours),
       });
       setForm(toForm(data));
+      setSaved(toForm(data));
       showSnackbar('Finance settings saved.', { variant: 'success' });
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : 'Could not save finance settings.');

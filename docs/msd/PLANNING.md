@@ -87,6 +87,16 @@ only and never change an order's status, for deals or products (D27).
 4. "Own" scope is enforced on the server for every route; a foreign record returns 404.
 5. A preview ("Login As") session is read-only for payouts, deletes, status changes, refunds,
    staff users and role grants. A Super Admin cannot be impersonated.
+6. **Saving an unchanged form does nothing** (decided 2026-12-08). On every edit form (profile,
+   branch, deal, product, therapist, role details and widgets, CMS content, masters, settings,
+   commission override) a Save with no real change makes no API call and shows "No changes
+   to save." on the app snackbar (`success` variant). "Unchanged" compares the form values with the stored
+   record (what the last load or save returned), not whether an input event happened: blank and
+   missing values match, text is trimmed, a number matches its string, a field changed and put back
+   is unchanged. Create flows are never skipped. The one shared helper is
+   `apps/msd/src/utils/dirty.ts` (`hasChanges`, `skipIfUnchanged`, `skipUnless`). Where a
+   record's own fields do not show a change (a deal's therapist ids, a package card), the form
+   compares those too, so a real change still saves.
 
 ### 1.4 Staff users, settings, logs, profile
 
@@ -131,7 +141,7 @@ only and never change an order's status, for deals or products (D27).
 - **Profile form (item 8):** one clean form, plain titled sections (Business details, Owner,
   Registered address, KYC documents, Bank details), two columns up to 960px and one on phones,
   State and City from the India location list. Save is never disabled without a reason: it
-  validates on click and names what to fix; the save bar stays at the bottom with Discard.
+  validates on click and names what to fix; the save bar sits after the last field with Discard.
 - **Notices:** every change sends the member an email and an SMS (inactive, suspended, active
   again, archived, restored) and emails every staff user holding `members:status_change`.
 - Status can change at any time, even with no branches or deals.
@@ -514,7 +524,7 @@ A member who opens another member's deal, branch, package or therapist gets 404.
 - **Scanner placement:** the Orders "Scan customer QR" button is a sticky bar at the bottom of the console scroller, centred in the main column (never the viewport, so the sidebar is excluded whether open, collapsed or an overlay). The Scan page centres its camera panel in the main area on both axes. Scanner logic is unchanged.
 - **Verify voucher page** (`/account/vendor-orders/verify/:code`): header with code and a status badge, a Service / Customer / Payment facts card, and a sticky action bar with helper text and labelled buttons ("Start service", "Mark service as done", "Scan next customer", "Back to orders"). After an action the page re-verifies in place, so the next state's button is visible and enabled at once.
 - **Dashboard:** a vendor (owns a member business per `bootstrap.member`, no `reports:view`; not keyed off a permission key, since `vendors` was renamed `members`) sees one "Your business" group of seven `StatTile` cards from the vendor-scoped `GET /dashboard/stats` (orders, revenue, deals, branches, customers, products, therapists). A card links only when the user holds the matching `vendor-portal.*:view`. Staff keep the marketplace groups.
-- **Business Profile:** one `sky-badge` (status tone) sits right of the page heading; the form has no status line. The save bar is sticky on every tab. `Profile updated successfully.` shows as a snackbar only after `PATCH /vendors/me` resolves; a failure shows the error as a snackbar and keeps the field errors.
+- **Business Profile:** one `sky-badge` (status tone) sits right of the page heading; the form has no status line. The save bar is in normal flow after the last field on every tab (not sticky, so it never covers fields). `Profile updated successfully.` shows as a snackbar only after `PATCH /vendors/me` resolves; a failure shows the error as a snackbar and keeps the field errors.
 - **Tables:** Deals search (title, branch, category) and status filter run on the loaded list. Products search and Active/Inactive filter go to `GET /vendors/me/products` with real paging. Customers search goes to `GET /vendors/me/customers?search=` (name, phone, email); the staff view of a member's customers has no search.
 - **Products:** Edit opens on the first click (dialog always mounted, opened from an effect). Delete asks "Delete '<name>'? This can be undone." with Yes / No and reports the result in a snackbar. Wording to confirm: the API delete is permanent today.
 - **Customer detail:** `CustomerDetailOrders` takes `showVendor` (default true); the vendor portal passes false.

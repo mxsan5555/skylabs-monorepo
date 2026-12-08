@@ -4,6 +4,7 @@ import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { getContactUs, updateContactUs, type ContactUsContent, type ContactUsInput, type SocialLink, } from '../../../../api/rbac/site-content';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { extractSiteContentFieldErrors } from './field-errors';
 import content from '../../../../content.json';
 import { validateEmail, validatePhone } from '../../../../utils/validation';
@@ -70,6 +71,31 @@ function SocialLinksEditor({
   );
 }
 
+/** The stored Contact Us content as the form holds it (also the "unchanged" baseline). */
+function formFromContactUs(data: ContactUsContent): ContactUsInput {
+  return {
+    address: data.address,
+    phone: data.phone,
+    email: data.email,
+    mapEmbedUrl: data.mapEmbedUrl,
+    socialLinks: data.socialLinks,
+    metaTitle: data.metaTitle ?? '',
+    metaDescription: data.metaDescription ?? '',
+  };
+}
+
+/** What a save sends: trimmed contact details, complete social links only, blank meta left out. */
+function toPayload(form: ContactUsInput): ContactUsInput {
+  return {
+    ...form,
+    email: form.email?.trim() ?? '',
+    phone: form.phone?.trim() ?? '',
+    socialLinks: (form.socialLinks ?? []).filter((l) => l.platform.trim() && l.url.trim()),
+    metaTitle: form.metaTitle?.trim() || undefined,
+    metaDescription: form.metaDescription?.trim() || undefined,
+  };
+}
+
 /**
  * Contact Us singleton form — same GET-on-mount/PATCH-on-save/snackbar/field-error shape as
  * `about-us.tsx`. No `MediaUploader` (`ContactUsContent` has no media relation, see
@@ -93,15 +119,7 @@ export function ContactUsPage() {
     try {
       const { data } = await getContactUs(token);
       setLoaded(data);
-      setForm({
-        address: data.address,
-        phone: data.phone,
-        email: data.email,
-        mapEmbedUrl: data.mapEmbedUrl,
-        socialLinks: data.socialLinks,
-        metaTitle: data.metaTitle ?? '',
-        metaDescription: data.metaDescription ?? '',
-      });
+      setForm(formFromContactUs(data));
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : 'Could not load Contact Us content.');
     } finally {
@@ -142,19 +160,13 @@ export function ContactUsPage() {
       return;
     }
 
+    const payload = toPayload(form);
+    // Nothing edited: no API call and no "saved" message.
+    if (loaded && skipIfUnchanged(payload, toPayload(formFromContactUs(loaded)))) return;
+
     submittingRef.current = true;
     setSaving(true);
 
-    const payload: ContactUsInput = {
-      ...form,
-      email,
-      phone,
-      socialLinks: (form.socialLinks ?? []).filter(
-        (l) => l.platform.trim() && l.url.trim()
-      ),
-      metaTitle: form.metaTitle?.trim() || undefined,
-      metaDescription: form.metaDescription?.trim() || undefined,
-    };
     try {
       const { data } = await updateContactUs(token, payload);
       setLoaded(data);

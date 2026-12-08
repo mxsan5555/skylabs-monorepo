@@ -1,0 +1,1653 @@
+- generic [ref=f1e3]:
+  - link "Skip to main content" [ref=f1e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=f1e5]:
+    - generic [ref=f1e6]:
+      - link [ref=f1e7] [cursor=pointer]:
+        - /url: /
+        - img "MySpaDeal" [ref=f1e8]
+      - 'button "Change location: Set location" [ref=f1e9] [cursor=pointer]':
+        - generic [ref=f1e11]: Set location
+      - search [ref=f1e13]:
+        - generic [ref=f1e14]:
+          - combobox "Search spas, massages and treatments" [ref=f1e16]
+          - button "Search" [ref=f1e19] [cursor=pointer]
+      - generic [ref=f1e22]:
+        - link "Become a Vendor" [ref=f1e23] [cursor=pointer]:
+          - /url: /become-vendor
+        - link "Wishlist" [ref=f1e29] [cursor=pointer]:
+          - /url: /wishlist
+        - link "Cart" [ref=f1e36] [cursor=pointer]:
+          - /url: /cart
+        - link "Sign In" [ref=f1e40] [cursor=pointer]:
+          - /url: /sign-in
+    - navigation "Categories" [ref=f1e43]:
+      - generic [ref=f1e44]:
+        - button "All categories" [ref=f1e45] [cursor=pointer]
+        - list [ref=f1e48]:
+          - listitem [ref=f1e49]:
+            - link "Massage" [ref=f1e50] [cursor=pointer]:
+              - /url: /category/massage
+          - listitem [ref=f1e51]:
+            - link "Spa & Wellness" [ref=f1e52] [cursor=pointer]:
+              - /url: /category/spa-wellness
+          - listitem [ref=f1e53]:
+            - link "Hair" [ref=f1e54] [cursor=pointer]:
+              - /url: /category/hair
+          - listitem [ref=f1e55]:
+            - link "Skin & Beauty" [ref=f1e56] [cursor=pointer]:
+              - /url: /category/skin-beauty
+          - listitem [ref=f1e57]:
+            - link "Nails & Lashes" [ref=f1e58] [cursor=pointer]:
+              - /url: /category/nails-lashes
+          - listitem [ref=f1e59]:
+            - link "Therapy" [ref=f1e60] [cursor=pointer]:
+              - /url: /category/therapy
+  - main [ref=f1e61]:
+    - generic [ref=f1e62]:
+      - navigation "Components" [ref=f1e63]:
+        - link "Accordion" [ref=f1e66] [cursor=pointer]:
+          - /url: /showcase#accordion
+        - link "Action field" [ref=f1e71] [cursor=pointer]:
+          - /url: /showcase#action-field
+        - link "Buttons" [ref=f1e76] [cursor=pointer]:
+          - /url: /showcase#buttons
+        - link "Cards" [ref=f1e81] [cursor=pointer]:
+          - /url: /showcase#cards
+        - link "Carousel (Swiper Element)" [ref=f1e86] [cursor=pointer]:
+          - /url: /showcase#carousel-swiper-element
+        - link "Chips" [ref=f1e91] [cursor=pointer]:
+          - /url: /showcase#chips
+        - link "CTA banner" [ref=f1e96] [cursor=pointer]:
+          - /url: /showcase#cta-banner
+        - link "Data Table" [ref=f1e101] [cursor=pointer]:
+          - /url: /showcase#data-table
+        - link "Data Table — Filter by Status (no PDF export)" [ref=f1e106] [cursor=pointer]:
+          - /url: /showcase#data-table-filter-by-status-no-pdf-export
+        - link "Data Table — Minimal (sort only)" [ref=f1e111] [cursor=pointer]:
+          - /url: /showcase#data-table-minimal-sort-only
+        - link "Data Table — PDF Export (no filter dropdown)" [ref=f1e116] [cursor=pointer]:
+          - /url: /showcase#data-table-pdf-export-no-filter-dropdown
+        - link "Dialog" [ref=f1e121] [cursor=pointer]:
+          - /url: /showcase#dialog
+        - link "FAB & extended FAB" [ref=f1e126] [cursor=pointer]:
+          - /url: /showcase#fab-and-extended-fab
+        - link "Feature card" [ref=f1e131] [cursor=pointer]:
+          - /url: /showcase#feature-card
+        - link "Icon buttons" [ref=f1e136] [cursor=pointer]:
+          - /url: /showcase#icon-buttons
+        - link "Image" [ref=f1e141] [cursor=pointer]:
+          - /url: /showcase#image
+        - link "List" [ref=f1e146] [cursor=pointer]:
+          - /url: /showcase#list
+        - link "Menu" [ref=f1e151] [cursor=pointer]:
+          - /url: /showcase#menu
+        - link "Offer card" [ref=f1e156] [cursor=pointer]:
+          - /url: /showcase#offer-card
+        - link "Progress" [ref=f1e161] [cursor=pointer]:
+          - /url: /showcase#progress
+        - link "Rich text editor" [ref=f1e166] [cursor=pointer]:
+          - /url: /showcase#rich-text-editor
+        - link "Ripple" [ref=f1e171] [cursor=pointer]:
+          - /url: /showcase#ripple
+        - link "Select" [ref=f1e176] [cursor=pointer]:
+          - /url: /showcase#select
+        - link "Selection" [ref=f1e181] [cursor=pointer]:
+          - /url: /showcase#selection
+        - link "Skeleton" [ref=f1e186] [cursor=pointer]:
+          - /url: /showcase#skeleton
+        - link "Slider" [ref=f1e191] [cursor=pointer]:
+          - /url: /showcase#slider
+        - link "Snackbar" [ref=f1e196] [cursor=pointer]:
+          - /url: /showcase#snackbar
+        - link "Tabs" [ref=f1e201] [cursor=pointer]:
+          - /url: /showcase#tabs
+        - link "Text fields" [ref=f1e206] [cursor=pointer]:
+          - /url: /showcase#text-fields
+        - link "Tile card" [ref=f1e211] [cursor=pointer]:
+          - /url: /showcase#tile-card
+      - generic [ref=f1e214]:
+        - generic [ref=f1e215]:
+          - generic [ref=f1e216]:
+            - heading "msd" [level=1] [ref=f1e217]
+            - generic [ref=f1e218]: M3
+          - generic [ref=f1e219]:
+            - generic [ref=f1e220]: Light
+            - generic "Light" [ref=f1e221] [cursor=pointer]:
+              - switch [ref=f1e223]
+        - generic [ref=f1e227]:
+          - heading "Accordion" [level=2] [ref=f1e228]
+          - generic [ref=f1e229]:
+            - generic:
+              - generic [ref=f1e231]:
+                - heading [level=3] [ref=f1e232]:
+                  - button "Accordion 1" [expanded] [ref=f1e233] [cursor=pointer]
+                - region "Accordion 1" [ref=f1e237]:
+                  - generic [ref=f1e238]: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse malesuada lacus ex, sit amet blandit leo lobortis eget.
+              - generic [ref=f1e240]:
+                - heading [level=3] [ref=f1e241]:
+                  - button "Accordion 2" [expanded] [ref=f1e242] [cursor=pointer]
+                - region "Accordion 2" [ref=f1e246]:
+                  - generic [ref=f1e247]: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse malesuada lacus ex, sit amet blandit leo lobortis eget.
+              - heading [level=3] [ref=f1e250]:
+                - button "Accordion Actions" [ref=f1e251] [cursor=pointer]
+        - generic [ref=f1e255]:
+          - heading "Action field" [level=2] [ref=f1e256]
+          - paragraph [ref=f1e257]: "Text input + action button: search, newsletter, coupon, pincode"
+          - generic [ref=f1e258]:
+            - search [ref=f1e259]:
+              - generic [ref=f1e260]:
+                - searchbox "Search spas and treatments" [ref=f1e262]
+                - button "Search" [ref=f1e265] [cursor=pointer]
+            - generic [ref=f1e269]:
+              - textbox "Email address" [ref=f1e271]:
+                - /placeholder: Your email address
+              - button "Subscribe" [ref=f1e274] [cursor=pointer]
+            - generic [ref=f1e278]:
+              - textbox "Coupon code" [ref=f1e280]:
+                - /placeholder: Enter coupon code
+              - button "Apply" [ref=f1e283] [cursor=pointer]
+            - generic [ref=f1e287]:
+              - textbox "Check availability by pincode" [ref=f1e289]:
+                - /placeholder: Pincode
+              - button "Check availability by pincode" [ref=f1e291] [cursor=pointer]
+            - generic [ref=f1e295]:
+              - generic:
+                - textbox "Disabled field" [disabled]:
+                  - /placeholder: Disabled
+                - generic:
+                  - button "Send" [disabled]
+        - generic [ref=f1e296]:
+          - heading "Skeleton" [level=2] [ref=f1e297]
+          - paragraph [ref=f1e298]: Text
+          - paragraph [ref=f1e301]: Multiple lines
+          - status [ref=f1e302]:
+            - generic [ref=f1e307]: Loading description
+          - paragraph [ref=f1e308]: Rectangle
+          - paragraph [ref=f1e311]: Circle
+          - paragraph [ref=f1e314]: Elevation 0 to 3 (box-shadow)
+          - generic [ref=f1e315]:
+            - figure "Elevation 0" [ref=f1e316]
+            - figure "Elevation 1" [ref=f1e320]
+            - figure "Elevation 2" [ref=f1e324]
+            - figure "Elevation 3" [ref=f1e328]
+        - generic [ref=f1e332]:
+          - heading "Buttons" [level=2] [ref=f1e333]
+          - generic [ref=f1e334]:
+            - button "Filled" [ref=f1e337] [cursor=pointer]
+            - button "Tonal" [ref=f1e342] [cursor=pointer]
+            - button "Elevated" [ref=f1e347] [cursor=pointer]
+            - button "Outlined" [ref=f1e353] [cursor=pointer]
+            - button "Text" [ref=f1e358] [cursor=pointer]
+            - button "Add to favorites" [ref=f1e362] [cursor=pointer]
+        - generic [ref=f1e366]:
+          - heading "Cards" [level=2] [ref=f1e367]
+          - generic [ref=f1e368]:
+            - article [ref=f1e370]:
+              - figure [ref=f1e371]:
+                - img "Massage therapy" [ref=f1e373]
+                - generic [ref=f1e374]: Popular Gift
+                - button "Add to favorites" [ref=f1e376] [cursor=pointer]
+              - generic [ref=f1e380]:
+                - generic [ref=f1e381]: Just Relax Spa
+                - heading "Enjoy a 90-minute VIP facial and body massage package" [level=3] [ref=f1e382]
+                - generic [ref=f1e383]:
+                  - generic [ref=f1e384]: Center City East, Philadelphia
+                  - generic [ref=f1e385]: 11 mi
+                - img "Rated 4.7 out of 5, 783 reviews" [ref=f1e387]:
+                  - generic [ref=f1e394]:
+                    - strong [ref=f1e395]: "4.7"
+                    - text: (783)
+                - generic [ref=f1e396]:
+                  - generic [ref=f1e397]: $220
+                  - generic [ref=f1e398]: $159
+                  - generic [ref=f1e399]: "-28%"
+                - generic [ref=f1e400]: $119.25 with code SUMMER
+            - article [ref=f1e402]:
+              - figure [ref=f1e403]:
+                - img "The Grand Hotel at night" [ref=f1e405]
+                - button "Add to favorites" [ref=f1e407] [cursor=pointer]
+              - generic [ref=f1e411]:
+                - generic [ref=f1e412]: Hotel
+                - heading "The Grand Hotel at the Grand Canyon" [level=3] [ref=f1e414]
+                - generic [ref=f1e415]: Tusayan, United States
+                - img "Score 8.5 out of 10, Very Good, 4,798 reviews" [ref=f1e417]:
+                  - generic [ref=f1e418]: "8.5"
+                  - generic [ref=f1e419]: Very Good
+                  - generic [ref=f1e420]: 4,798 reviews
+                - generic [ref=f1e421]:
+                  - generic [ref=f1e422]: Starting from
+                  - generic [ref=f1e423]: $215
+                  - generic [ref=f1e424]: $172
+            - figure "Cottages" [ref=f1e426]:
+              - img "Children playing in a cottage garden" [ref=f1e427]
+              - link "Cottages" [ref=f1e429] [cursor=pointer]:
+                - /url: "#cottages"
+            - figure "Los Angeles 4,781 properties" [ref=f1e431]:
+              - img "Los Angeles hills" [ref=f1e433]
+              - generic [ref=f1e434]:
+                - heading "Los Angeles" [level=3] [ref=f1e435]
+                - paragraph [ref=f1e436]: 4,781 properties
+              - link "Los Angeles" [ref=f1e437] [cursor=pointer]:
+                - /url: "#los-angeles"
+            - article [ref=f1e439]:
+              - heading "Trusted 24/7 customer service you can rely on" [level=3] [ref=f1e443]
+              - paragraph [ref=f1e444]: We're always here to help
+          - paragraph [ref=f1e445]: "Product card with an Add to cart action (sky-product-card's default slot — same pattern as category.tsx's product grid): plain vs outlined, grid layout"
+          - generic [ref=f1e446]:
+            - article [ref=f1e448]:
+              - figure [ref=f1e449]:
+                - img "Aromatherapy diffuser gift set" [ref=f1e451]
+                - generic [ref=f1e452]: Best Seller
+              - generic [ref=f1e453]:
+                - generic [ref=f1e454]: Serenity Co.
+                - heading [level=3] [ref=f1e455]:
+                  - link "Aromatherapy Diffuser Gift Set" [ref=f1e456] [cursor=pointer]:
+                    - /url: /showcase#cards
+                - generic [ref=f1e457]:
+                  - generic [ref=f1e458]: $89
+                  - generic [ref=f1e459]: $64
+                  - generic [ref=f1e460]: "-28%"
+                - button "Add to cart" [ref=f1e465] [cursor=pointer]
+            - article [ref=f1e470]:
+              - figure [ref=f1e471]:
+                - img "Himalayan salt lamp" [ref=f1e473]
+              - generic [ref=f1e474]:
+                - generic [ref=f1e475]: Serenity Co.
+                - heading [level=3] [ref=f1e476]:
+                  - link "Himalayan Salt Lamp" [ref=f1e477] [cursor=pointer]:
+                    - /url: /showcase#cards
+                - generic [ref=f1e478]: $38
+                - button "Add to cart" [ref=f1e484] [cursor=pointer]
+          - paragraph [ref=f1e488]: List layout
+          - generic [ref=f1e489]:
+            - article [ref=f1e491]:
+              - figure [ref=f1e492]:
+                - img "Scented candle trio" [ref=f1e494]
+              - generic [ref=f1e495]:
+                - generic [ref=f1e496]: Serenity Co.
+                - heading [level=3] [ref=f1e497]:
+                  - link "Scented Candle Trio — Lavender, Sandalwood, Citrus" [ref=f1e498] [cursor=pointer]:
+                    - /url: /showcase#cards
+                - generic [ref=f1e499]: $42
+                - button "Add to cart" [ref=f1e505] [cursor=pointer]
+            - article [ref=f1e510]:
+              - figure [ref=f1e511]:
+                - img "Himalayan salt lamp, bedside" [ref=f1e513]
+              - generic [ref=f1e514]:
+                - generic [ref=f1e515]: Serenity Co.
+                - heading [level=3] [ref=f1e516]:
+                  - link "Himalayan Salt Lamp — Bedside Edition" [ref=f1e517] [cursor=pointer]:
+                    - /url: /showcase#cards
+                - generic [ref=f1e518]: $45
+                - button "Add to cart" [ref=f1e524] [cursor=pointer]
+        - generic [ref=f1e528]:
+          - heading "Offer card" [level=2] [ref=f1e529]
+          - paragraph [ref=f1e530]: "OfferCard (sky-product-card price-first): tag (New tertiary tonal, Deal primary, Hot error, Expire soon error tonal), image, price, old price, discount, rating and headline (two lines). Services: no description; a divider, then the member and the place with distance, one line each. Products: a two-line description. Add to cart and wishlist; the whole card opens the detail page. Image slider (`slider`): previous / next buttons and dots when an item has more than one image. The home hero uses it with color surface-high, variant plain."
+          - group "Offer card view" [ref=f1e531]:
+            - generic "Card colour" [ref=f1e534]:
+              - generic:
+                - button "Default" [pressed] [ref=f1e537] [cursor=pointer]
+                - button "None" [ref=f1e547] [cursor=pointer]
+                - button "Surface" [ref=f1e553] [cursor=pointer]
+                - button "Surface high" [ref=f1e559] [cursor=pointer]
+                - button "Primary" [ref=f1e565] [cursor=pointer]
+                - button "Secondary" [ref=f1e571] [cursor=pointer]
+                - button "Tertiary" [ref=f1e577] [cursor=pointer]
+                - button "Inverse" [ref=f1e583] [cursor=pointer]
+            - generic [ref=f1e587]:
+              - button "Image slider" [pressed] [ref=f1e590] [cursor=pointer]
+              - group "Card view" [ref=f1e598]:
+                - button "Grid view" [pressed] [ref=f1e600] [cursor=pointer]
+                - button "List view" [ref=f1e605] [cursor=pointer]
+          - generic:
+            - list
+        - generic [ref=f1e609]:
+          - heading "Carousel (Swiper Element)" [level=2] [ref=f1e610]
+          - heading "1. Default" [level=3] [ref=f1e611]
+          - generic [ref=f1e613]:
+            - generic [ref=f1e614]:
+              - generic:
+                - group "1 / 8" [ref=f1e615]:
+                  - generic: "1"
+                - group "2 / 8" [ref=f1e616]:
+                  - generic: "2"
+                - group "3 / 8" [ref=f1e617]:
+                  - generic: "3"
+                - group "4 / 8" [ref=f1e618]:
+                  - generic: "4"
+                - group "5 / 8" [ref=f1e619]:
+                  - generic: "5"
+                - group "6 / 8" [ref=f1e620]:
+                  - generic: "6"
+                - group "7 / 8" [ref=f1e621]:
+                  - generic: "7"
+                - group "8 / 8" [ref=f1e622]:
+                  - generic: "8"
+            - button "Previous slide" [disabled]
+            - button "Next slide" [ref=f1e623] [cursor=pointer]
+          - heading "2. Scrollbar" [level=3] [ref=f1e633]
+          - generic [ref=f1e636]:
+            - generic:
+              - group "1 / 8" [ref=f1e637]:
+                - generic: "1"
+              - group "2 / 8" [ref=f1e638]:
+                - generic: "2"
+              - group "3 / 8" [ref=f1e639]:
+                - generic: "3"
+              - group "4 / 8" [ref=f1e640]:
+                - generic: "4"
+              - group "5 / 8" [ref=f1e641]:
+                - generic: "5"
+              - group "6 / 8" [ref=f1e642]:
+                - generic: "6"
+              - group "7 / 8" [ref=f1e643]:
+                - generic: "7"
+              - group "8 / 8" [ref=f1e644]:
+                - generic: "8"
+          - heading "3. Space between" [level=3] [ref=f1e647]
+          - generic [ref=f1e650]:
+            - generic:
+              - group "1 / 8" [ref=f1e651]:
+                - generic: "1"
+              - group "2 / 8" [ref=f1e652]:
+                - generic: "2"
+              - group "3 / 8" [ref=f1e653]:
+                - generic: "3"
+              - group "4 / 8" [ref=f1e654]:
+                - generic: "4"
+              - group "5 / 8" [ref=f1e655]:
+                - generic: "5"
+              - group "6 / 8" [ref=f1e656]:
+                - generic: "6"
+              - group "7 / 8" [ref=f1e657]:
+                - generic: "7"
+              - group "8 / 8" [ref=f1e658]:
+                - generic: "8"
+          - 'heading "4. Slides per view: auto" [level=3] [ref=f1e659]'
+          - generic [ref=f1e662]:
+            - generic:
+              - group "1 / 8" [ref=f1e663]:
+                - generic: "1"
+              - group "2 / 8" [ref=f1e664]:
+                - generic: "2"
+              - group "3 / 8" [ref=f1e665]:
+                - generic: "3"
+              - group "4 / 8" [ref=f1e666]:
+                - generic: "4"
+              - group "5 / 8" [ref=f1e667]:
+                - generic: "5"
+              - group "6 / 8" [ref=f1e668]:
+                - generic: "6"
+              - group "7 / 8" [ref=f1e669]:
+                - generic: "7"
+              - group "8 / 8" [ref=f1e670]:
+                - generic: "8"
+          - heading "5. Scroll container (free mode)" [level=3] [ref=f1e671]
+          - generic [ref=f1e674]:
+            - generic:
+              - group "1 / 8" [ref=f1e675]:
+                - generic: "1"
+              - group "2 / 8" [ref=f1e676]:
+                - generic: "2"
+              - group "3 / 8" [ref=f1e677]:
+                - generic: "3"
+              - group "4 / 8" [ref=f1e678]:
+                - generic: "4"
+              - group "5 / 8" [ref=f1e679]:
+                - generic: "5"
+              - group "6 / 8" [ref=f1e680]:
+                - generic: "6"
+              - group "7 / 8" [ref=f1e681]:
+                - generic: "7"
+              - group "8 / 8" [ref=f1e682]:
+                - generic: "8"
+          - heading "6. Infinite loop" [level=3] [ref=f1e685]
+          - generic [ref=f1e687]:
+            - generic [ref=f1e688]:
+              - generic:
+                - group "1 / 8" [ref=f1e689]:
+                  - generic: "1"
+                - group "2 / 8" [ref=f1e690]:
+                  - generic: "2"
+                - group "3 / 8" [ref=f1e691]:
+                  - generic: "3"
+                - group "4 / 8" [ref=f1e692]:
+                  - generic: "4"
+                - group "5 / 8" [ref=f1e693]:
+                  - generic: "5"
+                - group "6 / 8" [ref=f1e694]:
+                  - generic: "6"
+                - group "7 / 8" [ref=f1e695]:
+                  - generic: "7"
+                - group "8 / 8" [ref=f1e696]:
+                  - generic: "8"
+            - button "Previous slide" [ref=f1e697] [cursor=pointer]
+            - button "Next slide" [ref=f1e698] [cursor=pointer]
+          - heading "7. Grab cursor" [level=3] [ref=f1e699]
+          - generic [ref=f1e702]:
+            - generic:
+              - group "1 / 8" [ref=f1e703]:
+                - generic: "1"
+              - group "2 / 8" [ref=f1e704]:
+                - generic: "2"
+              - group "3 / 8" [ref=f1e705]:
+                - generic: "3"
+              - group "4 / 8" [ref=f1e706]:
+                - generic: "4"
+              - group "5 / 8" [ref=f1e707]:
+                - generic: "5"
+              - group "6 / 8" [ref=f1e708]:
+                - generic: "6"
+              - group "7 / 8" [ref=f1e709]:
+                - generic: "7"
+              - group "8 / 8" [ref=f1e710]:
+                - generic: "8"
+          - 'heading "8. Pagination: dynamic" [level=3] [ref=f1e711]'
+          - generic [ref=f1e714]:
+            - generic:
+              - group "1 / 8" [ref=f1e715]:
+                - generic: "1"
+              - group "2 / 8" [ref=f1e716]:
+                - generic: "2"
+              - group "3 / 8" [ref=f1e717]:
+                - generic: "3"
+              - group "4 / 8" [ref=f1e718]:
+                - generic: "4"
+              - group "5 / 8" [ref=f1e719]:
+                - generic: "5"
+              - group "6 / 8" [ref=f1e720]:
+                - generic: "6"
+              - group "7 / 8" [ref=f1e721]:
+                - generic: "7"
+              - group "8 / 8" [ref=f1e722]:
+                - generic: "8"
+          - 'heading "9. Pagination: fraction" [level=3] [ref=f1e732]'
+          - generic [ref=f1e734]:
+            - generic [ref=f1e735]:
+              - generic:
+                - group "1 / 8" [ref=f1e736]:
+                  - generic: "1"
+                - group "2 / 8" [ref=f1e737]:
+                  - generic: "2"
+                - group "3 / 8" [ref=f1e738]:
+                  - generic: "3"
+                - group "4 / 8" [ref=f1e739]:
+                  - generic: "4"
+                - group "5 / 8" [ref=f1e740]:
+                  - generic: "5"
+                - group "6 / 8" [ref=f1e741]:
+                  - generic: "6"
+                - group "7 / 8" [ref=f1e742]:
+                  - generic: "7"
+                - group "8 / 8" [ref=f1e743]:
+                  - generic: "8"
+            - button "Previous slide" [disabled]
+            - button "Next slide" [ref=f1e744] [cursor=pointer]
+            - generic [ref=f1e745]: 1 / 8
+          - heading "10. Centered + auto" [level=3] [ref=f1e746]
+          - generic [ref=f1e749]:
+            - generic:
+              - group "1 / 8" [ref=f1e750]:
+                - generic: "1"
+              - group "2 / 8" [ref=f1e751]:
+                - generic: "2"
+              - group "3 / 8" [ref=f1e752]:
+                - generic: "3"
+              - group "4 / 8" [ref=f1e753]:
+                - generic: "4"
+              - group "5 / 8" [ref=f1e754]:
+                - generic: "5"
+              - group "6 / 8" [ref=f1e755]:
+                - generic: "6"
+              - group "7 / 8" [ref=f1e756]:
+                - generic: "7"
+              - group "8 / 8" [ref=f1e757]:
+                - generic: "8"
+        - generic [ref=f1e758]:
+          - heading "Chips" [level=2] [ref=f1e759]
+          - generic [ref=f1e760]:
+            - generic:
+              - button "Assist" [ref=f1e763] [cursor=pointer]
+              - button "Filter" [pressed] [ref=f1e771] [cursor=pointer]
+              - button "Another filter" [ref=f1e781] [cursor=pointer]
+              - generic [ref=f1e786] [cursor=pointer]:
+                - button "Input" [ref=f1e787]
+                - button "Remove Input" [ref=f1e791]
+              - button "Suggestion" [ref=f1e799] [cursor=pointer]
+        - generic [ref=f1e803]:
+          - heading "CTA banner" [level=2] [ref=f1e804]
+          - generic [ref=f1e805]:
+            - article [ref=f1e807]:
+              - generic [ref=f1e810]:
+                - heading "Give the gift of wellness" [level=3] [ref=f1e811]
+                - paragraph [ref=f1e812]: Gift cards work at 200+ partner spas across India.
+              - link "Buy gift card" [ref=f1e817] [cursor=pointer]:
+                - /url: /showcase#cta-banner
+            - article [ref=f1e821]:
+              - generic [ref=f1e824]:
+                - heading "Flat 40% off your first booking" [level=3] [ref=f1e825]
+                - paragraph [ref=f1e826]: New members only. Applied at checkout.
+              - link "Browse deals" [ref=f1e831] [cursor=pointer]:
+                - /url: /showcase#cta-banner
+            - article [ref=f1e836]:
+              - generic [ref=f1e839]:
+                - heading "Own a spa?" [level=3] [ref=f1e840]
+                - paragraph [ref=f1e841]: List your services and reach customers near you.
+              - link "Partner with us" [ref=f1e846] [cursor=pointer]:
+                - /url: /showcase#cta-banner
+            - article [ref=f1e850]:
+              - generic [ref=f1e851]:
+                - heading "No icon, tertiary container" [level=3] [ref=f1e852]
+                - paragraph [ref=f1e853]: Every option from the feature card works here.
+              - link "See options" [ref=f1e858] [cursor=pointer]:
+                - /url: /showcase#feature-card
+        - generic [ref=f1e861]:
+          - heading "Data Table" [level=2] [ref=f1e862]
+          - paragraph [ref=f1e863]: 100 records · lazy loading · search · filter · sort · PDF export · row selection · view / edit / delete actions · detail drawer
+          - generic [ref=f1e864]:
+            - status [ref=f1e865]: 100 records
+            - generic [ref=f1e866]:
+              - toolbar "Table controls" [ref=f1e867]:
+                - generic [ref=f1e872]:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic [aria-hidden]: Search deals…
+                  - generic [ref=f1e877]:
+                    - generic: Search deals…
+                    - searchbox "Search deals…" [ref=f1e880]
+                - generic [ref=f1e882]:
+                  - combobox "Filter by Status" [ref=f1e883]:
+                    - generic [ref=f1e885]:
+                      - generic: Filter by Status
+                      - generic [ref=f1e887]:
+                        - generic:
+                          - generic [aria-hidden]: Filter by Status
+                        - generic [ref=f1e888]: All
+                  - generic:
+                    - generic: All
+                    - generic: Active
+                    - generic: Pending
+                    - generic: Expired
+                - generic "Export as PDF" [ref=f1e896]:
+                  - button "Export as PDF" [ref=f1e897] [cursor=pointer]
+                - generic "Select columns" [ref=f1e902]:
+                  - button "Select columns" [ref=f1e903] [cursor=pointer]
+              - table "Massage Deals" [ref=f1e909]:
+                - caption [ref=f1e910]: Massage Deals
+                - rowgroup [ref=f1e911]:
+                  - row [ref=f1e912]:
+                    - columnheader "Select all rows" [ref=f1e913]:
+                      - checkbox "Select all rows" [ref=f1e916] [cursor=pointer]
+                    - columnheader "Deal ID" [ref=f1e922] [cursor=pointer]
+                    - columnheader "Service Name" [ref=f1e925] [cursor=pointer]
+                    - columnheader "Location" [ref=f1e928] [cursor=pointer]
+                    - columnheader "Duration" [ref=f1e931]
+                    - columnheader "Price" [ref=f1e933] [cursor=pointer]
+                    - columnheader "Status" [ref=f1e936]
+                    - columnheader "Actions" [ref=f1e938]
+                - rowgroup [ref=f1e939]:
+                  - row [ref=f1e940]:
+                    - cell [ref=f1e941]:
+                      - checkbox "Select row 1" [ref=f1e944] [cursor=pointer]
+                    - cell "DEAL-0001" [ref=f1e950]
+                    - 'cell "Thai Bliss #1" [ref=f1e951]'
+                    - cell "Philadelphia" [ref=f1e952]
+                    - cell "60 min" [ref=f1e953]
+                    - cell "$50" [ref=f1e954]
+                    - cell "Active" [ref=f1e955]
+                    - cell [ref=f1e957]:
+                      - generic "View details" [ref=f1e958]:
+                        - 'button "View details: DEAL-0001" [ref=f1e959] [cursor=pointer]'
+                      - generic "Edit" [ref=f1e963]:
+                        - 'button "Edit: DEAL-0001" [ref=f1e964] [cursor=pointer]'
+                      - generic "Delete" [ref=f1e968]:
+                        - 'button "Delete: DEAL-0001" [ref=f1e969] [cursor=pointer]'
+                  - row [ref=f1e973]:
+                    - cell [ref=f1e974]:
+                      - checkbox "Select row 2" [ref=f1e977] [cursor=pointer]
+                    - cell "DEAL-0002" [ref=f1e983]
+                    - 'cell "Deep Tissue #2" [ref=f1e984]'
+                    - cell "New York" [ref=f1e985]
+                    - cell "90 min" [ref=f1e986]
+                    - cell "$57" [ref=f1e987]
+                    - cell "Pending" [ref=f1e988]
+                    - cell [ref=f1e990]:
+                      - generic "View details" [ref=f1e991]:
+                        - 'button "View details: DEAL-0002" [ref=f1e992] [cursor=pointer]'
+                      - generic "Edit" [ref=f1e996]:
+                        - 'button "Edit: DEAL-0002" [ref=f1e997] [cursor=pointer]'
+                      - generic "Delete" [ref=f1e1001]:
+                        - 'button "Delete: DEAL-0002" [ref=f1e1002] [cursor=pointer]'
+                  - row [ref=f1e1006]:
+                    - cell [ref=f1e1007]:
+                      - checkbox "Select row 3" [ref=f1e1010] [cursor=pointer]
+                    - cell "DEAL-0003" [ref=f1e1016]
+                    - 'cell "Swedish Relax #3" [ref=f1e1017]'
+                    - cell "Boston" [ref=f1e1018]
+                    - cell "120 min" [ref=f1e1019]
+                    - cell "$64" [ref=f1e1020]
+                    - cell "Expired" [ref=f1e1021]
+                    - cell [ref=f1e1023]:
+                      - generic "View details" [ref=f1e1024]:
+                        - 'button "View details: DEAL-0003" [ref=f1e1025] [cursor=pointer]'
+                      - generic "Edit" [ref=f1e1029]:
+                        - 'button "Edit: DEAL-0003" [ref=f1e1030] [cursor=pointer]'
+                      - generic "Delete" [ref=f1e1034]:
+                        - 'button "Delete: DEAL-0003" [ref=f1e1035] [cursor=pointer]'
+                  - row [ref=f1e1039]:
+                    - cell [ref=f1e1040]:
+                      - checkbox "Select row 4" [ref=f1e1043] [cursor=pointer]
+                    - cell "DEAL-0004" [ref=f1e1049]
+                    - 'cell "Hot Stone #4" [ref=f1e1050]'
+                    - cell "Chicago" [ref=f1e1051]
+                    - cell "60 min" [ref=f1e1052]
+                    - cell "$71" [ref=f1e1053]
+                    - cell "Active" [ref=f1e1054]
+                    - cell [ref=f1e1056]:
+                      - generic "View details" [ref=f1e1057]:
+                        - 'button "View details: DEAL-0004" [ref=f1e1058] [cursor=pointer]'
+                      - generic "Edit" [ref=f1e1062]:
+                        - 'button "Edit: DEAL-0004" [ref=f1e1063] [cursor=pointer]'
+                      - generic "Delete" [ref=f1e1067]:
+                        - 'button "Delete: DEAL-0004" [ref=f1e1068] [cursor=pointer]'
+                  - row [ref=f1e1072]:
+                    - cell [ref=f1e1073]:
+                      - checkbox "Select row 5" [ref=f1e1076] [cursor=pointer]
+                    - cell "DEAL-0005" [ref=f1e1082]
+                    - 'cell "Aromatherapy #5" [ref=f1e1083]'
+                    - cell "Miami" [ref=f1e1084]
+                    - cell "90 min" [ref=f1e1085]
+                    - cell "$78" [ref=f1e1086]
+                    - cell "Pending" [ref=f1e1087]
+                    - cell [ref=f1e1089]:
+                      - generic "View details" [ref=f1e1090]:
+                        - 'button "View details: DEAL-0005" [ref=f1e1091] [cursor=pointer]'
+                      - generic "Edit" [ref=f1e1095]:
+                        - 'button "Edit: DEAL-0005" [ref=f1e1096] [cursor=pointer]'
+                      - generic "Delete" [ref=f1e1100]:
+                        - 'button "Delete: DEAL-0005" [ref=f1e1101] [cursor=pointer]'
+                  - row [ref=f1e1105]:
+                    - cell [ref=f1e1106]:
+                      - checkbox "Select row 6" [ref=f1e1109] [cursor=pointer]
+                    - cell "DEAL-0006" [ref=f1e1115]
+                    - 'cell "Thai Bliss #6" [ref=f1e1116]'
+                    - cell "Philadelphia" [ref=f1e1117]
+                    - cell "120 min" [ref=f1e1118]
+                    - cell "$85" [ref=f1e1119]
+                    - cell "Expired" [ref=f1e1120]
+                    - cell [ref=f1e1122]:
+                      - generic "View details" [ref=f1e1123]:
+                        - 'button "View details: DEAL-0006" [ref=f1e1124] [cursor=pointer]'
+                      - generic "Edit" [ref=f1e1128]:
+                        - 'button "Edit: DEAL-0006" [ref=f1e1129] [cursor=pointer]'
+                      - generic "Delete" [ref=f1e1133]:
+                        - 'button "Delete: DEAL-0006" [ref=f1e1134] [cursor=pointer]'
+                  - row [ref=f1e1138]:
+                    - cell [ref=f1e1139]:
+                      - checkbox "Select row 7" [ref=f1e1142] [cursor=pointer]
+                    - cell "DEAL-0007" [ref=f1e1148]
+                    - 'cell "Deep Tissue #7" [ref=f1e1149]'
+                    - cell "New York" [ref=f1e1150]
+                    - cell "60 min" [ref=f1e1151]
+                    - cell "$92" [ref=f1e1152]
+                    - cell "Active" [ref=f1e1153]
+                    - cell [ref=f1e1155]:
+                      - generic "View details" [ref=f1e1156]:
+                        - 'button "View details: DEAL-0007" [ref=f1e1157] [cursor=pointer]'
+                      - generic "Edit" [ref=f1e1161]:
+                        - 'button "Edit: DEAL-0007" [ref=f1e1162] [cursor=pointer]'
+                      - generic "Delete" [ref=f1e1166]:
+                        - 'button "Delete: DEAL-0007" [ref=f1e1167] [cursor=pointer]'
+                  - row [ref=f1e1171]:
+                    - cell [ref=f1e1172]:
+                      - checkbox "Select row 8" [ref=f1e1175] [cursor=pointer]
+                    - cell "DEAL-0008" [ref=f1e1181]
+                    - 'cell "Swedish Relax #8" [ref=f1e1182]'
+                    - cell "Boston" [ref=f1e1183]
+                    - cell "90 min" [ref=f1e1184]
+                    - cell "$99" [ref=f1e1185]
+                    - cell "Pending" [ref=f1e1186]
+                    - cell [ref=f1e1188]:
+                      - generic "View details" [ref=f1e1189]:
+                        - 'button "View details: DEAL-0008" [ref=f1e1190] [cursor=pointer]'
+                      - generic "Edit" [ref=f1e1194]:
+                        - 'button "Edit: DEAL-0008" [ref=f1e1195] [cursor=pointer]'
+                      - generic "Delete" [ref=f1e1199]:
+                        - 'button "Delete: DEAL-0008" [ref=f1e1200] [cursor=pointer]'
+                  - row [ref=f1e1204]:
+                    - cell [ref=f1e1205]:
+                      - checkbox "Select row 9" [ref=f1e1208] [cursor=pointer]
+                    - cell "DEAL-0009" [ref=f1e1214]
+                    - 'cell "Hot Stone #9" [ref=f1e1215]'
+                    - cell "Chicago" [ref=f1e1216]
+                    - cell "120 min" [ref=f1e1217]
+                    - cell "$106" [ref=f1e1218]
+                    - cell "Expired" [ref=f1e1219]
+                    - cell [ref=f1e1221]:
+                      - generic "View details" [ref=f1e1222]:
+                        - 'button "View details: DEAL-0009" [ref=f1e1223] [cursor=pointer]'
+                      - generic "Edit" [ref=f1e1227]:
+                        - 'button "Edit: DEAL-0009" [ref=f1e1228] [cursor=pointer]'
+                      - generic "Delete" [ref=f1e1232]:
+                        - 'button "Delete: DEAL-0009" [ref=f1e1233] [cursor=pointer]'
+                  - row [ref=f1e1237]:
+                    - cell [ref=f1e1238]:
+                      - checkbox "Select row 10" [ref=f1e1241] [cursor=pointer]
+                    - cell "DEAL-0010" [ref=f1e1247]
+                    - 'cell "Aromatherapy #10" [ref=f1e1248]'
+                    - cell "Miami" [ref=f1e1249]
+                    - cell "60 min" [ref=f1e1250]
+                    - cell "$113" [ref=f1e1251]
+                    - cell "Active" [ref=f1e1252]
+                    - cell [ref=f1e1254]:
+                      - generic "View details" [ref=f1e1255]:
+                        - 'button "View details: DEAL-0010" [ref=f1e1256] [cursor=pointer]'
+                      - generic "Edit" [ref=f1e1260]:
+                        - 'button "Edit: DEAL-0010" [ref=f1e1261] [cursor=pointer]'
+                      - generic "Delete" [ref=f1e1265]:
+                        - 'button "Delete: DEAL-0010" [ref=f1e1266] [cursor=pointer]'
+              - group "Table footer" [ref=f1e1270]:
+                - generic [ref=f1e1271]: 1 – 10 of 100
+                - generic [ref=f1e1272]:
+                  - generic [ref=f1e1273]: Rows per page
+                  - generic [ref=f1e1275]:
+                    - combobox "Rows per page" [ref=f1e1276]:
+                      - generic [ref=f1e1277]: "10"
+                    - generic:
+                      - generic: "10"
+                      - generic: "25"
+                      - generic: "50"
+                      - generic: "100"
+                - navigation "Table pagination" [ref=f1e1289]:
+                  - generic:
+                    - button "Previous page" [disabled]
+                  - button "Page 1" [ref=f1e1290] [cursor=pointer]: "1"
+                  - button "Page 2" [ref=f1e1291] [cursor=pointer]: "2"
+                  - generic [aria-hidden] [ref=f1e1292]: …
+                  - button "Page 10" [ref=f1e1293] [cursor=pointer]: "10"
+                  - button "Next page" [ref=f1e1295] [cursor=pointer]
+        - generic [ref=f1e1299]:
+          - heading "Data Table — Filter by Status (no PDF export)" [level=2] [ref=f1e1300]
+          - paragraph [ref=f1e1301]: 60 bookings · search · filter by status (Active / Completed / Cancelled) · sort · view details — no PDF export button
+          - generic [ref=f1e1302]:
+            - status [ref=f1e1303]: 60 records
+            - generic [ref=f1e1304]:
+              - toolbar "Table controls" [ref=f1e1305]:
+                - generic [ref=f1e1310]:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic [aria-hidden]: Search bookings…
+                  - generic [ref=f1e1315]:
+                    - generic: Search bookings…
+                    - searchbox "Search bookings…" [ref=f1e1318]
+                - generic [ref=f1e1320]:
+                  - combobox "Filter by Status" [ref=f1e1321]:
+                    - generic [ref=f1e1323]:
+                      - generic: Filter by Status
+                      - generic [ref=f1e1325]:
+                        - generic:
+                          - generic [aria-hidden]: Filter by Status
+                        - generic [ref=f1e1326]: All
+                  - generic:
+                    - generic: All
+                    - generic: Active
+                    - generic: Completed
+                    - generic: Cancelled
+                - generic "Select columns" [ref=f1e1335]:
+                  - button "Select columns" [ref=f1e1336] [cursor=pointer]
+              - table "Therapist Bookings" [ref=f1e1342]:
+                - caption [ref=f1e1343]: Therapist Bookings
+                - rowgroup [ref=f1e1344]:
+                  - row [ref=f1e1345]:
+                    - columnheader "Booking ID" [ref=f1e1346] [cursor=pointer]
+                    - columnheader "Therapist" [ref=f1e1349] [cursor=pointer]
+                    - columnheader "Service" [ref=f1e1352] [cursor=pointer]
+                    - columnheader "Date" [ref=f1e1355] [cursor=pointer]
+                    - columnheader "Duration" [ref=f1e1358]
+                    - columnheader "Status" [ref=f1e1360]
+                    - columnheader "Actions" [ref=f1e1362]
+                - rowgroup [ref=f1e1363]:
+                  - row [ref=f1e1364]:
+                    - cell "BK-001" [ref=f1e1365]
+                    - cell "Aria Chen" [ref=f1e1366]
+                    - cell "Thai Bliss" [ref=f1e1367]
+                    - cell "2026-01-01" [ref=f1e1368]
+                    - cell "60 min" [ref=f1e1369]
+                    - cell "Active" [ref=f1e1370]
+                    - cell [ref=f1e1372]:
+                      - generic "View details" [ref=f1e1373]:
+                        - 'button "View details: BK-001" [ref=f1e1374] [cursor=pointer]'
+                  - row [ref=f1e1378]:
+                    - cell "BK-002" [ref=f1e1379]
+                    - cell "Marcus Bell" [ref=f1e1380]
+                    - cell "Deep Tissue" [ref=f1e1381]
+                    - cell "2026-02-02" [ref=f1e1382]
+                    - cell "90 min" [ref=f1e1383]
+                    - cell "Completed" [ref=f1e1384]
+                    - cell [ref=f1e1386]:
+                      - generic "View details" [ref=f1e1387]:
+                        - 'button "View details: BK-002" [ref=f1e1388] [cursor=pointer]'
+                  - row [ref=f1e1392]:
+                    - cell "BK-003" [ref=f1e1393]
+                    - cell "Sofia Park" [ref=f1e1394]
+                    - cell "Swedish Relax" [ref=f1e1395]
+                    - cell "2026-03-03" [ref=f1e1396]
+                    - cell "120 min" [ref=f1e1397]
+                    - cell "Cancelled" [ref=f1e1398]
+                    - cell [ref=f1e1400]:
+                      - generic "View details" [ref=f1e1401]:
+                        - 'button "View details: BK-003" [ref=f1e1402] [cursor=pointer]'
+                  - row [ref=f1e1406]:
+                    - cell "BK-004" [ref=f1e1407]
+                    - cell "James Rivera" [ref=f1e1408]
+                    - cell "Hot Stone" [ref=f1e1409]
+                    - cell "2026-04-04" [ref=f1e1410]
+                    - cell "60 min" [ref=f1e1411]
+                    - cell "Active" [ref=f1e1412]
+                    - cell [ref=f1e1414]:
+                      - generic "View details" [ref=f1e1415]:
+                        - 'button "View details: BK-004" [ref=f1e1416] [cursor=pointer]'
+                  - row [ref=f1e1420]:
+                    - cell "BK-005" [ref=f1e1421]
+                    - cell "Priya Nair" [ref=f1e1422]
+                    - cell "Aromatherapy" [ref=f1e1423]
+                    - cell "2026-05-05" [ref=f1e1424]
+                    - cell "90 min" [ref=f1e1425]
+                    - cell "Completed" [ref=f1e1426]
+                    - cell [ref=f1e1428]:
+                      - generic "View details" [ref=f1e1429]:
+                        - 'button "View details: BK-005" [ref=f1e1430] [cursor=pointer]'
+                  - row [ref=f1e1434]:
+                    - cell "BK-006" [ref=f1e1435]
+                    - cell "Aria Chen" [ref=f1e1436]
+                    - cell "Thai Bliss" [ref=f1e1437]
+                    - cell "2026-06-06" [ref=f1e1438]
+                    - cell "120 min" [ref=f1e1439]
+                    - cell "Cancelled" [ref=f1e1440]
+                    - cell [ref=f1e1442]:
+                      - generic "View details" [ref=f1e1443]:
+                        - 'button "View details: BK-006" [ref=f1e1444] [cursor=pointer]'
+                  - row [ref=f1e1448]:
+                    - cell "BK-007" [ref=f1e1449]
+                    - cell "Marcus Bell" [ref=f1e1450]
+                    - cell "Deep Tissue" [ref=f1e1451]
+                    - cell "2026-07-07" [ref=f1e1452]
+                    - cell "60 min" [ref=f1e1453]
+                    - cell "Active" [ref=f1e1454]
+                    - cell [ref=f1e1456]:
+                      - generic "View details" [ref=f1e1457]:
+                        - 'button "View details: BK-007" [ref=f1e1458] [cursor=pointer]'
+                  - row [ref=f1e1462]:
+                    - cell "BK-008" [ref=f1e1463]
+                    - cell "Sofia Park" [ref=f1e1464]
+                    - cell "Swedish Relax" [ref=f1e1465]
+                    - cell "2026-08-08" [ref=f1e1466]
+                    - cell "90 min" [ref=f1e1467]
+                    - cell "Completed" [ref=f1e1468]
+                    - cell [ref=f1e1470]:
+                      - generic "View details" [ref=f1e1471]:
+                        - 'button "View details: BK-008" [ref=f1e1472] [cursor=pointer]'
+                  - row [ref=f1e1476]:
+                    - cell "BK-009" [ref=f1e1477]
+                    - cell "James Rivera" [ref=f1e1478]
+                    - cell "Hot Stone" [ref=f1e1479]
+                    - cell "2026-09-09" [ref=f1e1480]
+                    - cell "120 min" [ref=f1e1481]
+                    - cell "Cancelled" [ref=f1e1482]
+                    - cell [ref=f1e1484]:
+                      - generic "View details" [ref=f1e1485]:
+                        - 'button "View details: BK-009" [ref=f1e1486] [cursor=pointer]'
+                  - row [ref=f1e1490]:
+                    - cell "BK-010" [ref=f1e1491]
+                    - cell "Priya Nair" [ref=f1e1492]
+                    - cell "Aromatherapy" [ref=f1e1493]
+                    - cell "2026-10-10" [ref=f1e1494]
+                    - cell "60 min" [ref=f1e1495]
+                    - cell "Active" [ref=f1e1496]
+                    - cell [ref=f1e1498]:
+                      - generic "View details" [ref=f1e1499]:
+                        - 'button "View details: BK-010" [ref=f1e1500] [cursor=pointer]'
+              - group "Table footer" [ref=f1e1504]:
+                - generic [ref=f1e1505]: 1 – 10 of 60
+                - generic [ref=f1e1506]:
+                  - generic [ref=f1e1507]: Rows per page
+                  - generic [ref=f1e1509]:
+                    - combobox "Rows per page" [ref=f1e1510]:
+                      - generic [ref=f1e1511]: "10"
+                    - generic:
+                      - generic: "10"
+                      - generic: "25"
+                      - generic: "50"
+                      - generic: "100"
+                - navigation "Table pagination" [ref=f1e1523]:
+                  - generic:
+                    - button "Previous page" [disabled]
+                  - button "Page 1" [ref=f1e1524] [cursor=pointer]: "1"
+                  - button "Page 2" [ref=f1e1525] [cursor=pointer]: "2"
+                  - button "Page 3" [ref=f1e1526] [cursor=pointer]: "3"
+                  - button "Page 4" [ref=f1e1527] [cursor=pointer]: "4"
+                  - button "Page 5" [ref=f1e1528] [cursor=pointer]: "5"
+                  - button "Page 6" [ref=f1e1529] [cursor=pointer]: "6"
+                  - button "Next page" [ref=f1e1531] [cursor=pointer]
+        - generic [ref=f1e1535]:
+          - heading "Data Table — Minimal (sort only)" [level=2] [ref=f1e1536]
+          - paragraph [ref=f1e1537]: 5 records · sort only — no search, no filter, no export, no row selection, no actions
+          - generic [ref=f1e1538]:
+            - status [ref=f1e1539]: 5 records
+            - generic [ref=f1e1540]:
+              - table "Top Services" [ref=f1e1543]:
+                - caption [ref=f1e1544]: Top Services
+                - rowgroup [ref=f1e1545]:
+                  - row [ref=f1e1546]:
+                    - columnheader "#" [ref=f1e1547]
+                    - columnheader "Service" [ref=f1e1549] [cursor=pointer]
+                    - columnheader "Bookings" [ref=f1e1552] [cursor=pointer]
+                    - columnheader "Avg Rating" [ref=f1e1555] [cursor=pointer]
+                    - columnheader "Avg Price" [ref=f1e1558] [cursor=pointer]
+                - rowgroup [ref=f1e1561]:
+                  - row [ref=f1e1562]:
+                    - cell "1" [ref=f1e1563]
+                    - cell "Swedish Relax" [ref=f1e1564]
+                    - cell "2,847" [ref=f1e1565]
+                    - cell "4.9" [ref=f1e1566]
+                    - cell "$89" [ref=f1e1567]
+                  - row [ref=f1e1568]:
+                    - cell "2" [ref=f1e1569]
+                    - cell "Deep Tissue" [ref=f1e1570]
+                    - cell "2,431" [ref=f1e1571]
+                    - cell "4.8" [ref=f1e1572]
+                    - cell "$99" [ref=f1e1573]
+                  - row [ref=f1e1574]:
+                    - cell "3" [ref=f1e1575]
+                    - cell "Hot Stone" [ref=f1e1576]
+                    - cell "1,986" [ref=f1e1577]
+                    - cell "4.7" [ref=f1e1578]
+                    - cell "$115" [ref=f1e1579]
+                  - row [ref=f1e1580]:
+                    - cell "4" [ref=f1e1581]
+                    - cell "Aromatherapy" [ref=f1e1582]
+                    - cell "1,654" [ref=f1e1583]
+                    - cell "4.6" [ref=f1e1584]
+                    - cell "$79" [ref=f1e1585]
+                  - row [ref=f1e1586]:
+                    - cell "5" [ref=f1e1587]
+                    - cell "Thai Bliss" [ref=f1e1588]
+                    - cell "1,322" [ref=f1e1589]
+                    - cell "4.5" [ref=f1e1590]
+                    - cell "$94" [ref=f1e1591]
+              - group "Table footer" [ref=f1e1592]:
+                - generic [ref=f1e1593]: 1 – 5 of 5
+                - generic [ref=f1e1594]:
+                  - generic [ref=f1e1595]: Rows per page
+                  - generic [ref=f1e1597]:
+                    - combobox "Rows per page" [ref=f1e1598]:
+                      - generic [ref=f1e1599]: "10"
+                    - generic:
+                      - generic: "10"
+                      - generic: "25"
+                      - generic: "50"
+                      - generic: "100"
+                - navigation "Table pagination" [ref=f1e1611]:
+                  - generic:
+                    - button "Previous page" [disabled]
+                  - button "Page 1" [ref=f1e1612] [cursor=pointer]: "1"
+                  - generic:
+                    - button "Next page" [disabled]
+        - generic [ref=f1e1613]:
+          - heading "Data Table — PDF Export (no filter dropdown)" [level=2] [ref=f1e1614]
+          - paragraph [ref=f1e1615]: 36 records · search · sort · exportable PDF — filter dropdown omitted entirely
+          - generic [ref=f1e1616]:
+            - status [ref=f1e1617]: 36 records
+            - generic [ref=f1e1618]:
+              - toolbar "Table controls" [ref=f1e1619]:
+                - generic [ref=f1e1624]:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic [aria-hidden]: Search revenue…
+                  - generic [ref=f1e1629]:
+                    - generic: Search revenue…
+                    - searchbox "Search revenue…" [ref=f1e1632]
+                - generic "Export as PDF" [ref=f1e1633]:
+                  - button "Export as PDF" [ref=f1e1634] [cursor=pointer]
+                - generic "Select columns" [ref=f1e1639]:
+                  - button "Select columns" [ref=f1e1640] [cursor=pointer]
+              - table "Monthly Revenue" [ref=f1e1646]:
+                - caption [ref=f1e1647]: Monthly Revenue
+                - rowgroup [ref=f1e1648]:
+                  - row [ref=f1e1649]:
+                    - columnheader "Month" [ref=f1e1650] [cursor=pointer]
+                    - columnheader "Service" [ref=f1e1653] [cursor=pointer]
+                    - columnheader "Sessions" [ref=f1e1656] [cursor=pointer]
+                    - columnheader "Revenue" [ref=f1e1659] [cursor=pointer]
+                    - columnheader "Growth %" [ref=f1e1662]
+                - rowgroup [ref=f1e1664]:
+                  - row [ref=f1e1665]:
+                    - cell "Jan 2024" [ref=f1e1666]
+                    - cell "Thai Bliss" [ref=f1e1667]
+                    - cell "40" [ref=f1e1668]
+                    - cell "$1,200" [ref=f1e1669]
+                    - cell "-7.0%" [ref=f1e1670]
+                  - row [ref=f1e1671]:
+                    - cell "Feb 2024" [ref=f1e1672]
+                    - cell "Deep Tissue" [ref=f1e1673]
+                    - cell "53" [ref=f1e1674]
+                    - cell "$1,289" [ref=f1e1675]
+                    - cell "+0.0%" [ref=f1e1676]
+                  - row [ref=f1e1677]:
+                    - cell "Mar 2024" [ref=f1e1678]
+                    - cell "Swedish Relax" [ref=f1e1679]
+                    - cell "66" [ref=f1e1680]
+                    - cell "$1,378" [ref=f1e1681]
+                    - cell "+7.0%" [ref=f1e1682]
+                  - row [ref=f1e1683]:
+                    - cell "Apr 2024" [ref=f1e1684]
+                    - cell "Hot Stone" [ref=f1e1685]
+                    - cell "79" [ref=f1e1686]
+                    - cell "$1,467" [ref=f1e1687]
+                    - cell "+14.0%" [ref=f1e1688]
+                  - row [ref=f1e1689]:
+                    - cell "May 2024" [ref=f1e1690]
+                    - cell "Aromatherapy" [ref=f1e1691]
+                    - cell "92" [ref=f1e1692]
+                    - cell "$1,556" [ref=f1e1693]
+                    - cell "-9.0%" [ref=f1e1694]
+                  - row [ref=f1e1695]:
+                    - cell "Jun 2024" [ref=f1e1696]
+                    - cell "Thai Bliss" [ref=f1e1697]
+                    - cell "44" [ref=f1e1698]
+                    - cell "$1,645" [ref=f1e1699]
+                    - cell "-2.0%" [ref=f1e1700]
+                  - row [ref=f1e1701]:
+                    - cell "Jul 2024" [ref=f1e1702]
+                    - cell "Deep Tissue" [ref=f1e1703]
+                    - cell "57" [ref=f1e1704]
+                    - cell "$1,734" [ref=f1e1705]
+                    - cell "+5.0%" [ref=f1e1706]
+                  - row [ref=f1e1707]:
+                    - cell "Aug 2024" [ref=f1e1708]
+                    - cell "Swedish Relax" [ref=f1e1709]
+                    - cell "70" [ref=f1e1710]
+                    - cell "$1,823" [ref=f1e1711]
+                    - cell "+12.0%" [ref=f1e1712]
+                  - row [ref=f1e1713]:
+                    - cell "Sep 2024" [ref=f1e1714]
+                    - cell "Hot Stone" [ref=f1e1715]
+                    - cell "83" [ref=f1e1716]
+                    - cell "$1,912" [ref=f1e1717]
+                    - cell "+19.0%" [ref=f1e1718]
+                  - row [ref=f1e1719]:
+                    - cell "Oct 2024" [ref=f1e1720]
+                    - cell "Aromatherapy" [ref=f1e1721]
+                    - cell "96" [ref=f1e1722]
+                    - cell "$2,001" [ref=f1e1723]
+                    - cell "-4.0%" [ref=f1e1724]
+              - group "Table footer" [ref=f1e1725]:
+                - generic [ref=f1e1726]: 1 – 10 of 36
+                - generic [ref=f1e1727]:
+                  - generic [ref=f1e1728]: Rows per page
+                  - generic [ref=f1e1730]:
+                    - combobox "Rows per page" [ref=f1e1731]:
+                      - generic [ref=f1e1732]: "10"
+                    - generic:
+                      - generic: "10"
+                      - generic: "25"
+                      - generic: "50"
+                      - generic: "100"
+                - navigation "Table pagination" [ref=f1e1744]:
+                  - generic:
+                    - button "Previous page" [disabled]
+                  - button "Page 1" [ref=f1e1745] [cursor=pointer]: "1"
+                  - button "Page 2" [ref=f1e1746] [cursor=pointer]: "2"
+                  - button "Page 3" [ref=f1e1747] [cursor=pointer]: "3"
+                  - button "Page 4" [ref=f1e1748] [cursor=pointer]: "4"
+                  - button "Next page" [ref=f1e1750] [cursor=pointer]
+        - generic [ref=f1e1754]:
+          - heading "Dialog" [level=2] [ref=f1e1755]
+          - button "Open dialog" [ref=f1e1758] [cursor=pointer]
+          - generic: Got it
+        - generic [ref=f1e1761]:
+          - heading "FAB & extended FAB" [level=2] [ref=f1e1762]
+          - generic [ref=f1e1763]:
+            - button "Add" [ref=f1e1765] [cursor=pointer]
+            - button "Edit" [ref=f1e1770] [cursor=pointer]
+            - button "Navigate" [ref=f1e1775] [cursor=pointer]
+            - button "Compose" [ref=f1e1780] [cursor=pointer]
+            - button "Create" [ref=f1e1786]
+        - generic [ref=f1e1791]:
+          - heading "Feature card" [level=2] [ref=f1e1792]
+          - paragraph [ref=f1e1793]: Container colors with a CTA
+          - generic [ref=f1e1794]:
+            - article [ref=f1e1796]:
+              - generic [ref=f1e1799]:
+                - heading "Give the gift of wellness" [level=3] [ref=f1e1800]
+                - paragraph [ref=f1e1801]: Gift a spa day. Redeemable at 200+ partner spas across India.
+              - link "Buy gift card" [ref=f1e1806] [cursor=pointer]:
+                - /url: /showcase#feature-card
+            - article [ref=f1e1810]:
+              - generic [ref=f1e1813]:
+                - heading "Unlock member-only pricing" [level=3] [ref=f1e1814]
+                - paragraph [ref=f1e1815]: Sign in to save deals, track bookings and see exclusive rates.
+              - link "Sign in" [ref=f1e1820] [cursor=pointer]:
+                - /url: /showcase#feature-card
+            - article [ref=f1e1824]:
+              - generic [ref=f1e1827]:
+                - heading "Book in 30 seconds" [level=3] [ref=f1e1828]
+                - paragraph [ref=f1e1829]: Pick a slot, pay online and get instant confirmation.
+              - link "Browse deals" [ref=f1e1834] [cursor=pointer]:
+                - /url: /showcase#feature-card
+            - article [ref=f1e1839]:
+              - generic [ref=f1e1842]:
+                - heading "Verified partners" [level=3] [ref=f1e1843]
+                - paragraph [ref=f1e1844]: Every spa is checked for hygiene, licensing and reviews.
+            - article [ref=f1e1846]:
+              - generic [ref=f1e1849]:
+                - heading "Talk to a wellness expert" [level=3] [ref=f1e1850]
+                - paragraph [ref=f1e1851]: Not sure what to book? We will help you choose.
+              - link "Chat with us" [ref=f1e1856] [cursor=pointer]:
+                - /url: /showcase#feature-card
+          - paragraph [ref=f1e1859]: No background, outlined, elevated, no icon, custom actions slot
+          - generic [ref=f1e1860]:
+            - article [ref=f1e1862]:
+              - generic [ref=f1e1865]:
+                - heading "Outlined, no fill" [level=3] [ref=f1e1866]
+                - paragraph [ref=f1e1867]: variant outlined, color none
+              - link "Learn more" [ref=f1e1872] [cursor=pointer]:
+                - /url: /showcase#feature-card
+            - article [ref=f1e1876]:
+              - generic [ref=f1e1879]:
+                - heading "Elevated, plain icon" [level=3] [ref=f1e1880]
+                - paragraph [ref=f1e1881]: variant elevated, icon-style plain
+            - article [ref=f1e1883]:
+              - generic [ref=f1e1884]:
+                - heading "No icon" [level=3] [ref=f1e1885]
+                - paragraph [ref=f1e1886]: Headline and text only, medium shape.
+              - generic [ref=f1e1888]:
+                - button "Primary" [ref=f1e1891] [cursor=pointer]
+                - button "Secondary" [ref=f1e1896] [cursor=pointer]
+        - generic [ref=f1e1899]:
+          - heading "Icon buttons" [level=2] [ref=f1e1900]
+          - generic [ref=f1e1901]:
+            - button "Settings" [ref=f1e1903] [cursor=pointer]
+            - button "Favorite" [ref=f1e1908] [cursor=pointer]
+            - button "Bookmark" [ref=f1e1913] [cursor=pointer]
+            - button "Share" [ref=f1e1918] [cursor=pointer]
+            - button "Toggle favorite" [ref=f1e1923] [cursor=pointer]
+        - generic [ref=f1e1927]:
+          - heading "Image" [level=2] [ref=f1e1928]
+          - paragraph [ref=f1e1929]: Logo (contain, outlined, linked), photo, round, placeholder, broken source
+          - generic [ref=f1e1930]:
+            - figure [ref=f1e1932]:
+              - link "My Spa Deal home" [ref=f1e1933] [cursor=pointer]:
+                - /url: /showcase#image
+            - figure [ref=f1e1935]:
+              - link "Candle-lit spa treatment room" [ref=f1e1936] [cursor=pointer]:
+                - /url: /showcase#image
+            - figure [ref=f1e1938]:
+              - img "Therapist portrait" [ref=f1e1939]
+            - figure [ref=f1e1941]:
+              - img "Photo coming soon" [ref=f1e1942]
+            - figure [ref=f1e1945]:
+              - img "Broken source falls back" [ref=f1e1946]
+        - generic [ref=f1e1947]:
+          - heading "List" [level=2] [ref=f1e1948]
+          - generic [ref=f1e1949]:
+            - generic:
+              - listitem [ref=f1e1951]:
+                - generic [ref=f1e1952]: Default with start icon
+              - listitem [ref=f1e1958]:
+                - generic [ref=f1e1960]:
+                  - generic: Cucumber
+                  - generic: Cucumbers are long green fruits that are just as long as this multi-line description
+              - listitem [ref=f1e1965] [cursor=pointer]:
+                - generic [ref=f1e1967]:
+                  - generic: Shop for Kiwis
+                  - generic: This will link you out in a new tab
+        - generic [ref=f1e1971]:
+          - heading "Menu" [level=2] [ref=f1e1972]
+          - button "Open menu" [ref=f1e1976] [cursor=pointer]
+        - generic [ref=f1e1979]:
+          - heading "Progress" [level=2] [ref=f1e1980]
+          - paragraph [ref=f1e1981]: Linear
+          - generic [ref=f1e1982]:
+            - progressbar "Determinate" [ref=f1e1984]
+            - progressbar "Indeterminate" [ref=f1e1989]
+          - paragraph [ref=f1e1995]: Circular
+          - generic [ref=f1e1996]:
+            - progressbar "Determinate" [ref=f1e1998]
+            - progressbar "Indeterminate" [ref=f1e2003]
+            - progressbar "Four color" [ref=f1e2010]
+        - generic [ref=f1e2016]:
+          - heading "Rich text editor" [level=2] [ref=f1e2017]
+          - paragraph [ref=f1e2018]: Quill-backed WYSIWYG for CMS body text (blog posts, FAQ answers, pages) — bold, italic, headings, lists, quote, link, image, clear formatting. Renders into light DOM (not a shadow root) since Quill needs real document-level selection.
+          - paragraph [ref=f1e2020]: Read-only
+        - generic [ref=f1e2021]:
+          - heading "Ripple" [level=2] [ref=f1e2022]
+          - button "Press me" [ref=f1e2023] [cursor=pointer]
+        - generic [ref=f1e2024]:
+          - heading "Select" [level=2] [ref=f1e2025]
+          - generic [ref=f1e2026]:
+            - combobox "Filled" [ref=f1e2029]:
+              - generic [ref=f1e2033]:
+                - generic:
+                  - generic [aria-hidden]: Filled
+                  - generic: Filled
+                - generic [ref=f1e2034]: Apple
+            - combobox "Outlined" [ref=f1e2044]:
+              - generic [ref=f1e2046]:
+                - generic: Outlined
+                - generic [ref=f1e2048]:
+                  - generic:
+                    - generic [aria-hidden]: Outlined
+                  - generic [ref=f1e2049]: Banana
+        - generic [ref=f1e2057]:
+          - heading "Selection" [level=2] [ref=f1e2058]
+          - generic [ref=f1e2059]:
+            - generic [ref=f1e2060]:
+              - generic "Checked" [ref=f1e2061] [cursor=pointer]:
+                - checkbox [checked] [ref=f1e2063]
+              - text: Checked
+            - generic [ref=f1e2069]:
+              - generic "Indeterminate" [ref=f1e2070] [cursor=pointer]:
+                - checkbox [checked=mixed] [ref=f1e2072]
+              - text: Indeterminate
+            - generic [ref=f1e2078]:
+              - generic "Unchecked" [ref=f1e2079] [cursor=pointer]:
+                - checkbox [ref=f1e2081]
+              - text: Unchecked
+          - radiogroup "Plan" [ref=f1e2087]:
+            - generic [ref=f1e2088]:
+              - generic "Basic" [ref=f1e2089] [cursor=pointer]
+              - text: Basic
+            - generic [ref=f1e2094]:
+              - generic "Pro" [ref=f1e2095] [cursor=pointer]
+              - text: Pro
+            - generic [ref=f1e2101]:
+              - generic "Max" [ref=f1e2102] [cursor=pointer]
+              - text: Max
+          - generic [ref=f1e2108]:
+            - generic [ref=f1e2109]:
+              - generic "Off" [ref=f1e2110] [cursor=pointer]:
+                - switch [ref=f1e2112]
+              - text: "Off"
+            - generic [ref=f1e2116]:
+              - generic "On" [ref=f1e2117] [cursor=pointer]:
+                - switch [checked] [ref=f1e2119]
+              - text: "On"
+            - generic [ref=f1e2123]:
+              - generic "With icons" [ref=f1e2124] [cursor=pointer]:
+                - switch [checked] [ref=f1e2126]
+              - text: With icons
+        - generic [ref=f1e2137]:
+          - heading "Slider" [level=2] [ref=f1e2138]
+          - paragraph [ref=f1e2139]: Continuous
+          - slider "Continuous value" [ref=f1e2141] [cursor=pointer]: "50"
+          - paragraph [ref=f1e2142]: Discrete (ticks + labeled)
+          - slider "Discrete value" [ref=f1e2144] [cursor=pointer]: "3"
+          - paragraph [ref=f1e2145]: Range
+          - generic [ref=f1e2146]:
+            - generic:
+              - slider "Range value start" [ref=f1e2147] [cursor=pointer]: "20"
+              - slider "Range value end" [ref=f1e2148] [cursor=pointer]: "70"
+        - generic [ref=f1e2149]:
+          - heading "Snackbar" [level=2] [ref=f1e2150]
+          - paragraph [ref=f1e2151]: M3 snackbar — one instance driven imperatively via show()/hide() (only one should be visible at a time per M3 guidance). Auto-dismiss pauses on hover/focus. Error uses role="alert"/aria-live="assertive"; the rest use role="status"/aria-live="polite".
+          - generic [ref=f1e2152]:
+            - button "Neutral" [ref=f1e2156] [cursor=pointer]
+            - button "Success (+ action)" [ref=f1e2162] [cursor=pointer]
+            - button "Warning" [ref=f1e2168] [cursor=pointer]
+            - button "Error (+ action)" [ref=f1e2174] [cursor=pointer]
+            - button "Info (no auto-dismiss)" [ref=f1e2180] [cursor=pointer]
+          - status [ref=f1e2183]: Trigger a snackbar above — events log here.
+          - status
+        - generic [ref=f1e2184]:
+          - heading "Tabs" [level=2] [ref=f1e2185]
+          - paragraph [ref=f1e2186]: Primary
+          - generic [ref=f1e2188]:
+            - generic:
+              - generic [ref=f1e2189]: Overview
+              - generic [ref=f1e2192]: Activity
+              - generic [ref=f1e2195]: Settings
+          - paragraph [ref=f1e2199]: Secondary
+          - generic [ref=f1e2201]:
+            - generic:
+              - generic [ref=f1e2202]: Flights
+              - generic [ref=f1e2204]: Hotels
+              - generic [ref=f1e2206]: Cars
+        - generic [ref=f1e2209]:
+          - heading "Text fields" [level=2] [ref=f1e2210]
+          - generic [ref=f1e2211]:
+            - generic [ref=f1e2218]:
+              - generic:
+                - generic [aria-hidden]: Filled
+                - generic: Filled
+              - textbox "Filled" [ref=f1e2221]: Hello
+            - generic [ref=f1e2226]:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic [aria-hidden]: Outlined
+              - generic [ref=f1e2228]:
+                - generic: Outlined
+                - textbox "Outlined" [ref=f1e2231]:
+                  - /placeholder: Type here
+            - generic [ref=f1e2236]:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic [aria-hidden]: With icons
+              - generic [ref=f1e2241]:
+                - generic: With icons
+                - textbox "With icons" [ref=f1e2244]:
+                  - /placeholder: Search
+            - generic [ref=f1e2254]:
+              - generic:
+                - generic: Amount
+                - generic [aria-hidden]: Amount
+              - generic [ref=f1e2256]:
+                - generic [ref=f1e2257]: $
+                - spinbutton "Amount" [ref=f1e2258]
+                - generic [ref=f1e2259]: ".00"
+            - generic [ref=f1e2263]:
+              - generic [ref=f1e2264]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Email
+                - generic [ref=f1e2266]:
+                  - generic: Email
+                  - textbox "Email" [ref=f1e2269]
+              - generic [ref=f1e2270]: We'll never share it
+            - generic [ref=f1e2278]:
+              - generic:
+                - generic [aria-hidden]: Password
+                - generic: Password
+              - textbox "Password" [ref=f1e2281]: secret
+            - generic [ref=f1e2286]:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic [aria-hidden]: Bio (textarea)
+              - generic [ref=f1e2288]:
+                - generic: Bio (textarea)
+                - textbox "Bio (textarea)" [ref=f1e2290]
+            - generic [ref=f1e2294]:
+              - generic [ref=f1e2297]:
+                - generic:
+                  - generic [aria-hidden]: With counter
+                  - generic: With counter
+                - textbox "With counter" [ref=f1e2300]: Count me
+              - generic [ref=f1e2301]: 8 / 20
+            - generic [ref=f1e2306]:
+              - generic [ref=f1e2307]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Required*
+                - generic [ref=f1e2309]:
+                  - generic: Required*
+                  - textbox "Required" [invalid] [ref=f1e2312]
+              - alert [ref=f1e2313]:
+                - generic [ref=f1e2314]: This field is required
+          - paragraph [ref=f1e2315]: Sign-in and OTP error messages
+          - generic [ref=f1e2316]:
+            - generic [ref=f1e2320]:
+              - generic [ref=f1e2321]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Error
+                - generic [ref=f1e2323]:
+                  - generic: Error
+                  - textbox "Error" [invalid] [ref=f1e2326]
+              - alert [ref=f1e2327]:
+                - generic [ref=f1e2328]: Please enter a valid 10-digit mobile number.
+            - generic [ref=f1e2332]:
+              - generic [ref=f1e2333]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Error
+                - generic [ref=f1e2335]:
+                  - generic: Error
+                  - textbox "Error" [invalid] [ref=f1e2338]
+              - alert [ref=f1e2339]:
+                - generic [ref=f1e2340]: Please enter a valid email address.
+            - generic [ref=f1e2344]:
+              - generic [ref=f1e2345]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Error
+                - generic [ref=f1e2347]:
+                  - generic: Error
+                  - textbox "Error" [invalid] [ref=f1e2350]
+              - alert [ref=f1e2351]:
+                - generic [ref=f1e2352]: We couldn't reach the server. Check your connection and try again.
+            - generic [ref=f1e2356]:
+              - generic [ref=f1e2357]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Error
+                - generic [ref=f1e2359]:
+                  - generic: Error
+                  - textbox "Error" [invalid] [ref=f1e2362]
+              - alert [ref=f1e2363]:
+                - generic [ref=f1e2364]: Too many code requests. Please wait a few minutes and try again.
+            - generic [ref=f1e2368]:
+              - generic [ref=f1e2369]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Error
+                - generic [ref=f1e2371]:
+                  - generic: Error
+                  - textbox "Error" [invalid] [ref=f1e2374]
+              - alert [ref=f1e2375]:
+                - generic [ref=f1e2376]: Invalid OTP. Please try again.
+            - generic [ref=f1e2380]:
+              - generic [ref=f1e2381]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Error
+                - generic [ref=f1e2383]:
+                  - generic: Error
+                  - textbox "Error" [invalid] [ref=f1e2386]
+              - alert [ref=f1e2387]:
+                - generic [ref=f1e2388]: This code has expired. Request a new one to continue.
+            - generic [ref=f1e2392]:
+              - generic [ref=f1e2393]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Error
+                - generic [ref=f1e2395]:
+                  - generic: Error
+                  - textbox "Error" [invalid] [ref=f1e2398]
+              - alert [ref=f1e2399]:
+                - generic [ref=f1e2400]: This code has already been used. Request a new one to continue.
+            - generic [ref=f1e2404]:
+              - generic [ref=f1e2405]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Error
+                - generic [ref=f1e2407]:
+                  - generic: Error
+                  - textbox "Error" [invalid] [ref=f1e2410]
+              - alert [ref=f1e2411]:
+                - generic [ref=f1e2412]: Too many incorrect attempts. Request a new code to continue.
+            - generic [ref=f1e2416]:
+              - generic [ref=f1e2417]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]: Error
+                - generic [ref=f1e2419]:
+                  - generic: Error
+                  - textbox "Error" [invalid] [ref=f1e2422]
+              - alert [ref=f1e2423]:
+                - generic [ref=f1e2424]: We couldn't send a new code. Please try again.
+        - generic [ref=f1e2425]:
+          - heading "Tile card" [level=2] [ref=f1e2426]
+          - paragraph [ref=f1e2427]: Variants and colors (linked tiles show the M3 state layer)
+          - generic [ref=f1e2428]:
+            - article [ref=f1e2430]:
+              - heading "Therapy" [level=3] [ref=f1e2434]
+              - paragraph [ref=f1e2435]: 12 deals
+              - link "Therapy 12 deals" [ref=f1e2436] [cursor=pointer]:
+                - /url: /showcase#tile-card
+            - article [ref=f1e2438]:
+              - heading "Massage" [level=3] [ref=f1e2442]
+              - paragraph [ref=f1e2443]: 48 deals
+              - link "Massage 48 deals" [ref=f1e2444] [cursor=pointer]:
+                - /url: /showcase#tile-card
+            - article [ref=f1e2446]:
+              - heading "Spa & retreats" [level=3] [ref=f1e2450]
+              - paragraph [ref=f1e2451]: 9 deals
+              - link "Spa & retreats 9 deals" [ref=f1e2452] [cursor=pointer]:
+                - /url: /showcase#tile-card
+            - article [ref=f1e2454]:
+              - heading "Wellness" [level=3] [ref=f1e2458]
+              - paragraph [ref=f1e2459]: 21 deals
+              - link "Wellness 21 deals" [ref=f1e2460] [cursor=pointer]:
+                - /url: /showcase#tile-card
+            - article [ref=f1e2462]:
+              - heading "Hair & nails" [level=3] [ref=f1e2466]
+              - paragraph [ref=f1e2467]: 17 deals
+            - article [ref=f1e2469]:
+              - heading "Skin & beauty" [level=3] [ref=f1e2473]
+              - paragraph [ref=f1e2474]: 30 deals
+          - paragraph [ref=f1e2475]: Icon styles, icon shapes, shapes, alignment, no icon
+          - generic [ref=f1e2476]:
+            - article [ref=f1e2478]:
+              - heading "Tonal icon" [level=3] [ref=f1e2482]
+              - paragraph [ref=f1e2483]: icon-style tonal
+            - article [ref=f1e2485]:
+              - heading "Plain icon" [level=3] [ref=f1e2489]
+              - paragraph [ref=f1e2490]: icon-style plain
+            - article [ref=f1e2492]:
+              - heading "Round icon" [level=3] [ref=f1e2496]
+              - paragraph [ref=f1e2497]: icon-shape full
+            - article [ref=f1e2499]:
+              - heading "Square corners" [level=3] [ref=f1e2503]
+              - paragraph [ref=f1e2504]: shape small
+            - article [ref=f1e2506]:
+              - heading "Centered" [level=3] [ref=f1e2510]
+              - paragraph [ref=f1e2511]: align center
+            - article [ref=f1e2513]:
+              - heading "No icon" [level=3] [ref=f1e2515]
+              - paragraph [ref=f1e2516]: Text only, no background
+            - article [ref=f1e2518]:
+              - heading "Inverse" [level=3] [ref=f1e2522]
+              - paragraph [ref=f1e2523]: color inverse
+  - contentinfo [ref=f1e2524]:
+    - list "Why book with MySpaDeal" [ref=f1e2525]:
+      - listitem [ref=f1e2526]: Verified spas and therapists
+      - listitem [ref=f1e2528]: Secure payments via Razorpay
+      - listitem [ref=f1e2530]: Instant booking confirmation
+    - region "Get exclusive spa deals every week" [ref=f1e2532]:
+      - generic [ref=f1e2533]:
+        - generic [ref=f1e2534]:
+          - heading "Get exclusive spa deals every week" [level=2] [ref=f1e2535]
+          - paragraph [ref=f1e2536]: Weekly wellness deals and spa tips, delivered to your inbox.
+        - generic [ref=f1e2537]:
+          - generic [ref=f1e2539]:
+            - textbox "Your email address" [ref=f1e2541]
+            - button "Subscribe" [ref=f1e2544] [cursor=pointer]
+          - status
+    - generic [ref=f1e2547]:
+      - generic [ref=f1e2548]:
+        - link [ref=f1e2549] [cursor=pointer]:
+          - /url: /
+          - img "MySpaDeal" [ref=f1e2550]
+        - paragraph [ref=f1e2551]: India's wellness marketplace
+        - paragraph [ref=f1e2552]: Discover trusted spa, beauty, and wellness experiences with exclusive offers and effortless booking.
+      - navigation "Discover" [ref=f1e2553]:
+        - heading "Discover" [level=2] [ref=f1e2554]
+        - list [ref=f1e2555]:
+          - listitem [ref=f1e2556]:
+            - link "Massage" [ref=f1e2557] [cursor=pointer]:
+              - /url: /category/massage
+          - listitem [ref=f1e2558]:
+            - link "Spa & Wellness" [ref=f1e2559] [cursor=pointer]:
+              - /url: /category/spa-wellness
+          - listitem [ref=f1e2560]:
+            - link "Hair" [ref=f1e2561] [cursor=pointer]:
+              - /url: /category/hair
+          - listitem [ref=f1e2562]:
+            - link "Skin & Beauty" [ref=f1e2563] [cursor=pointer]:
+              - /url: /category/skin-beauty
+          - listitem [ref=f1e2564]:
+            - link "Nails & Lashes" [ref=f1e2565] [cursor=pointer]:
+              - /url: /category/nails-lashes
+          - listitem [ref=f1e2566]:
+            - link "Therapy" [ref=f1e2567] [cursor=pointer]:
+              - /url: /category/therapy
+      - navigation "Company" [ref=f1e2568]:
+        - heading "Company" [level=2] [ref=f1e2569]
+        - list [ref=f1e2570]:
+          - listitem [ref=f1e2571]:
+            - link "About Us" [ref=f1e2572] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=f1e2573]:
+            - link "How It Works" [ref=f1e2574] [cursor=pointer]:
+              - /url: /how-it-works
+          - listitem [ref=f1e2575]:
+            - link "Blog" [ref=f1e2576] [cursor=pointer]:
+              - /url: /blog
+          - listitem [ref=f1e2577]:
+            - link "Careers" [ref=f1e2578] [cursor=pointer]:
+              - /url: /careers
+          - listitem [ref=f1e2579]:
+            - link "Contact" [ref=f1e2580] [cursor=pointer]:
+              - /url: /contact
+      - navigation "Help & Info" [ref=f1e2581]:
+        - heading "Help & Info" [level=2] [ref=f1e2582]
+        - list [ref=f1e2583]:
+          - listitem [ref=f1e2584]:
+            - link "Help Center" [ref=f1e2585] [cursor=pointer]:
+              - /url: /help-center
+          - listitem [ref=f1e2586]:
+            - link "Wishlist" [ref=f1e2587] [cursor=pointer]:
+              - /url: /wishlist
+      - navigation "Partners" [ref=f1e2588]:
+        - heading "Partners" [level=2] [ref=f1e2589]
+        - list [ref=f1e2590]:
+          - listitem [ref=f1e2591]:
+            - link "Partner with Us" [ref=f1e2592] [cursor=pointer]:
+              - /url: /become-vendor
+          - listitem [ref=f1e2593]:
+            - link "Partner Sign In" [ref=f1e2594] [cursor=pointer]:
+              - /url: /sign-in
+    - generic [ref=f1e2595]:
+      - paragraph [ref=f1e2596]: © 2026 MySpaDeal Pvt. Ltd. All rights reserved.
+      - navigation "Legal" [ref=f1e2597]:
+        - list [ref=f1e2598]:
+          - listitem [ref=f1e2599]:
+            - link "Privacy Policy" [ref=f1e2600] [cursor=pointer]:
+              - /url: /privacy
+          - listitem [ref=f1e2601]:
+            - link "Terms of Service" [ref=f1e2602] [cursor=pointer]:
+              - /url: /terms
+          - listitem [ref=f1e2603]:
+            - link "Return / Refund Policy" [ref=f1e2604] [cursor=pointer]:
+              - /url: /return-refund-policy
+          - listitem [ref=f1e2605]:
+            - link "Cookie Policy" [ref=f1e2606] [cursor=pointer]:
+              - /url: /cookies
+      - group "Theme" [ref=f1e2607]:
+        - generic [ref=f1e2609] [cursor=pointer]:
+          - radio "Light" [checked] [ref=f1e2610]
+          - text: Light
+        - generic [ref=f1e2611] [cursor=pointer]:
+          - radio "Dark" [ref=f1e2612]
+          - text: Dark
+        - generic [ref=f1e2613] [cursor=pointer]:
+          - radio "System" [ref=f1e2614]
+          - text: System

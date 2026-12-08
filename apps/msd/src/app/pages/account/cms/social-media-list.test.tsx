@@ -81,8 +81,16 @@ function saveButton(container: ParentNode): HTMLElement {
   return btn as HTMLElement;
 }
 
+// Text fields cannot be driven under jsdom, so tests that submit an unedited form switch the
+// "nothing changed" guard off here; the tests about the guard itself turn it on.
+const guard = vi.hoisted(() => ({ on: false }));
+vi.mock('../../../../utils/dirty', async (orig) =>
+  (await import('../../../../utils/dirty-test-support')).withGuardToggle(await orig(), guard),
+);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  guard.on = false;
   grantedPermissions = new Set(['cms.social-media:create', 'cms.social-media:edit', 'cms.social-media:delete']);
   listSocialMediaLinksMock.mockResolvedValue({ data: [LINK], meta: { total: 1 } });
 });
@@ -131,6 +139,23 @@ describe('SocialMediaList', () => {
     // displayName/url, which is enough to exercise the client-side required-field guard.
     await waitFor(() => expect(screen.getByText('Platform, display name, and URL are required.')).toBeTruthy());
     expect(createSocialMediaLinkMock).not.toHaveBeenCalled();
+  });
+
+  it('saving an edited link with nothing changed makes no API call and shows no "updated" message', async () => {
+    guard.on = true;
+    renderList();
+    await waitForTableLoaded(1);
+
+    await dispatchRowActionUntil('edit', () => {
+      const dialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit social media link'));
+      if (!dialog) throw new Error('Edit dialog not yet showing');
+    });
+    const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit social media link'))!;
+    fireEvent.click(saveButton(editDialog));
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updateSocialMediaLinkMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Social media link updated.')).toBeNull();
   });
 
   it('edit opens the dialog pre-filled — Save resubmits via updateSocialMediaLink', async () => {

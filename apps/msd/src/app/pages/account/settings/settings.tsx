@@ -5,6 +5,8 @@ import { getMyProfile, updateMyProfile } from '../../../../api/rbac/me';
 import type { UserRecord } from '../../../../api/rbac/users';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { extractFieldErrors } from '../../../../utils/field-errors';
+import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import content from '../../../../content.json';
 import { validateEmail, validatePhone, } from '../../../../utils/validation';
 
@@ -19,7 +21,6 @@ export function MyProfileSettings() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<ProfileFieldKey, string>> | null>(null);
-  const [message, setMessage] = useState('');
 
   useEffect(() => {
     setLoading(true);
@@ -41,7 +42,6 @@ export function MyProfileSettings() {
   const saveProfile = async () => {
     setError('');
     setFieldErrors(null);
-    setMessage('');
     const errors: Partial<Record<ProfileFieldKey, string>> = {};
     const name = form.name.trim();
     const email = form.email.trim();
@@ -55,6 +55,9 @@ export function MyProfileSettings() {
       return;
     }
 
+    // Nothing edited: no API call and no "Profile saved." message.
+    if (user && skipIfUnchanged({ name, email, phone }, { name: user.name, email: user.email, phone: user.phone })) return;
+
     setSaving(true);
     try {
       const { data } = await updateMyProfile(token, {
@@ -64,7 +67,7 @@ export function MyProfileSettings() {
       });
       setUser(data);
       setForm({ name: data.name ?? '', email: data.email ?? '', phone: data.phone ?? '', });
-      setMessage(t.saved);
+      showSnackbar(t.saved, { variant: 'success' });
     } catch (err) {
       const fields = extractFieldErrors<ProfileFieldKey>(err);
       if (fields) {
@@ -100,7 +103,7 @@ export function MyProfileSettings() {
                 <h2>Contact details</h2>
                 <p>Update your personal account information.</p>
               </div>
-              {message && ( <sky-badge className="otp-muted" role="status">{message} </sky-badge>)}
+              
             </div>
             <div className="account-fields">
               <div>

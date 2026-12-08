@@ -15,7 +15,7 @@ import { ApiRequestError } from '../../../../api/rbac/client';
 import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import { vendorTrail } from './vendor-crumbs';
 import { STATES, citiesForState } from '@skylabs-monorepo/shared-utils';
-import { normalizeOpeningHours, OpeningHoursEditor, validateBranchPincode, validateMapLocationUrl } from './vendor-branches';
+import { branchFormFields, normalizeOpeningHours, OpeningHoursEditor, skipIfBranchUnchanged, validateBranchPincode, validateMapLocationUrl } from './vendor-branches';
 import { asOptions, renderSelect, renderTextField } from '../../../components/form-controls/form-controls';
 
 /** The shared selects take value/label pairs; states and cities are both. */
@@ -46,7 +46,7 @@ export function BranchFormPage({ token }: BranchFormPageProps) {
 
   const [vendorName, setVendorName] = useState<string | null>(null);
 
-  const [form, setForm] = useState({ name: '', address: '', addressLine2: '', city: '', state: '', pincode: '', mapLocationUrl: '' });
+  const [form, setForm] = useState(() => branchFormFields());
   const [openingHours, setOpeningHours] = useState<OpeningHours>({});
   const [errors, setErrors] = useState<Partial<Record<'name' | 'state' | 'city' | 'pincode' | 'mapLocationUrl', string>>>({});
   const [saving, setSaving] = useState(false);
@@ -72,15 +72,7 @@ export function BranchFormPage({ token }: BranchFormPageProps) {
           return;
         }
         setBranch(found);
-        setForm({
-          name: found.name,
-          address: found.address ?? '',
-          addressLine2: found.addressLine2 ?? '',
-          city: found.city ?? '',
-          state: found.state ?? '',
-          pincode: found.pincode ?? '',
-          mapLocationUrl: found.mapLocationUrl ?? '',
-        });
+        setForm(branchFormFields(found));
         setOpeningHours(normalizeOpeningHours(found.openingHours));
       })
       .catch((err) => setLoadError(err instanceof ApiRequestError ? err.message : 'Could not load this branch.'))
@@ -116,6 +108,9 @@ export function BranchFormPage({ token }: BranchFormPageProps) {
       setSaveError('Fix the highlighted fields before saving.');
       return;
     }
+    // Editing with nothing changed: no API call.
+    if (isEdit && branch && skipIfBranchUnchanged(form, openingHours, branch)) return;
+
     setSaving(true);
     setSaveError('');
     try {
@@ -133,13 +128,15 @@ export function BranchFormPage({ token }: BranchFormPageProps) {
         ? (await updateBranch(token, vendorId, branchId, input)).data
         : (await createBranch(token, vendorId, input)).data;
 
+      // The saved row becomes the new baseline, so a later edit is compared with what is stored.
+      if (isEdit) setBranch(saved);
       navigate(`/account/vendors/${vendorId}/branches/${saved.id}`, { replace: true });
     } catch (err) {
       setSaveError(err instanceof ApiRequestError ? err.message : 'Could not save this branch.');
     } finally {
       setSaving(false);
     }
-  }, [vendorId, branchId, isEdit, form, openingHours, token, navigate]);
+  }, [vendorId, branchId, isEdit, branch, form, openingHours, token, navigate]);
 
   if (loading) return <p className="loading-state">Loading branch…</p>;
   if (loadError) return <p className="error-state" role="alert">{loadError}</p>;

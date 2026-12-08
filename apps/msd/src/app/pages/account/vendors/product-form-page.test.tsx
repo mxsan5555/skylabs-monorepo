@@ -5,6 +5,9 @@ import type { Category, Vendor, VendorProduct } from '../../../../api/rbac/vendo
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { ProductFormPage } from './product-form-page';
 
+const showSnackbarMock = vi.fn();
+vi.mock('../../../../snackbar/snackbar', () => ({ showSnackbar: (...args: unknown[]) => showSnackbarMock(...args) }));
+
 const navigateMock = vi.fn();
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
@@ -189,9 +192,31 @@ describe('ProductFormPage — Edit', () => {
     await screen.findByRole('heading', { name: 'Edit product' });
     await waitFor(() => expect(fieldByLabel('Name')?.value).toBe('Face Cream'));
     const save = findSaveButton() as HTMLElement;
+    setText(fieldByLabel('Name') as HTMLElement, 'Face Cream Plus');
     fireEvent.click(save);
-    await waitFor(() => expect(updateVendorProductMock).toHaveBeenCalledWith('tok', 'v1', 'p1', expect.objectContaining({ name: 'Face Cream' })));
+    await waitFor(() => expect(updateVendorProductMock).toHaveBeenCalledWith('tok', 'v1', 'p1', expect.objectContaining({ name: 'Face Cream Plus' })));
     expect(createVendorProductMock).not.toHaveBeenCalled();
+  });
+
+  it('Save with nothing edited makes no API call and says there is nothing to save', async () => {
+    renderAt('/account/vendors/v1/products/p1');
+    await screen.findByRole('heading', { name: 'Edit product' });
+    await waitFor(() => expect(fieldByLabel('Name')?.value).toBe('Face Cream'));
+    fireEvent.click(findSaveButton() as HTMLElement);
+    await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith('No changes to save.', { variant: 'success' }));
+    expect(updateVendorProductMock).not.toHaveBeenCalled();
+    expect(showSnackbarMock).not.toHaveBeenCalledWith('Product updated successfully.', expect.anything());
+  });
+
+  it('a name changed and put back before saving counts as unchanged', async () => {
+    renderAt('/account/vendors/v1/products/p1');
+    await screen.findByRole('heading', { name: 'Edit product' });
+    await waitFor(() => expect(fieldByLabel('Name')?.value).toBe('Face Cream'));
+    setText(fieldByLabel('Name') as HTMLElement, 'Face Cream Plus');
+    setText(fieldByLabel('Name') as HTMLElement, 'Face Cream');
+    fireEvent.click(findSaveButton() as HTMLElement);
+    await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith('No changes to save.', { variant: 'success' }));
+    expect(updateVendorProductMock).not.toHaveBeenCalled();
   });
 
   it('shows the save error inline when updateVendorProduct rejects', async () => {
@@ -200,6 +225,7 @@ describe('ProductFormPage — Edit', () => {
     await screen.findByRole('heading', { name: 'Edit product' });
     await waitFor(() => expect(fieldByLabel('Name')?.value).toBe('Face Cream'));
     const save = findSaveButton() as HTMLElement;
+    setText(fieldByLabel('Name') as HTMLElement, 'Face Cream Plus');
     fireEvent.click(save);
     expect(await screen.findByText('Could not save this product.')).toBeTruthy();
   });

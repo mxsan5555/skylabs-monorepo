@@ -35,6 +35,8 @@ import { listCategories, type Category } from '../../../../api/rbac/categories';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { extractFieldErrors } from '../../../../utils/field-errors';
+import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 
 type GroupFieldKey = 'name' | 'slug' | 'sortOrder';
 type TreatmentFieldKey = 'name' | 'slug' | 'groupId' | 'categoryId' | 'subcategoryId' | 'sortOrder';
@@ -110,7 +112,6 @@ export function PopularTreatmentManagement() {
   const [groupsLoading, setGroupsLoading] = useState(true);
   const [groupsParams, setGroupsParams] = useState<TableParams>(DEFAULT_PARAMS);
   const [groupsError, setGroupsError] = useState('');
-  const [message, setMessage] = useState('');
   const [editingGroup, setEditingGroup] = useState<PopularTreatmentGroup | null>(null);
   const addGroupDialogRef = useRef<MdDialog>(null);
   const editGroupDialogRef = useRef<MdDialog>(null);
@@ -155,16 +156,18 @@ export function PopularTreatmentManagement() {
 
   const saveGroup = async (input: PopularTreatmentGroupInput, existing?: PopularTreatmentGroup) => {
     if (existing) {
+      // Nothing edited: no API call and no "Saved." message; the dialog just closes.
+      if (skipIfUnchanged(input, existing, Object.keys(input))) return existing;
       const { data } = await updatePopularTreatmentGroup(token, existing.id, input);
       setGroups((prev) => prev.map((g) => (g.id === data.id ? { ...g, ...data } : g)));
-      setMessage('Saved.');
+      showSnackbar('Saved.', { variant: 'success' });
       await loadAllGroups();
       return data;
     }
     const { data } = await createPopularTreatmentGroup(token, input);
     await loadGroups();
     await loadAllGroups();
-    setMessage('Saved.');
+    showSnackbar('Saved.', { variant: 'success' });
     return data;
   };
 
@@ -279,16 +282,18 @@ export function PopularTreatmentManagement() {
 
   const saveTreatment = async (input: PopularTreatmentInput, existing?: PopularTreatment) => {
     if (existing) {
+      // Nothing edited: no API call and no "Saved." message; the dialog just closes.
+      if (skipIfUnchanged(input, existing, Object.keys(input))) return existing;
       const { data } = await updatePopularTreatment(token, existing.id, input);
       setTreatments((prev) => prev.map((t) => (t.id === data.id ? data : t)));
-      setMessage('Saved.');
+      showSnackbar('Saved.', { variant: 'success' });
       await loadGroups();
       return data;
     }
     const { data } = await createPopularTreatment(token, input);
     await loadTreatments();
     await loadGroups();
-    setMessage('Saved.');
+    showSnackbar('Saved.', { variant: 'success' });
     return data;
   };
 
@@ -382,8 +387,6 @@ export function PopularTreatmentManagement() {
           )}
         </div>
       </header>
-
-      {message && <p className="field-hint" role="status">{message}</p>}
 
       <div className="admin-tabs-wrap">
         <Tabs className="admin-tabs" onChange={(e) => setActiveTab((e.target as unknown as { activeTabIndex: number }).activeTabIndex === 0 ? 'groups' : 'treatments')}>

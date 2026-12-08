@@ -103,8 +103,16 @@ async function dispatchRowActionUntil(action: string, assert: () => void, rowInd
   });
 }
 
+// Text fields cannot be driven under jsdom, so tests that submit an unedited form switch the
+// "nothing changed" guard off here; the tests about the guard itself turn it on.
+const guard = vi.hoisted(() => ({ on: false }));
+vi.mock('../../../../utils/dirty', async (orig) =>
+  (await import('../../../../utils/dirty-test-support')).withGuardToggle(await orig(), guard),
+);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  guard.on = false;
   grantedPermissions = new Set(['cms.careers:create', 'cms.careers:edit', 'cms.careers:delete']);
   getCareersContentMock.mockResolvedValue({ data: CONTENT });
   listCareersJobsMock.mockResolvedValue({ data: [JOB], meta: { total: 1 } });
@@ -155,6 +163,35 @@ describe('CareersPage', () => {
 
     expect(await screen.findByText('Could not load job listings.')).toBeTruthy();
     expect(screen.getByText(/Last saved/)).toBeTruthy();
+  });
+
+  it('Save intro with nothing edited makes no API call and shows no success message', async () => {
+    guard.on = true;
+    renderPage();
+    await waitForTableLoaded(1);
+
+    fireEvent.click(saveIntroButton());
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updateCareersContentMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Careers content saved.')).toBeNull();
+  });
+
+  it('saving a job listing with nothing edited makes no API call and shows no "Job listing updated."', async () => {
+    guard.on = true;
+    renderPage();
+    await waitForTableLoaded(1);
+
+    await dispatchRowActionUntil('edit', () => {
+      const dialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit job listing'));
+      if (!dialog) throw new Error('Edit dialog not yet showing');
+    });
+    const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit job listing'))!;
+    fireEvent.click(Array.from(editDialog.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save')) as HTMLElement);
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updateCareersJobMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Job listing updated.')).toBeNull();
   });
 
   it('Save intro calls updateCareersContent and shows a success snackbar', async () => {

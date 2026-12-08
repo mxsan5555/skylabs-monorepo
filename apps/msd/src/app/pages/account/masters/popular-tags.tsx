@@ -32,6 +32,8 @@ import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { extractFieldErrors } from '../../../../utils/field-errors';
 import { listProducts, type Product } from '../../../../api/rbac/products';
 import { ApiRequestError } from '../../../../api/rbac/client';
+import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 
 type TagFieldKey = 'name' | 'slug';
 
@@ -79,7 +81,6 @@ export function PopularTagManagement() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [params, setParams] = useState<TableParams>(DEFAULT_PARAMS);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   const [editingTag, setEditingTag] = useState<PopularTag | null>(null);
@@ -113,15 +114,17 @@ export function PopularTagManagement() {
 
   const save = async (input: PopularTagInput, existing?: PopularTag) => {
     if (existing) {
+      // Nothing edited: no API call and no "Saved." message; the dialog just closes.
+      if (skipIfUnchanged(input, existing, Object.keys(input))) return existing;
       const { data } = await updatePopularTag(token, existing.id, input);
       setTags((prev) => prev.map((t) => (t.id === data.id ? { ...t, ...data } : t)));
-      setMessage('Saved.');
+      showSnackbar('Saved.', { variant: 'success' });
       return data;
     }
     const { data } = await createPopularTag(token, input);
     setTags((prev) => [...prev, data]);
     setTotal((t) => t + 1);
-    setMessage('Saved.');
+    showSnackbar('Saved.', { variant: 'success' });
     return data;
   };
 
@@ -211,8 +214,6 @@ export function PopularTagManagement() {
           )}
         </div>
       </header>
-
-      {message && <p className="field-hint" role="status">{message}</p>}
       {error && <p className="error-state" role="alert">{error}</p>}
 
       <sky-data-table

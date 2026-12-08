@@ -1,6 +1,7 @@
 import { createElement, useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import '@skylabs-monorepo/shared-ui';
 import type { VendorDocumentType } from '../../../../api/rbac/vendors';
+import { showSnackbar } from '../../../../snackbar/snackbar';
 import {
   deleteMemberDocument,
   listMemberDocuments,
@@ -70,7 +71,6 @@ export function VendorDocumentsTab({ token, memberId, canEdit, canApprove, canRe
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [numbers, setNumbers] = useState<Partial<Record<VendorDocumentType, string>>>({});
   const [rejecting, setRejecting] = useState<VendorDocumentType | null>(null);
@@ -101,11 +101,10 @@ export function VendorDocumentsTab({ token, memberId, canEdit, canApprove, canRe
 
   const run = async (done: string, action: () => Promise<unknown>) => {
     setError('');
-    setNotice('');
     setBusy(true);
     try {
       await action();
-      setNotice(done);
+      showSnackbar(done, { variant: 'success' });
       await load();
       onChanged();
     } catch (err) {
@@ -119,7 +118,6 @@ export function VendorDocumentsTab({ token, memberId, canEdit, canApprove, canRe
     if (!file) return;
     // Saves a wasted upload only; the server enforces the same limit (P10-37).
     if (isDocumentTooLarge(file)) {
-      setNotice('');
       setError(`That file is larger than ${DOCUMENT_MAX_MB} MB. Choose a smaller file.`);
       return;
     }
@@ -153,11 +151,6 @@ export function VendorDocumentsTab({ token, memberId, canEdit, canApprove, canRe
 
   return (
     <section aria-label="Documents">
-      {notice && (
-        <p className="field-hint" role="status">
-          {notice}
-        </p>
-      )}
       {error && (
         <p className="error-state" role="alert">
           {error}

@@ -5,6 +5,9 @@ import type { Branch, Vendor } from '../../../../api/rbac/vendors';
 import { BreadcrumbProvider, useBreadcrumbTrail } from '../../../admin/breadcrumb-context';
 import { BranchFormPage } from './branch-form-page';
 
+const showSnackbarMock = vi.fn();
+vi.mock('../../../../snackbar/snackbar', () => ({ showSnackbar: (...args: unknown[]) => showSnackbarMock(...args) }));
+
 const navigateMock = vi.fn();
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
@@ -122,6 +125,12 @@ const cityField = () => document.querySelectorAll('md-outlined-select')[1] as HT
 // selection for this reason). Defining `value` as an own property shadows the inherited Lit
 // accessor for reads, so the component's `onChange` handler (which reads `e.currentTarget.value`)
 // sees the picked value deterministically, without depending on that internal query's timing.
+function typeBranchName(value: string) {
+  const field = branchNameField() as HTMLElement & { value?: string };
+  field.value = value;
+  fireEvent.input(field);
+}
+
 function pickOption(select: HTMLElement, value: string) {
   Object.defineProperty(select, 'value', { configurable: true, writable: true, enumerable: true, value });
   fireEvent.change(select);
@@ -230,9 +239,30 @@ describe('BranchFormPage — Edit', () => {
     renderAt('/account/vendors/v1/branches/b1');
     await screen.findByRole('heading', { name: 'Edit branch' });
     const save = await getEnabledSaveButton();
+    typeBranchName('Lower Parel Branch 2');
     fireEvent.click(save);
-    await waitFor(() => expect(updateBranchMock).toHaveBeenCalledWith('tok', 'v1', 'b1', expect.objectContaining({ name: 'Lower Parel Branch' })));
+    await waitFor(() => expect(updateBranchMock).toHaveBeenCalledWith('tok', 'v1', 'b1', expect.objectContaining({ name: 'Lower Parel Branch 2' })));
     expect(createBranchMock).not.toHaveBeenCalled();
+  });
+
+  it('Save with nothing edited makes no API call and says there is nothing to save', async () => {
+    renderAt('/account/vendors/v1/branches/b1');
+    await screen.findByRole('heading', { name: 'Edit branch' });
+    const save = await getEnabledSaveButton();
+    fireEvent.click(save);
+    await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith('No changes to save.', { variant: 'success' }));
+    expect(updateBranchMock).not.toHaveBeenCalled();
+  });
+
+  it('a name changed and put back before saving counts as unchanged', async () => {
+    renderAt('/account/vendors/v1/branches/b1');
+    await screen.findByRole('heading', { name: 'Edit branch' });
+    const save = await getEnabledSaveButton();
+    typeBranchName('Lower Parel Branch 2');
+    typeBranchName('Lower Parel Branch');
+    fireEvent.click(save);
+    await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith('No changes to save.', { variant: 'success' }));
+    expect(updateBranchMock).not.toHaveBeenCalled();
   });
 
   it('has no Category Access section: categories are open to every member (D10)', async () => {

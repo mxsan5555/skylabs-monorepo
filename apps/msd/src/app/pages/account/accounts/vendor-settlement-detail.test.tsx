@@ -237,3 +237,31 @@ describe('VendorSettlementDetailPage — commission override visibility', () => 
     expect(screen.queryByText('Edit')).toBeNull();
   });
 });
+
+describe('VendorSettlementDetailPage — saving the commission override without a change', () => {
+  const openDialogAndSave = async () => {
+    getMemberSettlementDetailMock.mockResolvedValue({ data: detailFixture() });
+    useAuthMock.mockReturnValue({ token: 'tok', can: () => true, bootstrap: { roles: [{ isSuperAdmin: true }] } });
+    renderPage();
+    await screen.findByText('ABC Spa', {}, LONG);
+    fireEvent.click(screen.getByText('Edit'));
+    const dialog = screen.getByText('Commission rate override').closest('md-dialog') as HTMLElement;
+    fireEvent.click(Array.from(dialog.querySelectorAll('md-filled-button')).find((b) => b.textContent?.includes('Save')) as HTMLElement);
+  };
+
+  it('the same rate (none set, none entered) makes no API call and shows no success message', async () => {
+    await openDialogAndSave();
+
+    expect(await screen.findByText('No changes to save.', {}, LONG)).toBeTruthy();
+    expect(setVendorCommissionRateMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Commission rate updated.')).toBeNull();
+  });
+
+  it('the same stored rate (20.00 vs 20) is not a change', async () => {
+    getVendorMock.mockResolvedValue({ data: { ...VENDOR, commissionRatePercent: '20.00' } });
+    await openDialogAndSave();
+
+    expect(await screen.findByText('No changes to save.', {}, LONG)).toBeTruthy();
+    expect(setVendorCommissionRateMock).not.toHaveBeenCalled();
+  });
+});

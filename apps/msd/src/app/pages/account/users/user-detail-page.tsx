@@ -17,6 +17,7 @@ import {
 import { getPermissionCatalog, getRolePermissions, listRoles, type PermissionCatalogRow, type Role } from '../../../../api/rbac/roles';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import { ChipNav } from '../../../components/chip-nav/chip-nav';
@@ -180,6 +181,9 @@ export function UserDetailPage() {
       showSnackbar(content.validation.phone.invalid, { variant: 'error' });
       return;
     }
+
+    // Nothing edited: no API call and no "User details saved." message.
+    if (skipIfUnchanged({ name: detailForm.name, email, phone }, { name: user.name, email: user.email, phone: user.phone })) return;
 
     setSavingDetails(true);
     try {

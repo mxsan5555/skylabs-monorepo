@@ -7,6 +7,7 @@ import type { BlogPost, BlogPostInput } from '../../../../api/rbac/blog-posts';
 import type { BlogCategory } from '../../../../api/rbac/blog-categories';
 import { MediaUploader } from '../../../components/media-uploader';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { BlogBlockEditor, sanitizeBlogBlocks } from './blog-block-editor';
 import { extractBlogPostFieldErrors, type BlogPostFieldKey } from './field-errors';
 
@@ -74,9 +75,6 @@ export function BlogFormDialog({
       setError('Add at least one content block.');
       return;
     }
-    submittingRef.current = true;
-    if (saveButtonRef.current) saveButtonRef.current.disabled = true;
-    setSubmitting(true);
     const payload: BlogPostInput = {
       ...form,
       body,
@@ -87,6 +85,14 @@ export function BlogFormDialog({
       metaTitle: form.metaTitle?.trim() || undefined,
       metaDescription: form.metaDescription?.trim() || undefined,
     };
+    // Editing with nothing changed: no API call, no "Blog post updated." message — just close.
+    if (post && skipIfUnchanged(payload, post, Object.keys(payload))) {
+      dialogRef.current?.close();
+      return;
+    }
+    submittingRef.current = true;
+    if (saveButtonRef.current) saveButtonRef.current.disabled = true;
+    setSubmitting(true);
     try {
       const result = await onSave(payload);
       showSnackbar(post ? 'Blog post updated.' : 'Blog post created.', { variant: 'success' });

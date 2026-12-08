@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { DashboardWidgetRecord, PermissionCatalogRow, Role, RoleWidgetRow } from '../../../../api/rbac/roles';
 import { RoleManagement } from './roles';
+import { SnackbarHost } from '../../../../snackbar/snackbar';
 
 vi.mock('@skylabs-monorepo/shared-auth/react', () => ({
   useAuth: () => ({
@@ -101,7 +102,10 @@ beforeEach(() => {
 
 function renderRoles() {
   return render(
-    <RoleManagement />
+    <>
+      <RoleManagement />
+      <SnackbarHost />
+    </>,
   );
 }
 
@@ -240,6 +244,46 @@ describe('RoleManagement — widget and permission selection stay independent', 
         { widgetId: 'widget-orders', order: 0 },
       ]),
     );
+    expect(setRolePermissionsMock).not.toHaveBeenCalled();
+  });
+
+  it('saving widgets with nothing changed makes no API call', async () => {
+    getRoleWidgetsMock.mockResolvedValue({ data: [] });
+    renderRoles();
+    await waitForFullySettled();
+
+    fireEvent.click(findButton('Save widgets'));
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(setRoleWidgetsMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Dashboard widgets saved.')).toBeNull();
+  });
+
+  it('a widget ticked and unticked again before saving counts as unchanged', async () => {
+    getRoleWidgetsMock.mockResolvedValue({ data: [] });
+    renderRoles();
+    await waitForFullySettled();
+
+    fireEvent.click(widgetCheckbox('Total Orders'));
+    fireEvent.click(widgetCheckbox('Total Orders'));
+    fireEvent.click(findButton('Save widgets'));
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(setRoleWidgetsMock).not.toHaveBeenCalled();
+  });
+
+  it('a permission ticked and unticked again before saving makes no API call', async () => {
+    getRoleWidgetsMock.mockResolvedValue({ data: [] });
+    getRolePermissionsMock.mockResolvedValue({ data: [] });
+    renderRoles();
+    await waitForFullySettled();
+
+    fireEvent.click(permissionCheckbox('Vendor: Dashboard: View'));
+    fireEvent.click(permissionCheckbox('Vendor: Dashboard: View'));
+    const save = Array.from(document.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save permissions')) as HTMLElement;
+    fireEvent.click(save);
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
     expect(setRolePermissionsMock).not.toHaveBeenCalled();
   });
 

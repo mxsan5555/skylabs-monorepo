@@ -9,6 +9,7 @@ const getUserMock = vi.fn();
 const getLoginHistoryMock = vi.fn();
 const getSessionsMock = vi.fn();
 const setUserRoleMock = vi.fn();
+const updateUserMock = vi.fn().mockResolvedValue({ data: {} });
 const loginAsUserMock = vi.fn().mockResolvedValue(undefined);
 
 const useAuthMock = vi.fn();
@@ -18,7 +19,7 @@ vi.mock('@skylabs-monorepo/shared-auth/react', () => ({
 
 vi.mock('../../../../api/rbac/users', () => ({
   getUser: (...args: unknown[]) => getUserMock(...args),
-  updateUser: vi.fn().mockResolvedValue({ data: {} }),
+  updateUser: (...args: unknown[]) => updateUserMock(...args),
   setUserStatus: vi.fn(),
   setUserRole: (...args: unknown[]) => setUserRoleMock(...args),
   revokeAllSessions: vi.fn(),
@@ -185,6 +186,19 @@ describe('UserDetailPage', () => {
       await screen.findByText('Assigned role');
       expect(setUserRoleMock).not.toHaveBeenCalled();
     });
+  });
+
+  it('Save changes with nothing edited makes no API call and shows no "User details saved." message', async () => {
+    useAuthMock.mockReturnValue({ token: 'tok', can: () => true, bootstrap: VIEWER_SUPERADMIN_BOOTSTRAP, loginAsUser: loginAsUserMock });
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Ada Lovelace' });
+
+    const save = Array.from(document.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save changes')) as HTMLElement;
+    fireEvent.click(save);
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updateUserMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('User details saved.')).toBeNull();
   });
 
   it('shows "User not found" for a load failure', async () => {

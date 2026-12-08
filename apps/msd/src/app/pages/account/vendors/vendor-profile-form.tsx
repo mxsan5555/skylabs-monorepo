@@ -11,6 +11,7 @@ import {
 } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { EMAIL_REGEX, MOBILE_REGEX } from '../../../../utils/format';
+import { hasChanges, skipIfUnchanged } from '../../../../utils/dirty';
 import { VendorDocumentUpload } from '../../../components/vendor-document-upload';
 import { STATES, citiesForState } from '@skylabs-monorepo/shared-utils';
 import { asOptions, renderSelect } from '../../../components/form-controls/form-controls';
@@ -507,7 +508,7 @@ export function VendorProfileForm({
   };
 
   const visibleFields = sections.flatMap((s) => SECTION_FIELDS[s]);
-  const dirty = visibleFields.some((key) => String(form[key] ?? '') !== String(saved[key] ?? ''));
+  const dirty = hasChanges(form, saved, visibleFields);
 
   /** Puts the saved values back (item 8). */
   const discard = () => {
@@ -520,6 +521,9 @@ export function VendorProfileForm({
     if (submittingRef.current) return;
 
     if (!validateVisibleFields()) return;
+
+    // An existing vendor with nothing edited makes no API call and shows no success message.
+    if (vendor && skipIfUnchanged(form, saved, visibleFields)) return;
 
     submittingRef.current = true;
 

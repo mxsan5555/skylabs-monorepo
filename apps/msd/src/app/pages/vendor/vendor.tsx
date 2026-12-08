@@ -603,18 +603,15 @@ function DealSelectionPanel({
   const { activePackage, unitPrice, missingSelection } = selection;
   const [qty, setQty] = useState(1);
   const [submitting, setSubmitting] = useState(false);
-  const [actionMessage, setActionMessage] = useState('');
   const [actionError, setActionError] = useState('');
   const total = activePackage ? unitPrice * qty : 0;
   const addToCart = async () => {
     if (!requireAuthOrRedirect()) return;
     if (missingSelection || !activePackage) {
       setActionError(missingSelection ?? 'Please select a duration.');
-      setActionMessage('');
       return;
     }
     setActionError('');
-    setActionMessage('');
     setSubmitting(true);
     try {
       await addCartItem(token, {
@@ -623,7 +620,6 @@ function DealSelectionPanel({
         quantity: qty,
       });
       const durationLabel = ` — ${activePackage.durationMinutes} Minutes`;
-      setActionMessage(`Added "${group.name}" to your cart.`);
       showSnackbar(`Added to cart: ${group.name}${durationLabel}`, { variant: 'success' });
     } catch (err) {
       const message = err instanceof ApiRequestError ? err.message : 'Unable to add item to cart.';
@@ -678,7 +674,6 @@ function DealSelectionPanel({
       </div>
       {missingSelection && <p className="field-hint" role="status">{missingSelection}</p>}
       {actionError && <p className="error-state" role="alert">{actionError}</p>}
-      {actionMessage && <p className="field-hint" role="status">{actionMessage}</p>}
       <div className="vendor-page__cta-row">
         <FilledButton
           onClick={addToCart}
@@ -727,7 +722,6 @@ function TherapistSelectionPanel({
   const { activePackage, unitPrice, missingSelection } = selection;
   const [qty, setQty] = useState(1);
   const [submitting, setSubmitting] = useState(false);
-  const [actionMessage, setActionMessage] = useState('');
   const [actionError, setActionError] = useState('');
   const displayName = `${therapist.therapistType} — ${therapist.personName}`;
   const total = activePackage ? unitPrice * qty : 0;
@@ -735,11 +729,9 @@ function TherapistSelectionPanel({
     if (!requireAuthOrRedirect()) return;
     if (missingSelection || !activePackage) {
       setActionError(missingSelection ?? 'Select a package.');
-      setActionMessage('');
       return;
     }
     setActionError('');
-    setActionMessage('');
     setSubmitting(true);
     try {
       await addCartItem(token, {
@@ -747,7 +739,6 @@ function TherapistSelectionPanel({
         therapistPackageId: activePackage.id,
         quantity: qty,
       });
-      setActionMessage(`Added "${displayName}" to your cart.`);
       const label = `${therapist.personName} — ${activePackage.durationMinutes} Minutes`;
       showSnackbar(`Added to cart: ${label}`, { variant: 'success' });
     } catch (err) {
@@ -805,7 +796,6 @@ function TherapistSelectionPanel({
       </div>
       {missingSelection && <p className="field-hint" role="status">{missingSelection}</p>}
       {actionError && <p className="error-state" role="alert">{actionError}</p>}
-      {actionMessage && <p className="field-hint" role="status">{actionMessage}</p>}
       <div className="vendor-page__cta-row">
         <FilledButton
           onClick={addToCart}

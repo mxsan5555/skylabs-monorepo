@@ -66,8 +66,16 @@ function saveButton(): HTMLElement {
   return btn as HTMLElement;
 }
 
+// Text fields cannot be driven under jsdom, so tests that submit an unedited form switch the
+// "nothing changed" guard off here; the tests about the guard itself turn it on.
+const guard = vi.hoisted(() => ({ on: false }));
+vi.mock('../../../../utils/dirty', async (orig) =>
+  (await import('../../../../utils/dirty-test-support')).withGuardToggle(await orig(), guard),
+);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  guard.on = false;
   canEditContactUs = true;
 });
 
@@ -109,6 +117,19 @@ describe('ContactUsPage', () => {
     renderPage();
 
     expect(await screen.findByText('Could not load Contact Us content.')).toBeTruthy();
+  });
+
+  it('Save with nothing edited makes no API call and shows no success message', async () => {
+    guard.on = true;
+    getContactUsMock.mockResolvedValue({ data: SAVED });
+    renderPage();
+    await screen.findByText(/Last saved/);
+
+    fireEvent.click(saveButton());
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updateContactUsMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Contact Us content saved.')).toBeNull();
   });
 
   it('Save calls updateContactUs with the loaded content (unmodified) and shows a success snackbar', async () => {

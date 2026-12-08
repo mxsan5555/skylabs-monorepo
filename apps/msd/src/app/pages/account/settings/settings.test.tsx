@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MyProfileSettings } from './settings';
+import { SnackbarHost } from '../../../../snackbar/snackbar';
 
 vi.mock('@skylabs-monorepo/shared-auth/react', () => ({
   useAuth: () => ({ token: 'test-token' }),
@@ -27,8 +28,16 @@ const superAdminUser = {
   roles: [{ id: 'role-1', key: 'super_admin', name: 'Super Admin' }],
 };
 
+// Text fields cannot be driven under jsdom, so tests that submit an unedited form switch the
+// "nothing changed" guard off here; the tests about the guard itself turn it on.
+const guard = vi.hoisted(() => ({ on: false }));
+vi.mock('../../../../utils/dirty', async (orig) =>
+  (await import('../../../../utils/dirty-test-support')).withGuardToggle(await orig(), guard),
+);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  guard.on = false;
 });
 
 // `label` and `disabled` aren't reliably reflected as real DOM attributes/properties for
@@ -56,7 +65,12 @@ function fields(): HTMLElement[] {
 describe('MyProfileSettings', () => {
   it('loads the caller\'s own profile and renders Name/Email/Phone/Role fields', async () => {
     getMyProfileMock.mockResolvedValue({ data: superAdminUser });
-    render(<MyProfileSettings />);
+    render(
+      <>
+        <MyProfileSettings />
+        <SnackbarHost />
+      </>,
+    );
 
     await waitFor(() => expect(getMyProfileMock).toHaveBeenCalledWith('test-token'));
     await waitFor(() => expect(fields().length).toBe(4));
@@ -65,7 +79,12 @@ describe('MyProfileSettings', () => {
   it('saving submits only name/email/phone — never a role/roleIds field', async () => {
     getMyProfileMock.mockResolvedValue({ data: superAdminUser });
     updateMyProfileMock.mockResolvedValue({ data: superAdminUser });
-    render(<MyProfileSettings />);
+    render(
+      <>
+        <MyProfileSettings />
+        <SnackbarHost />
+      </>,
+    );
 
     await waitFor(() => expect(fields().length).toBe(4));
     const saveButton = Array.from(document.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save changes'));
@@ -80,9 +99,32 @@ describe('MyProfileSettings', () => {
     expect(await screen.findByText('Profile saved.')).toBeTruthy();
   });
 
+  it('saving with nothing edited makes no API call and shows no "Profile saved." message', async () => {
+    guard.on = true;
+    getMyProfileMock.mockResolvedValue({ data: superAdminUser });
+    render(
+      <>
+        <MyProfileSettings />
+        <SnackbarHost />
+      </>,
+    );
+
+    await waitFor(() => expect(fields().length).toBe(4));
+    fireEvent.click(Array.from(document.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save changes')) as HTMLElement);
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updateMyProfileMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Profile saved.')).toBeNull();
+  });
+
   it('shows an error message and never crashes when loading the profile fails', async () => {
     getMyProfileMock.mockRejectedValue(new Error('network down'));
-    render(<MyProfileSettings />);
+    render(
+      <>
+        <MyProfileSettings />
+        <SnackbarHost />
+      </>,
+    );
 
     expect(await screen.findByText('Could not load your profile.')).toBeTruthy();
   });

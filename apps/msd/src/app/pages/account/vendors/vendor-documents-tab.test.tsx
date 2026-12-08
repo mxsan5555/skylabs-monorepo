@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { DOCUMENT_MAX_BYTES } from '@skylabs-monorepo/shared-utils';
+import { SnackbarHost } from '../../../../snackbar/snackbar';
 import { VendorDocumentsTab } from './vendor-documents-tab';
 
 const listMock = vi.fn();
@@ -51,14 +52,17 @@ function type(label: string, value: string) {
 function renderTab(props: { canEdit?: boolean; canApprove?: boolean; canReject?: boolean } = {}) {
   const onChanged = vi.fn();
   render(
-    <VendorDocumentsTab
-      token="t"
-      memberId="m1"
-      canEdit={props.canEdit ?? true}
-      canApprove={props.canApprove ?? true}
-      canReject={props.canReject ?? true}
-      onChanged={onChanged}
-    />,
+    <>
+      <VendorDocumentsTab
+        token="t"
+        memberId="m1"
+        canEdit={props.canEdit ?? true}
+        canApprove={props.canApprove ?? true}
+        canReject={props.canReject ?? true}
+        onChanged={onChanged}
+      />
+      <SnackbarHost />
+    </>,
   );
   return { onChanged };
 }

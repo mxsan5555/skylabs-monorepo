@@ -18,6 +18,9 @@ vi.mock('react-router-dom', async () => {
   return { ...actual, useNavigate: () => navigateMock };
 });
 
+const showSnackbarMock = vi.fn();
+vi.mock('../../../../snackbar/snackbar', () => ({ showSnackbar: (...args: unknown[]) => showSnackbarMock(...args) }));
+
 const canMock = vi.fn(() => true);
 vi.mock('@skylabs-monorepo/shared-auth/react', () => ({ useAuth: () => ({ can: canMock }) }));
 
@@ -271,11 +274,12 @@ describe('DealFormPage — edit', () => {
     api.update.mockResolvedValue({ data: EXISTING });
     renderStaff('/account/vendors/v1/deals/d1');
     await waitFor(() => expect(fieldByLabel('Title')?.value).toBe('Deep tissue massage'));
+    setText(fieldByLabel('Title'), 'Deep tissue massage plus');
     fireEvent.click(button('Save', 'md-filled-button') as HTMLElement);
     await waitFor(() => expect(api.update).toHaveBeenCalled());
     const [branchId, dealId, body] = api.update.mock.calls[0] as [string, string, Record<string, unknown>];
     expect([branchId, dealId]).toEqual(['b1', 'd1']);
-    expect(body).toMatchObject({ title: 'Deep tissue massage', tagline: 'Unwind in 60 minutes', highlights: ['Steam included'], therapistIds: ['t1'] });
+    expect(body).toMatchObject({ title: 'Deep tissue massage plus', tagline: 'Unwind in 60 minutes', highlights: ['Steam included'], therapistIds: ['t1'] });
     expect(body).not.toHaveProperty('packages');
     expect(api.create).not.toHaveBeenCalled();
   });
@@ -343,8 +347,47 @@ describe('DealFormPage — edit', () => {
     api.update.mockRejectedValue(new ApiRequestError('VALIDATION_ERROR', 'Could not save this deal.', 422));
     renderStaff('/account/vendors/v1/deals/d1');
     await waitFor(() => expect(fieldByLabel('Title')?.value).toBe('Deep tissue massage'));
+    setText(fieldByLabel('Title'), 'Deep tissue massage plus');
     fireEvent.click(button('Save', 'md-filled-button') as HTMLElement);
     expect(await screen.findByText('Could not save this deal.')).toBeTruthy();
+  });
+
+  it('Save with nothing edited makes no API call and shows no success message', async () => {
+    renderStaff('/account/vendors/v1/deals/d1');
+    await waitFor(() => expect(fieldByLabel('Title')?.value).toBe('Deep tissue massage'));
+    fireEvent.click(button('Save', 'md-filled-button') as HTMLElement);
+    await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith('No changes to save.', { variant: 'success' }));
+    expect(api.update).not.toHaveBeenCalled();
+    expect(showSnackbarMock).not.toHaveBeenCalledWith('Deal updated successfully.', expect.anything());
+  });
+
+  it('a title changed and put back before saving counts as unchanged', async () => {
+    renderStaff('/account/vendors/v1/deals/d1');
+    await waitFor(() => expect(fieldByLabel('Title')?.value).toBe('Deep tissue massage'));
+    setText(fieldByLabel('Title'), 'Deep tissue massage plus');
+    setText(fieldByLabel('Title'), 'Deep tissue massage');
+    fireEvent.click(button('Save', 'md-filled-button') as HTMLElement);
+    await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith('No changes to save.', { variant: 'success' }));
+    expect(api.update).not.toHaveBeenCalled();
+  });
+
+  it('a real change saves and shows the success message', async () => {
+    api.update.mockResolvedValue({ data: EXISTING });
+    renderStaff('/account/vendors/v1/deals/d1');
+    await waitFor(() => expect(fieldByLabel('Title')?.value).toBe('Deep tissue massage'));
+    setText(fieldByLabel('Title'), 'Deep tissue massage plus');
+    fireEvent.click(button('Save', 'md-filled-button') as HTMLElement);
+    await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith('Deal updated successfully.', expect.objectContaining({ variant: 'success' })));
+  });
+
+  it('saving a package card with no edits makes no package call and shows no "Package saved."', async () => {
+    renderStaff('/account/vendors/v1/deals/d1');
+    await screen.findByText('60 min');
+    fireEvent.click(button('Edit', 'md-outlined-button') as HTMLElement);
+    fireEvent.click(button('Save package') as HTMLElement);
+    await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith('No changes to save.', { variant: 'success' }));
+    expect(api.updatePackage).not.toHaveBeenCalled();
+    expect(showSnackbarMock).not.toHaveBeenCalledWith('Package saved.');
   });
 });
 

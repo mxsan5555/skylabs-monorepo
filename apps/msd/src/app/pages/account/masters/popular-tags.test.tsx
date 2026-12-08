@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { PopularTag, PopularTagMappings } from '../../../../api/rbac/popular-tags';
+import { SnackbarHost } from '../../../../snackbar/snackbar';
 import { PopularTagManagement } from './popular-tags';
 
 let grantedPermissions: Set<string>;
@@ -120,6 +121,28 @@ describe('PopularTagManagement — list, create, status toggle', () => {
 
     await waitFor(() => expect(screen.getByText('Name and slug are required.')).toBeTruthy());
     expect(createPopularTagMock).not.toHaveBeenCalled();
+  });
+
+  it('saving an edited tag with nothing changed makes no API call and shows no "Saved." message', async () => {
+    render(
+      <>
+        <PopularTagManagement />
+        <SnackbarHost />
+      </>,
+    );
+    await waitForTableLoaded(1);
+
+    const table = document.querySelector('sky-data-table')!;
+    await waitFor(() => {
+      fireEvent(table, new CustomEvent('sky-dt-row-action', { detail: { action: 'edit', row: {}, rowIndex: 0 } }));
+      expect(screen.getByText('Edit tag')).toBeTruthy();
+    });
+    const dialog = screen.getByText('Edit tag').closest('md-dialog') as HTMLElement;
+    fireEvent.click(Array.from(dialog.querySelectorAll('md-filled-button')).find((b) => b.textContent?.trim() === 'Save') as HTMLElement);
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updatePopularTagMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Saved.')).toBeNull();
   });
 
   it('toggles a tag\'s active status without touching its mappings', async () => {

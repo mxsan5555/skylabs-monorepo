@@ -139,8 +139,16 @@ async function dispatchRowActionUntil(action: string, assert: () => void, rowInd
   });
 }
 
+// Text fields cannot be driven under jsdom, so tests that submit an unedited form switch the
+// "nothing changed" guard off here; the tests about the guard itself turn it on.
+const guard = vi.hoisted(() => ({ on: false }));
+vi.mock('../../../../utils/dirty', async (orig) =>
+  (await import('../../../../utils/dirty-test-support')).withGuardToggle(await orig(), guard),
+);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  guard.on = false;
   grantedPermissions = new Set([`cms.blog.${scope}:create`, `cms.blog.${scope}:edit`, `cms.blog.${scope}:delete`]);
   listBlogPostsMock.mockResolvedValue({ data: [POST], meta: { total: 1 } });
   listBlogCategoriesMock.mockResolvedValue({ data: [{ id: 'cat-1', name: 'Wellness', slug: 'wellness', description: '', isActive: true, sortOrder: 0, createdAt: '', updatedAt: '' }] });
@@ -189,6 +197,23 @@ describe('BlogList', () => {
     const rows = JSON.parse(table().getAttribute('rows') ?? '[]') as { Category: string }[];
     expect(rows[0].Category).toBe('—');
   });
+  it('saving an edited post with nothing changed makes no API call and shows no "updated" message', async () => {
+    guard.on = true;
+    renderList();
+    await waitForTableLoaded(1);
+
+    await dispatchRowActionUntil('edit', () => {
+      const dialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit blog post'));
+      if (!dialog) throw new Error('Edit dialog not yet showing the pre-filled post');
+    });
+    const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit blog post'))!;
+    fireEvent.click(editDialog.querySelector('md-filled-button') as HTMLElement);
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updateBlogPostMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Blog post updated.')).toBeNull();
+  });
+
 
   it('edit opens the dialog pre-filled — Save resubmits the row\'s own fields via updateBlogPost', async () => {
     updateBlogPostMock.mockResolvedValue({ data: { ...POST, title: 'Deep Tissue Massage Benefits' } });

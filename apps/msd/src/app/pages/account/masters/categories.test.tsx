@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Category } from '../../../../api/rbac/categories';
 import { ApiRequestError } from '../../../../api/rbac/client';
+import { SnackbarHost } from '../../../../snackbar/snackbar';
 import { CategoryManagement } from './categories';
 
 let grantedPermissions: Set<string>;
@@ -45,8 +46,16 @@ const TOP_CATEGORY: Category = {
   _count: { children: 2 },
 };
 
+// Text fields cannot be driven under jsdom, so tests that submit an unedited form switch the
+// "nothing changed" guard off here; the tests about the guard itself turn it on.
+const guard = vi.hoisted(() => ({ on: false }));
+vi.mock('../../../../utils/dirty', async (orig) =>
+  (await import('../../../../utils/dirty-test-support')).withGuardToggle(await orig(), guard),
+);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  guard.on = false;
   grantedPermissions = new Set(['masters.categories:create', 'masters.categories:edit', 'masters.categories:delete']);
   listCategoriesMock.mockResolvedValue({ data: [TOP_CATEGORY], meta: { total: 1 } });
 });
@@ -162,6 +171,29 @@ describe('CategoryManagement — Type selector (top-level only)', () => {
  * `vendor-profile-form.tsx`/the CMS form dialogs.
  */
 describe('CategoryFormDialog — backend field-error mapping', () => {
+  it('saving an edited category with nothing changed makes no API call and shows no "Saved." message', async () => {
+    guard.on = true;
+    grantedPermissions = new Set(['masters.categories:create', 'masters.categories:edit', 'masters.categories:delete']);
+    render(
+      <>
+        <CategoryManagement scope="top" />
+        <SnackbarHost />
+      </>,
+    );
+    await waitForTableLoaded(1);
+
+    const table = document.querySelector('sky-data-table')!;
+    await waitFor(() => {
+      fireEvent(table, new CustomEvent('sky-dt-row-action', { detail: { action: 'edit', row: {}, rowIndex: 0 } }));
+      expect(screen.getByText('Edit')).toBeTruthy();
+    });
+    fireEvent.click(within(screen.getByText('Edit').closest('md-dialog')!).getByText('Save'));
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(updateCategoryMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Saved.')).toBeNull();
+  });
+
   it('shows a slug-taken 422 under the Slug field specifically, with that field flagged as an error', async () => {
     grantedPermissions = new Set(['masters.categories:create', 'masters.categories:edit', 'masters.categories:delete']);
     updateCategoryMock.mockRejectedValue(

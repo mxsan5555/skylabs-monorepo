@@ -13,6 +13,7 @@ import {
 } from '../../../../api/rbac/blog-categories';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { BlogCategoryFormDialog } from './blog-category-form-dialog';
 
@@ -84,6 +85,8 @@ export function BlogCategoriesList() {
 
   const save = async (input: BlogCategoryInput, existing?: BlogCategory) => {
     if (existing) {
+      // Nothing edited: no API call and no "Blog category updated." message; the dialog just closes.
+      if (skipIfUnchanged(input, existing, Object.keys(input))) return existing;
       const { data } = await updateBlogCategory(token, existing.id, input);
       setCategories((prev) => prev.map((c) => (c.id === data.id ? data : c)));
       showSnackbar('Blog category updated.', { variant: 'success' });

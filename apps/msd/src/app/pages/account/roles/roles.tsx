@@ -33,6 +33,8 @@ import {
 } from '../../../../api/rbac/roles';
 
 import { ApiRequestError } from '../../../../api/rbac/client';
+import { showSnackbar } from '../../../../snackbar/snackbar';
+import { hasChanges, showNoChanges, skipIfUnchanged } from '../../../../utils/dirty';
 import { RoleList } from './role-list';
 import { PermissionMatrix } from './permission-matrix';
 import { WidgetAssignments } from './widget-assignments';
@@ -75,6 +77,12 @@ export function RoleManagement() {
     Map<string, number>
   >(new Map());
 
+  // The stored widget set of the selected role (load and each save), so "Save widgets" can tell
+  // whether anything changed.
+  const [savedWidgets, setSavedWidgets] = useState<
+    Map<string, number>
+  >(new Map());
+
   const [detailForm, setDetailForm] = useState({
     name: '',
     description: '',
@@ -86,7 +94,6 @@ export function RoleManagement() {
   const [savingPermissions, setSavingPermissions] = useState(false);
   const [savingWidgets, setSavingWidgets] = useState(false);
 
-  const [actionMessage, setActionMessage] = useState('');
   const [actionError, setActionError] = useState('');
 
   const canEdit = can('rbac.roles', 'edit');
@@ -256,6 +263,7 @@ export function RoleManagement() {
     let cancelled = false;
 
     setSelectedWidgets(new Map());
+    setSavedWidgets(new Map());
 
     if (!selectedRole) {
       setDetailForm({ name: '', description: '' });
@@ -274,6 +282,9 @@ export function RoleManagement() {
       .then(({ data }) => {
         if (!cancelled) {
           setSelectedWidgets(
+            new Map(data.map((item) => [item.widgetId, item.order])),
+          );
+          setSavedWidgets(
             new Map(data.map((item) => [item.widgetId, item.order])),
           );
         }
@@ -332,8 +343,6 @@ export function RoleManagement() {
       next.add(roleId);
       return next;
     });
-
-    setActionMessage('');
     setActionError('');
   };
 
@@ -360,9 +369,11 @@ export function RoleManagement() {
   const saveDetails = async () => {
     if (!selectedRole || !canEdit) return;
 
+    // Nothing edited: no API call and no "Role details saved." message.
+    if (skipIfUnchanged(detailForm, { name: selectedRole.name, description: selectedRole.description })) return;
+
     setSavingDetails(true);
     setActionError('');
-    setActionMessage('');
 
     try {
       const { data } = await updateRole(token, selectedRole.id, {
@@ -374,7 +385,7 @@ export function RoleManagement() {
         previous.map((role) => (role.id === data.id ? data : role)),
       );
 
-      setActionMessage('Role details saved.');
+      showSnackbar('Role details saved.', { variant: 'success' });
     } catch (error) {
       setActionError(
         error instanceof ApiRequestError
@@ -390,7 +401,6 @@ export function RoleManagement() {
     if (!selectedRole || !canChangeStatus) return;
 
     setActionError('');
-    setActionMessage('');
 
     try {
       const { data } = await setRoleStatus(
@@ -403,7 +413,7 @@ export function RoleManagement() {
         previous.map((role) => (role.id === data.id ? data : role)),
       );
 
-      setActionMessage('Role status updated.');
+      showSnackbar('Role status updated.', { variant: 'success' });
     } catch (error) {
       setActionError(
         error instanceof ApiRequestError
@@ -416,18 +426,25 @@ export function RoleManagement() {
   const savePermissions = async () => {
     if (!canEdit || savingPermissions) return;
 
-    const rolesToSave = matrixRoles.filter((role) =>
-      dirtyRoleIds.has(role.id),
+    // A box ticked and unticked again leaves a role "dirty" but equal to what is stored, so
+    // compare the grants themselves.
+    const rolesToSave = matrixRoles.filter(
+      (role) =>
+        dirtyRoleIds.has(role.id) &&
+        hasChanges(
+          Object.fromEntries(permissionsByRole.get(role.id) ?? []),
+          Object.fromEntries(savedPermissionsByRole.get(role.id) ?? []),
+        ),
     );
 
     if (rolesToSave.length === 0) {
-      setActionMessage('There are no permission changes to save.');
+      setDirtyRoleIds(new Set());
+      showNoChanges();
       return;
     }
 
     setSavingPermissions(true);
     setActionError('');
-    setActionMessage('');
 
     let savedCount = 0;
     const errors: string[] = [];
@@ -494,9 +511,7 @@ export function RoleManagement() {
             'Changes for the failed roles remain pending.',
         );
       } else {
-        setActionMessage(
-          `Permissions saved successfully for ${savedCount} role(s).`,
-        );
+        showSnackbar(`Permissions saved successfully for ${savedCount} role(s).`, { variant: 'success' });
       }
     } finally {
       setSavingPermissions(false);
@@ -506,9 +521,11 @@ export function RoleManagement() {
   const saveWidgets = async () => {
     if (!selectedRole || !canEdit) return;
 
+    // Nothing edited: no API call and no "Dashboard widgets saved." message.
+    if (skipIfUnchanged(Object.fromEntries(selectedWidgets), Object.fromEntries(savedWidgets))) return;
+
     setSavingWidgets(true);
     setActionError('');
-    setActionMessage('');
 
     try {
       const widgets = Array.from(selectedWidgets.entries()).map(
@@ -524,8 +541,11 @@ export function RoleManagement() {
       setSelectedWidgets(
         new Map(data.map((item) => [item.widgetId, item.order])),
       );
+      setSavedWidgets(
+        new Map(data.map((item) => [item.widgetId, item.order])),
+      );
 
-      setActionMessage('Dashboard widgets saved.');
+      showSnackbar('Dashboard widgets saved.', { variant: 'success' });
     } catch (error) {
       setActionError(
         error instanceof ApiRequestError
@@ -550,12 +570,6 @@ export function RoleManagement() {
         </div>
 
       </header>
-
-      {actionMessage && (
-        <p className="field-hint" role="status">
-          {actionMessage}
-        </p>
-      )}
 
       {actionError && (
         <p className="error-state" role="alert">

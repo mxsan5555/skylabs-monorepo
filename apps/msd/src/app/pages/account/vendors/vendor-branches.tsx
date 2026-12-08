@@ -26,6 +26,7 @@ import { fromPriceLabel } from './deal-format';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { STATES, citiesForState } from '@skylabs-monorepo/shared-utils';
 
 interface VendorBranchesProps {
@@ -372,6 +373,26 @@ export function normalizeOpeningHours(raw: unknown): OpeningHours {
   return result;
 }
 
+/** Opening hours as the vendor sees them: a day is closed, or open between two times. A day
+ *  opened and closed again (which leaves its old times behind) equals a day never opened. */
+function comparableHours(hours: OpeningHours) {
+  return Object.fromEntries(
+    WEEKDAY_KEYS.map((key) => {
+      const day = hours[key];
+      return [key, day?.open ? { start: day.start ?? DEFAULT_DAY_HOURS.start, end: day.end ?? DEFAULT_DAY_HOURS.end } : 'closed'];
+    }),
+  );
+}
+
+/** Save guard for the two branch forms: true (after a neutral message) when the form still equals
+ *  the stored branch, so there is nothing to save. */
+export function skipIfBranchUnchanged(form: ReturnType<typeof branchFormFields>, openingHours: OpeningHours, branch: Branch): boolean {
+  return skipIfUnchanged(
+    { ...form, openingHours: comparableHours(openingHours) },
+    { ...branchFormFields(branch), openingHours: comparableHours(normalizeOpeningHours(branch.openingHours)) },
+  );
+}
+
 /** A structured 7-day operating-hours editor writing to `Branch.openingHours` (a loosely-
  *  structured `Json?` column — see `OpeningHours`'s own doc comment) — replaces having no UI at
  *  all for a field that already existed on the model. Each day is independently open/closed;
@@ -428,6 +449,19 @@ export function OpeningHoursEditor({ value, onChange }: { value: OpeningHours; o
   );
 }
 
+/** The text fields of a branch as the dialog form holds them (also the "unchanged" baseline). */
+export function branchFormFields(branch?: Branch) {
+  return {
+    name: branch?.name ?? '',
+    address: branch?.address ?? '',
+    addressLine2: branch?.addressLine2 ?? '',
+    city: branch?.city ?? '',
+    state: branch?.state ?? '',
+    pincode: branch?.pincode ?? '',
+    mapLocationUrl: branch?.mapLocationUrl ?? '',
+  };
+}
+
 /**
  * Branch create/edit dialog for this file's two-pane `VendorBranches`. No category step:
  * categories are open to every member (D10).
@@ -450,15 +484,7 @@ export function BranchDialog({
 }) {
   const internalDialogRef = useRef<MdDialog>(null);
   const dialogRef = externalDialogRef ?? internalDialogRef;
-  const [form, setForm] = useState({
-    name: branch?.name ?? '',
-    address: branch?.address ?? '',
-    addressLine2: branch?.addressLine2 ?? '',
-    city: branch?.city ?? '',
-    state: branch?.state ?? '',
-    pincode: branch?.pincode ?? '',
-    mapLocationUrl: branch?.mapLocationUrl ?? '',
-  });
+  const [form, setForm] = useState(() => branchFormFields(branch));
   const [openingHours, setOpeningHours] = useState<OpeningHours>(() => normalizeOpeningHours(branch?.openingHours));
   const [errors, setErrors] = useState<Partial<Record<'name' | 'state' | 'city' | 'pincode' | 'mapLocationUrl', string>>>({});
   const [error, setError] = useState('');
@@ -483,6 +509,12 @@ export function BranchDialog({
     setErrors(nextErrors);
     if (Object.values(nextErrors).some(Boolean)) {
       setError('Fix the highlighted fields before saving.');
+      return;
+    }
+
+    // Editing with nothing changed: no API call, no success message — just close.
+    if (branch && skipIfBranchUnchanged(form, openingHours, branch)) {
+      dialogRef.current?.close();
       return;
     }
 

@@ -88,8 +88,16 @@ function saveButton(): HTMLElement {
   return btn as HTMLElement;
 }
 
+// Text fields cannot be driven under jsdom, so tests that submit an unedited form switch the
+// "nothing changed" guard off here; the tests about the guard itself turn it on.
+const guard = vi.hoisted(() => ({ on: false }));
+vi.mock('../../../../utils/dirty', async (orig) =>
+  (await import('../../../../utils/dirty-test-support')).withGuardToggle(await orig(), guard),
+);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  guard.on = false;
 });
 
 /**
@@ -113,6 +121,18 @@ beforeEach(() => {
  * - a VALIDATION_ERROR `ApiRequestError` renders the matching field-level message under fieldErrors
  */
 describe('BlogFormDialog — submit payload', () => {
+  it('editing a pre-filled post with nothing changed: onSave is never called and no "updated" message shows', async () => {
+    guard.on = true;
+    const onSave = vi.fn().mockResolvedValue(existingPost);
+    renderDialog({ post: existingPost, onSave });
+
+    fireEvent.click(saveButton());
+
+    expect(await screen.findByText('No changes to save.')).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.queryByText('Blog post updated.')).toBeNull();
+  });
+
   it('editing a pre-filled post: Save submits the post\'s own fields back, tags re-split from text, metaDescription null -> undefined', async () => {
     const onSave = vi.fn().mockResolvedValue(existingPost);
     renderDialog({ post: existingPost, onSave });

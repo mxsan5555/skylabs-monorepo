@@ -18,6 +18,7 @@ import {
 } from '../../../../api/rbac/how-it-works';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
+import { skipIfUnchanged } from '../../../../utils/dirty';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { extractHowItWorksStepFieldErrors, extractSiteContentFieldErrors, type HowItWorksStepFieldKey } from './field-errors';
 
@@ -201,15 +202,17 @@ export function HowItWorksPage() {
 
   const submitContent = async () => {
     if (contentSubmittingRef.current) return;
-    contentSubmittingRef.current = true;
-    setSavingContent(true);
-    setContentError('');
-    setContentFieldErrors(null);
     const payload: HowItWorksContentInput = {
       ...contentForm,
       metaTitle: contentForm.metaTitle?.trim() || undefined,
       metaDescription: contentForm.metaDescription?.trim() || undefined,
     };
+    // Nothing edited: no API call and no "saved" message.
+    if (content && skipIfUnchanged(payload, content, Object.keys(payload))) return;
+    contentSubmittingRef.current = true;
+    setSavingContent(true);
+    setContentError('');
+    setContentFieldErrors(null);
     try {
       const { data } = await updateHowItWorksContent(token, payload);
       setContent(data);
@@ -232,6 +235,8 @@ export function HowItWorksPage() {
 
   const saveStep = async (input: HowItWorksStepInput, existing?: HowItWorksStep) => {
     if (existing) {
+      // Nothing edited: no API call and no "Step updated." message; the dialog just closes.
+      if (skipIfUnchanged(input, existing, Object.keys(input))) return existing;
       const { data } = await updateHowItWorksStep(token, existing.id, input);
       setSteps((prev) => prev.map((s) => (s.id === data.id ? data : s)));
       showSnackbar('Step updated.', { variant: 'success' });

@@ -26,6 +26,14 @@ function findSaveButton(): HTMLElement {
   return button as HTMLElement;
 }
 
+/** Opens Thursday: saving an unchanged branch is skipped, so every save test makes one real edit
+ *  first. Text fields cannot be driven in this environment (see the note in the first suite), a
+ *  day checkbox is a plain input. Thursday is never open in the fixtures below. */
+const THURSDAY_OPEN = { open: true, start: '09:00', end: '20:00' };
+function editOpeningHours() {
+  fireEvent.click(screen.getByLabelText('Thursday is open'));
+}
+
 const BRANCH_WITH_LOCATION: Branch = {
   id: 'branch-1',
   vendorId: 'vendor-1',
@@ -75,6 +83,7 @@ describe('BranchDialog — Map Location URL', () => {
     const onSave = vi.fn().mockResolvedValue(BRANCH_WITH_LOCATION);
     renderBranchDialog({ branch: BRANCH_WITH_LOCATION, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
@@ -89,6 +98,7 @@ describe('BranchDialog — Map Location URL', () => {
     const onSave = vi.fn().mockRejectedValue(new ApiRequestError('VALIDATION_ERROR', resolverMessage, 422));
     renderBranchDialog({ branch: BRANCH_WITH_LOCATION, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
@@ -103,6 +113,7 @@ describe('BranchDialog — Map Location URL', () => {
     const onSave = vi.fn().mockRejectedValue(new Error('Network request failed'));
     renderBranchDialog({ branch: BRANCH_WITH_LOCATION, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
@@ -139,6 +150,7 @@ describe('BranchDialog — Map Location URL', () => {
     const onSave = vi.fn().mockResolvedValue(BRANCH_WITH_LOCATION);
     renderBranchDialog({ branch: { ...BRANCH_WITH_LOCATION, addressLine2: 'Near clock tower' }, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
@@ -164,6 +176,7 @@ describe('BranchDialog — Map Location URL', () => {
     );
     renderBranchDialog({ branch: BRANCH_WITH_LOCATION, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
@@ -184,6 +197,7 @@ describe('BranchDialog — Map Location URL', () => {
     );
     renderBranchDialog({ branch: BRANCH_WITH_LOCATION, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
@@ -195,6 +209,7 @@ describe('BranchDialog — Map Location URL', () => {
     const onSave = vi.fn().mockRejectedValue(new ApiRequestError('VALIDATION_ERROR', resolverMessage, 422));
     renderBranchDialog({ branch: BRANCH_WITH_LOCATION, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(screen.getByText(resolverMessage)).toBeTruthy());
@@ -208,6 +223,7 @@ describe('BranchDialog — Map Location URL', () => {
     // Only the opening-hours day toggles are checkboxes now; no category tree.
     expect(screen.getAllByRole('checkbox').every((c) => /is open$/.test(c.getAttribute('aria-label') ?? ''))).toBe(true);
     expect(screen.queryByText('Categories & Subcategories')).toBeNull();
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
@@ -239,6 +255,7 @@ describe('BranchDialog — legacy Operating Hours compatibility', () => {
     const onSave = vi.fn().mockResolvedValue(BRANCH_WITH_LOCATION);
     renderBranchDialog({ branch: legacyBranch, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
@@ -246,6 +263,7 @@ describe('BranchDialog — legacy Operating Hours compatibility', () => {
       mon: { open: true, start: '09:00', end: '20:00' },
       tue: { open: true, start: '09:00', end: '20:00' },
       sun: { open: false },
+      thu: THURSDAY_OPEN,
     });
   });
 
@@ -254,10 +272,11 @@ describe('BranchDialog — legacy Operating Hours compatibility', () => {
     const onSave = vi.fn().mockResolvedValue(BRANCH_WITH_LOCATION);
     renderBranchDialog({ branch: legacyBranch, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
-    expect(onSave.mock.calls[0][0].openingHours).toEqual({ wed: { open: false } });
+    expect(onSave.mock.calls[0][0].openingHours).toEqual({ wed: { open: false }, thu: THURSDAY_OPEN });
   });
 
   it('an already-structured openingHours value (a branch saved since the fix) passes through unchanged', async () => {
@@ -265,21 +284,59 @@ describe('BranchDialog — legacy Operating Hours compatibility', () => {
     const onSave = vi.fn().mockResolvedValue(BRANCH_WITH_LOCATION);
     renderBranchDialog({ branch, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
-    expect(onSave.mock.calls[0][0].openingHours).toEqual({ mon: { open: true, start: '10:00', end: '18:00' } });
+    expect(onSave.mock.calls[0][0].openingHours).toEqual({ mon: { open: true, start: '10:00', end: '18:00' }, thu: THURSDAY_OPEN });
   });
 
-  it('a branch with no openingHours at all (never configured) submits undefined, same as before this fix', async () => {
+  it('a branch with no openingHours at all (never configured) submits only the day the vendor opened', async () => {
     const branch: Branch = { ...BRANCH_WITH_LOCATION, openingHours: null };
     const onSave = vi.fn().mockResolvedValue(BRANCH_WITH_LOCATION);
     renderBranchDialog({ branch, onSave });
 
+    editOpeningHours();
     fireEvent.click(findSaveButton());
 
     await waitFor(() => expect(onSave).toHaveBeenCalled());
-    expect(onSave.mock.calls[0][0].openingHours).toBeUndefined();
+    expect(onSave.mock.calls[0][0].openingHours).toEqual({ thu: THURSDAY_OPEN });
+  });
+});
+
+describe('BranchDialog — saving without changes', () => {
+  it('Save with nothing edited makes no API call and shows no success message', async () => {
+    const onSave = vi.fn().mockResolvedValue(BRANCH_WITH_LOCATION);
+    renderBranchDialog({ branch: BRANCH_WITH_LOCATION, onSave });
+
+    fireEvent.click(findSaveButton());
+
+    await waitFor(() => expect(screen.getByText('No changes to save.')).toBeTruthy());
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.queryByText('Branch updated successfully.')).toBeNull();
+  });
+
+  it('a change that is restored before saving counts as unchanged', async () => {
+    const onSave = vi.fn().mockResolvedValue(BRANCH_WITH_LOCATION);
+    renderBranchDialog({ branch: BRANCH_WITH_LOCATION, onSave });
+
+    editOpeningHours();
+    editOpeningHours();
+    fireEvent.click(findSaveButton());
+
+    await waitFor(() => expect(screen.getByText('No changes to save.')).toBeTruthy());
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('a real change still saves and shows the success message', async () => {
+    const onSave = vi.fn().mockResolvedValue(BRANCH_WITH_LOCATION);
+    renderBranchDialog({ branch: BRANCH_WITH_LOCATION, onSave });
+
+    editOpeningHours();
+    fireEvent.click(findSaveButton());
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+    await waitFor(() => expect(screen.getByText('Branch updated successfully.')).toBeTruthy());
   });
 });
 
