@@ -7,6 +7,7 @@ import { PageSection } from '../../components/page-section/page-section';
 import { LocationSearch } from '../../components/location-search/location-search';
 import { fillTemplate } from '../../../utils/format';
 import type { HomeCatalog } from './home-data';
+import { CardGridSkeleton } from '../../components/loading-skeleton/loading-skeleton';
 import content from '../../../content.json';
 
 const t = content.home.sections.dealsNearYou;
@@ -114,12 +115,7 @@ export function DealsNearYou({
         <>
           <SectionHead id="deals-heading" heading={t.heading} seeAll={t.seeAll} seeAllTo={t.seeAllTo} />
           {status === 'loading' ? (
-            <div className="home-skeleton__row" role="status" aria-busy="true">
-              <span className="sr-only">{content.home.ui.messages.loading}</span>
-              {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} className="home-skeleton__block home-skeleton__block--card" />
-              ))}
-            </div>
+            <CardGridSkeleton label={content.home.ui.messages.loading} card="deal" count={4} layout="rail" />
           ) : (
             <p className="error-state" role="alert">{error}</p>
           )}

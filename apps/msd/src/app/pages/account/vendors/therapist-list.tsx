@@ -116,7 +116,7 @@ export function TherapistList() {
 
       {error && <p className="error-state" role="alert">{error}</p>}
 
-      <sky-data-table
+      <sky-data-table no-skeleton
         ref={tableRef as RefObject<HTMLElement>}
         caption="Therapists"
         columns={THERAPIST_COLUMNS}

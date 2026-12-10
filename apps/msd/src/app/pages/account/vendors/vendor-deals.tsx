@@ -170,7 +170,7 @@ export function VendorDeals() {
           </FilledButton>
         </div>
       ) : (
-        <sky-data-table
+        <sky-data-table no-skeleton
           ref={tableRef as RefObject<HTMLElement>}
           caption="Deals"
           columns={DEAL_COLUMNS}

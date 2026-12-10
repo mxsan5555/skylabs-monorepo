@@ -6,6 +6,7 @@ import { ApiRequestError } from '../../../api/rbac/client';
 import { formatINR } from '../../../utils/format';
 import { SectionHead } from '../../components/section-head/section-head';
 import content from '../../../content.json';
+import { EntityListSkeleton } from '../../components/loading-skeleton/page-skeletons';
 
 const t = content.invoices;
 
@@ -37,7 +38,7 @@ export function MyAccountInvoices() {
       <meta name="robots" content="noindex" />
       <SectionHead as="h1" id="invoices-heading" heading={t.title} subheading={t.subtitle} />
       {loading ? (
-        <p className="loading-state" role="status">{t.loading}</p>
+        <EntityListSkeleton label={t.loading} />
       ) : error ? (
         <p className="error-state" role="alert">{error}</p>
       ) : orders.length === 0 ? (

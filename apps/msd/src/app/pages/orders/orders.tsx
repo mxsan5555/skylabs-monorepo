@@ -11,6 +11,7 @@ import { CardGrid } from '../../components/card-grid/card-grid';
 import { StatusPanel } from '../../components/status-panel/status-panel';
 import { Seo } from '../../seo/seo';
 import content from '../../../content.json';
+import { CardGridSkeleton } from '../../components/loading-skeleton/loading-skeleton';
 
 
 const t = content.orders;
@@ -63,9 +64,7 @@ export function Orders() {
         layout="list"
         fallback={
           loading ? (
-            <p className="loading-state" role="status">
-              {t.loading}
-            </p>
+            <CardGridSkeleton label={t.loading} card="order" layout="list" count={3} />
           ) : error ? (
             <p className="error-state" role="alert">
               {error}

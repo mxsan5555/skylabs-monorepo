@@ -23,14 +23,18 @@ function AuthLoading() {
 export function RequireAuth({
   children,
   signInPath = '/sign-in',
+  fallback,
 }: {
   children: ReactNode;
   signInPath?: string;
+  /** Shown while the session is restored, instead of the default "Loading…" (e.g. the page's own
+   *  skeleton, so a refresh shows one placeholder and not two). */
+  fallback?: ReactNode;
 }) {
   const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return <AuthLoading />;
+  if (loading) return <>{fallback ?? <AuthLoading />}</>;
   if (!isAuthenticated) {
     return <Navigate to={signInPath} state={{ from: location }} replace />;
   }

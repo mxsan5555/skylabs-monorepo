@@ -59,6 +59,27 @@ describe('useHomeCatalog', () => {
     expect(result.current.error).toBeTruthy();
   });
 
+  it('settles deals, products and therapists independently', async () => {
+    let releaseTherapists: (v: unknown) => void = () => undefined;
+    m.therapists.mockReturnValue(new Promise((resolve) => (releaseTherapists = resolve)));
+    const { result } = renderHook(() => useHomeCatalog(null));
+    // Deals and products are in while therapists are still pending: only that rail keeps its skeleton.
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    await waitFor(() => expect(result.current.productsStatus).toBe('ready'));
+    expect(result.current.therapistsStatus).toBe('loading');
+    releaseTherapists({ data: [{ id: 't1' }] });
+    await waitFor(() => expect(result.current.therapistsStatus).toBe('ready'));
+    expect(result.current.therapists).toHaveLength(1);
+  });
+
+  it('a failed therapists request ends its skeleton without touching the deals', async () => {
+    m.therapists.mockRejectedValue(new Error('down'));
+    const { result } = renderHook(() => useHomeCatalog(null));
+    await waitFor(() => expect(result.current.therapistsStatus).toBe('error'));
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(result.current.deals).toHaveLength(1);
+  });
+
   it('a FAQ failure just leaves faqs empty', async () => {
     m.faqs.mockRejectedValue(new Error('down'));
     const { result } = renderHook(() => useHomeCatalog(null));

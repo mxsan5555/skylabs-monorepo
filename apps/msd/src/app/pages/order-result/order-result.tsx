@@ -13,6 +13,7 @@ import { SplitLayout } from '../../components/split-layout/split-layout';
 import { StatusPanel, type StatusTone } from '../../components/status-panel/status-panel';
 import { Seo } from '../../seo/seo';
 import content from '../../../content.json';
+import { OrderResultPageSkeleton } from '../../components/loading-skeleton/page-skeletons';
 
 const t = content.orderResult;
 const HEAD_ID = 'order-result-title';
@@ -83,7 +84,7 @@ export function OrderResult() {
     if (outcome === 'success') notifyCartUpdated();
   }, [outcome]);
 
-  if (loading) return <p className="loading-state" role="status">{t.loading}</p>;
+  if (loading) return <OrderResultPageSkeleton label={t.loading} />;
 
   const copy = t[outcome];
   const values = { number: orderNumber(id), email: order?.contactEmail ?? '' };

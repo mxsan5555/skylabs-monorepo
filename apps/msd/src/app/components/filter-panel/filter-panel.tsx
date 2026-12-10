@@ -21,6 +21,8 @@ export interface FilterPanelProps {
    *  without tags; all (explore's mixed list) = location, distance, price. */
   kind: 'deals' | 'products' | 'therapists' | 'all';
   facets: ListingFacets | null;
+  /** The listing is still loading: empty facet lists show a skeleton instead of nothing. */
+  loading?: boolean;
   location: { city: string | null; hasCoords: boolean };
   onChangeLocation: () => void;
   /** The EFFECTIVE radius to show selected (PLANNING §4 Location, D40, ST-57): `0` is the
@@ -70,6 +72,7 @@ const textButton = (props: Record<string, unknown>, label: string) => createElem
 export function FilterPanel({
   kind,
   facets,
+  loading = false,
   location,
   onChangeLocation,
   radiusKm,
@@ -99,6 +102,7 @@ export function FilterPanel({
   const hasBranches = kind === 'deals' || kind === 'therapists';
   const facetCopy = { showMore: copy.showMore, showLess: copy.showLess, countLabel };
   const distance = facets?.distance ?? [];
+  const facetSkeleton = loading && !facets ? <sky-skeleton animated variant="text" lines={4} /> : null;
   const distanceDisabled = !location.hasCoords;
 
   const onRadioChange = (e: ChangeEvent<HTMLElement & { value: string }>) => {
@@ -182,13 +186,13 @@ export function FilterPanel({
 
         {kind === 'products' && onCategories && (
           <sky-accordion-item header={copy.category.title} open>
-            <CheckboxFacet
+            {facetSkeleton ?? <CheckboxFacet
               options={(facets?.categories ?? []).map((c) => ({ value: c.id, label: c.name, count: c.count }))}
               selected={categoryIds}
               onChange={onCategories}
               searchLabel={copy.category.search}
               {...facetCopy}
-            />
+            />}
           </sky-accordion-item>
         )}
 
@@ -236,19 +240,19 @@ export function FilterPanel({
 
         {hasTags && (
           <sky-accordion-item header={copy.tags.title} open>
-            <CheckboxFacet
+            {facetSkeleton ?? <CheckboxFacet
               options={(facets?.tags ?? []).map((t) => ({ value: t.tag, label: tagLabels[t.tag], count: t.count }))}
               selected={tags}
               onChange={(values) => onTags(values as CatalogOfferTag[])}
               searchLabel={copy.tags.search}
               {...facetCopy}
-            />
+            />}
           </sky-accordion-item>
         )}
 
         {hasMembers && (
           <sky-accordion-item header={copy.business.title} open>
-            <CheckboxFacet
+            {facetSkeleton ?? <CheckboxFacet
               options={(facets?.vendors ?? []).map((v) => ({ value: v.id, label: v.name, count: v.count }))}
               selected={vendorIds}
               onChange={onVendors}
@@ -256,13 +260,13 @@ export function FilterPanel({
               showMore={copy.showMore}
               showLess={copy.showLess}
               countLabel={countLabel}
-            />
+            />}
           </sky-accordion-item>
         )}
 
         {hasBranches && (
           <sky-accordion-item header={copy.branches.title} open>
-            <CheckboxFacet
+            {facetSkeleton ?? <CheckboxFacet
               options={(facets?.branches ?? []).map((b) => ({
                 value: b.id,
                 label: b.city ? `${b.name}, ${b.city}` : b.name,
@@ -274,7 +278,7 @@ export function FilterPanel({
               countLabel={countLabel}
               showMore={copy.showMore}
               showLess={copy.showLess}
-            />
+            />}
           </sky-accordion-item>
         )}
       </sky-accordion>

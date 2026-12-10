@@ -110,6 +110,26 @@ describe('sky-feature-card broken image', () => {
   });
 });
 
+describe('sky-feature-card icon-image', () => {
+  it('shows a small image in the icon container, not a media block, and falls back to the icon', async () => {
+    const el = await create<SkyFeatureCard>('sky-cta-banner', { icon: 'storefront', iconImage: '/logo.png', headline: 'About' });
+    const query = (selector: string) => el.shadowRoot?.querySelector(selector) ?? null;
+    expect(query('.icon--image img')?.getAttribute('src')).toBe('/logo.png');
+    expect(query('.media')).toBeNull();
+    expect(query('.icon md-icon')).toBeNull();
+    query('.icon--image img')?.dispatchEvent(new Event('error'));
+    await el.updateComplete;
+    expect(query('.icon--image')).toBeNull();
+    expect(query('.icon md-icon')?.textContent).toBe('storefront');
+  });
+
+  it('renders the icon alone when there is no icon-image (default unchanged)', async () => {
+    const el = await create<SkyFeatureCard>('sky-feature-card', { icon: 'spa' });
+    expect(el.shadowRoot?.querySelector('.icon--image')).toBeNull();
+    expect(el.shadowRoot?.querySelector('.icon md-icon')?.textContent).toBe('spa');
+  });
+});
+
 describe('sky-feature-card slotted actions', () => {
   it("tints buttons in the actions slot with the card's accent role, like the built-in CTA", () => {
     const css = SkyFeatureCard.styles.toString();

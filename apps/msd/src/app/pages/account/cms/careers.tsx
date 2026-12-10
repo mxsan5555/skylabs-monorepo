@@ -352,7 +352,7 @@ export function CareersPage() {
 
         {jobsError && <p className="error-state" role="alert">{jobsError}</p>}
 
-        <sky-data-table
+        <sky-data-table no-skeleton
           ref={tableRef as RefObject<HTMLElement>}
           caption="Job listings"
           columns={COLUMNS}

@@ -519,7 +519,7 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
         )}
       </div>
 
-      <sky-data-table
+      <sky-data-table no-skeleton
         ref={tableRef as RefObject<HTMLElement>}
         caption="Orders"
         columns={ORDER_COLUMNS}

@@ -226,7 +226,7 @@ export function VendorProducts() {
       {!showTable ? (
         <p className="empty-state">No Product categories exist yet. Contact an admin.</p>
       ) : (
-        <sky-data-table
+        <sky-data-table no-skeleton
           ref={tableRef as RefObject<HTMLElement>}
           caption="Products"
           columns={PRODUCT_COLUMNS}

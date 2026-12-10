@@ -1,0 +1,206 @@
+/* The grid presets reuse the card-grid classes; the stacked ones need a column with a gap. */
+.loading-skeleton--detail,
+.loading-skeleton--page {
+  display: grid;
+  gap: 16px;
+  inline-size: 100%;
+  max-inline-size: var(--sky-content-max);
+  margin-inline: auto;
+  padding: 24px 16px;
+}
+/* Inside a page band the band already supplies the gutter and width. */
+.page-section .loading-skeleton--detail,
+.page-section .loading-skeleton--page {
+  padding-inline: 0;
+  max-inline-size: none;
+}
+
+/* Card skeletons mirror sky-product-card: outlined card on `surface`, image, then a body on
+   `surface-container` (16px padding and gaps, price-first). The host is the container the
+   horizontal layout queries, as the real card's host is. */
+.skeleton-host {
+  display: flex;
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+.skeleton-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  background-color: var(--md-sys-color-surface);
+}
+/* A grid wrapper gives the bone a definite height to fill (height="100%"). */
+.skeleton-card__media {
+  display: grid;
+  aspect-ratio: 3 / 2;
+}
+.skeleton-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background-color: var(--md-sys-color-surface-container);
+}
+/* price-first with `divided` (deals): 12px gaps. Therapist: the plain card body, 12 / 14px padding,
+   6px gaps. Post and tile: 8px gaps. */
+.skeleton-card__body--divided {
+  gap: 12px;
+}
+.skeleton-card__body--compact {
+  gap: 6px;
+  padding: 12px 14px 14px;
+}
+.skeleton-card__body--tight,
+.skeleton-card__body--tile {
+  gap: 8px;
+}
+.skeleton-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block-start: 12px;
+}
+.skeleton-card__body--tile {
+  border-radius: var(--md-sys-shape-corner-large);
+}
+.skeleton-card__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* The host is a full-width block; in a row each bone keeps its own width. */
+.entity-list__item > sky-skeleton,
+.skeleton-card__row > sky-skeleton,
+.skeleton-card__actions > sky-skeleton,
+.vendor-page__deal-card > sky-skeleton,
+.vendor-page__company-row > sky-skeleton,
+.form-panel__actions > sky-skeleton,
+.showcase__bar > sky-skeleton,
+.showcase__title > sky-skeleton,
+.purchase-line__top > sky-skeleton,
+.purchase-line__bottom > sky-skeleton,
+.purchase-line__actions > sky-skeleton,
+.summary-panel__head > sky-skeleton,
+.summary-panel__meta > sky-skeleton,
+.summary-panel__row > sky-skeleton {
+  flex: none;
+  inline-size: auto; /* beats the host's 100% */
+}
+.skeleton-card__group {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+.skeleton-card__place {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-block-start: auto;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+}
+/* List view: media left (40%), content right, once the card is 600px wide (as layout="horizontal"). */
+@container (min-width: 600px) {
+  .card-grid__list--list .skeleton-card {
+    flex-direction: row;
+  }
+  .card-grid__list--list .skeleton-card__media {
+    flex: 0 0 40%;
+    min-inline-size: 160px;
+    aspect-ratio: auto;
+  }
+}
+
+/* Category tile: square rounded image, heading and subheading below, no card chrome. */
+.skeleton-category {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.skeleton-category__media {
+  display: grid;
+  aspect-ratio: 1 / 1;
+}
+
+
+/* Page heading + subheading (SectionHead h1) and a row of chips or tabs. */
+.skeleton-head {
+  display: grid;
+  gap: 8px;
+}
+.skeleton-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.skeleton-chips > sky-skeleton {
+  flex: none;
+  inline-size: auto;
+}
+
+/* Card rail: one row of slides the width of a rail slide, clipped like the carousel. */
+.loading-skeleton--rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(272px, 80vw);
+  gap: 16px;
+  overflow: hidden;
+}
+.skeleton-card__row--between {
+  justify-content: space-between;
+}
+
+/* Account shell sidebar placeholder: the nav's rows. */
+.skeleton-nav {
+  display: grid;
+  gap: 8px;
+}
+
+/* The panel's inline action sits at the end, not stretched across. */
+.summary-panel__actions--inline > sky-skeleton {
+  inline-size: auto;
+  justify-self: end;
+}
+
+/* Cart: heading above the select-all toolbar; the 48px select column of a line. */
+.skeleton-head-block {
+  display: grid;
+  gap: 16px;
+}
+.skeleton-select {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+}
+.skeleton-select > sky-skeleton {
+  inline-size: auto;
+}
+
+/* A narrow card (a phone's two-column grid) wraps its title, place and description onto more
+   lines; the extra placeholder lines appear once the card is under 240px wide. */
+.skeleton-narrow {
+  display: none;
+}
+@container (max-width: 240px) {
+  .skeleton-narrow {
+    display: block;
+  }
+}
+
+/* Showcase: the nav's rows are 40px apart and inset like its buttons; a card's rows stack. */
+.showcase-nav > sky-skeleton {
+  flex: none;
+  inline-size: 70%;
+  margin: 10px 0 10px 40px;
+}
+.skeleton-showcase-rows {
+  display: grid;
+  gap: 12px;
+}

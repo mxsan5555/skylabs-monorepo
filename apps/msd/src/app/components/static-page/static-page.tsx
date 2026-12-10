@@ -10,6 +10,7 @@ import { SITE_URL, absoluteUrl } from '../../seo/site-url';
 import { fillTemplate, formatLongDate } from '../../../utils/format';
 import { PageHeadLogo } from '../section-head/page-head-logo';
 import content from '../../../content.json';
+import { PageSkeleton } from '../loading-skeleton/loading-skeleton';
 
 const t = content.staticPage;
 
@@ -103,9 +104,5 @@ export function Prose({ blocks }: { blocks: BlogBlock[] }) {
 
 /** Loading line for a page band while its CMS content is on the way. */
 export function StaticPageLoading() {
-  return (
-    <p className="loading-state" role="status">
-      {t.loading}
-    </p>
-  );
+  return <PageSkeleton label={t.loading} />;
 }

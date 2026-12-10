@@ -42,6 +42,27 @@ interface WishlistContextValue {
 const WishlistContext =
   createContext<WishlistContextValue | null>(null);
 
+const SHAPE_KEY = 'msd.wishlistShape';
+
+/** The kinds of the last wishlist this browser saw ("d" deal, "p" product, in order), so the
+ *  page can draw exactly that many skeleton cards while the list loads. Empty when unknown. */
+export function readWishlistShape(): ('deal' | 'product')[] {
+  try {
+    return [...(localStorage.getItem(SHAPE_KEY) ?? '')].map((k) => (k === 'p' ? 'product' : 'deal'));
+  } catch {
+    return [];
+  }
+}
+
+function writeWishlistShape(items: WishlistItem[] | null) {
+  try {
+    if (items) localStorage.setItem(SHAPE_KEY, items.map((i) => (i.productId ? 'p' : 'd')).join(''));
+    else localStorage.removeItem(SHAPE_KEY);
+  } catch {
+    /* storage unavailable: the skeleton just has no cards to draw */
+  }
+}
+
 export function WishlistProvider({
   children,
 }: { 
@@ -75,6 +96,7 @@ export function WishlistProvider({
     useRef<Set<string>>(new Set());
 
   const loadRequestRef = useRef(0);
+  const loadedRef = useRef(false);
   const mutationVersionRef = useRef(0);
 
   
@@ -84,6 +106,8 @@ export function WishlistProvider({
       ++loadRequestRef.current;
 
     if (!isAuthenticated || !token) {
+      loadedRef.current = false;
+      writeWishlistShape(null);
       setItems([]);
       setIds(new Set());
       setProductIds(new Set());
@@ -108,6 +132,7 @@ export function WishlistProvider({
         const wishlistItems =
           data ?? [];
 
+        loadedRef.current = true;
         setItems(wishlistItems);
 
       
@@ -161,6 +186,11 @@ export function WishlistProvider({
     token,
     isAuthenticated,
   ]);
+
+  /* Keep the remembered shape in step with the list once it has loaded (adds and removes too). */
+  useEffect(() => {
+    if (loadedRef.current) writeWishlistShape(items);
+  }, [items]);
 
   /*
    * Load wishlist whenever authentication changes.

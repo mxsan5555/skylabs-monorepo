@@ -18,6 +18,7 @@ import { SummaryPanel } from '../../components/summary-panel/summary-panel';
 import { showSnackbar } from '../../../snackbar/snackbar';
 import content from '../../../content.json';
 import { Seo } from '../../seo/seo';
+import { CartPageSkeleton } from '../../components/loading-skeleton/page-skeletons';
 const t = content.cart;
 const errorText = (err: unknown, fallback: string) => (err instanceof ApiRequestError ? err.message : fallback);
 const itemCount = (count: number) => (count === 1 ? t.itemCountOne : fillTemplate(t.itemCountMany, { count: String(count) }));
@@ -108,7 +109,7 @@ export function Cart() {
   };
   const doCheckout = () => { navigate('/checkout'); };
   const seo = <Seo title={content.meta.cart.title} description={content.meta.cart.description} path={content.meta.cart.path} noindex="follow" />;
-  if (loading) return <p className="loading-state">{t.loading}</p>;
+  if (loading) return <CartPageSkeleton label={t.loading} />;
   const errorAlert = error && (
     <p className="error-state" role="alert">{error}</p>
   );

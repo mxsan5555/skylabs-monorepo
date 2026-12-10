@@ -398,7 +398,7 @@ export function PopularTreatmentManagement() {
       {activeTab === 'groups' && (
         <>
           {groupsError && <p className="error-state" role="alert">{groupsError}</p>}
-          <sky-data-table
+          <sky-data-table no-skeleton
             ref={groupsTableRef as RefObject<HTMLElement>}
             caption="Popular Treatment Groups"
             columns={GROUP_COLUMNS}
@@ -420,7 +420,7 @@ export function PopularTreatmentManagement() {
           {allGroups.length === 0 && !groupsLoading && (
             <p className="empty-state">Add a group first before adding treatments.</p>
           )}
-          <sky-data-table
+          <sky-data-table no-skeleton
             ref={treatmentsTableRef as RefObject<HTMLElement>}
             caption="Popular Treatments"
             columns={TREATMENT_COLUMNS}

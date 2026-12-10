@@ -33,7 +33,7 @@ export function LoginHistoryPanel({ entries, loading, error }: Props) {
   if (error) return <p className="error-state">{error}</p>;
 
   return (
-    <sky-data-table
+    <sky-data-table no-skeleton
       caption="Login history"
       columns={COLUMNS}
       rows={rows}

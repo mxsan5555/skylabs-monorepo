@@ -21,6 +21,7 @@ import { showSnackbar } from '../../../snackbar/snackbar';
 import './vendor.css';
 import content from '../../../content.json';
 import { OfferCard } from '../../components/offer-card/offer-card';
+import { VendorPageSkeleton, VendorRowsSkeleton } from '../../components/loading-skeleton/page-skeletons';
 const vendorContent = content.vendor;
 const SITE_URL: string = (import.meta.env['VITE_SITE_URL'] as string | undefined) ?? '';
 const TIME_SLOTS = content.category.timeSlots;
@@ -213,7 +214,7 @@ export function VendorPage() {
     void toggleWishlist(deal.id);
   };
   if (vendorLoading) {
-    return <p className="loading-state"> {vendorContent.loading.vendor}</p>;
+    return <VendorPageSkeleton label={vendorContent.loading.vendor} />;
   }
   if (vendorError || !vendor) {
     return (
@@ -382,7 +383,7 @@ export function VendorPage() {
                 </ChipSet>
               )}
               {dealsLoading ? (
-                <p className="loading-state">{vendorContent.loading.services}</p>
+                <VendorRowsSkeleton label={vendorContent.loading.services} />
               ) : dealsError ? (
                 <p className="error-state" role="alert">{dealsError}</p>
               ) : displayedCategoryGroups.length === 0 ? (
@@ -478,7 +479,7 @@ export function VendorPage() {
             <section className="vendor-page__section" aria-label={vendorContent.accessibility.products} >
               <h2 className="vendor-page__section-title">Products</h2>
               {productsLoading ? (
-                <p className="loading-state">{vendorContent.loading.products}</p>
+                <VendorRowsSkeleton label={vendorContent.loading.products} grid />
               ) : products.length === 0 ? (
                 <p className="vendor-page__deal-empty">{vendorContent.empty.noProducts}</p>
               ) : (

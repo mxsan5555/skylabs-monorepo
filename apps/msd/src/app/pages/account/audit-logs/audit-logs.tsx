@@ -104,7 +104,7 @@ export function AuditLogs() {
 
         {error && <p className="error-state">{error}</p>}
 
-        <sky-data-table
+        <sky-data-table no-skeleton
           ref={tableRef as RefObject<HTMLElement>}
           caption="Audit Logs"
           columns={COLUMNS}

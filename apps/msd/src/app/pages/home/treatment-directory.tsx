@@ -10,7 +10,25 @@ const t = content.home.searchByDestination;
  *  via `/account/masters/popular-treatments` (see `popular-treatment.service.ts`'s
  *  `getPublicTreatmentDirectory`), server-filtered to active groups/treatments only. A category
  *  hint (`categorySlug`) sharpens the search when present; the link always works either way. */
-export function TreatmentDirectory({ groups }: { groups: CatalogPopularTreatmentGroup[] }) {
+export function TreatmentDirectory({ groups, loading = false }: { groups: CatalogPopularTreatmentGroup[]; loading?: boolean }) {
+  if (groups.length === 0 && loading) {
+    return (
+      <PageSection aria-labelledby="treatments-heading">
+        <SectionHead id="treatments-heading" heading={t.heading} subheading={t.subheading} />
+        <div className="home-directory" aria-busy="true">
+          <span className="sr-only" role="status">
+            {content.home.ui.messages.loading}
+          </span>
+          {Array.from({ length: 10 }, (_, i) => (
+            <div key={i} className="home-directory__group">
+              <sky-skeleton animated variant="text" width="8rem" height="1.5rem" />
+              <sky-skeleton animated variant="text" lines={3} height="2rem" />
+            </div>
+          ))}
+        </div>
+      </PageSection>
+    );
+  }
   if (groups.length === 0) return null;
   return (
     <PageSection aria-labelledby="treatments-heading">

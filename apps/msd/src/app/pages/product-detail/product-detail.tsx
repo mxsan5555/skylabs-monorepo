@@ -21,6 +21,7 @@ import content from '../../../content.json';
 import './product-detail.css';
 import { BannerSlot } from '../../components/banner-slot/banner-slot';
 import { OfferCard } from '../../components/offer-card/offer-card';
+import { ProductPageSkeleton } from '../../components/loading-skeleton/page-skeletons';
 const { products, productDetail } = content;
 const SITE_URL = (import.meta.env['VITE_SITE_URL'] as string | undefined) ?? '';
 /**
@@ -107,7 +108,7 @@ export function ProductDetail() {
     };
   }, [product]);
   if (loading) {
-    return (<p className="loading-state"> {products.detail.loading}</p>);
+    return <ProductPageSkeleton label={products.detail.loading} />;
   }
   if (error || !product) {
     return (
@@ -317,12 +318,12 @@ const seoDesc = plainTextDescription
                   <sky-badge variant="primary" size="small">{product.vendor.businessName}</sky-badge>
                 ))}
             </div>
-            <h1 id="product-title" className="product-detail__title">{name}</h1>
+            <h1 id="product-title" className="product-detail__title headline-medium">{name}</h1>
             <div className="product-detail__price-row">
-              <span className="product-detail__price">{formatINR(salePrice)}</span>
+              <span className="product-detail__price headline-medium">{formatINR(salePrice)}</span>
               {originalPrice !== undefined &&
                 originalPrice !== salePrice && (
-                  <s className="product-detail__original-price"
+                  <s className="product-detail__original-price body-large"
                     aria-label={`${products.detail.originalPrice} ${formatINR(originalPrice)}`}
                   >{formatINR(originalPrice)}</s>
                 )}
@@ -343,7 +344,7 @@ const seoDesc = plainTextDescription
                 <Icon aria-hidden="true">remove</Icon>
               </OutlinedIconButton>
               <span
-                className="product-detail__qty-value"
+                className="product-detail__qty-value title-medium"
                 aria-live="polite"
                 aria-atomic="true"
               >{qty}</span>
@@ -374,7 +375,7 @@ const seoDesc = plainTextDescription
               </div>
               {addError && (<p className="error-state" role="alert">{addError}</p>)}
               <div className="product-detail__secondary-actions">
-                <span className="product-detail__stock">
+                <span className="product-detail__stock body-medium">
                   <Icon aria-hidden="true" className="product-detail__stock-icon">check_circle</Icon>
                   {products.detail.inStock}
                 </span>
@@ -386,14 +387,14 @@ const seoDesc = plainTextDescription
       <PageSection tone="tint" aria-labelledby="product-details-heading" className="product-detail__details">
         <div className="product-detail__details-grid">
           <div className="product-detail__content">
-            <h2 id="product-details-heading" className="product-detail__panel-heading">
+            <h2 id="product-details-heading" className="product-detail__panel-heading title-large">
               {products.detail.detailsHeading}
             </h2>
            {sanitizedDescription && (
   <sky-accordion single className="product-detail__accordion">
     <sky-accordion-item header={products.detail.accordionSummary} open>
       <div
-        className="product-detail__summary"
+        className="product-detail__summary body-large"
         dangerouslySetInnerHTML={{
           __html: sanitizedDescription,
         }}
@@ -405,24 +406,24 @@ const seoDesc = plainTextDescription
           <aside className="product-detail__sidebar" aria-label="Seller and shipping">
             {product.vendor?.businessName && (
               <div className="product-detail__panel">
-                <h3 className="product-detail__panel-heading">{products.detail.soldBy}</h3>
+                <h3 className="product-detail__panel-heading title-medium">{products.detail.soldBy}</h3>
                 <div className="product-detail__seller">
                   {product.vendor.logoUrl && (
                     <img className="product-detail__seller-logo" src={product.vendor.logoUrl} alt="" width={40} height={40} loading="lazy" />
                   )}
                   {product.vendor.slug ? (
-                    <Link to={`/vendor/${product.vendor.slug}`} className="product-detail__seller-name">
+                    <Link to={`/vendor/${product.vendor.slug}`} className="product-detail__seller-name title-medium">
                       {product.vendor.businessName}
                     </Link>
                   ) : (
-                    <span className="product-detail__seller-name">{product.vendor.businessName}</span>
+                    <span className="product-detail__seller-name title-medium">{product.vendor.businessName}</span>
                   )}
                 </div>
               </div>
             )}
             <div className="product-detail__panel">
-              <h3 className="product-detail__panel-heading">{productDetail.shipping}</h3>
-              <p className="product-detail__shipping-text">
+              <h3 className="product-detail__panel-heading title-medium">{productDetail.shipping}</h3>
+              <p className="product-detail__shipping-text body-medium">
                 <Icon aria-hidden="true" className="product-detail__stock-icon">local_shipping</Icon>
                 {productDetail.shippingText}
               </p>

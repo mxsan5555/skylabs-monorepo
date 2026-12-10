@@ -882,7 +882,7 @@
     },
     "about": {
       "website": "Visit website",
-      "allDeals": "See all deals from {name}",
+      "allDeals": "View all deals",
       "call": "Call {phone}"
     },
     "breadcrumbCity": "Deals in {city}"

@@ -20,6 +20,7 @@ import { TreatmentDirectory } from './treatment-directory';
 import { HOME_RAIL_SIZE, useHomeCatalog, } from './home-data';
 import { DEFAULT_RADIUS_KM } from '../../components/listing/listing-params';
 import content from '../../../content.json';
+import { RailSectionSkeleton } from '../../components/loading-skeleton/page-skeletons';
 import './home.css';
 import { useCatalogShell } from '../../../catalog/catalog-shell';
 import { useVisitorLocation } from '../../../location/location-context';
@@ -38,7 +39,7 @@ const getDealTag = (tag?: string | null, labelOverride?: string): OfferTag | und
   return mappedTag ? offerTagFor(mappedTag, labelOverride) : undefined;
 };
 export function Home() {
-  const { categories } = useCatalogShell();
+  const { categories, status: shellStatus } = useCatalogShell();
   const { status: locationStatus, coords, city, label } = useVisitorLocation();
   const [dealsRadiusKm, setDealsRadiusKm] = useState(DEFAULT_RADIUS_KM);
   const catalog = useHomeCatalog(locationStatus === 'locating' ? undefined : coords, dealsRadiusKm);
@@ -95,7 +96,7 @@ export function Home() {
     <div className="home">
       <Seo title={content.meta.home.title} description={content.meta.home.description} path="/" jsonLd={jsonLd} />
       <HomeHero spotlight={ready ? spotlight : undefined} />
-      <CategoryTiles categories={categories} />
+      <CategoryTiles categories={categories} loading={shellStatus === 'loading'} />
       <DealsNearYou
         status={catalog.status}
         error={catalog.error}
@@ -109,7 +110,8 @@ export function Home() {
       />
       <HomeTagSections renderDeal={(deal, section) => renderDeal(deal, section)} />
       <HowItWorks />
-      {ready && catalog.therapists.length > 0 && (
+      {catalog.therapistsStatus === 'loading' && <RailSectionSkeleton label={content.home.ui.messages.loading} card="therapist" />}
+      {catalog.therapistsStatus === 'ready' && catalog.therapists.length > 0 && (
         <PageSection tone="tint" aria-labelledby="therapists-heading">
           <CardRail
             id="therapists-heading"
@@ -124,7 +126,8 @@ export function Home() {
         </PageSection>
       )}
       <BannerSlot slot="HOME_AFTER_DEALS" />
-      {ready && catalog.products.length > 0 && (
+      {catalog.productsStatus === 'loading' && <RailSectionSkeleton label={content.home.ui.messages.loading} card="product" />}
+      {catalog.productsStatus === 'ready' && catalog.products.length > 0 && (
         <PageSection tone="tint" aria-labelledby="products-heading">
           <CardRail
             id="products-heading"
@@ -145,8 +148,8 @@ export function Home() {
         </PageSection>
       )}
       <BannerSlot slot="HOME_AFTER_PRODUCTS" />
-      <TreatmentDirectory groups={catalog.popularTreatments} />
-      <HomeFaq faqs={catalog.faqs} />
+      <TreatmentDirectory groups={catalog.popularTreatments} loading={!ready} />
+      <HomeFaq faqs={catalog.faqs} loading={!ready} />
       <PageSection flush aria-labelledby="partner-heading">
         <sky-cta-banner
           color="inverse"

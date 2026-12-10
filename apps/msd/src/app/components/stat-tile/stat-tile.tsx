@@ -11,6 +11,8 @@ export interface StatTileProps {
   detail?: string;
   /** The page the whole card opens; without it the card is plain text. */
   to?: string;
+  /** The value is still loading: a skeleton stands in for it. */
+  loading?: boolean;
 }
 
 /**
@@ -18,17 +20,21 @@ export interface StatTileProps {
  * whole card is one link with an arrow. Shared by the admin dashboard and the member page
  * (item 7) so both read the same way. Styles: `.dashboard-stat*` in styles.css.
  */
-export function StatTile({ icon, value, label, detail, to }: StatTileProps) {
+export function StatTile({ icon, value, label, detail, to, loading = false }: StatTileProps) {
   const body = (
     <>
       <span className="dashboard-stat__icon">
         <Icon aria-hidden="true">{icon}</Icon>
       </span>
       <span className="dashboard-stat__text">
-        {value && (
-          <>
-            <span className="dashboard-stat__value title-large">{value}</span>{' '}
-          </>
+        {loading ? (
+          <sky-skeleton animated variant="text" width="2rem" height="1.75rem" />
+        ) : (
+          value && (
+            <>
+              <span className="dashboard-stat__value title-large">{value}</span>{' '}
+            </>
+          )
         )}
         <span className="dashboard-stat__label body-medium">{label}</span>
         {detail && (

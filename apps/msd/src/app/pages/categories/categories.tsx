@@ -8,6 +8,7 @@ import { SectionHead } from '../../components/section-head/section-head';
 import { Seo } from '../../seo/seo';
 import { pluralize } from '../../../utils/format';
 import content from '../../../content.json';
+import { CardGridSkeleton } from '../../components/loading-skeleton/loading-skeleton';
 const t = content.categories;
 /** Public "browse all categories" index (`GET /catalog/categories`), composed from the same
  *  storefront blocks as `/category/:slug`. */
@@ -24,7 +25,7 @@ export function CategoriesIndex() {
       .finally(() => setLoading(false));
   }, []);
   const fallback = loading ? (
-    <p className="loading-state" role="status">{t.loading}</p>
+    <CardGridSkeleton label={t.loading} card="category" count={8} />
   ) : error ? (
     <p className="error-state" role="alert">{error}</p>
   ) : categories.length === 0 ? (

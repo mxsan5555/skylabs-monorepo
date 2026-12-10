@@ -41,6 +41,8 @@ type SkyFeatureProps = SkySurface &
     'cta-href'?: string;
     'cta-icon'?: string;
     layout?: 'vertical' | 'horizontal';
+    /** A small image (a logo) in the icon's container; `icon` is the fallback. */
+    'icon-image'?: string;
     /** Button role (CTA banners); default is the card's accent. */
     ctaColor?: 'primary' | 'secondary' | 'tertiary' | 'inverse';
     'cta-color'?: 'primary' | 'secondary' | 'tertiary' | 'inverse';
@@ -203,6 +205,8 @@ declare module 'react' {
 
       // ── sky-data-table ─────────────────────────────────────────────────────
       'sky-data-table': SkyEl<{
+        /** Attribute: no-skeleton. While `loading`, show the progress bar only (no skeleton rows). */
+        'no-skeleton'?: boolean;
         caption?: string;
         columns?: string;
         rows?: string;

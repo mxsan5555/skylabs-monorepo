@@ -110,7 +110,7 @@ export function BranchesListPage({ token, vendorId, canEdit }: BranchesListPageP
       {!loading && branches.length === 0 ? (
         <p className="empty-state">No branches yet. Add one to unlock deals and therapists.</p>
       ) : (
-        <sky-data-table
+        <sky-data-table no-skeleton
           ref={tableRef as RefObject<HTMLElement>}
           caption="Branches"
           columns={BRANCH_COLUMNS}

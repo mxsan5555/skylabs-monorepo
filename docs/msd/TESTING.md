@@ -614,7 +614,16 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
   with a "Service" / "Product" tag; each card links to its detail page and its actions group is
   named after the item; Add to cart and the heart work for a signed-in visitor and send others to
   sign in; every slide has the same height (checked at 1440 and 390 px); dots on the left and
-  Previous / Next on the right move the slider (each dot a labelled button with a 24px target).
+  Previous / Next on the right move the slider (each dot a labelled button with a 24px target);
+  while the request is pending a `sky-skeleton` shows and the fallback photo does not; it is gone
+  once slides load, and on a failed request or no slides the photo shows instead (`home.test.tsx`).
+- Loading states (ST-70): each preset renders one busy status region with the page's own label and decorative skeletons; card skeletons use the `CardGrid` classes; a lazy route shows `RouteFallback` until its chunk arrives; prerendered pages still hydrate (`hydration.test.tsx`) (`loading-skeleton.test.tsx`).
+- Skeleton fidelity (ST-71): each card kind has its own structure; `RouteFallback` draws the wishlist, orders, cart, vendor, detail and explore pages for their URLs (`loading-skeleton.test.tsx`). Browser check: skeleton and loaded card sizes match within a few px at 1280 and 390px.
+- Home category tiles (ST-73): the band shows tile skeletons under its real heading while the shell loads, then the tiles (`home.test.tsx`).
+- Home category tiles (ST-73): the band shows skeleton tiles under its real heading while the shell loads, then the tiles (`home.test.tsx`).
+- Product page loading (ST-74): every section, Details included, is a skeleton while loading (and in the route fallback), replaced by the product or the not-found panel (`product-detail.test.tsx`, `loading-skeleton.test.tsx`).
+- Skeleton coverage (ST-75): route fallbacks for deal, therapist, order, order result, payments, invoices and blog pages; Home FAQ shows skeleton rows while loading (`loading-skeleton.test.tsx`, `home.test.tsx`).
+- Console loading (ST-76): a table with `no-skeleton` shows the progress bar only (no skeleton rows, no empty flash); the console profile form shows a text loader and the customer one a skeleton (`sky-data-table.test.ts`, `profile-form.test.tsx`).
 - Home Tag Sections console (PLANNING §7.1, built 2026-10-28): the overview lists Global first
   with how many of a state's 4 tags are enabled and live; a row opens the state page, which always
   shows all 4 rows (New, Deal, Hot Deal, Expire soon) even for a state never touched before; the

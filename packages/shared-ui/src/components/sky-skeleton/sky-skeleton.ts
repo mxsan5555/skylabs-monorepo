@@ -121,14 +121,16 @@ export class SkySkeleton extends LitElement {
       max-inline-size: 100%;
       border-radius: var(--_shape);
       box-shadow: var(--_shadow);
-      background-color: var(--md-sys-color-surface-container);
+      /* Highest container: the page bands and card bodies it sits on are surface to
+         surface-container, so a lower role would vanish into them. */
+      background-color: var(--md-sys-color-surface-container-highest);
     }
     :host([animated]) .bone {
       background-image: linear-gradient(
         90deg,
-        var(--md-sys-color-surface-container) 25%,
+        var(--md-sys-color-surface-container-highest) 25%,
         var(--md-sys-color-surface-container-high) 50%,
-        var(--md-sys-color-surface-container) 75%
+        var(--md-sys-color-surface-container-highest) 75%
       );
       background-size: 1200px 100%;
       animation: shimmer var(--md-sys-motion-duration-extra-long2) ease-in-out infinite;

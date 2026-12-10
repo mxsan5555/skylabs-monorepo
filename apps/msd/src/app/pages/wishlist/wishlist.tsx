@@ -6,6 +6,7 @@ import type { CatalogProduct } from '../../../api/catalog';
 import type { WishlistProduct } from '../../../api/wishlist';
 import content from '../../../content.json';
 import './wishlist.css';
+import { WishlistGridSkeleton } from '../../components/loading-skeleton/page-skeletons';
 
 const { wishlist: wishlistContent } = content;
 
@@ -60,9 +61,7 @@ export function Wishlist() {
         </h1>
 
         {loading ? (
-          <p className="loading-state">
-            {wishlistContent.loading}
-          </p>
+          <WishlistGridSkeleton label={wishlistContent.loading} />
         ) : items.length === 0 ? (
           <div className="wishlist-page__empty">
             <sky-info-card

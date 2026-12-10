@@ -153,7 +153,7 @@ export function ProductsListPage({ token, vendorId, canEdit, canDelete }: Produc
       {!loading && total === 0 && !params.search ? (
         <p className="empty-state">No products yet.</p>
       ) : (
-        <sky-data-table
+        <sky-data-table no-skeleton
           ref={tableRef as RefObject<HTMLElement>}
           caption="Products"
           columns={PRODUCT_COLUMNS}

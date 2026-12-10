@@ -8,10 +8,12 @@ const t = content.header.city;
 
 /** Shows the visitor's place and opens LocationSearch. */
 export function CityChip() {
-  const { label: place, city, state } = useVisitorLocation();
+  const { label: place, city, state, status } = useVisitorLocation();
   const [open, setOpen] = useState(false);
   const chipRef = useRef<HTMLButtonElement>(null);
   const label = place || city || state || t.setLocation;
+  // Until the place resolves "Set location" would be wrong (it may be about to say Delhi).
+  const resolving = status === 'locating' && !(place || city || state);
 
   // The dialog unmounts on close, so md-dialog cannot restore focus itself; return it to the chip.
   const close = () => {
@@ -32,7 +34,11 @@ export function CityChip() {
         onClick={() => setOpen(true)}
       >
         <Icon aria-hidden="true">location_on</Icon>
-        <span className="city-chip__text">{label}</span>
+        {resolving ? (
+          <sky-skeleton animated variant="text" width="7rem" height="1rem" />
+        ) : (
+          <span className="city-chip__text">{label}</span>
+        )}
       </button>
       {open && <CityPickerDialog onClose={close} />}
     </>

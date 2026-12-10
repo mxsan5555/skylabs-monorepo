@@ -24,6 +24,7 @@ import {
   FormPanel,
   FormPanelSection,
 } from '../../components/form-panel/form-panel';
+import { ProfileFormSkeleton } from '../../components/loading-skeleton/page-skeletons';
 import { validateEmail } from '../../../utils/validation';
 import { showSnackbar } from '../../../snackbar/snackbar';
 import content from '../../../content.json';
@@ -42,7 +43,7 @@ const PINCODE = /^\d{6}$/;
 
 /** Profile page (`/my-account`, `/account/profile`): contact details and the saved delivery address
  *  (D37), each a `FormPanel` with its own save. */
-export function ProfileForm() {
+export function ProfileForm({ skeleton = false }: { skeleton?: boolean }) {
   const { token } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -191,9 +192,13 @@ export function ProfileForm() {
     }
   };
   return loading ? (
-    <p className="loading-state" role="status">
-      {s.loading}
-    </p>
+    skeleton ? (
+      <ProfileFormSkeleton label={s.loading} />
+    ) : (
+      <p className="loading-state" role="status">
+        {s.loading}
+      </p>
+    )
   ) : (
     <>
       <FormPanel

@@ -220,7 +220,7 @@ export function VendorTherapists() {
       {!loading && branches.length === 0 ? (
         <p className="empty-state">Add a branch under "Branches &amp; Deals" before adding therapists.</p>
       ) : (
-        <sky-data-table
+        <sky-data-table no-skeleton
           ref={tableRef as RefObject<HTMLElement>}
           caption="Therapists"
           columns={THERAPIST_COLUMNS}

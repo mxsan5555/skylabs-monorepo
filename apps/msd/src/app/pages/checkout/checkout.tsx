@@ -32,6 +32,7 @@ import { loadRazorpayScript, RAZORPAY_THEME_COLOR, } from '../../../utils/razorp
 import { fillTemplate, formatINR } from '../../../utils/format';
 import { groupOrderItemsByVendor } from '../../../utils/order-items';
 import content from '../../../content.json';
+import { PageSkeleton, PurchaseLineSkeleton } from '../../components/loading-skeleton/loading-skeleton';
 const { checkout: checkoutContent } = content;
 const TITLE_ID = 'checkout-title';
 const STEP_ID = 'checkout-step-title';
@@ -52,6 +53,7 @@ export function Checkout() {
   );
 
   const [loading, setLoading] = useState(isRetryPayment);
+  const [cartLoading, setCartLoading] = useState(!isRetryPayment);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState('');
   const initRef = useRef(false);
@@ -105,7 +107,8 @@ export function Checkout() {
     let live = true;
     getCart(token)
       .then(({ data }) => { if (live) setCartLines(data.items.map(lineFromCartItem)); })
-      .catch(() => { });
+      .catch(() => { })
+      .finally(() => { if (live) setCartLoading(false); });
     return () => { live = false; };
   }, [isRetryPayment, token]);
   const chooseState = (value: string) => {
@@ -263,7 +266,7 @@ export function Checkout() {
     return (
       <PageSection>
         {seo}
-        <p className="loading-state" role="status">{checkoutContent.loadingOrder}</p>
+        <PageSkeleton label={checkoutContent.loadingOrder} />
       </PageSection>
     );
   }
@@ -315,11 +318,18 @@ export function Checkout() {
             total={{ label: content.cart.total, value: formatINR(total) }}
             note={checkoutContent.summaryNote}
           >
-            <PurchaseLineList variant="receipt">
-              {lines.map((line) => (
-                <PurchaseLineCard key={line.id} line={line} />
-              ))}
-            </PurchaseLineList>
+            {cartLoading && !onPayment ? (
+              <div className="purchase-lines purchase-lines--receipt">
+                <PurchaseLineSkeleton media={false} />
+                <PurchaseLineSkeleton media={false} />
+              </div>
+            ) : (
+              <PurchaseLineList variant="receipt">
+                {lines.map((line) => (
+                  <PurchaseLineCard key={line.id} line={line} />
+                ))}
+              </PurchaseLineList>
+            )}
           </SummaryPanel>
         }
       >

@@ -1,84 +1,15 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode } from 'react';
 import { RequireAuth, RequirePermission, useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { PublicLayout } from './layouts/public-layout';
 import { useShadowLinkNavigation } from '../hooks/use-shadow-link-navigation';
 import { AuthLayout } from './layouts/auth-layout';
-import { AdminLayout } from './layouts/admin-layout';
+import { AdminLayout, AdminLoading } from './layouts/admin-layout';
 import { AdminPage } from './admin/admin-page';
+import { RouteFallback } from './components/loading-skeleton/page-skeletons';
 import Home from './pages/home/home';
 import NotFound from './pages/not-found/not-found';
-import Showcase from './pages/showcase/showcase';
 import Blog, { BlogCategory } from './pages/blog/blog';
-import BlogDetail from './pages/blog-detail/blog-detail';
-import SignIn from './pages/sign-in/sign-in';
-import GoogleOAuthCallback from './pages/google-oauth-callback/google-oauth-callback';
-import Otp from './pages/otp/otp';
-import { ChooseExperience } from './pages/choose-experience/choose-experience';
-import Profile from './pages/account/profile';
-import { MyProfileSettings } from './pages/account/settings/settings';
-import Dashboard from './pages/account/dashboard';
-import { RoleManagement } from './pages/account/roles/roles';
-import { UserManagement } from './pages/account/users/users';
-import { UserDetailPage } from './pages/account/users/user-detail-page';
-import { RoleConflictsPage } from './pages/account/users/role-conflicts-page';
-import { AuditLogs } from './pages/account/audit-logs/audit-logs';
-import { VendorManagement } from './pages/account/vendors/vendors';
-import { VendorNewPage } from './pages/account/vendors/vendor-new-page';
-import { VendorDetailPage } from './pages/account/vendors/vendor-detail-page';
-import { BranchFormPage } from './pages/account/vendors/branch-form-page';
-import { DealFormPage } from './pages/account/vendors/deal-form-page';
-import { TherapistFormPage } from './pages/account/vendors/therapist-form-page';
-import { ProductFormPage } from './pages/account/vendors/product-form-page';
-import { CustomerManagement } from './pages/account/customers/customers';
-import { CustomerDetailPage } from './pages/account/customers/customer-detail-page';
-import { CustomerOrderInvoicePage } from './pages/account/customers/customer-order-invoice-page';
-import { BranchList } from './pages/account/vendors/branch-list';
-import { DealList } from './pages/account/vendors/deal-list';
-import { TherapistList } from './pages/account/vendors/therapist-list';
-import { VendorBusinessProfile } from './pages/account/vendors/vendor-business-profile';
-import { VendorBranchesDeals } from './pages/account/vendors/vendor-branches-deals';
-import { VendorCustomers } from './pages/account/vendors/vendor-customers';
-import { VendorTherapists } from './pages/account/vendors/vendor-therapists';
-import { VendorDeals } from './pages/account/vendors/vendor-deals';
-import { VendorProducts } from './pages/account/vendors/vendor-products';
-import { CategoryManagement } from './pages/account/masters/categories';
-import { PopularTagManagement } from './pages/account/masters/popular-tags';
-import { PopularTreatmentManagement } from './pages/account/masters/popular-treatments';
-import { PromotionManagement } from './pages/account/masters/promotions';
-import { HomeHeroManagement } from './pages/account/masters/home-hero';
-import { HomeHeroBuilder } from './pages/account/masters/home-hero-builder';
-import { HomeTagSectionsManagement } from './pages/account/masters/home-tag-sections';
-import { HomeTagSectionsStatePage } from './pages/account/masters/home-tag-sections-state';
-import { HomeTagSectionsBuilder } from './pages/account/masters/home-tag-sections-builder';
-import { BlogList } from './pages/account/cms/blog-list';
-import { BlogDetailAdmin } from './pages/account/cms/blog-detail-admin';
-import { BlogCategoriesList } from './pages/account/cms/blog-categories-list';
-import { AboutUsPage } from './pages/account/cms/about-us';
-import { ContactUsPage } from './pages/account/cms/contact-us';
-import { FaqList } from './pages/account/cms/faq-list';
-import { HowItWorksPage } from './pages/account/cms/how-it-works';
-import { CareersPage } from './pages/account/cms/careers';
-import { LegalPagesList } from './pages/account/cms/legal-pages-list';
-import { SocialMediaList } from './pages/account/cms/social-media-list';
-import { ProductManagement } from './pages/account/products/products';
-import { OrderManagement } from './pages/account/orders/orders';
-import { OrderDetailPage } from './pages/account/orders/order-detail-page';
-import { Reports } from './pages/account/reports/reports';
-import { AccountsOverviewPage } from './pages/account/accounts/accounts-overview';
-import { CustomerPaymentsPage } from './pages/account/accounts/customer-payments';
-import { VendorSettlementsPage } from './pages/account/accounts/vendor-settlements';
-import { VendorSettlementDetailPage } from './pages/account/accounts/vendor-settlement-detail';
-import { RefundsDisputesPage } from './pages/account/accounts/refunds-disputes';
-import { VendorOrdersPage } from './pages/account/vendor-portal/vendor-orders-page';
-import { ScanQrPage } from './pages/account/vendor-portal/scan-qr-page';
-import { VoucherFulfilmentPage } from './pages/account/vendor-portal/voucher-fulfilment-page';
-import { VendorOrderDetailPage } from './pages/account/vendor-portal/vendor-order-detail-page';
-import { VendorCustomerDetailPage } from './pages/account/vendor-portal/vendor-customer-detail-page';
-import { EarningsPayouts } from './pages/account/vendor-portal/earnings-payouts';
-import { SystemSettingsPage } from './pages/account/system-settings/system-settings';
-import { NotificationsPage } from './pages/account/notifications/notifications';
-import Search from './pages/search/search';
 import Category from './pages/category/category';
 import { CategoriesIndex } from './pages/categories/categories';
 import About from './pages/about/about';
@@ -88,24 +19,100 @@ import Careers from './pages/careers/careers';
 import { BecomeVendor } from './pages/become-vendor/become-vendor';
 import HowItWorks from './pages/how-it-works/how-it-works';
 import WebsitePage from './pages/website-page/website-page';
-import { Orders } from './pages/orders/orders';
-import { OrderDetail } from './pages/orders/order-detail';
-import { Invoice } from './pages/invoice/invoice';
-import { OrderResult } from './pages/order-result/order-result';
 import DealDetail from './pages/deal-detail/deal-detail';
-import { Cart } from './pages/cart/cart';
-import Wishlist from './pages/wishlist/wishlist';
-import Checkout from './pages/checkout/checkout';
 import { ListingPage } from './pages/listing/listing-page';
-import ProductDetail from './pages/product-detail/product-detail';
-import VendorPage from './pages/vendor/vendor';
-import TherapistDetail from './pages/therapist-detail/therapist-detail';
-import { MyAccountLayout } from './pages/my-account/my-account-layout';
-import { MyAccountProfile } from './pages/my-account/profile';
-import { MyAccountPayments } from './pages/my-account/payments';
 import { ScrollToTop } from './components/ScrollToTop';
-import CustomerDashboard from './pages/customer-dashboard/customer-dashboard';
-import { Support } from './pages/support/support';
+
+// Route-level code splitting. Pages that are prerendered (prerender/routes.ts) stay static imports:
+// `renderToString` does not wait for Suspense, so a lazy page would be served as its fallback.
+const Showcase = lazy(() => import('./pages/showcase/showcase'));
+const BlogDetail = lazy(() => import('./pages/blog-detail/blog-detail'));
+const SignIn = lazy(() => import('./pages/sign-in/sign-in'));
+const GoogleOAuthCallback = lazy(() => import('./pages/google-oauth-callback/google-oauth-callback'));
+const Otp = lazy(() => import('./pages/otp/otp'));
+const ChooseExperience = lazy(() => import('./pages/choose-experience/choose-experience').then((m) => ({ default: m.ChooseExperience })));
+const Profile = lazy(() => import('./pages/account/profile'));
+const MyProfileSettings = lazy(() => import('./pages/account/settings/settings').then((m) => ({ default: m.MyProfileSettings })));
+const Dashboard = lazy(() => import('./pages/account/dashboard'));
+const RoleManagement = lazy(() => import('./pages/account/roles/roles').then((m) => ({ default: m.RoleManagement })));
+const UserManagement = lazy(() => import('./pages/account/users/users').then((m) => ({ default: m.UserManagement })));
+const UserDetailPage = lazy(() => import('./pages/account/users/user-detail-page').then((m) => ({ default: m.UserDetailPage })));
+const RoleConflictsPage = lazy(() => import('./pages/account/users/role-conflicts-page').then((m) => ({ default: m.RoleConflictsPage })));
+const AuditLogs = lazy(() => import('./pages/account/audit-logs/audit-logs').then((m) => ({ default: m.AuditLogs })));
+const VendorManagement = lazy(() => import('./pages/account/vendors/vendors').then((m) => ({ default: m.VendorManagement })));
+const VendorNewPage = lazy(() => import('./pages/account/vendors/vendor-new-page').then((m) => ({ default: m.VendorNewPage })));
+const VendorDetailPage = lazy(() => import('./pages/account/vendors/vendor-detail-page').then((m) => ({ default: m.VendorDetailPage })));
+const BranchFormPage = lazy(() => import('./pages/account/vendors/branch-form-page').then((m) => ({ default: m.BranchFormPage })));
+const DealFormPage = lazy(() => import('./pages/account/vendors/deal-form-page').then((m) => ({ default: m.DealFormPage })));
+const TherapistFormPage = lazy(() => import('./pages/account/vendors/therapist-form-page').then((m) => ({ default: m.TherapistFormPage })));
+const ProductFormPage = lazy(() => import('./pages/account/vendors/product-form-page').then((m) => ({ default: m.ProductFormPage })));
+const CustomerManagement = lazy(() => import('./pages/account/customers/customers').then((m) => ({ default: m.CustomerManagement })));
+const CustomerDetailPage = lazy(() => import('./pages/account/customers/customer-detail-page').then((m) => ({ default: m.CustomerDetailPage })));
+const CustomerOrderInvoicePage = lazy(() => import('./pages/account/customers/customer-order-invoice-page').then((m) => ({ default: m.CustomerOrderInvoicePage })));
+const BranchList = lazy(() => import('./pages/account/vendors/branch-list').then((m) => ({ default: m.BranchList })));
+const DealList = lazy(() => import('./pages/account/vendors/deal-list').then((m) => ({ default: m.DealList })));
+const TherapistList = lazy(() => import('./pages/account/vendors/therapist-list').then((m) => ({ default: m.TherapistList })));
+const VendorBusinessProfile = lazy(() => import('./pages/account/vendors/vendor-business-profile').then((m) => ({ default: m.VendorBusinessProfile })));
+const VendorBranchesDeals = lazy(() => import('./pages/account/vendors/vendor-branches-deals').then((m) => ({ default: m.VendorBranchesDeals })));
+const VendorCustomers = lazy(() => import('./pages/account/vendors/vendor-customers').then((m) => ({ default: m.VendorCustomers })));
+const VendorTherapists = lazy(() => import('./pages/account/vendors/vendor-therapists').then((m) => ({ default: m.VendorTherapists })));
+const VendorDeals = lazy(() => import('./pages/account/vendors/vendor-deals').then((m) => ({ default: m.VendorDeals })));
+const VendorProducts = lazy(() => import('./pages/account/vendors/vendor-products').then((m) => ({ default: m.VendorProducts })));
+const CategoryManagement = lazy(() => import('./pages/account/masters/categories').then((m) => ({ default: m.CategoryManagement })));
+const PopularTagManagement = lazy(() => import('./pages/account/masters/popular-tags').then((m) => ({ default: m.PopularTagManagement })));
+const PopularTreatmentManagement = lazy(() => import('./pages/account/masters/popular-treatments').then((m) => ({ default: m.PopularTreatmentManagement })));
+const PromotionManagement = lazy(() => import('./pages/account/masters/promotions').then((m) => ({ default: m.PromotionManagement })));
+const HomeHeroManagement = lazy(() => import('./pages/account/masters/home-hero').then((m) => ({ default: m.HomeHeroManagement })));
+const HomeHeroBuilder = lazy(() => import('./pages/account/masters/home-hero-builder').then((m) => ({ default: m.HomeHeroBuilder })));
+const HomeTagSectionsManagement = lazy(() => import('./pages/account/masters/home-tag-sections').then((m) => ({ default: m.HomeTagSectionsManagement })));
+const HomeTagSectionsStatePage = lazy(() => import('./pages/account/masters/home-tag-sections-state').then((m) => ({ default: m.HomeTagSectionsStatePage })));
+const HomeTagSectionsBuilder = lazy(() => import('./pages/account/masters/home-tag-sections-builder').then((m) => ({ default: m.HomeTagSectionsBuilder })));
+const BlogList = lazy(() => import('./pages/account/cms/blog-list').then((m) => ({ default: m.BlogList })));
+const BlogDetailAdmin = lazy(() => import('./pages/account/cms/blog-detail-admin').then((m) => ({ default: m.BlogDetailAdmin })));
+const BlogCategoriesList = lazy(() => import('./pages/account/cms/blog-categories-list').then((m) => ({ default: m.BlogCategoriesList })));
+const AboutUsPage = lazy(() => import('./pages/account/cms/about-us').then((m) => ({ default: m.AboutUsPage })));
+const ContactUsPage = lazy(() => import('./pages/account/cms/contact-us').then((m) => ({ default: m.ContactUsPage })));
+const FaqList = lazy(() => import('./pages/account/cms/faq-list').then((m) => ({ default: m.FaqList })));
+const HowItWorksPage = lazy(() => import('./pages/account/cms/how-it-works').then((m) => ({ default: m.HowItWorksPage })));
+const CareersPage = lazy(() => import('./pages/account/cms/careers').then((m) => ({ default: m.CareersPage })));
+const LegalPagesList = lazy(() => import('./pages/account/cms/legal-pages-list').then((m) => ({ default: m.LegalPagesList })));
+const SocialMediaList = lazy(() => import('./pages/account/cms/social-media-list').then((m) => ({ default: m.SocialMediaList })));
+const ProductManagement = lazy(() => import('./pages/account/products/products').then((m) => ({ default: m.ProductManagement })));
+const OrderManagement = lazy(() => import('./pages/account/orders/orders').then((m) => ({ default: m.OrderManagement })));
+const OrderDetailPage = lazy(() => import('./pages/account/orders/order-detail-page').then((m) => ({ default: m.OrderDetailPage })));
+const Reports = lazy(() => import('./pages/account/reports/reports').then((m) => ({ default: m.Reports })));
+const AccountsOverviewPage = lazy(() => import('./pages/account/accounts/accounts-overview').then((m) => ({ default: m.AccountsOverviewPage })));
+const CustomerPaymentsPage = lazy(() => import('./pages/account/accounts/customer-payments').then((m) => ({ default: m.CustomerPaymentsPage })));
+const VendorSettlementsPage = lazy(() => import('./pages/account/accounts/vendor-settlements').then((m) => ({ default: m.VendorSettlementsPage })));
+const VendorSettlementDetailPage = lazy(() => import('./pages/account/accounts/vendor-settlement-detail').then((m) => ({ default: m.VendorSettlementDetailPage })));
+const RefundsDisputesPage = lazy(() => import('./pages/account/accounts/refunds-disputes').then((m) => ({ default: m.RefundsDisputesPage })));
+const VendorOrdersPage = lazy(() => import('./pages/account/vendor-portal/vendor-orders-page').then((m) => ({ default: m.VendorOrdersPage })));
+const ScanQrPage = lazy(() => import('./pages/account/vendor-portal/scan-qr-page').then((m) => ({ default: m.ScanQrPage })));
+const VoucherFulfilmentPage = lazy(() => import('./pages/account/vendor-portal/voucher-fulfilment-page').then((m) => ({ default: m.VoucherFulfilmentPage })));
+const VendorOrderDetailPage = lazy(() => import('./pages/account/vendor-portal/vendor-order-detail-page').then((m) => ({ default: m.VendorOrderDetailPage })));
+const VendorCustomerDetailPage = lazy(() => import('./pages/account/vendor-portal/vendor-customer-detail-page').then((m) => ({ default: m.VendorCustomerDetailPage })));
+const EarningsPayouts = lazy(() => import('./pages/account/vendor-portal/earnings-payouts').then((m) => ({ default: m.EarningsPayouts })));
+const SystemSettingsPage = lazy(() => import('./pages/account/system-settings/system-settings').then((m) => ({ default: m.SystemSettingsPage })));
+const NotificationsPage = lazy(() => import('./pages/account/notifications/notifications').then((m) => ({ default: m.NotificationsPage })));
+const Search = lazy(() => import('./pages/search/search'));
+const Orders = lazy(() => import('./pages/orders/orders').then((m) => ({ default: m.Orders })));
+const OrderDetail = lazy(() => import('./pages/orders/order-detail').then((m) => ({ default: m.OrderDetail })));
+const Invoice = lazy(() => import('./pages/invoice/invoice').then((m) => ({ default: m.Invoice })));
+const OrderResult = lazy(() => import('./pages/order-result/order-result').then((m) => ({ default: m.OrderResult })));
+const Cart = lazy(() => import('./pages/cart/cart').then((m) => ({ default: m.Cart })));
+const Wishlist = lazy(() => import('./pages/wishlist/wishlist'));
+const Checkout = lazy(() => import('./pages/checkout/checkout'));
+const ProductDetail = lazy(() => import('./pages/product-detail/product-detail'));
+const VendorPage = lazy(() => import('./pages/vendor/vendor'));
+const TherapistDetail = lazy(() => import('./pages/therapist-detail/therapist-detail'));
+const MyAccountLayout = lazy(() => import('./pages/my-account/my-account-layout').then((m) => ({ default: m.MyAccountLayout })));
+const MyAccountProfile = lazy(() => import('./pages/my-account/profile').then((m) => ({ default: m.MyAccountProfile })));
+const MyAccountPayments = lazy(() => import('./pages/my-account/payments').then((m) => ({ default: m.MyAccountPayments })));
+const CustomerDashboard = lazy(() => import('./pages/customer-dashboard/customer-dashboard'));
+const Support = lazy(() => import('./pages/support/support').then((m) => ({ default: m.Support })));
+
+// Route-level code splitting. Pages that are prerendered (see prerender/routes.ts) stay static imports above:
+// `renderToString` does not wait for Suspense, so a lazy page would be served as its fallback.
 /**
  * `/account/vendors` serves three audiences under different permission keys: admins hold
  * `members:view`, vendor-role users hold `members:custom` (never `view` — that would also
@@ -216,7 +223,7 @@ export function AppRoutes() {
           <Route
             path="/cart"
             element={
-              <RequireAuth>
+              <RequireAuth fallback={<RouteFallback />}>
                 <Cart />
               </RequireAuth>
             }
@@ -224,7 +231,7 @@ export function AppRoutes() {
           <Route
             path="/wishlist"
             element={
-              <RequireAuth>
+              <RequireAuth fallback={<RouteFallback />}>
                 <Wishlist />
               </RequireAuth>
             }
@@ -232,7 +239,7 @@ export function AppRoutes() {
           <Route
             path="/checkout"
             element={
-              <RequireAuth>
+              <RequireAuth fallback={<RouteFallback />}>
                 <Checkout />
               </RequireAuth>
             }
@@ -253,7 +260,7 @@ export function AppRoutes() {
           {/* Customer account pages WITH sidebar */}
           <Route
             element={
-              <RequireAuth>
+              <RequireAuth fallback={<RouteFallback />}>
                 <MyAccountLayout />
               </RequireAuth>
             }
@@ -291,7 +298,7 @@ export function AppRoutes() {
           {/* <Route
             path="/orders"
             element={
-              <RequireAuth>
+              <RequireAuth fallback={<RouteFallback />}>
                 <Orders />
               </RequireAuth>
             }
@@ -299,7 +306,7 @@ export function AppRoutes() {
           <Route
             path="/orders/:id"
             element={
-              <RequireAuth>
+              <RequireAuth fallback={<RouteFallback />}>
                 <OrderDetail />
               </RequireAuth>
             }
@@ -309,7 +316,7 @@ export function AppRoutes() {
           <Route
             path="/orders/:id/confirmation"
             element={
-              <RequireAuth>
+              <RequireAuth fallback={<RouteFallback />}>
                 <OrderResult />
               </RequireAuth>
             }
@@ -319,7 +326,7 @@ export function AppRoutes() {
           <Route
             path="/orders/:id/invoice"
             element={
-              <RequireAuth>
+              <RequireAuth fallback={<RouteFallback />}>
                 <Invoice />
               </RequireAuth>
             }
@@ -365,7 +372,7 @@ export function AppRoutes() {
           <Route
             path="/choose-experience"
             element={
-              <RequireAuth>
+              <RequireAuth fallback={<RouteFallback />}>
                 <ChooseExperience />
               </RequireAuth>
             }
@@ -380,7 +387,7 @@ export function AppRoutes() {
           `/account/profile` (RequirePermission's default fallback). */}
         <Route
           element={
-            <RequireAuth>
+            <RequireAuth fallback={<AdminLoading />}>
               <AdminLayout />
             </RequireAuth>
           }

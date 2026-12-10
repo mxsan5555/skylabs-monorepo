@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, useState } from 'react';
+import { createElement, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@skylabs-monorepo/shared-ui/react';
 import '@skylabs-monorepo/shared-ui/carousel';
@@ -7,6 +7,7 @@ import { getCatalogHomeHero } from '../../../api/catalog';
 import { useCustomEvent } from '../../../hooks/use-custom-event';
 import { useMediaQuery } from '../../../hooks/use-media-query';
 import { useVisitorLocation } from '../../../location/location-context';
+import { usePrerenderedData } from '../../../prerender-data/prerender-data';
 import { formatINR } from '../../../utils/format';
 import { imageSrcSet, toDealCardDeal } from './home-data';
 import { PageSection } from '../../components/page-section/page-section';
@@ -19,6 +20,10 @@ import { dealHref } from '../../../catalog/catalog-shell';
 const { home } = content;
 const heroSrcSet = imageSrcSet(home.hero.image, [640, 960, 1400]);
 const AUTOPLAY_MS = 6000;
+/** One bone height for `lines` title lines: the title's line height (home.css: 1.15 x its fluid size)
+ *  less each bone's share of the skeleton's 0.5rem line gaps, so the stack is as tall as the title. */
+const titleBone = (lines: number) =>
+  `calc(1.15 * clamp(var(--md-sys-typescale-headline-large-size), 1.6rem + 2.6vw, var(--md-sys-typescale-display-medium-size)) - ${(0.5 * (lines - 1)) / lines}rem)`;
 /** Swiper Element host: options are set as properties, then `initialize()` (its `init="false"`
  *  mode), because the dots live outside the carousel and must be handed over as an element. */
 type SwiperHost = HTMLElement & {
@@ -97,6 +102,12 @@ export function HomeHero({ spotlight }: { spotlight?: CatalogDeal }) {
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const { status: locationStatus, state: locationState } = useVisitorLocation();
   const [heroSlides, setHeroSlides] = useState<CatalogHomeHeroSlide[] | null>(null);
+  // The copy is static, so a prerendered page already has it on screen and keeps it; only a page
+  // built on the client holds the copy behind placeholders until the hero request settles, in step
+  // with the right-hand visual.
+  const prerendered = usePrerenderedData('home') !== undefined;
+  const copyLoading = heroSlides === null && !prerendered;
+  const wide = useMediaQuery('(min-width: 600px)', true);
 
   useEffect(() => {
     if (locationStatus === 'locating') return;
@@ -116,7 +127,7 @@ export function HomeHero({ spotlight }: { spotlight?: CatalogDeal }) {
   useCustomEvent<{ value: string }>(fieldRef, 'sky-submit', (e) => {
     const q = e.detail.value;
     navigate(q ? `/explore?q=${encodeURIComponent(q)}` : '/explore');
-  });
+  }, [copyLoading]);
 
   const slides = heroSlides ?? [];
   const usingSlider = slides.length > 0;
@@ -139,10 +150,23 @@ export function HomeHero({ spotlight }: { spotlight?: CatalogDeal }) {
     host.initialize();
   }, [usingSlider, hasControls, reduceMotion]);
   const fallbackCard = spotlight ? toDealCardDeal(spotlight) : null;
+  // The photo counts as ready until it is seen to still be downloading (so a prerendered page, whose
+  // photo is already there, never flashes a placeholder); until then a skeleton holds its frame.
+  const [photoReady, setPhotoReady] = useState(true);
+  const photoRef = useCallback((img: HTMLImageElement | null) => {
+    if (img && !img.complete) setPhotoReady(false);
+  }, []);
 
   return (
-    <PageSection className="home-hero" aria-labelledby="hero-heading">
+    <PageSection className="home-hero" aria-labelledby={copyLoading ? undefined : 'hero-heading'} aria-busy={copyLoading || undefined}>
       <div className="home-hero__inner">
+        {copyLoading ? (
+          <div className="home-hero__copy">
+            <sky-skeleton animated variant="text" lines={wide ? 2 : 3} height={titleBone(wide ? 2 : 3)} label={content.home.ui.messages.loading} />
+            <sky-skeleton animated variant="text" lines={2} width="min(44ch, 100%)" height="1.25rem" />
+            <sky-skeleton animated shape="full" height="56px" width="min(100%, 560px)" />
+          </div>
+        ) : (
         <div className="home-hero__copy">
           <h1 id="hero-heading" className="home-hero__title">
             {home.hero.heading}
@@ -160,8 +184,13 @@ export function HomeHero({ spotlight }: { spotlight?: CatalogDeal }) {
             action-label={home.hero.ctaLabel}
           />
         </div>
+        )}
 
-        {usingSlider ? (
+        {heroSlides === null ? (
+          <div className="home-hero__visual home-hero__visual--loading">
+            <sky-skeleton animated shape="extra-large" height="75cqi" label={content.home.ui.messages.loading} />
+          </div>
+        ) : usingSlider ? (
           <div
             className="home-hero__visual home-hero__visual--slider"
             role="region"
@@ -208,8 +237,14 @@ export function HomeHero({ spotlight }: { spotlight?: CatalogDeal }) {
             )}
           </div>
         ) : (
-          <div className="home-hero__visual">
+          <div className={`home-hero__visual${photoReady ? '' : ' home-hero__visual--loading'}`}>
+            {!photoReady && <sky-skeleton animated shape="extra-large" height="75cqi" label={content.home.ui.messages.loading} />}
             <img
+              ref={photoRef}
+              // Not [hidden]: the photo's own display rule would override it. It still downloads.
+              style={photoReady ? undefined : { display: 'none' }}
+              onLoad={() => setPhotoReady(true)}
+              onError={() => setPhotoReady(true)}
               className="home-hero__img"
               src={home.hero.image}
               srcSet={heroSrcSet}
@@ -219,7 +254,7 @@ export function HomeHero({ spotlight }: { spotlight?: CatalogDeal }) {
               height={1050}
               fetchPriority="high"
             />
-            {spotlight && fallbackCard && <SpotlightCard href={dealHref(spotlight)} card={fallbackCard} />}
+            {photoReady && spotlight && fallbackCard && <SpotlightCard href={dealHref(spotlight)} card={fallbackCard} />}
           </div>
         )}
       </div>

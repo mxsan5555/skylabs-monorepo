@@ -138,7 +138,7 @@ export function VendorList({ members, onSelect, total, page, pageSize, loading, 
   }, [onParamsChange, onSelect]);
 
   return (
-    <sky-data-table
+    <sky-data-table no-skeleton
       ref={tableRef as RefObject<HTMLElement>}
       caption={`Members (${total})`}
       columns={COLUMNS}

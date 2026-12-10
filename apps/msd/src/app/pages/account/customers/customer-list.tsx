@@ -161,7 +161,7 @@ export function CustomerList({
   }, [onParamsChange, onSelect, onStatusChange]);
 
   return (
-    <sky-data-table
+    <sky-data-table no-skeleton
       ref={tableRef as RefObject<HTMLElement>}
       caption="Customers"
       columns={CUSTOMER_COLUMNS}

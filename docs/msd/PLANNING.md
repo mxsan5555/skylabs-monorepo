@@ -820,6 +820,59 @@ Home hero slider, managed under Masters → Home hero (`/account/masters/home-he
    page. No rating until reviews exist. Every slide has the same height and its actions at the
    bottom. Under the cards: the slide dots on the left, Previous and Next on the right. Autoplay
    pauses on hover and is off for reduced motion.
+6. **Loading state:** while the slider request is pending the right side shows a `sky-skeleton`
+   (animated, 4:3 like the fallback photo, labelled as loading) instead of the fallback photo, so
+   the photo no longer flashes before the cards. When the request fails or returns no slides, the
+   skeleton gives way to the photo and spotlight.
+
+8. **Skeletons copy the real thing (ST-71).** A skeleton is the real card or page with `sky-skeleton`
+   in place of its content, measured against the loaded UI: deal, product and therapist cards each
+   have their own (the home therapist rail's has no button), plus category, blog post, order
+   receipt, cart, wishlist (its own 4-column grid) and vendor (banner, header card, hours, tabs, row
+   list, selection panel). Plain-DOM pages reuse their own layout classes; shadow-DOM cards are
+   mirrored. The bone is `surface-container-highest`, because the bands and card bodies it sits on
+   are `surface` to `surface-container`. Route chunk loading (`RouteFallback`) and session
+   restore (`RequireAuth fallback`) draw the skeleton of the page the URL will become, so a
+   refresh shows one placeholder, then the same one while data loads. Home rails and tag sections
+   show a rail skeleton while their data loads.
+9. **Wishlist, profile, showcase skeletons (ST-72).** The wishlist skeleton draws one card per saved
+   item of the last list this browser saw (kinds remembered in `localStorage` `msd.wishlistShape`,
+   kept in step by the wishlist context), none when unknown. The profile skeleton is the real two
+   `FormPanel`s with their static headings and placeholder fields (pincode is taller, as it has a
+   counter). The showcase skeleton is its own shell (nav column, title bar, `showcase__card`s).
+10. **Home "Deals by category" skeleton (ST-73).** While the catalog shell is loading and has no categories,
+   the band keeps its real heading and shows ten tile skeletons (round icon, name, count) in the real
+   `.home-cats` grid (5 columns from 840px, else 2). Prerendered pages are seeded `ready`, so they never show it.
+10. **Home "Deals by category" skeleton (ST-73).** While the catalog shell is loading and has no categories,
+   the band keeps its real heading and shows ten neutral `sky-skeleton` tiles (one per tile, 9rem high) in
+   the real `.home-cats` grid (5 columns from 840px, else 2). No wrapper component, container or colour of
+   its own. Prerendered pages are seeded `ready`, so they never show it.
+11. **Product page skeleton (ST-74).** While the product loads, the page draws its whole layout in its own
+   classes with `sky-skeleton`: breadcrumb, gallery (the real 4 / 2.2 frame), brand/seller row, title, price,
+   quantity, add-to-cart and stock line, the details band (description, "Sold by" and "Shipping" panels)
+   and the related rail. No CSS of its own. It is defined once (`ProductPageSkeleton`, `page-skeletons.tsx`)
+   and used both for the page's data loading and as `RouteFallback` for `/products/:slug`, so a refresh
+   shows the Details band from the first paint (the generic detail fallback had none). The band keeps its
+   static headings and the accordion shell; only the product's own content is a skeleton.
+12. **One rule (ST-75).** Every data-dependent section of a storefront or customer page shows its own
+   `sky-skeleton` layout (the page's real classes, static headings kept, only the loaded content a placeholder)
+   until its data arrives, and the route fallback draws the same layout. Covered this round: deal and
+   therapist details (hero, Details band with Location and Hours panels, vendor About band, related rail),
+   category and listing page heads plus the filter panel's facet lists, order detail and result, payments and
+   invoices lists, blog article, Home FAQ and popular treatments, dashboard stat values, checkout summary lines.
+13. **No skeletons in the admin console (ST-76).** The console (`/account/*`) uses plain loading indicators:
+   its tables set `no-skeleton` on `sky-data-table` (the progress bar only; rows keep their place and the
+   empty state does not flash), its route and session-restore fallback is a progress ring (`AdminLoading`),
+   and the shared profile form shows its text loader there (`skeleton` is for the customer page only).
+   Customer-facing pages keep their skeletons; `sky-data-table` still draws skeleton rows by default
+   (mera-driver, showcase).
+7. **Loading states, storefront (ST-70):** content that waits on an API shows `sky-skeleton` presets
+   (`components/loading-skeleton`) sized like the content: card grid (listings, categories, orders,
+   wishlist, blog, vendor tabs, deals near you), detail (deal, product, therapist, vendor), page
+   (cart, checkout, order pages, my-account, CMS pages). Each is one polite status region; error and
+   empty states are unchanged. Route chunks (`lazy`) load behind one `Suspense` per layout `Outlet`;
+   prerendered pages (`prerender/routes.ts`) stay static imports because `renderToString` does not
+   wait for Suspense. Console list pages keep `sky-data-table`'s skeleton rows.
 
 Still open (SL-01): slide schedule (start and end dates) and image size and alt text rules.
 

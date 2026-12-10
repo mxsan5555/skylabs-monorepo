@@ -16,12 +16,22 @@ function tileText(count: number): string | undefined {
 }
 
 /** Category tiles. The heading + link are slotted light DOM so crawlers see real links. */
-export function CategoryTiles({ categories }: { categories: CatalogCategoryWithChildren[] }) {
+export function CategoryTiles({ categories, loading = false }: { categories: CatalogCategoryWithChildren[]; loading?: boolean }) {
   return (
     <PageSection aria-labelledby="category-heading">
       <SectionHead id="category-heading" heading={t.heading} seeAll={t.seeAll} seeAllTo={t.seeAllTo} />
-      {/* list-style: none drops list semantics in Safari; the explicit role restores them. */}
-      {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
+      {loading && categories.length === 0 ? (
+        <ul className="home-cats" role="status" aria-busy="true">
+          <li className="sr-only">{home.ui.messages.loading}</li>
+          {Array.from({ length: 10 }, (_, i) => (
+            <li key={i}>
+              <sky-skeleton animated shape="large" height="9rem" />
+            </li>
+          ))}
+        </ul>
+      ) : (
+      /* list-style: none drops list semantics in Safari; the explicit role restores them. */
+      /* eslint-disable-next-line jsx-a11y/no-redundant-roles */
       <ul className="home-cats" role="list">
         {categories.map((cat) => {
           const text = tileText(cat.children.length);
@@ -43,6 +53,7 @@ export function CategoryTiles({ categories }: { categories: CatalogCategoryWithC
           );
         })}
       </ul>
+      )}
     </PageSection>
   );
 }

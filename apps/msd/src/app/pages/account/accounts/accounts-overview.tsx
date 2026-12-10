@@ -83,7 +83,7 @@ function MembersReadyForPayout({ token }: { token: string | null }) {
   }
 
   return (
-    <sky-data-table
+    <sky-data-table no-skeleton
       ref={tableRef as RefObject<HTMLElement>}
       caption="Members ready for payout"
       columns={READY_COLUMNS}

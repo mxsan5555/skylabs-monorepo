@@ -317,6 +317,22 @@ describe('sky-data-table', () => {
       expect((skelRows?.length ?? 0)).toBeGreaterThan(0);
     });
 
+    it('with no-skeleton, loading shows only the progress bar: no skeleton rows and no empty-state flash', async () => {
+      const el = createElement();
+      el.columns = COLS;
+      el.rows = '[]';
+      el.total = 0;
+      el.noSkeleton = true;
+      el.loading = true;
+      await el.updateComplete;
+      expect(el.shadowRoot?.querySelectorAll('tr.skel-row').length).toBe(0);
+      expect(el.shadowRoot?.querySelector('md-linear-progress')).toBeTruthy();
+      expect(el.shadowRoot?.querySelector('.empty')).toBeNull();
+      el.loading = false;
+      await el.updateComplete;
+      expect(el.shadowRoot?.querySelector('.empty')).toBeTruthy();
+    });
+
     it('table has aria-busy=true when loading', async () => {
       const el = createElement();
       el.loading = true;

@@ -17,7 +17,7 @@ import { PageSection } from '../../components/page-section/page-section';
 import { SectionHead } from '../../components/section-head/section-head';
 import { PageHeadLogo } from '../../components/section-head/page-head-logo';
 import { ChipNav } from '../../components/chip-nav/chip-nav';
-import { ListingBody } from '../../components/listing/listing-body';
+import { ListingBody, LOADING_LIST } from '../../components/listing/listing-body';
 import { dealMapPoints, listingCards, listingLoadError, listingNoun } from '../../components/listing/listing-cards';
 import { apiRadiusKm, countText, defaultSortFor, kindOfCategoryType, pickSort, sortOptionsFor, sortValuesFor, useListingParams, type ListingKind } from '../../components/listing/listing-params';
 import { LISTING_FACETS, useListingFacets } from '../../components/listing/use-listing-facets';
@@ -31,6 +31,7 @@ import { Seo } from '../../seo/seo';
 import { breadcrumbJsonLd, itemListJsonLd } from '../../seo/jsonld';
 import { SITE_URL } from '../../seo/site-url';
 import { productPath, therapistPath } from '../../seo/public-urls';
+import { ListingHeadSkeleton } from '../../components/loading-skeleton/page-skeletons';
 import content from '../../../content.json';
 
 const t = content.category;
@@ -107,7 +108,14 @@ export function ListingPage({ kind }: { kind: ListingKind }) {
   const facets = useListingFacets<typeof base>(ready ? LISTING_FACETS[kind] : null, base, kind);
 
   const deals = dealList.items;
-  if (cityPending) return <p className="loading-state">{t.loading}</p>;
+  if (cityPending) {
+    return (
+      <>
+        <ListingHeadSkeleton label={t.loading} />
+        <ListingBody kind={kind} ariaLabel={t.loading} params={params} facets={null} sortOptions={[]} list={LOADING_LIST} cards={null} />
+      </>
+    );
+  }
   if (cityMissing) {
     return (
       <PageSection stack aria-label={t.notFound.heading}>

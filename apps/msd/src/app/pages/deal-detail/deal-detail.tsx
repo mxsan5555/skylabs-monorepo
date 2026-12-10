@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Icon, OutlinedButton, OutlinedIconButton } from '@skylabs-monorepo/shared-ui/react';
+import { Icon, OutlinedIconButton } from '@skylabs-monorepo/shared-ui/react';
+import { resolveMediaUrl } from '../../../api/media';
 import '@skylabs-monorepo/shared-ui/carousel';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { addCartItem } from '../../../api/cart';
 import { getCatalogDeal, listCatalogDeals, type CatalogDeal, type CatalogDealDetail } from '../../../api/catalog';
-import { resolveMediaUrl } from '../../../api/media';
 import { ApiRequestError } from '../../../api/rbac/client';
 import { useWishlist } from '../../../wishlist/wishlist-context';
 import { useRequireSignIn } from '../../../hooks/use-require-sign-in';
@@ -20,6 +20,7 @@ import { PageSection } from '../../components/page-section/page-section';
 import { DurationPackageSelector } from '../../components/duration-package-selector';
 import { BranchPanels, DetailGallery, DetailNotFound, DetailPrice, DetailPurchase, discountPercent } from '../../components/detail-page/detail-page';
 import { BannerSlot } from '../../components/banner-slot/banner-slot';
+import { DetailSkeleton } from '../../components/loading-skeleton/page-skeletons';
 import { Seo } from '../../seo/seo';
 import { absoluteUrl } from '../../seo/site-url';
 import { usePrerenderedData, dealDataKey } from '../../../prerender-data/prerender-data';
@@ -214,9 +215,10 @@ export function DealDetail() {
     return () => { cancelled = true; };
   }, [categoryId, dealId, city]);
   const purchaseSelection = useDealPurchaseSelection(deal);
-  if (loading) return <p className="loading-state" role="status">{t.loading}</p>;
+  if (loading) return <DetailSkeleton label={t.loading} />;
   if (error || !deal) return <DetailNotFound copy={t.notFound} to="/deals" />;
   const media = resolveDealMedia(deal);
+  const logo = deal.vendor?.mediaImages?.[0]?.storageKey ? resolveMediaUrl(deal.vendor.mediaImages[0].storageKey) : deal.vendor?.logoUrl;
   const alts = (deal.mediaImages ?? []).map((m) => m.altText);
   const activePackage = deal.packages.find((p) => p.id === purchaseSelection.activePackage?.id) ?? deal.packages[0];
   const salePrice = purchaseSelection.unitPrice;
@@ -259,7 +261,6 @@ export function DealDetail() {
         ? t.redeem.validForOne
         : fillTemplate(t.redeem.validFor, { days: String(deal.validityDays) })
       : null;
-  const logo = deal.vendor?.mediaImages?.[0]?.storageKey ? resolveMediaUrl(deal.vendor.mediaImages[0].storageKey) : deal.vendor?.logoUrl;
   return (
     <>
       <Seo
@@ -384,30 +385,22 @@ export function DealDetail() {
         </PageSection>
       )}
       {deal.vendor?.businessName && (
-        <PageSection tone="tint" aria-labelledby="deal-about-heading">
-          <div className="detail-page__about">
-            {logo && <img className="detail-page__about-logo" src={logo} alt="" width={64} height={64} loading="lazy" />}
-            <div className="detail-page__about-body">
-              <h2 id="deal-about-heading" className="detail-page__heading title-large">
-                {fillTemplate(t.sections.about, { name: deal.vendor.businessName })}
-              </h2>
-              {deal.vendor.businessDescription && <p className="detail-page__text body-medium">{deal.vendor.businessDescription}</p>}
-              <div className="detail-page__panel-actions">
-                {deal.vendor.slug && (
-                  <OutlinedButton href={`/vendor/${deal.vendor.slug}`}>
-                    <Icon slot="icon" aria-hidden="true">storefront</Icon>
-                    {fillTemplate(t.about.allDeals, { name: deal.vendor.businessName })}
-                  </OutlinedButton>
-                )}
-                {deal.vendor.website && (
-                  <OutlinedButton href={deal.vendor.website} target="_blank" rel="noopener noreferrer">
-                    <Icon slot="icon" aria-hidden="true">language</Icon>
-                    {t.about.website}
-                  </OutlinedButton>
-                )}
-              </div>
-            </div>
-          </div>
+        <PageSection tone="tint" aria-label={fillTemplate(t.sections.about, { name: deal.vendor.businessName })}>
+          <sky-cta-banner
+            color="none"
+            variant="outlined"
+            headline={fillTemplate(t.sections.about, { name: deal.vendor.businessName })}
+            {...(deal.vendor.businessDescription ? { text: deal.vendor.businessDescription } : {})}
+            icon="storefront"
+            icon-style="tonal"
+            {...(logo ? { 'icon-image': logo } : {})}
+            {...(deal.vendor.slug
+              ? {
+                  'cta-label': t.about.allDeals,
+                  'cta-href': `/vendor/${deal.vendor.slug}`,
+                }
+              : {})}
+          />
         </PageSection>
       )}
       {deal.faqs.length > 0 && (

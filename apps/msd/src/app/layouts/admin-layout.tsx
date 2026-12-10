@@ -1,12 +1,22 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { FilledButton, IconButton, Icon } from '@skylabs-monorepo/shared-ui/react';
+import { CircularProgress, FilledButton, IconButton, Icon } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { AccountProvider } from '../../account/account-context';
 import { Sidebar } from '../admin/sidebar';
 import { findMenuNodeByRoute } from '../admin/menu-utils';
 import { BreadcrumbProvider, useBreadcrumbTrail } from '../admin/breadcrumb-context';
 import { NotificationBell } from '../components/notification-bell';
+import content from '../../content.json';
+
+/** The console's loading indicator (page chunk or session restore): a progress ring, no skeleton. */
+export function AdminLoading() {
+  return (
+    <div className="loading-state" role="status">
+      <CircularProgress indeterminate aria-label={content.home.ui.messages.loading} />
+    </div>
+  );
+}
 
 /**
  * Console shell shown after login / "My account": permission-filtered sidebar
@@ -113,7 +123,9 @@ function AdminShell() {
             <NotificationBell />
           </div>
           <main className="admin-content">
-            <Outlet />
+            <Suspense fallback={<AdminLoading />}>
+              <Outlet />
+            </Suspense>
           </main>
         </div>
       </div>

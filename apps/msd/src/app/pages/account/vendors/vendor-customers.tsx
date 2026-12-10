@@ -124,7 +124,7 @@ export function VendorCustomers({ vendorId }: { vendorId?: string } = {}) {
       {staffView ? 'This business has no customers yet.' : 'No customers yet. They appear after someone orders from you.'}
     </p>
   ) : (
-      <sky-data-table
+      <sky-data-table no-skeleton
         ref={tableRef as RefObject<HTMLElement>}
         caption="Customers"
         columns={CUSTOMER_COLUMNS}

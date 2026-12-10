@@ -61,6 +61,23 @@ beforeEach(() => {
   listMyOrdersMock.mockReset().mockResolvedValue({ data: [] });
 });
 
+/** The console shows a plain loading line; only the customer page (`skeleton`) draws its layout. */
+describe('ProfileForm loading state', () => {
+  it('shows a plain loading line, not a skeleton, on the console page', () => {
+    getMyProfileMock.mockReset().mockReturnValue(new Promise(() => undefined));
+    renderForm();
+    expect(screen.getByRole('status').textContent).toBe(content.profileSettings.loading);
+    expect(document.querySelector('sky-skeleton')).toBeNull();
+  });
+
+  it('draws the form layout as skeletons on the customer page', () => {
+    getMyProfileMock.mockReset().mockReturnValue(new Promise(() => undefined));
+    render(<ProfileForm skeleton />);
+    expect(document.querySelectorAll('.form-panel')).toHaveLength(2);
+    expect(document.querySelector('.form-panel sky-skeleton')).toBeTruthy();
+  });
+});
+
 /** The saved delivery address (D37) is the one checkout pre-fills: load it and save it through the API. */
 describe('ProfileForm delivery address', () => {
   it('fills the address from the saved account, not from an order', async () => {
@@ -126,8 +143,9 @@ describe('ProfileForm delivery address', () => {
 
   it('shows the contact details as their own region with a read-only phone, and asks for a name', async () => {
     renderForm();
-    const contact = await screen.findByRole('region', { name: content.profileSettings.contact.heading });
+    // The skeleton shows the same region heading, so wait for the loaded fields first.
     await waitFor(() => expect(textField(content.profileSettings.contact.name).value).toBe('Neeraj Singh'));
+    const contact = await screen.findByRole('region', { name: content.profileSettings.contact.heading });
     const phone = textField(content.profileSettings.contact.phone);
     expect(phone.hasAttribute('readonly')).toBe(true);
     expect(contact.contains(phone)).toBe(true);

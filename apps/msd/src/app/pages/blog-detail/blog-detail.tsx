@@ -6,6 +6,7 @@ import { renderBlock } from '../../components/blog-blocks/blog-blocks';
 import { getPost, categoryName, formatDate } from '../../../blog/blog';
 import './blog-detail.css';
 import content from '../../../content.json';
+import { BlogPostSkeleton } from '../../components/loading-skeleton/page-skeletons';
 /** Blog detail: a single article, looked up by `:slug` via `GET /catalog/blog-posts/:slug`
  *  (see `blog/blog.ts`'s own doc comment). `getPost` resolves to `null` for an unpublished or
  *  nonexistent slug — same "not found" state as before, just reached without a throw. */
@@ -29,10 +30,10 @@ export function BlogDetail() {
   }, [slug]);
   if (loading) {
     return (
-      <div className="post post--missing">
+      <>
         <title>Loading… · MSD</title>
-        <p className="loading-state">Loading…</p>
-      </div>
+        <BlogPostSkeleton label="Loading…" />
+      </>
     );
   }
   if (!post) {

@@ -11,7 +11,7 @@ import { SectionHead } from '../../components/section-head/section-head';
 import { PageHeadLogo } from '../../components/section-head/page-head-logo';
 import { ChipNav } from '../../components/chip-nav/chip-nav';
 import { ClampText } from '../../components/clamp-text/clamp-text';
-import { ListingBody } from '../../components/listing/listing-body';
+import { ListingBody, LOADING_LIST } from '../../components/listing/listing-body';
 import { apiRadiusKm, countText, defaultSortFor, kindOfCategoryType, pickSort, sortOptionsFor, sortValuesFor, useListingParams } from '../../components/listing/listing-params';
 import { LISTING_FACETS, useListingFacets } from '../../components/listing/use-listing-facets';
 import { dealMapPoints, listingCards, listingLoadError, listingNoun } from '../../components/listing/listing-cards';
@@ -25,6 +25,7 @@ import { breadcrumbJsonLd } from '../../seo/jsonld';
 import { SITE_URL } from '../../seo/site-url';
 import content from '../../../content.json';
 import { BannerSlot } from '../../components/banner-slot/banner-slot';
+import { ListingHeadSkeleton } from '../../components/loading-skeleton/page-skeletons';
 const t = content.category;
 function isDealCategory(category: CatalogCategoryWithChildren): boolean {
   return category.type !== 'PRODUCT' && category.type !== 'THERAPY';
@@ -128,7 +129,14 @@ export function Category() {
   const list = kind === 'therapists' ? therapistList : kind === 'products' ? productList : dealList;
   const facets = useListingFacets<typeof base>(ready ? LISTING_FACETS[kind] : null, base, category?.id);
   const deals = dealList.items;
-  if (categoryLoading || cityPending) { return <p className="loading-state"> {t.loading}</p>; }
+  if (categoryLoading || cityPending) {
+    return (
+      <>
+        <ListingHeadSkeleton label={t.loading} />
+        <ListingBody kind="deals" ariaLabel={t.loading} params={params} facets={null} sortOptions={[]} list={LOADING_LIST} cards={null} />
+      </>
+    );
+  }
   if (categoryError || !category || cityMissing) {
     return (
       <PageSection stack aria-label={t.notFound.heading}>

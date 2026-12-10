@@ -85,8 +85,15 @@ export function toProductCardDeal(product: CatalogProduct): DealCardDeal {
 export const HOME_DEALS_PAGE_SIZE = 24;
 export const HOME_RAIL_SIZE = 12;
 
+export type LoadStatus = 'loading' | 'ready' | 'error';
+
 export interface HomeCatalog {
-  status: 'loading' | 'ready' | 'error';
+  /** The deals request (drives the deals rail, tag sections and the hero spotlight). */
+  status: LoadStatus;
+  /** The therapists and products requests settle on their own, so a slow one never holds back,
+   *  or releases early, another rail's skeleton. A failure there just hides that rail. */
+  therapistsStatus: LoadStatus;
+  productsStatus: LoadStatus;
   error: string;
   deals: CatalogDeal[];
   products: CatalogProduct[];
@@ -112,6 +119,8 @@ export function useHomeCatalog(coords: Coordinates | null | undefined, radiusKm:
     initial
       ? {
         status: 'ready',
+        therapistsStatus: 'ready',
+        productsStatus: 'ready',
         error: '',
         deals: initial.deals,
         products: initial.products,
@@ -120,6 +129,8 @@ export function useHomeCatalog(coords: Coordinates | null | undefined, radiusKm:
       }
       : {
         status: 'loading',
+        therapistsStatus: 'loading',
+        productsStatus: 'loading',
         error: '',
         deals: [],
         products: [],
@@ -143,25 +154,14 @@ export function useHomeCatalog(coords: Coordinates | null | undefined, radiusKm:
     if (!resolved) return;
     let cancelled = false;
     if (!hasLoadedRef.current) {
-      setState((s) => ({ ...s, status: 'loading', error: '' }));
+      setState((s) => ({ ...s, status: 'loading', therapistsStatus: 'loading', productsStatus: 'loading', error: '' }));
     }
-    Promise.all([
-      listCatalogDeals({ pageSize: HOME_DEALS_PAGE_SIZE, latitude, longitude, radiusKm: latitude != null ? radiusKm : undefined }),
-      listCatalogProducts({ pageSize: HOME_RAIL_SIZE, sort: 'newest' }),
-      listCatalogTherapists({ pageSize: HOME_RAIL_SIZE, latitude, longitude }),
-    ])
-      .then(([deals, products, therapists]) => {
+    // Three independent requests: each fills its own slice and status the moment it settles.
+    listCatalogDeals({ pageSize: HOME_DEALS_PAGE_SIZE, latitude, longitude, radiusKm: latitude != null ? radiusKm : undefined })
+      .then((deals) => {
         if (cancelled) return;
-
         hasLoadedRef.current = true;
-        setState((previous) => ({
-          ...previous,
-          status: 'ready',
-          error: '',
-          deals: deals.data ?? [],
-          products: products.data ?? [],
-          therapists: therapists.data ?? [],
-        }));
+        setState((previous) => ({ ...previous, status: 'ready', error: '', deals: deals.data ?? [] }));
       })
       .catch((err) => {
         // Stale-while-revalidate: once data has loaded, a failed refetch keeps it on screen.
@@ -171,6 +171,20 @@ export function useHomeCatalog(coords: Coordinates | null | undefined, radiusKm:
           status: 'error',
           error: err instanceof ApiRequestError ? err.message : content.home.ui.messages.loadError,
         }));
+      });
+    listCatalogProducts({ pageSize: HOME_RAIL_SIZE, sort: 'newest' })
+      .then((products) => {
+        if (!cancelled) setState((previous) => ({ ...previous, productsStatus: 'ready', products: products.data ?? [] }));
+      })
+      .catch(() => {
+        if (!cancelled) setState((s) => ({ ...s, productsStatus: s.productsStatus === 'ready' ? 'ready' : 'error' }));
+      });
+    listCatalogTherapists({ pageSize: HOME_RAIL_SIZE, latitude, longitude })
+      .then((therapists) => {
+        if (!cancelled) setState((previous) => ({ ...previous, therapistsStatus: 'ready', therapists: therapists.data ?? [] }));
+      })
+      .catch(() => {
+        if (!cancelled) setState((s) => ({ ...s, therapistsStatus: s.therapistsStatus === 'ready' ? 'ready' : 'error' }));
       });
     return () => {
       cancelled = true;

@@ -128,7 +128,7 @@ export function TherapistsListPage({ token, vendorId, canEdit, canDelete }: Ther
       {!loading && therapists.length === 0 ? (
         <p className="empty-state">No therapists yet. Add one for a branch.</p>
       ) : (
-        <sky-data-table
+        <sky-data-table no-skeleton
           ref={tableRef as RefObject<HTMLElement>}
           caption="Therapists"
           columns={THERAPIST_COLUMNS}

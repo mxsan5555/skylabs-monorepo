@@ -96,7 +96,7 @@ export function UserList({ users, total, page, pageSize, loading, onSelect, onPa
   }, [onParamsChange, onSelect]);
 
   return (
-    <sky-data-table
+    <sky-data-table no-skeleton
       ref={tableRef as RefObject<HTMLElement>}
       caption="Staff users"
       columns={USER_COLUMNS}

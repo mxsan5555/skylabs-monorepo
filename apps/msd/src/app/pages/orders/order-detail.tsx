@@ -18,6 +18,7 @@ import { useConfirmDialog } from '../../components/confirm-dialog';
 import { ORDER_STATUS_TONE } from './customer-order-card';
 import { Seo } from '../../seo/seo';
 import content from '../../../content.json';
+import { OrderDetailPageSkeleton } from '../../components/loading-skeleton/page-skeletons';
 
 const t = content.orderDetail;
 const TITLE_ID = 'order-detail-title';
@@ -80,12 +81,10 @@ export function OrderDetail() {
   const seo = <Seo title={t.metaTitle} description={t.metaDescription} path={`/orders/${id}`} noindex />;
   if (loading) {
     return (
-      <PageSection>
+      <>
         {seo}
-        <p className="loading-state" role="status">
-          {t.loading}
-        </p>
-      </PageSection>
+        <OrderDetailPageSkeleton label={t.loading} />
+      </>
     );
   }
   if (!order) {

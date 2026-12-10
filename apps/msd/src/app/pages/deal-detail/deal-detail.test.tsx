@@ -136,8 +136,13 @@ describe('DealDetail', () => {
     expect(screen.getByText(t.redeem.validFor.replace('{days}', '90'))).toBeTruthy();
     expect(screen.getByText(t.cancellation.FREE_48H)).toBeTruthy();
     expect(screen.getByText('Not valid on public holidays.')).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: t.sections.about.replace('{name}', 'Zen Spa') })).toBeTruthy();
-    expect(screen.getByText('A calm spa in Kothrud.')).toBeTruthy();
+    // The vendor block is the outlined CTA banner: name, description and the link to all its deals.
+    const about = document.querySelector('sky-cta-banner') as HTMLElement;
+    expect(about.getAttribute('variant')).toBe('outlined');
+    expect(about.getAttribute('headline')).toBe(t.sections.about.replace('{name}', 'Zen Spa'));
+    expect(about.getAttribute('text')).toBe('A calm spa in Kothrud.');
+    expect(about.getAttribute('cta-label')).toBe(t.about.allDeals);
+    expect(about.getAttribute('cta-href')).toBe('/vendor/zen-spa');
     expect(screen.getByRole('heading', { level: 2, name: t.sections.faqs })).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });

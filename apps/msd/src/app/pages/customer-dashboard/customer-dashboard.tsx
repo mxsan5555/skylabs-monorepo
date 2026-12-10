@@ -16,6 +16,7 @@ import { CardGrid } from '../../components/card-grid/card-grid';
 import { CustomerOrderCard } from '../orders/customer-order-card';
 import { Seo } from '../../seo/seo';
 import content from '../../../content.json';
+import { CardGridSkeleton } from '../../components/loading-skeleton/loading-skeleton';
 
 const t = content.customerDashboard;
 const account = content.myAccount;
@@ -74,7 +75,7 @@ export function CustomerDashboard() {
       <ul className="dashboard-stats dashboard-counts" aria-label={t.statsLabel}>
         {stats.map(({ key, ...stat }) => (
           <li key={key}>
-            <StatTile {...stat} />
+            <StatTile {...stat} loading={!summary && !error} />
           </li>
         ))}
       </ul>
@@ -112,9 +113,7 @@ export function CustomerDashboard() {
           layout="list"
           fallback={
             orders === null ? (
-              <p className="loading-state" role="status">
-                {content.orders.loading}
-              </p>
+              <CardGridSkeleton label={content.orders.loading} card="order" layout="list" count={3} />
             ) : orders.length === 0 ? (
               <p className="text-muted body-large">{t.noOrders}</p>
             ) : undefined

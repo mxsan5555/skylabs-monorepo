@@ -12,7 +12,7 @@ export function MyAccountProfile() {
     <>
       <Seo title={t.metaTitle} description={t.metaDescription} path={t.path} noindex />
       <SectionHead as="h1" id="profile-heading" titleClassName="headline-medium" heading={t.title} subheading={t.subtitle} />
-      <ProfileForm />
+      <ProfileForm skeleton />
     </>
   );
 }

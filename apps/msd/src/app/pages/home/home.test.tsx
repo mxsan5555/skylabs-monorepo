@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   promotions: vi.fn(),
   homeHero: vi.fn(),
   categories: [] as unknown[],
+  shellStatus: 'ready' as 'ready' | 'loading',
   location: { status: 'ready', coords: null as null | { latitude: number; longitude: number }, state: null as string | null },
   auth: { isAuthenticated: false, token: null as string | null },
   toggle: vi.fn(),
@@ -33,7 +34,7 @@ vi.mock('../../../api/catalog', async (importOriginal) => ({
 }));
 vi.mock('../../../catalog/catalog-shell', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../catalog/catalog-shell')>()),
-  useCatalogShell: () => ({ status: 'ready', locationsStatus: 'ready', categories: m.categories, locations: [], socialLinks: [] }),
+  useCatalogShell: () => ({ status: m.shellStatus, locationsStatus: 'ready', categories: m.categories, locations: [], socialLinks: [] }),
 }));
 vi.mock('../../../api/cart', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../api/cart')>()),
@@ -187,6 +188,7 @@ beforeEach(() => {
   m.homeHero.mockResolvedValue({ data: { state: null, slides: [] } });
   m.location = { status: 'ready', coords: null, state: null };
   m.auth = { isAuthenticated: false, token: null };
+  m.shellStatus = 'ready';
 });
 
 /** The hero's offer cards, once the slider has loaded. */
@@ -197,20 +199,55 @@ const heroCards = (count: number) =>
     return cards;
   });
 
+/** jsdom never loads images: the hero photo (hidden behind a skeleton until it has loaded) is told it did. */
+const loadHeroPhoto = async () => {
+  const img = await waitFor(() => {
+    const el = document.querySelector<HTMLImageElement>('.home-hero__img');
+    if (!el) throw new Error('no hero photo yet');
+    return el;
+  });
+  fireEvent.load(img);
+};
+
 /** React sets a custom element's option as a property once it is registered, else as an attribute. */
 const option = (el: HTMLElement, name: string) =>
   (el as unknown as Record<string, unknown>)[name] ?? el.getAttribute(name);
 
 describe('Home', () => {
-  it('renders the static sections at once and a busy deals placeholder while the catalog loads', () => {
+  it('shows category tile skeletons under the real heading while the categories load, then the tiles', () => {
+    m.shellStatus = 'loading';
+    m.categories = [];
+    const loading = renderHome();
+    expect(screen.getByRole('heading', { level: 2, name: content.home.sections.browseByCategory.heading })).toBeTruthy();
+    const tiles = document.querySelectorAll('.home-cats li sky-skeleton');
+    expect(tiles.length).toBeGreaterThan(0);
+    expect(document.querySelector('.home-cats sky-tile-card')).toBeNull();
+    loading.unmount();
+    m.shellStatus = 'ready';
+    m.categories = [{ id: 'c1', slug: 'massage', name: 'Massage', type: 'SERVICE', children: [] }];
+    renderHome();
+    expect(document.querySelector('.home-cats sky-skeleton')).toBeNull();
+    expect(document.querySelectorAll('.home-cats sky-tile-card')).toHaveLength(1);
+  });
+
+  it('renders the static sections at once and a busy deals placeholder while the catalog loads', async () => {
     m.deals.mockReturnValue(new Promise(() => undefined));
     renderHome();
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Massage' })).toBeTruthy();
+    // The hero copy waits behind placeholders (no h1, no search field) until the hero request settles.
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    expect(document.querySelectorAll('.home-hero__copy sky-skeleton')).toHaveLength(3);
+    expect(document.querySelector('.home-hero sky-action-field')).toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: content.home.howItWorks.heading })).toBeTruthy();
     const status = within(dealsSection()).getByRole('status');
     expect(status.getAttribute('aria-busy')).toBe('true');
-    expect(screen.queryByRole('heading', { level: 2, name: content.home.faq.heading })).toBeNull();
+    // The FAQ keeps its heading and shows skeleton rows until its questions arrive.
+    expect(screen.getByRole('heading', { level: 2, name: content.home.faq.heading })).toBeTruthy();
+    expect(document.querySelector('.home-faq sky-skeleton')).toBeTruthy();
+    // Once the hero request settles the real copy replaces the placeholders; deals stay busy.
+    expect(await screen.findAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(document.querySelector('.home-hero__copy sky-skeleton')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Massage' })).toBeTruthy();
+    expect(within(dealsSection()).getByRole('status').getAttribute('aria-busy')).toBe('true');
   });
 
   it('shows the load error inside the deals section and keeps the static sections', async () => {
@@ -302,6 +339,7 @@ describe('Home', () => {
 
   it('describes the spotlight price for screen readers and serves a responsive hero image', async () => {
     renderHome();
+    await loadHeroPhoto();
     const spotlight = await waitFor(() => {
       const el = document.querySelector('.home-spotlight');
       if (!el) throw new Error('no spotlight yet');
@@ -314,14 +352,64 @@ describe('Home', () => {
     expect(hero.getAttribute('sizes')).toBe('(min-width: 840px) 52vw, 100vw');
   });
 
+  it('shows a hero skeleton instead of the fallback photo while the slider loads', async () => {
+    m.homeHero.mockReturnValue(new Promise(() => undefined));
+    renderHome();
+    const skeleton = document.querySelector('.home-hero sky-skeleton') as HTMLElement;
+    expect(skeleton.getAttribute('label')).toBe(content.home.ui.messages.loading);
+    expect(screen.queryByRole('img', { name: content.home.hero.imageAlt })).toBeNull();
+  });
+
+  it('swaps the hero skeleton for the slider once it loads', async () => {
+    const deals = (await m.deals()).data;
+    m.homeHero.mockResolvedValue({
+      data: {
+        state: null,
+        slides: [
+          { id: 's1', type: 'deal', deal: deals[0] },
+          { id: 's2', type: 'deal', deal: deals[1] ?? deals[0] },
+        ],
+      },
+    });
+    renderHome();
+    await heroCards(2);
+    expect(document.querySelector('.home-hero sky-skeleton')).toBeNull();
+  });
+
+  it.each([
+    ['fails', () => m.homeHero.mockRejectedValue(new Error('network down'))],
+    ['has no slides', () => m.homeHero.mockResolvedValue({ data: { state: null, slides: [] } })],
+  ])('drops the hero skeleton for the photo when the slider %s', async (_name, arrange) => {
+    arrange();
+    renderHome();
+    await loadHeroPhoto();
+    expect(await screen.findByRole('img', { name: content.home.hero.imageAlt })).toBeTruthy();
+    expect(document.querySelector('.home-hero sky-skeleton')).toBeNull();
+  });
+
+  it('keeps a skeleton in the photo frame until the photo has loaded', async () => {
+    renderHome();
+    await waitFor(() => expect(document.querySelector('.home-hero__img')).toBeTruthy());
+    const img = document.querySelector('.home-hero__img') as HTMLImageElement;
+    expect(img.style.display).toBe('none');
+    expect(document.querySelector('.home-hero__visual--loading sky-skeleton')).toBeTruthy();
+    // The copy beside it is static and never waits.
+    expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
+    fireEvent.load(img);
+    await waitFor(() => expect(img.style.display).toBe(''));
+    expect(document.querySelector('.home-hero sky-skeleton')).toBeNull();
+  });
+
   it('hero search navigates to /explore with the trimmed query, or to /explore when empty', async () => {
     const field = () => document.querySelector('.home-hero sky-action-field') as Element;
     const { unmount } = renderHome();
+    await waitFor(() => expect(field()).toBeTruthy());
     fireEvent(field(), new CustomEvent('sky-submit', { detail: { value: 'hot stone' } }));
     expect((await screen.findByTestId('location')).textContent).toBe('/explore?q=hot%20stone');
     unmount();
 
     renderHome();
+    await waitFor(() => expect(field()).toBeTruthy());
     fireEvent(field(), new CustomEvent('sky-submit', { detail: { value: '' } }));
     expect((await screen.findByTestId('location')).textContent).toBe('/explore');
   });

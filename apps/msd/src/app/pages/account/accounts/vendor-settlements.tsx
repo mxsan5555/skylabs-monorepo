@@ -166,7 +166,7 @@ export function VendorSettlementsPage() {
 
       {error && <p className="error-state" role="alert">{error}</p>}
 
-      <sky-data-table
+      <sky-data-table no-skeleton
         ref={tableRef as RefObject<HTMLElement>}
         caption="Member Settlements"
         columns={COLUMNS}

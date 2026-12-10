@@ -31,6 +31,7 @@ import { mediaPlaceholder, mediaPlaceholderStyles } from '../media-placeholder.j
  *   layout      vertical | horizontal   (horizontal stacks below 600px of its own width)
  *   cta-label / cta-href / cta-icon     (omit `cta-href` to handle the click yourself)
  *   cta-color   primary | secondary | tertiary | inverse   (button role; default: the card's accent)
+ *   icon-image          small image (a logo) in the icon's own container; falls back to `icon` if it fails
  *   image / image-alt   leading media (left in horizontal layout, top in vertical); no alt = decorative
  *
  * @example
@@ -41,6 +42,8 @@ import { mediaPlaceholder, mediaPlaceholderStyles } from '../media-placeholder.j
 export class SkyFeatureCard extends LitElement {
   static override properties = {
     icon: { type: String },
+    iconImage: { type: String, attribute: 'icon-image' },
+    iconImageFailed: { state: true },
     headline: { type: String },
     text: { type: String },
     ctaLabel: { type: String, attribute: 'cta-label' },
@@ -60,6 +63,8 @@ export class SkyFeatureCard extends LitElement {
   };
 
   declare icon?: string;
+  declare iconImage?: string;
+  declare iconImageFailed: boolean;
   declare headline?: string;
   declare text?: string;
   declare ctaLabel?: string;
@@ -88,11 +93,13 @@ export class SkyFeatureCard extends LitElement {
     this.layout = 'vertical';
     this.slottedActions = false;
     this.imageFailed = false;
+    this.iconImageFailed = false;
   }
 
   protected override willUpdate(changed: Map<string, unknown>) {
     // A new image gets a fresh try.
     if (changed.has('image')) this.imageFailed = false;
+    if (changed.has('iconImage')) this.iconImageFailed = false;
   }
 
   static override styles = css`
@@ -124,6 +131,15 @@ export class SkyFeatureCard extends LitElement {
     :host([cta-color='inverse']) {
       --_accent: var(--md-sys-color-inverse-surface);
       --_on-accent: var(--md-sys-color-inverse-on-surface);
+    }
+    .icon--image {
+      overflow: hidden;
+    }
+    .icon--image img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
     }
     .media {
       position: relative;
@@ -212,7 +228,13 @@ export class SkyFeatureCard extends LitElement {
                   />`}
             </div>`
           : nothing}
-        ${this.icon ? html`<span class="icon"><md-icon aria-hidden="true">${this.icon}</md-icon></span>` : nothing}
+        ${this.iconImage && !this.iconImageFailed
+          ? html`<span class="icon icon--image">
+              <img src=${this.iconImage} alt="" loading="lazy" decoding="async" @error=${() => (this.iconImageFailed = true)} />
+            </span>`
+          : this.icon
+            ? html`<span class="icon"><md-icon aria-hidden="true">${this.icon}</md-icon></span>`
+            : nothing}
         <div class="copy">
           ${this.headline
             ? html`<h3 class="title-large">${this.headline}</h3>`

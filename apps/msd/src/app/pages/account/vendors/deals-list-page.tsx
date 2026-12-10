@@ -139,7 +139,7 @@ export function DealsListPage({ token, vendorId, canEdit, canDelete }: DealsList
       ) : !loading && deals.length === 0 ? (
         <p className="empty-state">No deals yet. Add one for a branch.</p>
       ) : (
-        <sky-data-table
+        <sky-data-table no-skeleton
           ref={tableRef as RefObject<HTMLElement>}
           caption="Deals"
           columns={DEAL_COLUMNS}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { FilledButton, CircularProgress, OutlinedButton, Icon, } from '@skylabs-monorepo/shared-ui/react';
+import { FilledButton, OutlinedButton, Icon, } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { Seo } from '../../seo/seo';
 import { getMyOrder, type Order } from '../../../api/orders';
@@ -8,6 +8,7 @@ import { ApiRequestError } from '../../../api/rbac/client';
 import { InvoiceDocument } from '../../components/invoice-document';
 import content from '../../../content.json';
 import './invoice.css';
+import { PageSkeleton } from '../../components/loading-skeleton/loading-skeleton';
 /**
  * Real, printable/downloadable invoice for a customer's own order — `GET /orders/me/:id`
  * (already ownership-scoped: 404s for another customer's order, same as every other `/me/*`
@@ -44,12 +45,7 @@ export function Invoice() {
       .finally(() => setLoading(false));
   }, [token, id]);
   if (loading) {
-    return (
-      <div className="invoice-loading">
-        <CircularProgress indeterminate aria-label={invoice.loading} />
-        <p>{invoice.loading}</p>
-      </div>
-    );
+    return <PageSkeleton label={invoice.loading} />;
   }
   if (error || !order) {
     return (

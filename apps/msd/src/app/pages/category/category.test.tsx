@@ -704,10 +704,11 @@ describe('Category page layout', () => {
       meta: { total: 2 },
     });
     renderAt('/category/massage');
-    const group = await screen.findByRole('group', { name: content.category.view.label });
+    // The toolbar is also drawn while the category loads, so re-query it after that band is replaced.
+    const viewButtons = () => Array.from(screen.getByRole('group', { name: content.category.view.label }).querySelectorAll('md-icon-button')) as HTMLElement[];
     // The map option only appears once the deals (with their coordinates) have loaded.
-    await waitFor(() => expect(group.querySelectorAll('md-icon-button')).toHaveLength(3));
-    const [list, , map] = Array.from(group.querySelectorAll('md-icon-button')) as HTMLElement[];
+    await waitFor(() => expect(viewButtons()).toHaveLength(3));
+    const [list, , map] = viewButtons();
     fireEvent.click(list);
     await waitFor(() => expect(screen.getByTestId('location-bar').textContent).toBe('/category/massage?view=list'));
     expect(document.querySelector('.card-grid__list--list')).toBeTruthy();

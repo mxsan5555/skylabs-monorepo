@@ -10,6 +10,7 @@ import { fillTemplate } from '../../../utils/format';
 import { NotFound } from '../not-found/not-found';
 import content from '../../../content.json';
 import './blog.css';
+import { CardGridSkeleton } from '../../components/loading-skeleton/loading-skeleton';
 const tc = content.blog.category;
 export const blogCategoryHref = (slug: string) => `/blog/category/${slug}`;
 type Filters = {
@@ -248,7 +249,7 @@ export function Blog({ categorySlug }: { categorySlug?: string } = {}) {
             </div>
           </div>
           {loading ? (
-            <p className="loading-state">Loading articles…</p>
+            <CardGridSkeleton label="Loading articles…" card="post" count={6} />
           ) : error ? (
             <p className="error-state" role="alert">{error}</p>
           ) : (

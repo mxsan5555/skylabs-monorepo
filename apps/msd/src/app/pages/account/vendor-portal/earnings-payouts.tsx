@@ -203,7 +203,7 @@ export function EarningsPayouts() {
             {detail.statement.length === 0 ? (
               <p className="empty-state">No vouchers yet.</p>
             ) : (
-              <sky-data-table
+              <sky-data-table no-skeleton
                 ref={tableRef as RefObject<HTMLElement>}
                 caption="Order-wise statement"
                 columns={STATEMENT_COLUMNS}

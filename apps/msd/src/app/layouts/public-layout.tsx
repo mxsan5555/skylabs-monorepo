@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
+import { RouteFallback } from '../components/loading-skeleton/page-skeletons';
 import { SiteHeader } from '../components/site-header/site-header';
 import { MobileTabBar } from '../components/mobile-tab-bar/mobile-tab-bar';
 import { SiteFooter } from '../components/site-footer/site-footer';
@@ -14,7 +16,9 @@ export function PublicLayout() {
       <SiteJsonLd />
       <SiteHeader />
       <main id="main-content" className="app-main" tabIndex={-1}>
-        <Outlet />
+        <Suspense fallback={<RouteFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
       <SiteFooter />
       <MobileTabBar />

@@ -2,6 +2,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { CardRail } from '../../components/card-rail/card-rail';
 import { PageSection } from '../../components/page-section/page-section';
+import { RailSectionSkeleton } from '../../components/loading-skeleton/page-skeletons';
+import { useHydrated } from '../../../hooks/use-hydrated';
+import content from '../../../content.json';
 import { useVisitorLocation } from '../../../location/location-context';
 import { getCatalogHomeTagSections, type CatalogDeal, type CatalogHomeTagSection, } from '../../../api/catalog';
 interface HomeTagSectionsProps {
@@ -9,6 +12,7 @@ interface HomeTagSectionsProps {
 }
 export function HomeTagSections({ renderDeal }: HomeTagSectionsProps) {
   const { status: locationStatus, state: locationState, } = useVisitorLocation();
+  const hydrated = useHydrated();
   const [sections, setSections] = useState<CatalogHomeTagSection[] | null>(null);
   useEffect(() => {
     if (locationStatus === 'locating') return;
@@ -18,7 +22,8 @@ export function HomeTagSections({ renderDeal }: HomeTagSectionsProps) {
       .catch(() => { if (!cancelled) { setSections([]); } });
     return () => { cancelled = true; };
   }, [locationStatus, locationState]);
-  if (!sections) return null;
+  // Client only: the prerendered page has no rail here, and the first client render must match it.
+  if (!sections) return hydrated ? <RailSectionSkeleton label={content.home.ui.messages.loading} card="deal" /> : null;
   return (
     <>
       {sections.map((section) => {

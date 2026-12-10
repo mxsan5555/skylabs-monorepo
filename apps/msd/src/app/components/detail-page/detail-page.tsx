@@ -88,7 +88,7 @@ export function DetailGallery({
             aria-label={fillTemplate(g.open, { n: String(active + 1), count: String(count) })}
             onClick={openFullScreen}
           >
-            <img key={active} className="detail-page__main-img" src={images[active]} alt={altOf(active)} width={800} height={450} />
+            <img key={active} className="detail-page__main-img" src={images[active]} alt={altOf(active)} width={800} height={450} decoding="async" fetchPriority="high" />
           </button>
         )}
         {tag && (

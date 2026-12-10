@@ -7,6 +7,7 @@ import { formatINR } from '../../../utils/format';
 import { SectionHead } from '../../components/section-head/section-head';
 import { fillTemplate } from '../../../utils/format';
 import content from '../../../content.json';
+import { EntityListSkeleton } from '../../components/loading-skeleton/page-skeletons';
 
 const t = content.payments;
 
@@ -92,7 +93,7 @@ export function MyAccountPayments() {
       <meta name="robots" content="noindex" />
       <SectionHead as="h1" id="payments-heading" heading={t.title} subheading={t.subtitle} />
       {loading ? (
-        <p className="loading-state" role="status">{t.loading}</p>
+        <EntityListSkeleton label={t.loading} />
       ) : error ? (
         <p className="error-state" role="alert">{error}</p>
       ) : payments.length === 0 ? (

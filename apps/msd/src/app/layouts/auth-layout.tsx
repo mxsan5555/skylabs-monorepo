@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
+import { RouteFallback } from '../components/loading-skeleton/page-skeletons';
 
 /**
  * Centered, minimal shell for auth screens (sign-in, otp). No app header/footer
@@ -10,7 +12,9 @@ export function AuthLayout() {
     <div className="auth-layout">
       <meta name="robots" content="noindex" />
       <main className="auth-layout__inner">
-        <Outlet />
+        <Suspense fallback={<RouteFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

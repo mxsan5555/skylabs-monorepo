@@ -84,6 +84,7 @@ export interface SkyDataTableParamsDetail {
  * @prop {number}  page              — Current page (1-based).
  * @prop {number}  page-size         — Rows per page (default 10).
  * @prop {boolean} loading           — Shows skeleton rows + progress bar when true.
+ * @prop {boolean} noSkeleton        — With `loading`, show only the progress bar (rows keep their place).
  * @prop {boolean} searchable        — Renders the search text field in the toolbar.
  * @prop {string}  search-placeholder — Label / placeholder for the search field.
  * @prop {string}  filter-label      — Label for the filter select dropdown.
@@ -122,6 +123,7 @@ export class SkyDataTable extends LitElement {
     page:              { type: Number, reflect: true },
     pageSize:          { type: Number, attribute: 'page-size', reflect: true },
     loading:           { type: Boolean, reflect: true },
+    noSkeleton:        { type: Boolean, attribute: 'no-skeleton' },
     searchable:        { type: Boolean },
     searchPlaceholder: { type: String, attribute: 'search-placeholder' },
     filterLabel:       { type: String, attribute: 'filter-label' },
@@ -148,6 +150,7 @@ export class SkyDataTable extends LitElement {
   declare page: number;
   declare pageSize: number;
   declare loading: boolean;
+  declare noSkeleton: boolean;
   declare searchable: boolean;
   declare searchPlaceholder: string;
   declare filterLabel: string;
@@ -192,6 +195,7 @@ export class SkyDataTable extends LitElement {
     this.page              = 1;
     this.pageSize          = 10;
     this.loading           = false;
+    this.noSkeleton        = false;
     this.searchable        = false;
     this.searchPlaceholder = 'Search…';
     this.filterLabel       = 'Filter';
@@ -1220,9 +1224,9 @@ ${this.caption ? `<h2>${this.caption}</h2>` : ''}
             </thead>
 
             <tbody>
-              ${this.loading
+              ${this.loading && !this.noSkeleton
                 ? this._skeletonRows()
-                : rows.length === 0
+                : rows.length === 0 && !this.loading
                   ? html`
                     <tr>
                       <td colspan=${colSpan}>

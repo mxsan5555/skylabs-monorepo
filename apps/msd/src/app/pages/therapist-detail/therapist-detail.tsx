@@ -15,6 +15,7 @@ import { PageSection } from '../../components/page-section/page-section';
 import { DurationPackageSelector } from '../../components/duration-package-selector';
 import { BranchPanels, DetailGallery, DetailNotFound, DetailPrice, DetailPurchase, discountPercent } from '../../components/detail-page/detail-page';
 import { TherapistCard, lowestPackagePrice } from '../../components/therapist-card/therapist-card';
+import { DetailSkeleton } from '../../components/loading-skeleton/page-skeletons';
 import { Seo } from '../../seo/seo';
 import { therapistPath } from '../../seo/public-urls';
 import { fillTemplate, formatINR } from '../../../utils/format';
@@ -90,7 +91,7 @@ export function TherapistDetail() {
 
   const selection = useTherapistPurchaseSelection(therapist?.packages ?? []);
 
-  if (loading) return <p className="loading-state" role="status">{t.loading}</p>;
+  if (loading) return <DetailSkeleton kind="therapist" label={t.loading} />;
   if (error || !therapist) return <DetailNotFound copy={t.notFound} to="/therapists" />;
 
   const media = resolveTherapistMedia(therapist);

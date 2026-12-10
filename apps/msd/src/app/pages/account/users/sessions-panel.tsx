@@ -35,7 +35,7 @@ export function SessionsPanel({ sessions, loading, error }: Props) {
   if (error) return <p className="error-state">{error}</p>;
 
   return (
-    <sky-data-table
+    <sky-data-table no-skeleton
       caption="Sessions"
       columns={COLUMNS}
       rows={rows}

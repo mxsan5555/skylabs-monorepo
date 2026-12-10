@@ -10,6 +10,7 @@ import { ViewSwitch, type ViewOption } from '../view-switch/view-switch';
 import { SidebarLayout } from '../sidebar-layout/sidebar-layout';
 import { FilterPanel, type FilterPanelProps, type ListingFacets } from '../filter-panel/filter-panel';
 import { CardGrid } from '../card-grid/card-grid';
+import { CardGridSkeleton } from '../loading-skeleton/loading-skeleton';
 import { DealMap, type DealMapPoint } from '../deal-map/deal-map';
 import { LoadMore } from '../load-more/load-more';
 import { CityPickerDialog } from '../city-picker-dialog/city-picker-dialog';
@@ -22,6 +23,21 @@ import content from '../../../content.json';
 import './listing-body.css';
 
 const t = content.category;
+
+/** The card each listing kind loads (explore's mixed list starts with offer cards). */
+const SKELETON_CARD = { deals: 'deal', products: 'product', therapists: 'therapist', all: 'deal' } as const;
+
+/** The list while the page's own prerequisites (its category or city) load: the listing band then
+ *  shows its toolbar and filter panel with the cards as skeletons. */
+export const LOADING_LIST: ListingBodyProps['list'] = {
+  status: 'loading',
+  items: [],
+  total: 0,
+  hasMore: false,
+  loadingMore: false,
+  error: '',
+  loadMore: () => undefined,
+};
 
 export interface ListingBodyProps {
   /** Picks the filter sections (`FilterPanel kind`); `all` = explore's mixed list. */
@@ -144,7 +160,7 @@ export function ListingBody({
 
   const fallback =
     list.status === 'loading' ? (
-      <p className="loading-state">{copy.loading}</p>
+      <CardGridSkeleton label={copy.loading} card={SKELETON_CARD[kind]} layout={view === 'list' ? 'list' : 'grid'} />
     ) : list.status === 'error' ? (
       <p className="error-state" role="alert">
         {list.error}
@@ -190,6 +206,7 @@ export function ListingBody({
           <FilterPanel
             kind={kind}
             facets={facets}
+            loading={list.status === 'loading'}
             location={{ city: visitorCity, hasCoords }}
             onChangeLocation={() => {
               if (!desktop) setPanelOpen(false);

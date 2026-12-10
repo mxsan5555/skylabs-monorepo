@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { RouteFallback } from '../../components/loading-skeleton/page-skeletons';
 import { Divider, Icon } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { AccountProvider } from '../../../account/account-context';
@@ -156,7 +158,9 @@ export function MyAccountLayout() {
         </nav>
 
         <div className="my-account-shell__content">
-          <Outlet />
+          <Suspense fallback={<RouteFallback inShell />}>
+            <Outlet />
+          </Suspense>
         </div>
         {LogoutDialog}
       </div>

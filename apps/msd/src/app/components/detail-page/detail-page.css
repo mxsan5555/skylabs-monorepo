@@ -441,28 +441,6 @@
   list-style: none;
 }
 
-.detail-page__about {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-
-.detail-page__about-logo {
-  inline-size: 64px;
-  block-size: 64px;
-  border-radius: var(--md-sys-shape-corner-medium);
-  object-fit: cover;
-  background-color: var(--md-sys-color-surface-container);
-}
-
-.detail-page__about-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-inline-size: 0;
-}
-
 .detail-page__hours {
   display: flex;
   flex-direction: column;
