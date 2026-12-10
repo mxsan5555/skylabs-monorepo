@@ -1,7 +1,12 @@
 
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Icon } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
+import { isDualRoleUser, setExperienceMode } from '../../../auth/role-routing';
+import { showSnackbar } from '../../../snackbar/snackbar';
+import { useLogoutConfirm } from '../../components/logout-confirm';
+import { NAV_ITEMS } from '../my-account/my-account-layout';
 import { getCustomerDashboardSummary, type CustomerDashboardSummary } from '../../../api/customer-dashboard';
 import { listMyOrders, type Order } from '../../../api/orders';
 import { ApiRequestError } from '../../../api/rbac/client';
@@ -13,6 +18,7 @@ import { Seo } from '../../seo/seo';
 import content from '../../../content.json';
 
 const t = content.customerDashboard;
+const account = content.myAccount;
 const RECENT_ORDERS = 3;
 const RECENT_ID = 'dashboard-recent-orders';
 
@@ -22,8 +28,13 @@ const RECENT_ID = 'dashboard-recent-orders';
  * already holds profile and sign-out, so the page does not repeat them.
  */
 export function CustomerDashboard() {
-  const { token } = useAuth();
+  const { token, bootstrap, signOut } = useAuth();
   const navigate = useNavigate();
+  const dualRole = bootstrap ? isDualRoleUser(bootstrap) : false;
+  const { requestLogout, LogoutDialog } = useLogoutConfirm(() => {
+    signOut();
+    showSnackbar(account.loggedOut, { variant: 'success' });
+  });
   const [summary, setSummary] = useState<CustomerDashboardSummary | null>(null);
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState('');
@@ -52,20 +63,50 @@ export function CustomerDashboard() {
   return (
     <>
       <Seo title={t.metaTitle} description={t.metaDescription} path={t.path} noindex />
-      <SectionHead as="h1" id="dashboard-heading" titleClassName="headline-medium" heading={t.title} subheading={t.subtitle} />
+      <div className="dashboard-intro">
+        <SectionHead as="h1" id="dashboard-heading" titleClassName="headline-medium" heading={t.title} subheading={t.subtitle} />
+      </div>
       {error && (
         <p className="error-state" role="alert">
           {error}
         </p>
       )}
-      <ul className="dashboard-stats" aria-label={t.statsLabel}>
+      <ul className="dashboard-stats dashboard-counts" aria-label={t.statsLabel}>
         {stats.map(({ key, ...stat }) => (
           <li key={key}>
             <StatTile {...stat} />
           </li>
         ))}
       </ul>
-      <section aria-labelledby={RECENT_ID}>
+      <nav className="dashboard-nav" aria-label={account.navLabel}>
+        <ul className="dashboard-stats">
+          {NAV_ITEMS.filter((item) => item.to !== t.path).map((item) => (
+            <li key={item.to}>
+              <StatTile icon={item.icon} label={item.label} to={item.to} />
+            </li>
+          ))}
+          {dualRole && (
+            <li>
+              <Link to="/account/dashboard" className="dashboard-stat" onClick={() => setExperienceMode('vendor')}>
+                <span className="dashboard-stat__icon">
+                  <Icon aria-hidden="true">storefront</Icon>
+                </span>
+                <span className="dashboard-stat__text body-medium">{account.switchToMember}</span>
+              </Link>
+            </li>
+          )}
+          <li>
+            <button type="button" className="dashboard-stat" onClick={requestLogout}>
+              <span className="dashboard-stat__icon">
+                <Icon aria-hidden="true">logout</Icon>
+              </span>
+              <span className="dashboard-stat__text body-medium">{account.logout}</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+      {LogoutDialog}
+      <section className="dashboard-recent" aria-labelledby={RECENT_ID}>
         <SectionHead id={RECENT_ID} heading={t.recentHeading} titleClassName="title-large" seeAll={t.seeAll} seeAllTo="/orders" />
         <CardGrid
           layout="list"

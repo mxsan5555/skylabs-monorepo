@@ -61,6 +61,13 @@
   padding-inline: 0;
 }
 
+/* Phones: the dashboard page carries the navigation as cards, so there is no sidebar. */
+@media (max-width: 839.98px) {
+  .my-account-nav {
+    display: none;
+  }
+}
+
 @media (min-width: 840px) {
   .my-account-shell {
     grid-template-columns: 240px minmax(0, 1fr);

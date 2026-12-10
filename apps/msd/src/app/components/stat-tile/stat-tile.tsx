@@ -5,7 +5,7 @@ export interface StatTileProps {
   /** Material Symbols name for the badge. */
   icon: string;
   /** The number or state the card is about. */
-  value: string;
+  value?: string;
   label: string;
   /** Optional second line (e.g. "9 live", a due date, a status reason). */
   detail?: string;
@@ -25,7 +25,11 @@ export function StatTile({ icon, value, label, detail, to }: StatTileProps) {
         <Icon aria-hidden="true">{icon}</Icon>
       </span>
       <span className="dashboard-stat__text">
-        <span className="dashboard-stat__value title-large">{value}</span>{' '}
+        {value && (
+          <>
+            <span className="dashboard-stat__value title-large">{value}</span>{' '}
+          </>
+        )}
         <span className="dashboard-stat__label body-medium">{label}</span>
         {detail && (
           <>

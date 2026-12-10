@@ -274,6 +274,11 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
   (`PENDING_PAYMENT`, `COMPLETED`, `CANCELLED` keep them hidden); city is the shipping city of the
   latest order that has one; order count counts distinct orders; the staff route always returns
   contact details; the console shows City and "Hidden until an order is open".
+  Console cases (`vendor-customers.test.tsx`): one merged Contact column (phone, email beneath) with
+  no separate Phone/Email columns; hidden note when no open order; View opens
+  `/account/vendor-customers/:id` for a member and `/account/customers/:id` for staff; a failed load
+  shows the alert and no table; zero customers without a search shows "No customers yet" and no
+  table; an empty search keeps the table; Last Order is the formatted date.
   `?search=` (service cases): trimmed, case-insensitive on name; phone/email match only with an open
   order (never probes hidden contact); `meta.total` follows the filter; blank = no filter; over 200 chars is 422.
 - Vendor console polish (frontend): `dashboard-groups.test.tsx` (vendor cards, links by permission, staff unchanged); `vendor-business-profile.test.tsx` (one badge, no "Status:", success snackbar only after save, error snackbar); `vendor-deals.test.tsx` (client search and status filter, total follows); `vendor-products.test.tsx` (server search/filter/paging, first-click edit, delete Yes / No / failure); `vendor-customers.test.tsx` (`search` param, back to page 1); `customer-detail-orders.test.tsx` (`showVendor`); `vendor-orders-page.test.tsx` (floating scan button, counts, zero fallback, In progress).

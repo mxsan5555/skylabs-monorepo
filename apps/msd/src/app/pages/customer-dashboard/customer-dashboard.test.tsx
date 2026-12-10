@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import content from '../../../content.json';
@@ -6,7 +6,7 @@ import { CustomerDashboard } from './customer-dashboard';
 
 const t = content.customerDashboard;
 const m = vi.hoisted(() => ({ summary: vi.fn(), listMyOrders: vi.fn() }));
-vi.mock('@skylabs-monorepo/shared-auth/react', () => ({ useAuth: () => ({ token: 'test-token', isAuthenticated: true }) }));
+vi.mock('@skylabs-monorepo/shared-auth/react', () => ({ useAuth: () => ({ token: 'test-token', isAuthenticated: true, bootstrap: null, signOut: vi.fn() }) }));
 vi.mock('../../../api/customer-dashboard', () => ({ getCustomerDashboardSummary: (...a: unknown[]) => m.summary(...a) }));
 vi.mock('../../../api/orders', () => ({ listMyOrders: (...a: unknown[]) => m.listMyOrders(...a) }));
 
@@ -45,6 +45,15 @@ describe('CustomerDashboard', () => {
     expect(deals.textContent).toContain('4');
     expect(screen.getByRole('link', { name: new RegExp(t.stats.cart) }).getAttribute('href')).toBe('/my-account/cart');
     expect(screen.getByRole('link', { name: new RegExp(t.stats.wishlist) }).getAttribute('href')).toBe('/my-account/wishlist');
+  });
+
+  it('offers the account pages as navigation cards for phones', () => {
+    renderDashboard();
+    const nav = within(screen.getByRole('navigation', { name: content.myAccount.navLabel }));
+    expect(nav.getByRole('link', { name: content.myAccount.nav.profile }).getAttribute('href')).toBe('/my-account');
+    expect(nav.getByRole('link', { name: content.myAccount.nav.support }).getAttribute('href')).toBe('/my-account/support');
+    expect(nav.queryByRole('link', { name: content.myAccount.nav.dashboard })).toBeNull();
+    expect(nav.getByRole('button', { name: content.myAccount.logout })).toBeTruthy();
   });
 
   it('lists the latest orders with a link to all orders', async () => {

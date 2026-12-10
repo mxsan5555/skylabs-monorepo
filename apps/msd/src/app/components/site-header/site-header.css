@@ -44,8 +44,7 @@
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'menu brand . mactions'
-    'city city city city'
+    'menu brand city city'
     'search search search search';
   align-items: center;
   gap: 8px 12px;
@@ -79,13 +78,14 @@
 
 .city-chip {
   grid-area: city;
-  justify-self: start;
+  /* Phones: top row, end side (where Wishlist / Cart used to sit). */
+  justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   min-block-size: 48px;
   min-inline-size: 0;
-  max-inline-size: 60vw;
+  max-inline-size: 100%;
   padding-inline: 12px 16px;
   border: 1px solid var(--md-sys-color-outline);
   border-radius: var(--md-sys-shape-corner-full);
@@ -123,12 +123,10 @@
   display: none;
 }
 
-/* Phone Wishlist / Cart (row 1, end); the counted wrapper and badge are shared with desktop. */
+/* Phones: Wishlist / Cart live in the bottom tab bar, so the header row 1 end holds the location
+   chip instead. The counted wrapper and badge below are shared with desktop. */
 .header-actions-mobile {
-  grid-area: mactions;
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  display: none;
 }
 .header-actions__counted {
   position: relative;
@@ -151,6 +149,7 @@
   }
 
 .city-chip {
+  justify-self: start;
   max-inline-size: 280px;
 }
 

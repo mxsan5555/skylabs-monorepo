@@ -325,13 +325,53 @@ input[type='checkbox'] {
   text-decoration: none;
 }
 
-a.dashboard-stat:hover {
+button.dashboard-stat {
+  box-sizing: border-box;
+  inline-size: 100%;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Phones only: the account sidebar is hidden there, so these cards carry the navigation; the
+   counts (they live on their own pages), Recent orders and the visible title are left out.
+   Desktop keeps all of it. */
+.dashboard-nav .dashboard-stats {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 840px) {
+  .dashboard-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 839.98px) {
+  .dashboard-recent,
+  .dashboard-counts {
+    display: none;
+  }
+
+  /* The heading stays for screen readers (the page's one h1) but is not drawn. */
+  .dashboard-intro {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+a.dashboard-stat:hover,
+button.dashboard-stat:hover {
   background-color: color-mix(in srgb,
       var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
       transparent);
 }
 
-a.dashboard-stat:focus-visible {
+a.dashboard-stat:focus-visible,
+button.dashboard-stat:focus-visible {
   outline: 2px solid var(--md-sys-color-primary);
   outline-offset: 2px;
 }

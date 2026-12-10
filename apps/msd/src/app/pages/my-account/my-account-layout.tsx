@@ -22,7 +22,8 @@ interface NavItem {
   end?: boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [
+/** The customer account pages: the sidebar (desktop) and the dashboard cards (mobile) both read this. */
+export const NAV_ITEMS: NavItem[] = [
   { to: '/my-dashboard', label: t.nav.dashboard, icon: 'dashboard' },
   { to: '/my-account', label: t.nav.profile, icon: 'person', end: true },
   { to: '/orders', label: t.nav.orders, icon: 'receipt_long' },
