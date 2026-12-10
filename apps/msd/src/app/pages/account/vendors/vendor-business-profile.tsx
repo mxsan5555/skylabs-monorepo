@@ -5,10 +5,10 @@ import { VENDOR_STATUS_LABEL } from './vendor-status';
 
 /**
  * Split-out half of the old combined "My Business" page: just the Business/Owner/Address/
- * KYC/Bank/Profile-Image profile editor, on its own route/nav item ("Business Profile"). Reuses
+ * KYC/Bank/Logo profile editor, on its own route/nav item ("Business Profile"). Reuses
  * `useMyVendor` (the same fetch and save implementation the combined page and "Branches &
- * Deals" share) and the shared `VendorProfileTabs` (Business/Owner/Address/KYC/Bank/Profile
- * Image tabs) — the same tabbed editor the admin `VendorPipeline` uses, once the vendor row
+ * Deals" share) and the shared `VendorProfileTabs` (Business/Owner/Address/KYC/Bank/Logo
+ * tabs) — the same tabbed editor the admin `VendorPipeline` uses, once the vendor row
  * exists. Does NOT reuse `VendorPipeline` itself: that component hardcodes the *admin*
  * `POST /vendors` / `PATCH /vendors/:id` calls (gated server-side by `vendors:create`/
  * `vendors:edit`), plus an admin-only "Vendor User" picker step. The `vendor` role only ever
@@ -56,7 +56,7 @@ export function VendorBusinessProfile() {
       ) : (
         notFound && (
           <p className="error-state" role="alert">
-            Your member profile was not found. Please contact support.
+            Your vendor profile was not found. Please contact support.
           </p>
         )
       )}

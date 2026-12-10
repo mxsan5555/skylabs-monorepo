@@ -50,7 +50,7 @@ describe('VendorList', () => {
   it('declares the member columns', () => {
     renderList([]);
     const columns = JSON.parse(table().getAttribute('columns') ?? '[]') as { label: string }[];
-    expect(columns.map((c) => c.label)).toEqual(['Business', 'Owner', 'Status', 'Documents', 'Due', 'Branches', 'Deals', 'Therapists', 'Products']);
+    expect(columns.map((c) => c.label)).toEqual(['Business', 'Owner', 'Address & landmark', 'Status', 'Documents', 'Due', 'Branches', 'Deals', 'Therapists', 'Products']);
   });
 
   it('shows a readable status, documents chip, due date and live counts', () => {

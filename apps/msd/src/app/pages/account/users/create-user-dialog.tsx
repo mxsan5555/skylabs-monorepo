@@ -32,7 +32,9 @@ export function CreateUserDialog({ roles, onCreated }: { roles: Role[]; onCreate
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<CreateUserFieldKey, string>> | null>(null);
 
-  const staffRoles = eligibleStaffRoles(roles);
+  // Every assignable role is offered, Vendor included: it creates the linked Vendor profile too.
+  const selectedRole = roles.find((r) => r.id === roleId);
+  const isVendorRole = selectedRole ? MEMBER_ROLE_KEYS.includes(selectedRole.key) : false;
 
   const submit = async () => {
     setError('');
@@ -64,6 +66,11 @@ export function CreateUserDialog({ roles, onCreated }: { roles: Role[]; onCreate
 
     if (!roleId) {
       setError('Select one role.');
+      return;
+    }
+
+    if (isVendorRole && (!email || !phone)) {
+      setError('A vendor needs both an email and a phone number.');
       return;
     }
 
@@ -143,12 +150,17 @@ export function CreateUserDialog({ roles, onCreated }: { roles: Role[]; onCreate
             value={roleId}
             onChange={(e: Event) => setRoleId((e.target as HTMLSelectElement).value)}
           >
-            {staffRoles.map((role) => (
+            {roles.map((role) => (
               <SelectOption key={role.id} value={role.id}>
                 <div slot="headline">{role.name}</div>
               </SelectOption>
             ))}
           </OutlinedSelect>
+          {isVendorRole && (
+            <p className="field-hint">
+              A vendor profile is created for this person automatically. Open it from All Vendors to add the business details.
+            </p>
+          )}
           {error && <p className="error-state" role="alert">{error}</p>}
         </div>
         <div slot="actions">

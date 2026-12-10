@@ -113,7 +113,7 @@ function AdminVendorManagement({ canCreate }: { canCreate: boolean }) {
         </div>
       </header>
 
-      <section className="" aria-label="Members">
+      <section className="" aria-label="Vendors">
         {listError && <p className="error-state" role="alert">{listError}</p>}
         <VendorList
           members={members}

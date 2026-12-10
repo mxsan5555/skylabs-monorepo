@@ -109,7 +109,7 @@ credential are not written to any model. This change makes no schema or migratio
 
 | Model (table) | Columns | Relations | Unique / indexes |
 |---|---|---|---|
-| Member (`Vendor`) | 52 | statusHistory -> MemberStatusHistory[]; documentReminders -> MemberDocumentReminder[]; branches -> Branch[]; deals -> Deal[]; orders -> Order[]; orderItems -> OrderItem[]; products -> Product[]; therapists -> Therapist[]; owner -> User; categoryAccess -> VendorCategoryAccess[]; documents -> MemberDocument[]; mediaImages -> VendorImage[]; mediaVideo -> VendorVideo | index(status); index(ownerUserId) |
+| Member (`Vendor`) | 54 | statusHistory -> MemberStatusHistory[]; documentReminders -> MemberDocumentReminder[]; branches -> Branch[]; deals -> Deal[]; orders -> Order[]; orderItems -> OrderItem[]; products -> Product[]; therapists -> Therapist[]; owner -> User; categoryAccess -> VendorCategoryAccess[]; documents -> MemberDocument[]; mediaImages -> VendorImage[]; mediaVideo -> VendorVideo | index(status); index(ownerUserId) |
 | MemberDocument (`VendorDocument`) | 19 | vendor -> Member | unique(vendorId, documentType); unique(documentType, numberHash); index(vendorId); index(status, expiresAt) |
 | MemberStatusHistory | 7 | member -> Member | index(memberId, createdAt) |
 | MemberDocumentReminder | 11 | member -> Member | unique(memberId, sequence); index(memberId, createdAt) |
@@ -425,3 +425,10 @@ Before `20261015100000_member_lifecycle` reaches Neon: run
 (`EXTRA_ACTIONS_BY_MENU_KEY` adds non-default actions), starter grants, dashboard widgets and demo
 data, and grants every permission to `isSuperAdmin` roles. Running it twice is a no-op. The full
 matrix of `PLANNING.md` §1.2 with scope is task P1-07.
+
+### Vendor landmark (added 2026-12-09)
+
+`Member.landmark` (text, nullable) and `Member.landmarkSource` (text, nullable, `"google"` or `"manual"`,
+enforced by a check constraint). Migration `20261209120000_add_member_landmark` is additive; existing
+vendors keep NULL. The landmark is typed by the vendor or staff only (`manual`); nothing is looked up
+automatically. `google` is only a leftover value on rows from an earlier version. No branch-level landmark yet. Guide: `VENDOR_GUIDE.md`.

@@ -55,6 +55,10 @@ export function MediaUploader({
   existingVideo,
   hideVideo,
   maxImages,
+  legend,
+  imagesLabel,
+  uploadLabel,
+  hint,
   token,
   onImagesChange,
   onVideoChange,
@@ -80,6 +84,11 @@ export function MediaUploader({
    *  unlimited-gallery behavior for every existing Deal/Product/Therapist/Vendor caller. Used by
    *  the Member User step's single profile-image field (`maxImages={1}`). */
   maxImages?: number;
+  /** Wording overrides (e.g. the vendor logo screen). Each falls back to the generic media text. */
+  legend?: string;
+  imagesLabel?: string;
+  uploadLabel?: string;
+  hint?: string;
   token: string | null;
   onImagesChange?: (images: MediaImage[]) => void;
   onVideoChange?: (video: MediaVideo | null) => void;
@@ -292,10 +301,10 @@ export function MediaUploader({
 
   return (
     <fieldset className="media-uploader">
-      <legend>Media</legend>
+      <legend>{legend ?? 'Media'}</legend>
 
       <div className="media-uploader__section">
-        <p className="field-hint">Images</p>
+        <p className="field-hint">{imagesLabel ?? 'Images'}</p>
         {busy && <LinearProgress indeterminate />}
         <div className="media-uploader__grid">
           {images.map((img, i) => (
@@ -374,12 +383,16 @@ export function MediaUploader({
         {(maxImages === undefined || images.length + staged.length < maxImages) && (
           <OutlinedButton onClick={() => imageInputRef.current?.click()} disabled={busy}>
             <Icon slot="icon" aria-hidden="true">add_photo_alternate</Icon>
-            {maxImages === 1 ? 'Upload image' : 'Upload images'}
+            {uploadLabel ?? (maxImages === 1 ? 'Upload image' : 'Upload images')}
           </OutlinedButton>
         )}
         <p className="field-hint">
-          JPG, PNG, or WEBP — 30 KB to 80 KB each (compressed automatically).
-          {maxImages === 1 && ' Remove the current image to replace it.'}
+          {hint ?? (
+            <>
+              JPG, PNG, or WEBP — 30 KB to 80 KB each (compressed automatically).
+              {maxImages === 1 && ' Remove the current image to replace it.'}
+            </>
+          )}
         </p>
       </div>
 

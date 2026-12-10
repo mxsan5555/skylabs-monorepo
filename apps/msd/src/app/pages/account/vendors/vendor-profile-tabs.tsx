@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Tabs, PrimaryTab } from '@skylabs-monorepo/shared-ui/react';
 import type { Vendor, VendorFields } from '../../../../api/rbac/vendors';
 import { VendorProfileForm, type VendorFormSection, type VendorFieldErrors } from './vendor-profile-form';
-import { MediaUploader } from '../../../components/media-uploader';
+import { BusinessLogoUploader } from '../../../components/business-logo-uploader';
 
 type VendorProfileTab = VendorFormSection | 'media';
 
@@ -17,11 +17,11 @@ const TAB_DEFS: { key: VendorProfileTab; label: string }[] = [
   { key: 'address', label: 'Address' },
   { key: 'kyc', label: 'KYC & Documents' },
   { key: 'bank', label: 'Bank Information' },
-  { key: 'media', label: 'Profile Image' },
+  { key: 'media', label: 'Logo' },
 ];
 
 /**
- * The Business/Owner/Address/KYC/Bank/Profile-Image tabbed editor for an *existing* Vendor row
+ * The Business/Owner/Address/KYC/Bank/Logo tabbed editor for an *existing* Vendor row
  * — used by self-service `VendorBusinessProfile` (the caller's own vendor, `/vendors/me/*`).
  * The admin surface (`VendorPipeline`, `/account/vendors/new` and the Vendor Management
  * "Overview" tab) moved off this tabbed layout onto a proper 6-step onboarding wizard
@@ -30,9 +30,8 @@ const TAB_DEFS: { key: VendorProfileTab; label: string }[] = [
  * All tabs here are freely switchable — no artificial step-locking — since each tab
  * independently PATCHes just its own section via the existing `VendorProfileForm`; there is no
  * meaningful "must finish tab N before tab N+1" ordering once the vendor row itself exists. The
- * "Profile Image" tab is the one exception: it doesn't render `VendorProfileForm` at all, it
- * renders the same `MediaUploader` already used for Deal/Product/Therapist (see that
- * component's own doc comment) with `entityType="vendor"`.
+ * "Logo" tab is the one exception: it doesn't render `VendorProfileForm` at all, it renders the
+ * shared `BusinessLogoUploader` (the same screen the admin vendor page uses).
  */
 export function VendorProfileTabs({
   vendor,
@@ -70,14 +69,10 @@ export function VendorProfileTabs({
       </div>
 
       {activeTab === 'media' ? (
-        <MediaUploader
-          entityType="vendor"
-          entityId={vendor.id}
+        <BusinessLogoUploader
+          vendorId={vendor.id}
           selfService={selfService}
-          maxImages={1}
-          hideVideo
-          existingImages={vendor.mediaImages ?? []}
-          existingVideo={null}
+          images={vendor.mediaImages ?? []}
           token={token}
         />
       ) : (

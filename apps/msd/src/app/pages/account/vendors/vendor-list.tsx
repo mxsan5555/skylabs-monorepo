@@ -75,6 +75,7 @@ const DOCUMENTS_MAP = Object.fromEntries(
 const COLUMNS = JSON.stringify([
   { key: 'Business Name', label: 'Business', sortable: true },
   { key: 'Owner', label: 'Owner' },
+  { key: 'Location', label: 'Address & landmark' },
   { key: 'Status', label: 'Status', type: 'status', statusStyle: 'tonal', statusMap: STATUS_MAP, sortable: true },
   { key: 'Documents', label: 'Documents', type: 'status', statusStyle: 'tonal', statusMap: DOCUMENTS_MAP },
   { key: 'Due', label: 'Due', sortable: true },
@@ -84,7 +85,26 @@ const COLUMNS = JSON.stringify([
   { key: 'Product Count', label: 'Products' },
 ]);
 
-const ACTIONS = JSON.stringify([{ icon: 'chevron_right', label: 'Open member', event: 'select' }]);
+const ACTIONS = JSON.stringify([
+  { icon: 'map', label: 'Open in Google Maps', event: 'map' },
+  { icon: 'chevron_right', label: 'Open vendor', event: 'select' },
+]);
+
+/** Address line, then "Near <landmark>" when one is saved; empty parts are skipped. */
+export function locationLabel(vendor: Pick<Vendor, 'address' | 'city' | 'state' | 'landmark'>): string {
+  const address = [vendor.address, vendor.city, vendor.state].filter(Boolean).join(', ');
+  const landmark = vendor.landmark ? `Near ${vendor.landmark}` : '';
+  return [address, landmark].filter(Boolean).join(' · ') || 'Address not added';
+}
+
+/** Google Maps link from the saved coordinates, or from the address when there are none. */
+export function mapsUrl(vendor: Pick<Vendor, 'latitude' | 'longitude' | 'mapLocationUrl' | 'address' | 'city' | 'state'>): string | null {
+  if (vendor.mapLocationUrl) return vendor.mapLocationUrl;
+  if (vendor.latitude != null && vendor.longitude != null) {
+    return `https://www.google.com/maps/search/?api=1&query=${vendor.latitude},${vendor.longitude}`;
+  }
+  return null;
+}
 
 /** Flat row for sky-data-table. 'Vendor ID' is not a column; the row action reads it. */
 function toRow(member: Vendor): Record<string, string | number> {
@@ -94,6 +114,8 @@ function toRow(member: Vendor): Record<string, string | number> {
     'Vendor ID': member.id,
     'Business Name': member.businessName || member.owner?.name || 'New vendor',
     Owner: member.owner?.name ?? 'Not assigned',
+    Location: locationLabel(member),
+    'Maps Link': mapsUrl(member) ?? '',
     Status: VENDOR_STATUS_LABEL[member.status] ?? member.status,
     Documents: documentsChipLabel(member.documentsSummary),
     Due: dueDateLabel(member.documentsSummary),
@@ -125,6 +147,11 @@ export function VendorList({ members, onSelect, total, page, pageSize, loading, 
     };
     const onRowAction = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string; row: Record<string, unknown> }>).detail;
+      if (detail.action === 'map') {
+        const url = detail.row['Maps Link'];
+        if (typeof url === 'string' && url) window.open(url, '_blank', 'noopener,noreferrer');
+        return;
+      }
       if (detail.action !== 'select') return;
       const id = detail.row['Vendor ID'];
       if (typeof id === 'string' && id) onSelect(id);
@@ -140,7 +167,7 @@ export function VendorList({ members, onSelect, total, page, pageSize, loading, 
   return (
     <sky-data-table
       ref={tableRef as RefObject<HTMLElement>}
-      caption={`Members (${total})`}
+      caption={`Vendors (${total})`}
       columns={COLUMNS}
       rows={rows}
       total={total}

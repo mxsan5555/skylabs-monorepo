@@ -16,6 +16,8 @@ interface UserListProps {
   loading: boolean;
   onSelect: (id: string) => void;
   onParamsChange: (params: UserTableParams) => void;
+  /** The table's own search box. The User Management page puts search in its toolbar instead. */
+  showSearch?: boolean;
 }
 
 const STATUS_MAP: Record<string, 'success' | 'warning' | 'error'> = {
@@ -36,17 +38,24 @@ export function userDisplayName(user: Pick<UserRecord, 'name' | 'phone' | 'email
 
 const USER_COLUMNS = JSON.stringify([
   { key: 'User', label: 'User / Contact', secondaryKey: 'Contact Detail' },
-  { key: 'Roles', label: 'Assigned Roles' },
+  { key: 'Roles', label: 'Assigned Role' },
   { key: 'Status', label: 'Account Status', type: 'status', statusMap: STATUS_MAP },
   { key: 'Last Login', label: 'Last Login' },
 ]);
 
-const USER_VIEW_ACTION = { icon: 'chevron_right', label: 'View User', event: 'select' };
+const USER_VIEW_ACTION = { icon: 'chevron_right', label: 'Open', event: 'select' };
 
 function statusLabel(status: UserRecord['status']): string {
   if (status === 'active') return 'Active';
   if (status === 'inactive') return 'Inactive';
   return 'Blocked';
+}
+
+/** `lastLoginAt` is stripped server-side for rows the caller may not see login activity of
+ *  (`lastLoginVisible: false`); say so honestly instead of claiming the person never logged in. */
+export function lastLoginLabel(user: Pick<UserRecord, 'lastLoginAt' | 'lastLoginVisible'>): string {
+  if (user.lastLoginAt) return new Date(user.lastLoginAt).toLocaleString();
+  return user.lastLoginVisible === false ? 'Not visible' : 'Never logged in';
 }
 
 function toUserRow(user: UserRecord): Record<string, string | number> {
@@ -57,17 +66,14 @@ function toUserRow(user: UserRecord): Record<string, string | number> {
     'Contact Detail': contactBits.join(' · ') || 'No contact on file',
     Roles: user.roles.map((r) => r.name).join(', ') || 'No role assigned',
     Status: statusLabel(user.status),
-    // `lastLoginAt` is already stripped server-side (null) for any row the caller isn't
-    // authorized to see the login activity of — "Not visible" here reflects that scoping
-    // honestly rather than showing a misleading blank for a value that was never fetched.
-    'Last Login': user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : 'Not visible',
+    'Last Login': lastLoginLabel(user),
   };
 }
 
-/** Internal Staff directory table — same `sky-data-table` pattern as `customer-list.tsx` /
+/** All-users directory table — same `sky-data-table` pattern as `customer-list.tsx` /
  *  `vendor-list.tsx`. Presenter-only: pagination/search state and the actual `listUsers` fetch
  *  stay owned by the parent (`users.tsx`). */
-export function UserList({ users, total, page, pageSize, loading, onSelect, onParamsChange }: UserListProps) {
+export function UserList({ users, total, page, pageSize, loading, onSelect, onParamsChange, showSearch = true }: UserListProps) {
   const tableRef = useRef<HTMLElement>(null);
   const rows = useMemo(() => JSON.stringify(users.map(toUserRow)), [users]);
   const actions = useMemo(() => JSON.stringify([USER_VIEW_ACTION]), []);
@@ -98,15 +104,15 @@ export function UserList({ users, total, page, pageSize, loading, onSelect, onPa
   return (
     <sky-data-table
       ref={tableRef as RefObject<HTMLElement>}
-      caption="Staff users"
+      caption={`Users (${total})`}
       columns={USER_COLUMNS}
       rows={rows}
       total={total}
       page={page}
       page-size={pageSize}
       loading={loading}
-      searchable
-      search-placeholder="Search staff users…"
+      searchable={showSearch}
+      search-placeholder="Search by name, email or phone…"
       actions={actions}
     />
   );

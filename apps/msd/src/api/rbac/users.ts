@@ -11,6 +11,12 @@ export interface UserRecord {
   createdAt: string;
   updatedAt: string;
   roles: { id: string; key: string; name: string }[];
+  /** List rows only. False when the caller may not see this account's login activity. */
+  lastLoginVisible?: boolean;
+  /** List rows only. True for internal staff the caller can open and edit on the staff user page. */
+  manageable?: boolean;
+  /** List rows only. Set when the account owns a Vendor; opens that Vendor's page. */
+  vendorId?: string | null;
 }
 
 /** A staff user holds exactly one role — `roleId` is required and singular everywhere a role is
@@ -39,10 +45,22 @@ function toQuery(params: Record<string, string | number | undefined>): string {
 
 export function listUsers(
   token: string | null,
-  opts: { page?: number; pageSize?: number; search?: string; roleKey?: string } = {},
+  opts: { page?: number; pageSize?: number; search?: string; roleKey?: string; status?: UserStatus } = {},
 ) {
-  const { page = 1, pageSize = 20, search, roleKey } = opts;
-  return apiGet<UserRecord[]>(`/rbac/users${toQuery({ page, pageSize, search, roleKey })}`, token);
+  const { page = 1, pageSize = 20, search, roleKey, status } = opts;
+  return apiGet<UserRecord[]>(`/rbac/users${toQuery({ page, pageSize, search, roleKey, status })}`, token);
+}
+
+/** Counts for the User Management summary row (everyone the caller may see, by account status). */
+export interface UserSummary {
+  total: number;
+  active: number;
+  inactive: number;
+  blocked: number;
+}
+
+export function getUserSummary(token: string | null) {
+  return apiGet<UserSummary>('/rbac/users/summary', token);
 }
 
 export function getUser(token: string | null, id: string) {

@@ -47,10 +47,26 @@ describe('UserList', () => {
     expect(rows[0]['Last Login']).not.toBe('Not visible');
   });
 
-  it('renders "Not visible" for Last Login when the server stripped lastLoginAt (null)', () => {
-    renderList({ users: [{ ...ACTIVE_USER, lastLoginAt: null }] });
+  it('renders "Not visible" for Last Login when the server hid it from this viewer', () => {
+    renderList({ users: [{ ...ACTIVE_USER, lastLoginAt: null, lastLoginVisible: false }] });
     const rows = JSON.parse(table().getAttribute('rows') ?? '[]') as Record<string, string>[];
     expect(rows[0]['Last Login']).toBe('Not visible');
+  });
+
+  it('renders "Never logged in" when the viewer may see it and there is none', () => {
+    renderList({ users: [{ ...ACTIVE_USER, lastLoginAt: null, lastLoginVisible: true }] });
+    const rows = JSON.parse(table().getAttribute('rows') ?? '[]') as Record<string, string>[];
+    expect(rows[0]['Last Login']).toBe('Never logged in');
+  });
+
+  it('titles the table with the number of users, not "staff"', () => {
+    renderList();
+    expect(table().getAttribute('caption')).toMatch(/^Users \(\d+\)$/);
+  });
+
+  it('can hide its own search box when the page has a toolbar search', () => {
+    renderList({ showSearch: false });
+    expect(table().hasAttribute('searchable')).toBe(false);
   });
 
   it('renders "No role assigned" when a user has no roles', () => {

@@ -254,6 +254,33 @@ input[type='checkbox'] {
   color: var(--md-sys-color-on-surface);
 }
 
+.user-summary {
+  margin-bottom: 24px;
+}
+
+/* User Management: search and both filters on one wrapping row. */
+.user-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.user-toolbar__search {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.user-toolbar__search sky-action-field {
+  display: block;
+  width: 100%;
+}
+
+.user-toolbar md-outlined-select {
+  min-width: 180px;
+}
+
 .dashboard-pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

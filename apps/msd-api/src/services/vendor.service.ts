@@ -6,7 +6,8 @@ import { ensureUniqueSlug } from '../lib/slug';
 import { sanitizeRichText } from '../lib/rich-text';
 import { resolveGoogleMapsLocation } from '../providers/maps/googleMapsUrlResolver.provider';
 import { geocodeAddress } from '../providers/maps/googlePlaces.provider';
-import { replaceUserRole, serializeUser } from './user.service';
+import { resolveLandmark } from './vendor-landmark';
+import { getUserOrThrow, replaceUserRole, serializeUser } from './user.service';
 import { listActiveCategories, assertCategoryOfType } from './category.service';
 import { getProductScopedOrThrow } from './product.service';
 import * as mediaService from './media.service';
@@ -422,11 +423,13 @@ async function buildAndInsertVendor(
     db.member.findUnique({ where: { slug: candidate } }).then(Boolean),
   );
   const mapLocation = await resolveMapLocationForCreate(input.mapLocationUrl);
+  const landmark = resolveLandmark({ input });
   const now = Date.now();
   const vendor = await db.member.create({
     data: {
       ...input,
       ...mapLocation,
+      ...landmark,
       id,
       slug,
       ownerUserId,
@@ -510,7 +513,10 @@ function ownerConflictFromP2002(err: unknown): ApiError | null {
  * welcome notice goes out once, after commit, and `welcomeSentAt` records a delivered notice.
  * A taken email or mobile returns 409 naming the field, never the account that holds it.
  */
-export async function createMember(input: MemberCreateInput, createdByUserId: string) {
+export async function createMember(
+  input: Omit<MemberCreateInput, 'businessName'> & { businessName?: string },
+  createdByUserId: string,
+) {
   const availability = await checkVendorOwnerAvailability(input.ownerEmail, input.ownerMobile);
   if (!availability.available) {
     const fields: Record<string, string> = {};
@@ -567,6 +573,35 @@ export async function createMember(input: MemberCreateInput, createdByUserId: st
 }
 
 /**
+ * Super Admin "Create user" with the Vendor role. Reuses `createMember` (one transaction: owner
+ * User + Vendor role grant + Vendor row, duplicate email/phone rejected with a field-named 409,
+ * welcome notice after commit), so the new account is immediately a normal Vendor: listed in
+ * User Management AND All Vendors, with the business details still to be completed on its page.
+ * A Vendor needs both an email and a mobile number (the same rule as Add Vendor); the single
+ * "Name" box is split into first / last name for the owner record.
+ */
+export async function createVendorUser(
+  input: { name: string; email?: string; phone?: string },
+  createdByUserId: string,
+) {
+  if (!input.email || !input.phone) {
+    throw new ApiError('VALIDATION_ERROR', 'A vendor needs both an email and a phone number.', {
+      fields: {
+        ...(input.email ? {} : { email: 'Email is required for a vendor.' }),
+        ...(input.phone ? {} : { phone: 'Phone is required for a vendor.' }),
+      },
+    });
+  }
+  const [firstName, ...rest] = input.name.trim().split(/\s+/);
+  const member = await createMember(
+    { ownerFirstName: firstName, ownerLastName: rest.join(' '), ownerEmail: input.email, ownerMobile: input.phone },
+    createdByUserId,
+  );
+  if (!member.ownerUserId) throw new ApiError('SERVER_ERROR', 'The vendor account could not be linked to its user.');
+  return { member, user: await getUserOrThrow(member.ownerUserId) };
+}
+
+/**
  * A Vendor's owner is a real `User` row — editing "Member User" must update that SAME linked
  * account's actual name/email/phone (the identity it logs in with), never just the Vendor row's
  * own `ownerFirstName`/`ownerLastName`/`ownerEmail`/`ownerMobile` display columns in isolation
@@ -612,9 +647,10 @@ async function syncOwnerUserFromVendorFields(
 
   const firstName = 'ownerFirstName' in input ? input.ownerFirstName ?? '' : currentNames.firstName ?? '';
   const lastName = 'ownerLastName' in input ? input.ownerLastName ?? '' : currentNames.lastName ?? '';
-  const nextName = firstName !== undefined || lastName !== undefined
-    ? [firstName, lastName].map((part) => part.trim()).filter(Boolean).join(' ')
-    : undefined;
+  // Only rebuild the User's name when a name field was actually edited — an email- or phone-only
+  // edit must never rewrite the name from the Vendor's own display snapshot.
+  const nameEdited = 'ownerFirstName' in input || 'ownerLastName' in input;
+  const nextName = nameEdited ? [firstName, lastName].map((part) => part.trim()).filter(Boolean).join(' ') : undefined;
 
   const nextEmail = 'ownerEmail' in input ? (email ?? null) : owner.email;
   const nextPhone = 'ownerMobile' in input ? (phone ?? null) : owner.phone;
@@ -659,7 +695,8 @@ export async function updateVendor(id: string, input: VendorUpdateInput) {
       prisma.member.findUnique({ where: { slug: candidate } }).then((v) => Boolean(v) && v!.id !== id),
     );
   }
-  Object.assign(data, await resolveMapLocationForUpdate(input, existing.mapLocationUrl));
+  const mapUpdate = await resolveMapLocationForUpdate(input, existing.mapLocationUrl);
+  Object.assign(data, mapUpdate, resolveLandmark({ input }));
   const vendor = await prisma.member.update({
     where: { id },
     data,
@@ -697,13 +734,20 @@ export async function getMyVendorOrThrow(ownerUserId: string) {
 
 export async function updateSelfVendor(ownerUserId: string, input: VendorSelfUpdateInput) {
   const vendor = await getMyVendorOrThrow(ownerUserId);
+  // The vendor edits their own owner name/email/phone: keep the login User in step, exactly as the
+  // admin edit does (same function, same duplicate checks), so every screen shows the same values.
+  await syncOwnerUserFromVendorFields(ownerUserId, input, {
+    firstName: vendor.ownerFirstName,
+    lastName: vendor.ownerLastName,
+  });
   const touchesKyc = KYC_RELEVANT_FIELDS.some((field) => field in input);
   const data: VendorSelfUpdateInput & { kycStatus?: KycStatus; kycRejectionReason?: string | null } = { ...input };
   if (touchesKyc && vendor.kycStatus === 'REJECTED') {
     data.kycStatus = 'PENDING';
     data.kycRejectionReason = null;
   }
-  Object.assign(data, await resolveMapLocationForUpdate(input, vendor.mapLocationUrl));
+  const mapUpdate = await resolveMapLocationForUpdate(input, vendor.mapLocationUrl);
+  Object.assign(data, mapUpdate, resolveLandmark({ input }));
   const updated = await prisma.member.update({
     where: { id: vendor.id },
     data: data as Prisma.MemberUncheckedUpdateInput,
@@ -1258,7 +1302,7 @@ export async function getMyCustomerOrThrow(callerUserId: string, customerId: str
 // is just "does this Vendor exist" — the self-service route already resolves its own vendorId
 // via getMyVendorOrThrow before calling these, and the admin route can manage any vendor) ────
 
-/** Member Business Media is a single profile image, not a gallery — a vendor-specific cap of 1,
+/** A vendor's business logo is a single image, not a gallery — a vendor-specific cap of 1,
  *  tighter than the shared `MAX_IMAGES_PER_ENTITY` ceiling every other entity (Deal/Product/
  *  Therapist) still uses. Enforced here, not in the shared `media.service.ts`, so this stays a
  *  Vendor-only rule rather than narrowing every entity's gallery. The frontend's `MediaUploader
@@ -1268,7 +1312,7 @@ export async function addVendorImage(vendorId: string, file: MediaFile) {
   await getVendorOrThrow(vendorId);
   const existingCount = await prisma.vendorImage.count({ where: { vendorId } });
   if (existingCount >= 1) {
-    throw new ApiError('VALIDATION_ERROR', 'A member can only have one profile image — remove the current one before adding a new one.');
+    throw new ApiError('VALIDATION_ERROR', 'A vendor can only have one logo — remove the current one before adding a new one.');
   }
   return mediaService.addImage('vendor', vendorId, file);
 }

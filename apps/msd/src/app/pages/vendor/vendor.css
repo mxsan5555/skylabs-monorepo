@@ -150,12 +150,26 @@
 }
 
 .vendor-page__company-img {
-  width: 120px;
-  height: 80px;
-  border-radius: 10px;
-  object-fit: cover;
+  width: 112px;
+  height: 112px;
+  border-radius: 12px;
+  /* A logo is shown whole, never cropped. */
+  object-fit: contain;
+  background: var(--md-sys-color-surface);
   flex-shrink: 0;
   border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+/* Shown when the vendor has not uploaded a logo yet. */
+.vendor-page__company-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font: var(--md-sys-typescale-headline-medium-font, inherit);
+  font-size: 2rem;
+  font-weight: 600;
 }
 
 /* ─── Section ─────────────────────────────────────────────────────────────── */

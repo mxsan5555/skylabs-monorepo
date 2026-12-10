@@ -837,3 +837,24 @@ No API (GA4 in the browser).
 
 Security requirements and the hardening plan: `ARCHITECTURE.md` §12.2. Adding an endpoint:
 `docs/ARCHITECTURE.md` §3.4 (permission, seed, route, OpenAPI entry, tests for 401, 403 and 200).
+
+### User Management and vendor landmark (2026-12-10)
+
+- `GET /rbac/users` lists **every** user (it was staff-only). New query `status=active|inactive|blocked`
+  next to `search`, `roleKey`, `page`, `pageSize`; the total uses the same filter. A viewer who is not a
+  Super Admin never receives Super Admin accounts. Each row adds `manageable` (internal staff the caller
+  may edit on the staff page), `vendorId` (set for a vendor owner) and `lastLoginVisible`.
+  `PATCH/DELETE /rbac/users/:id`, role, session and OTP routes are unchanged and still refuse any
+  account that is not internal staff.
+- `POST /rbac/users` with the Vendor role (`member`) also creates the linked vendor profile in one
+  transaction (`createVendorUser` → `createMember`). It needs both `email` and `phone`; a taken email or
+  phone gives 409 and creates nothing. Other roles behave as before.
+- `PATCH /vendors/:id` and `/vendors/me` accept `landmark` (string up to 150, or null). A typed value is
+  stored with source `manual`; empty/null clears it and re-runs the Google lookup when coordinates exist.
+  `landmarkSource` is never accepted from a client. Vendor responses carry `landmark` and `landmarkSource`.
+
+### `GET /rbac/users/summary` (rbac.users:view)
+Counts for the User Management summary row: `{ total, active, inactive, blocked }`. One grouped query on `User.status`, same visibility as the list (deleted users excluded; Super Admins excluded unless the caller is one). Registered before `/users/:id`.
+
+### `PATCH /vendors/me` — owner sync
+Changing `ownerFirstName/ownerLastName/ownerEmail/ownerMobile` also updates the linked `User` (name, email, phone). A duplicate email or phone returns 409 and nothing is saved. The target vendor always comes from the caller's JWT, never from the body.

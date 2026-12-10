@@ -324,6 +324,13 @@ model Member {
   /// coordinates, resolved server-side from this URL on create/update (see
   /// providers/maps/googleMapsUrlResolver.provider.ts) and never derived client-side.
   mapLocationUrl             String?
+  /// Recognisable place near the business (e.g. "Rajiv Chowk Metro Station"), shown beside the
+  /// address on the All Vendors list. `landmarkSource` says where it came from: "google" (a
+  /// prominent place found once at save time via Places, see providers/maps/googlePlaces.provider.ts)
+  /// or "manual" (typed by an admin/vendor, never overwritten by a lookup). Both nullable —
+  /// existing vendors simply have none.
+  landmark                   String?
+  landmarkSource             String?
   /// Deprecated — kept for rows that predate real KYC file upload (see `VendorDocument` below),
   /// never written to by current UI. Never dropped, same convention as `ownerName` above.
   gstNumber                  String?

@@ -112,6 +112,8 @@ export const DashboardWidgetCreateSchema = z
 export const UserListQuerySchema = PaginationQuerySchema.extend({
   search: z.string().max(200).optional(),
   roleKey: z.string().max(100).optional(),
+  /** Account status filter (`UserStatus`). */
+  status: z.enum(['active', 'inactive', 'blocked']).optional(),
 });
 
 // A staff user now holds exactly one role — `roleId` is a single required uuid, never an array.

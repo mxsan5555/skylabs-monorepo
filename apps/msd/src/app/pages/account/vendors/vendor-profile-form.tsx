@@ -31,6 +31,7 @@ const EMPTY_FORM: VendorFields = {
   state: '',
   pincode: '',
   mapLocationUrl: '',
+  landmark: '',
   bankAccountHolder: '',
   bankName: '',
   bankAccountNumber: '',
@@ -87,9 +88,20 @@ function pick<T extends object>(obj: T, keys: (keyof T)[]): Partial<T> {
   return result;
 }
 
-/** Strips empty-string optional fields so PATCH bodies don't send `""` where the API expects `undefined`. */
-function cleanForSubmit(form: Partial<VendorFields>): Partial<VendorFields> {
-  const entries = Object.entries(form).filter(([, value]) => value !== '');
+/**
+ * Strips empty-string fields so a save never sends `""` where the API expects `undefined` — with
+ * one exception: an optional field the vendor ALREADY has a saved value for and the person has now
+ * emptied is sent as `""`, so clearing it actually clears it (the schemas accept `""` for these
+ * fields). Required fields are never cleared this way (validation blocks them first), and a field
+ * that was already empty is still left out, so nothing unchanged is overwritten.
+ */
+export function cleanForSubmit(form: Partial<VendorFields>, vendor?: Vendor | null): Partial<VendorFields> {
+  const required = new Set<string>(Object.values(REQUIRED_FIELDS).flat());
+  const entries = Object.entries(form).filter(([key, value]) => {
+    if (value !== '') return true;
+    const saved = vendor?.[key as keyof Vendor];
+    return !required.has(key) && typeof saved === 'string' && saved !== '';
+  });
   return Object.fromEntries(entries) as Partial<VendorFields>;
 }
 
@@ -127,6 +139,7 @@ const SECTION_FIELDS: Record<VendorFormSection, (keyof VendorFields)[]> = {
     'state',
     'pincode',
     'mapLocationUrl',
+    'landmark',
   ],
   kyc: [],
   bank: [
@@ -152,6 +165,7 @@ const FIELD_LABELS: Partial<Record<keyof VendorFields, string>> = {
   city: 'City',
   pincode: 'PIN code',
   mapLocationUrl: 'Map location',
+  landmark: 'Nearby landmark',
   bankIfsc: 'IFSC',
   bankAccountNumber: 'Account number',
   upiId: 'UPI ID',
@@ -537,11 +551,7 @@ export function VendorProfileForm({
       (s) => SECTION_FIELDS[s],
     );
 
-    onSave(
-      cleanForSubmit(
-        pick(form, visibleKeys),
-      ) as VendorFields,
-    );
+    onSave(cleanForSubmit(pick(form, visibleKeys), vendor) as VendorFields);
   };
 
   return (
@@ -783,6 +793,18 @@ export function VendorProfileForm({
                   {errors.mapLocationUrl}
                 </p>
               )}
+            </div>
+
+            <div className="vendor-field" data-field={`${formId}-landmark`}>
+              <OutlinedTextField
+                label="Nearby landmark (optional)"
+                placeholder="e.g. Near Rajiv Chowk Metro Station"
+                maxLength={150}
+                value={form.landmark ?? ''}
+                disabled={!canEdit}
+                onInput={text('landmark')}
+              />
+              <p className="field-hint">Optional. Type a place customers know nearby, for example a metro station or mall.</p>
             </div>
           </div>
         </section>

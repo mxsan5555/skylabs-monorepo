@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { CatalogVendorBranch } from '../../../api/catalog';
-import { resolveBranch } from './vendor';
+import { resolveBranch, vendorInitials } from './vendor';
 
 /**
  * ST-20: the member page reads the visitor's location from `useVisitorLocation()` (the one shared
@@ -27,5 +27,18 @@ describe('resolveBranch', () => {
 
   it('returns null for a member with no branches', () => {
     expect(resolveBranch([], { latitude: 19, longitude: 72.8 })).toBeNull();
+  });
+});
+
+describe('vendorInitials — the no-logo badge', () => {
+  it('uses the first letters of the first two words', () => {
+    expect(vendorInitials('Urban Glow Beauty & Care')).toBe('UG');
+  });
+  it('uses two letters of a single word', () => {
+    expect(vendorInitials('Zen')).toBe('ZE');
+  });
+  it('falls back to a question mark for an empty name', () => {
+    expect(vendorInitials('  ')).toBe('?');
+    expect(vendorInitials(null)).toBe('?');
   });
 });

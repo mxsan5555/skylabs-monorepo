@@ -455,3 +455,20 @@ Removed 2026-10-24: ST-17 (therapist city filter is in ST-40; products are not l
 | [x] | X-05 | BE | Remove the leftover `console.log` in `apps/msd-api/src/middleware/requirePermission.ts` (prints every permission when routes load) | S | - | No log line at boot; done 2026-10-28 (`requirePermission.test.ts` "at boot") |
 | [ ] | X-06 | QA | Fix the pre-existing type errors (Dialog ref type in the profile form, showcase and CMS pages; `account/orders/orders.test.tsx`; `treatment-directory.tsx`) and the two newer flaky tests in TESTING.md §3 (`env-checks`, `deals-list-page`) | S | - | `tsc` clean for msd; both tests stable and removed from §3 |
 | [x] | X-07 | QA | Merge `feature/msd-matrix-raj-12sep2026` into the member matrix branch: bearer-only tokens (P2-16) and fixed roles (R1) kept, merge breaks repaired, migrations rehearsed | M | - | msd and msd-api lint, tests and builds pass; done 2026-11-05 |
+
+### Vendor management follow-ups (2026-12-10)
+
+| Done | ID | Area | Task | Notes |
+|---|---|---|---|---|
+| [x] | V-01 | BE/FE | Vendor landmark (`Member.landmark`/`landmarkSource`, manual text only (no automatic lookup), form field, All Vendors column + map link) | `vendor-landmark.test.ts`, `vendor-owner-sync.routes.test.ts` |
+| [x] | V-02 | BE/FE | User Management lists all users; role + status filters; Vendor in Create user (creates the vendor profile) | `rbac-users-directory.routes.test.ts`, `users.test.tsx` |
+| [x] | V-03 | BE/FE | Vendor edits keep the owner User in step; emptied optional fields clear; phone-only edit no longer rewrites the name | `vendor-owner-sync.routes.test.ts`, `vendor-profile-form.test.tsx` |
+| [x] | V-04 | FE | "Profile Image" becomes "Business logo" (shared `BusinessLogoUploader`); public vendor page shows it as a logo with an initials fallback | `business-logo-uploader.test.tsx` |
+| [x] | V-05 | QA | Repaired `vendor-detail-page.test.tsx` (10 merge-conflict markers) | 29 tests run again |
+| [ ] | V-06 | FE | Places autocomplete on the vendor address field (the form still takes a pasted Maps link) | |
+| [ ] | V-07 | FE | Make vendor documents optional on the vendor-create form (`KYC_REQUIRED` in `vendor-profile-form.tsx`) | |
+| [ ] | V-08 | FE/BE | Member → Vendor wording across the remaining screens (labels only; keep model, role key, routes) | |
+| [x] | V-09 | FE | Public vendor page: the logo fills the green banner (contain-free, full width); plain green band when there is no logo or it fails to load | manual check; `vendor.test.tsx` banner tests still to write |
+| [x] | V-10 | BE | A vendor editing their own owner name/email/phone (`PATCH /vendors/me`) now updates the linked login User too (same `syncOwnerUserFromVendorFields`, same 409 duplicate rule) | `vendor-owner-sync.routes.test.ts` |
+| [x] | V-11 | BE/FE | `GET /rbac/users/summary` (total/active/inactive/blocked) + User Management layout: header, summary tiles, one toolbar, table, states | `rbac-users-directory.routes.test.ts`, `users.test.tsx`, `user-list.test.tsx` |
+| [x] | V-12 | DB/FE | Role "Member" is labelled "Vendor"; sidebar group "Members" → "Vendors" (key `member` unchanged). Migration `20261210120000_rename_member_role_label` — not yet applied | `shared-menu` tests |

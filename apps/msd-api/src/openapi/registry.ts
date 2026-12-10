@@ -394,6 +394,15 @@ export function buildOpenApiDocument() {
   });
 
   registry.registerPath({
+    method: 'get',
+    path: '/rbac/users/summary',
+    summary: 'User counts by account status (total, active, inactive, blocked) for the User Management summary',
+    tags: ['RBAC - Users'],
+    security: bearer,
+    responses: { 200: { description: 'Counts' } },
+  });
+
+  registry.registerPath({
     method: 'post',
     path: '/rbac/users',
     summary: 'Create a user',

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { UserManagement } from './users';
 
@@ -23,8 +23,10 @@ vi.mock('@skylabs-monorepo/shared-auth/react', () => ({
 }));
 
 const listUsersMock = vi.fn();
+const getUserSummaryMock = vi.fn();
 vi.mock('../../../../api/rbac/users', () => ({
   listUsers: (...args: unknown[]) => listUsersMock(...args),
+  getUserSummary: (...args: unknown[]) => getUserSummaryMock(...args),
   createUser: vi.fn(),
 }));
 
@@ -50,6 +52,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   searchParamsValue = new URLSearchParams();
   listRolesMock.mockResolvedValue({ data: [] });
+  getUserSummaryMock.mockResolvedValue({ data: { total: 12, active: 9, inactive: 2, blocked: 1 } });
 });
 
 function table(): HTMLElement {
@@ -76,7 +79,7 @@ describe('UserManagement — role filter', () => {
   const CUSTOMER_ROLE = { id: 'role-customer', key: 'customer', name: 'Customer', isSuperAdmin: false };
   const SUPERADMIN_ROLE = { id: 'role-superadmin', key: 'super_admin', name: 'Super Admin', isSuperAdmin: true };
 
-  it('lists every real seeded role as a filter option except Superadmin, plus "All"', async () => {
+  it('lists every role as a filter option, Vendor, Customer and Super Admin included, plus "All"', async () => {
     grantedPermissions = new Set();
     listRolesMock.mockResolvedValue({ data: [VENDOR_ROLE, CUSTOMER_ROLE, SUPERADMIN_ROLE] });
     listUsersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
@@ -90,7 +93,97 @@ describe('UserManagement — role filter', () => {
       if (labels.length === 0) throw new Error('Role options not rendered yet');
       return labels;
     });
-    expect(optionLabels).toEqual(['All', 'Vendor', 'Customer']);
+    expect(optionLabels).toEqual(['All roles', 'Vendor', 'Customer', 'Super Admin']);
+  });
+
+  it('offers Vendor in the Create user role list (it creates the linked vendor profile)', async () => {
+    grantedPermissions = new Set(['rbac.users:create']);
+    listRolesMock.mockResolvedValue({ data: [VENDOR_ROLE, CUSTOMER_ROLE] });
+    listUsersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
+    render(<UserManagement />);
+    await waitFor(() => {
+      const dialogSelect = document.querySelector('md-dialog md-outlined-select');
+      if (!dialogSelect) throw new Error('create dialog not rendered');
+      const labels = Array.from(dialogSelect.querySelectorAll('md-select-option')).map((o) => o.textContent?.trim());
+      expect(labels).toContain('Vendor');
+    });
+  });
+
+  it('offers an Account status filter and sends the choice to listUsers', async () => {
+    grantedPermissions = new Set();
+    listRolesMock.mockResolvedValue({ data: [] });
+    listUsersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
+    searchParamsValue = new URLSearchParams('status=blocked');
+    render(<UserManagement />);
+    await waitFor(() => expect(listUsersMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: 'blocked' })));
+    const filters = document.querySelectorAll('.user-toolbar md-outlined-select');
+    expect(filters).toHaveLength(2); // Role + Account status
+  });
+
+  it('ignores an unknown status in the URL instead of sending it', async () => {
+    grantedPermissions = new Set();
+    listRolesMock.mockResolvedValue({ data: [] });
+    listUsersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
+    searchParamsValue = new URLSearchParams('status=banana');
+    render(<UserManagement />);
+    await waitFor(() => expect(listUsersMock).toHaveBeenCalled());
+    expect(listUsersMock.mock.calls[0][1].status).toBeUndefined();
+  });
+});
+
+describe('UserManagement — layout', () => {
+  it('shows the real counts from the server in a summary row', async () => {
+    grantedPermissions = new Set();
+    listUsersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
+    render(<UserManagement />);
+    const row = await screen.findByLabelText('User summary');
+    expect(row.textContent).toContain('12');
+    expect(row.textContent).toContain('Total users');
+    expect(row.textContent).toContain('Blocked');
+    expect(getUserSummaryMock).toHaveBeenCalledWith('test-token');
+  });
+
+  it('leaves the summary out, and still lists users, when the counts cannot load', async () => {
+    grantedPermissions = new Set();
+    getUserSummaryMock.mockRejectedValue(new Error('down'));
+    listUsersMock.mockResolvedValue({ data: [sampleUser], meta: { total: 1 } });
+    render(<UserManagement />);
+    await waitFor(() => expect(listUsersMock).toHaveBeenCalled());
+    expect(screen.queryByLabelText('User summary')).toBeNull();
+  });
+
+  it('puts search and both filters in one toolbar', async () => {
+    grantedPermissions = new Set();
+    listUsersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
+    render(<UserManagement />);
+    const toolbar = await screen.findByRole('group', { name: 'Search and filters' });
+    expect(toolbar.querySelector('sky-action-field')).toBeTruthy();
+    expect(toolbar.querySelectorAll('md-outlined-select')).toHaveLength(2);
+  });
+
+  it('offers Clear filters only while a filter is on, and clears role, status and search', async () => {
+    grantedPermissions = new Set();
+    listUsersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
+    const { unmount } = render(<UserManagement />);
+    await waitFor(() => expect(listUsersMock).toHaveBeenCalled());
+    expect(screen.queryByText('Clear filters')).toBeNull();
+    unmount();
+
+    searchParamsValue = new URLSearchParams('role=member&status=blocked&search=asha');
+    render(<UserManagement />);
+    fireEvent.click(await screen.findByText('Clear filters'));
+    expect(searchParamsValue.get('role')).toBeNull();
+    expect(searchParamsValue.get('status')).toBeNull();
+    expect(searchParamsValue.get('search')).toBeNull();
+    expect(searchParamsValue.get('page')).toBe('1');
+  });
+
+  it('says no users match when filters return nothing, and not before they load', async () => {
+    grantedPermissions = new Set();
+    searchParamsValue = new URLSearchParams('role=member');
+    listUsersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
+    render(<UserManagement />);
+    expect(await screen.findByText(/No users match these filters/)).toBeTruthy();
   });
 });
 
@@ -128,7 +221,7 @@ describe('UserManagement — list loading states', () => {
     listUsersMock.mockRejectedValue(new Error('network down'));
     render(<UserManagement />);
 
-    expect(await screen.findByText('Could not load staff users.')).toBeTruthy();
+    expect(await screen.findByText('Could not load users.')).toBeTruthy();
   });
 });
 

@@ -13,7 +13,7 @@ import { DealsListPage } from './deals-list-page';
 import { TherapistsListPage } from './therapists-list-page';
 import { ProductsListPage } from './products-list-page';
 import { VendorProfileForm, extractVendorFieldErrors, type VendorFieldErrors } from './vendor-profile-form';
-import { MediaUploader } from '../../../components/media-uploader';
+import { BusinessLogoUploader } from '../../../components/business-logo-uploader';
 import { VendorHeaderActions } from './vendor-header-actions';
 import { VendorDocumentsTab } from './vendor-documents-tab';
 import { VendorActivityTab } from './vendor-activity-tab';
@@ -94,7 +94,7 @@ export function VendorDetailPage() {
         setMember(data);
         setLoadError('');
       } catch (err) {
-        if (!silent) setLoadError(err instanceof ApiRequestError ? err.message : 'Could not load this member.');
+        if (!silent) setLoadError(err instanceof ApiRequestError ? err.message : 'Could not load this vendor.');
       } finally {
         if (!silent) setLoading(false);
       }
@@ -210,7 +210,7 @@ export function VendorDetailPage() {
 
       {member.status === 'SUSPENDED' && (
         <p className="error-state" role="status">
-          This member cannot log in and the website hides their items.
+          This vendor cannot log in and the website hides their items.
           {member.statusReason ? ` Reason: ${member.statusReason}` : ''}
         </p>
       )}
@@ -232,7 +232,7 @@ export function VendorDetailPage() {
       <div className="admin-tabs-wrap">
         {createElement(
           'md-tabs',
-          { className: 'admin-tabs', 'aria-label': 'Member sections' },
+          { className: 'admin-tabs', 'aria-label': 'Vendor sections' },
           visibleTabs.map((t) =>
             createElement(
               'md-primary-tab',
@@ -267,14 +267,10 @@ export function VendorDetailPage() {
         )}
 
         {tab === 'logo' && (
-          <MediaUploader
-            entityType="vendor"
-            entityId={member.id}
+          <BusinessLogoUploader
+            vendorId={member.id}
             selfService={false}
-            maxImages={1}
-            hideVideo
-            existingImages={member.mediaImages ?? []}
-            existingVideo={null}
+            images={member.mediaImages ?? []}
             token={token}
           />
         )}

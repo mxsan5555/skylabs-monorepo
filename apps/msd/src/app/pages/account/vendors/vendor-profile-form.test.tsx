@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import type { Vendor } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { listMyKycDocuments, listVendorKycDocuments } from '../../../../api/rbac/vendors';
-import { VendorProfileForm, extractVendorFieldErrors } from './vendor-profile-form';
+import { VendorProfileForm, extractVendorFieldErrors, cleanForSubmit } from './vendor-profile-form';
 
 // `vi.mock` calls are hoisted above all imports, so this runs before `VendorDocumentUpload`'s own
 // `../../api/rbac/vendors` import resolves (same convention as media-uploader.test.tsx).
@@ -376,7 +376,7 @@ describe('VendorProfileForm — Map Location URL', () => {
     expect(submitted).not.toHaveProperty('longitude');
   });
 
-  it('renders Address 1/2, PIN and Map Location as text fields and State and City as lists — never a Latitude/Longitude field', () => {
+  it('renders Address 1/2, PIN, Map Location and Landmark as text fields and State and City as lists — never a Latitude/Longitude field', () => {
     render(
       <VendorProfileForm
         vendor={BASE_VENDOR}
@@ -387,7 +387,7 @@ describe('VendorProfileForm — Map Location URL', () => {
         onSave={vi.fn()}
       />,
     );
-    expect(document.querySelectorAll('md-outlined-text-field').length).toBe(4);
+    expect(document.querySelectorAll('md-outlined-text-field').length).toBe(5);
     expect(Array.from(document.querySelectorAll('md-outlined-select')).map((el) => (el as HTMLElement & { label: string }).label)).toEqual(['State', 'City']);
     expect(screen.queryByText('Latitude')).toBeNull();
     expect(screen.queryByText('Longitude')).toBeNull();
@@ -481,5 +481,22 @@ describe('VendorProfileForm — clear save and address lists (item 8)', () => {
     for (const name of ['Business details', 'Owner', 'Registered address', 'Bank details']) {
       expect(screen.getByRole('region', { name })).toBeTruthy();
     }
+  });
+});
+
+describe('cleanForSubmit — clearing optional fields', () => {
+  const saved = { ...BASE_VENDOR, businessDescription: 'Old text', addressLine2: '', bankName: 'HDFC' } as Vendor;
+
+  it('keeps an emptied optional field the vendor already had a value for, so it really clears', () => {
+    expect(cleanForSubmit({ businessDescription: '', bankName: 'HDFC' }, saved)).toEqual({ businessDescription: '', bankName: 'HDFC' });
+  });
+  it('still leaves out an empty field that was already empty (nothing to clear, nothing overwritten)', () => {
+    expect(cleanForSubmit({ addressLine2: '', businessDescription: 'Old text' }, saved)).toEqual({ businessDescription: 'Old text' });
+  });
+  it('never sends an emptied required field', () => {
+    expect(cleanForSubmit({ businessName: '', businessEmail: '' }, { ...saved, businessName: 'X', businessEmail: 'x@y.in' } as Vendor)).toEqual({});
+  });
+  it('drops every empty field when there is no saved vendor yet (create)', () => {
+    expect(cleanForSubmit({ businessDescription: '', city: 'Delhi' }, null)).toEqual({ city: 'Delhi' });
   });
 });

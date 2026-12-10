@@ -32,6 +32,7 @@ export function createPrismaMock() {
       update: vi.fn(),
       upsert: vi.fn(),
       count: vi.fn(),
+      groupBy: vi.fn(),
     },
     role: {
       findFirst: vi.fn(),

@@ -95,6 +95,12 @@ type VendorSection = 'deals' | 'products' | 'therapies';
  *  (`useVisitorLocation`: saved, browser or IP; no radius cutoff), falling back to the vendor's
  *  first active branch when there is no location or no branch has coordinates set yet. The
  *  customer never picks a branch manually — see this page's removed branch-tabs selector. */
+/** Up to two capital letters from the business name, for the no-logo badge. */
+export function vendorInitials(name: string | null | undefined): string {
+  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '').slice(0, 2)).toUpperCase() || '?';
+}
+
 export function resolveBranch(branches: CatalogVendorBranch[], coords: Coordinates | null): CatalogVendorBranch | null {
   if (branches.length === 0) return null;
   if (!coords) return branches[0];
@@ -119,6 +125,7 @@ export function VendorPage() {
   const { coords } = useVisitorLocation();
   const [vendor, setVendor] = useState<CatalogVendorDetail | null>(null);
   const [vendorLoading, setVendorLoading] = useState(true);
+  const [heroFailed, setHeroFailed] = useState(false);
   const [vendorError, setVendorError] = useState('');
   const [activeSection, setActiveSection] = useState<VendorSection>('deals');
   const [serviceDeals, setServiceDeals] = useState<CatalogDeal[]>([]);
@@ -287,8 +294,10 @@ export function VendorPage() {
           { label: vendor.businessName },
         ]}
       />
-      <div className={`vendor-page__hero${vendorLogo ? '' : ' vendor-page__hero--placeholder'}`} aria-hidden="true">
-        {vendorLogo && <img src={vendorLogo} alt="" />}
+      {/* The banner is the vendor's logo, full width behind the cards (the labelled copy is in the card
+          below, so this one is decorative). With no logo, or one that fails to load, the plain band shows. */}
+      <div className={`vendor-page__hero${vendorLogo && !heroFailed ? '' : ' vendor-page__hero--placeholder'}`} aria-hidden="true">
+        {vendorLogo && !heroFailed && <img src={vendorLogo} alt="" loading="eager" onError={() => setHeroFailed(true)} />}
       </div>
       <div className={`vendor-page__body${activeSection === 'products' ? ' vendor-page__body--full-width' : ''}`}>
         <div className="vendor-page__main-card">
@@ -307,13 +316,17 @@ export function VendorPage() {
                 )}
               </div>
             </div>
-            {vendorLogo && (
+            {vendorLogo ? (
               <img
                 className="vendor-page__company-img"
                 src={vendorLogo}
                 alt={`${vendor.businessName} logo`}
                 loading="eager"
               />
+            ) : (
+              <span className="vendor-page__company-img vendor-page__company-initials" aria-hidden="true">
+                {vendorInitials(vendor.businessName)}
+              </span>
             )}
           </div>
 

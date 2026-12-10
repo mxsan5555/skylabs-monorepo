@@ -23,6 +23,7 @@ import {
 import * as roleService from '../services/role.service';
 import * as widgetService from '../services/dashboard-widget.service';
 import * as userService from '../services/user.service';
+import * as vendorService from '../services/vendor.service';
 import {
   assertCanAssignRole,
   assertCanEditRole,
@@ -261,15 +262,26 @@ router.post(
 
 router.get('/users', requirePermission('rbac.users', 'view'), validateQuery(UserListQuerySchema), async (req, res, next) => {
   try {
-    const { page, pageSize, search, roleKey } = req.validatedQuery as ReturnType<typeof UserListQuerySchema.parse>;
+    const { page, pageSize, search, roleKey, status } = req.validatedQuery as ReturnType<typeof UserListQuerySchema.parse>;
     const viewerIsSuperAdmin = await isSuperAdminRoleSet(req.user!.roles);
     const { items, total } = await userService.listUsers(page, pageSize, {
       search,
       roleKey,
+      status,
       viewerId: req.user!.sub,
       viewerIsSuperAdmin,
     });
     sendData(res, items, { meta: { total, page, pageSize } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Registered BEFORE `/users/:id` so "summary" is never read as a user id.
+router.get('/users/summary', requirePermission('rbac.users', 'view'), async (req, res, next) => {
+  try {
+    const viewerIsSuperAdmin = await isSuperAdminRoleSet(req.user!.roles);
+    sendData(res, await userService.getUserSummary({ viewerIsSuperAdmin }));
   } catch (err) {
     next(err);
   }
@@ -281,7 +293,10 @@ router.post(
   validateBody(UserCreateSchema),
   async (req, res, next) => {
     try {
-      const user = await userService.createUser(req.body);
+      // The Vendor role also creates the linked Vendor profile (same transaction as the owner User).
+      const user = (await userService.isVendorRole(req.body.roleId))
+        ? userService.serializeUser((await vendorService.createVendorUser(req.body, req.user!.sub)).user)
+        : await userService.createUser(req.body);
       await writeAuditLog({
         actorUserId: req.user!.sub,
         action: 'user.create',

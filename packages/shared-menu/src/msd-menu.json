@@ -54,7 +54,7 @@
   },
   {
     "id": "vendors",
-    "title": "Members",
+    "title": "Vendors",
     "icon": "storefront",
     "permissionKey": "members.group",
     "parent": null,

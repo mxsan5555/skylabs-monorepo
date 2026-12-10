@@ -153,3 +153,5 @@ export async function geocodeAddress(address: string): Promise<{ latitude: numbe
   if (data.status === 'ZERO_RESULTS' || !first) return null;
   return { latitude: first.geometry.location.lat, longitude: first.geometry.location.lng };
 }
+
+const NEARBY_URL = 'https://maps.googleapis.com/maps/api/place/nearbysearch/json';

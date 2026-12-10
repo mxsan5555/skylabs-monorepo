@@ -1404,3 +1404,20 @@ Unopened items can be returned within 30 days of delivery for a full refund. Ope
 | Categories covered | Massage (3), Spa & Wellness (1), Hair (1), Skin & Beauty (2), Nails & Lashes (1), Therapy (2) |
 
 **Next step:** Waiting for TL approval. After approval, the data will be added to the database.
+
+### Vendor management additions (2026-12-10)
+
+New: `msd-api/src/routes/rbac-users-directory.routes.test.ts` (all-users list, role/status/search on page and
+total, Super Admin visibility, Vendor role creates the linked vendor, 409 and 422 cases),
+`vendor-owner-sync.routes.test.ts` (owner name/email/phone sync, duplicate refusal, clearing a field,
+landmark manual/google/failure), `services/vendor-landmark.test.ts`. Frontend: `vendor-list.test.ts`,
+`business-logo-uploader.test.tsx`, additions to `users.test.tsx`, `user-list.test.tsx`,
+`vendor-profile-form.test.tsx`, `vendor.test.tsx`. Repaired `vendor-detail-page.test.tsx`.
+Seen failing and not touched by this work: `token-transport.test.ts`, `orders.routes.test.ts` (image URL),
+`accounts-overview.test.tsx`, `orders.test.tsx` (member wording), `vendor-activity-tab.test.tsx`.
+
+### Vendor profile, owner sync and User Management layout
+- `vendor-owner-sync.routes.test.ts`: self edit syncs the User, 409 on a duplicate, business-only edit leaves the User alone, body `id`/`ownerUserId` ignored, a vendor token gets 403 on admin `/vendors/:id` routes.
+- `rbac-users-directory.routes.test.ts`: `/rbac/users/summary` counts, visibility `where`, permission.
+- `users.test.tsx`, `user-list.test.tsx`: summary row, toolbar, Clear filters, no-results text, table without its own search.
+- Not yet written: banner tests in `vendor.test.tsx`.

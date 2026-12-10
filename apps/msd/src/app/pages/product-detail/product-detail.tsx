@@ -14,7 +14,7 @@ import { SkyProductCardWC } from '../../components/sky-product-card-wc';
 import { Breadcrumb } from '../../components/breadcrumb';
 import { PageSection } from '../../components/page-section/page-section';
 import { formatINR } from '../../../utils/format';
-import { resolveProductMedia, primaryImage } from '../../../utils/media';
+import { resolveProductMedia, resolveVendorMedia, primaryImage } from '../../../utils/media';
 import { htmlToPlainText } from '../../../utils/rich-text';
 import { productPath } from '../../seo/public-urls';
 import content from '../../../content.json';
@@ -129,6 +129,7 @@ export function ProductDetail() {
   };
   const name = product.name;
   const productMedia = resolveProductMedia(product);
+  const sellerLogo = product.vendor ? primaryImage(resolveVendorMedia(product.vendor)) : undefined;
   const gallery = productMedia.images;
   const video = productMedia.video;
   const description = product.description ?? product.summary ?? '';
@@ -391,8 +392,8 @@ export function ProductDetail() {
               <div className="product-detail__panel">
                 <h3 className="product-detail__panel-heading">{products.detail.soldBy}</h3>
                 <div className="product-detail__seller">
-                  {product.vendor.logoUrl && (
-                    <img className="product-detail__seller-logo" src={product.vendor.logoUrl} alt="" width={40} height={40} loading="lazy" />
+                  {sellerLogo && (
+                    <img className="product-detail__seller-logo" src={sellerLogo} alt="" width={40} height={40} loading="lazy" />
                   )}
                   {product.vendor.slug ? (
                     <Link to={`/vendor/${product.vendor.slug}`} className="product-detail__seller-name">

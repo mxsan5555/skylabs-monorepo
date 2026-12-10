@@ -59,17 +59,30 @@ async function assertEligibleStaffRole(roleId: string) {
   return role;
 }
 
+/**
+ * The User Management directory: EVERY user (Super Admin, Admin, Vendor owners, Customers, Sales,
+ * Marketing, Support, ...), not just internal staff. Applied identically to the page query and
+ * the `count`, so search, role/status filters, pagination and the total never disagree.
+ *
+ * Visibility: a non-Super-Admin viewer never sees Super Admin accounts (same rule as before).
+ * Being LISTED is not being MANAGEABLE: every row carries `manageable` (true only for internal
+ * staff, i.e. exactly the accounts `STAFF_ONLY_WHERE` lets `assertStaffUserOrThrow` through), and
+ * the edit / delete / role / session routes keep rejecting every other account server-side, so
+ * widening the list adds no new way to change a Customer, Vendor or Super Admin here. A Vendor
+ * owner row carries `vendorId` so the UI can open the Vendor page (which has its own RBAC).
+ */
 export async function listUsers(
   page: number,
   pageSize: number,
-  opts: { search?: string; roleKey?: string; viewerId?: string; viewerIsSuperAdmin?: boolean } = {},
+  opts: { search?: string; roleKey?: string; status?: UserStatus; viewerId?: string; viewerIsSuperAdmin?: boolean } = {},
 ) {
-  const { search, roleKey, viewerId, viewerIsSuperAdmin } = opts;
+  const { search, roleKey, status, viewerId, viewerIsSuperAdmin } = opts;
   const where: Prisma.UserWhereInput = {
-    ...STAFF_ONLY_WHERE,
+    deletedAt: null,
     AND: [
-      ...(STAFF_ONLY_WHERE.AND as Prisma.UserWhereInput[]),
+      ...(viewerIsSuperAdmin ? [] : [{ roles: { none: { role: { isSuperAdmin: true } } } } as Prisma.UserWhereInput]),
       ...(roleKey ? [{ roles: { some: { role: { key: roleKey } } } } as Prisma.UserWhereInput] : []),
+      ...(status ? [{ status } as Prisma.UserWhereInput] : []),
       ...(search
         ? [
             {
@@ -89,17 +102,63 @@ export async function listUsers(
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * pageSize,
       take: pageSize,
-      include: { roles: { include: { role: true } } },
+      include: { roles: { include: { role: true } }, vendorProfile: { select: { id: true } } },
     }),
     prisma.user.count({ where }),
   ]);
 
   return {
-    items: items.map((user) =>
-      serializeUser(user, { includeLastLogin: Boolean(viewerIsSuperAdmin) || user.id === viewerId }),
-    ),
+    items: items.map((user) => {
+      const lastLoginVisible = Boolean(viewerIsSuperAdmin) || user.id === viewerId;
+      return {
+        ...serializeUser(user, { includeLastLogin: lastLoginVisible }),
+        lastLoginVisible,
+        manageable: isManageableStaff(user),
+        vendorId: user.vendorProfile?.id ?? null,
+      };
+    }),
     total,
   };
+}
+
+/**
+ * Counts for the User Management summary row: everyone the viewer may see (the same visibility as
+ * `listUsers` with no filters), split by account status. One grouped query, real counts.
+ */
+export async function getUserSummary(opts: { viewerIsSuperAdmin?: boolean } = {}) {
+  const where: Prisma.UserWhereInput = {
+    deletedAt: null,
+    ...(opts.viewerIsSuperAdmin ? {} : { roles: { none: { role: { isSuperAdmin: true } } } }),
+  };
+  const groups = await prisma.user.groupBy({ by: ['status'], where, _count: { _all: true } });
+  const count = (status: UserStatus) => groups.find((g) => g.status === status)?._count._all ?? 0;
+  const active = count('active');
+  const inactive = count('inactive');
+  const blocked = count('blocked');
+  return { total: active + inactive + blocked, active, inactive, blocked };
+}
+
+/** True for exactly the accounts `STAFF_ONLY_WHERE` accepts (internal staff: at least one
+ *  non-customer role, no Super Admin / Vendor-owner role, no Vendor profile, no role conflict). */
+function isManageableStaff(user: {
+  roleConflict: boolean;
+  vendorProfile: { id: string } | null;
+  roles: { role: { key: string; isSuperAdmin: boolean } }[];
+}): boolean {
+  if (user.roleConflict || user.vendorProfile) return false;
+  const roles = user.roles.map((r) => r.role);
+  return (
+    roles.some((r) => r.key !== 'customer') &&
+    !roles.some((r) => r.isSuperAdmin || MEMBER_ROLE_KEYS.includes(r.key))
+  );
+}
+
+/** True when this role is the Vendor role (key `member`, or the legacy `vendor`). */
+export async function isVendorRole(roleId: string): Promise<boolean> {
+  const role = await prisma.role.findUnique({ where: { id: roleId }, select: { key: true, isActive: true } });
+  if (!role) throw new ApiError('NOT_FOUND', 'Role not found');
+  if (!role.isActive) throw new ApiError('VALIDATION_ERROR', 'Role is not active');
+  return MEMBER_ROLE_KEYS.includes(role.key);
 }
 
 /** The saved delivery address fields on User (item 2.2, D37). */

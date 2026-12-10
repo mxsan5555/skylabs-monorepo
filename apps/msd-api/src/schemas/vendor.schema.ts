@@ -180,6 +180,9 @@ const VendorFieldsSchema = z.object({
    *  longer accepts raw lat/lng from the client at all. The self-service schema strips them
    *  silently; the strict admin `VendorUpdateSchema` rejects them with 422. */
   mapLocationUrl: z.string().url().optional(),
+  /** A recognisable place near the business. A typed value is stored with source "manual"; empty/null
+   *  clears it and re-runs the Google lookup. `landmarkSource` is never accepted from clients. */
+  landmark: z.string().trim().max(150).nullable().optional(),
 
   gstNumber: gstNumberSchema,
   panNumber: panNumberSchema,

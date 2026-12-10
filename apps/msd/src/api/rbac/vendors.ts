@@ -81,6 +81,9 @@ export interface VendorFields {
    *  `latitude`/`longitude` number fields; those remain on the `Vendor` read shape below
    *  (still returned, still Decimal-as-string over JSON) but are no longer client-supplied. */
   mapLocationUrl?: string;
+  /** A recognisable place near the business. Typed text is saved as "manual"; an empty value
+   *  (sent as `null`) clears it and lets the server look one up again. */
+  landmark?: string | null;
   gstNumber?: string;
   panNumber?: string;
   businessRegistrationNumber?: string;
@@ -103,6 +106,8 @@ export interface Vendor extends Omit<VendorFields, 'businessName'> {
    *  now the only client-editable location input; resolved server-side from `mapLocationUrl`. */
   latitude?: number | null;
   longitude?: number | null;
+  /** Who set `landmark`: Google lookup at save time, or typed by a person. Read-only. */
+  landmarkSource?: 'google' | 'manual' | null;
   ownerUserId: string | null;
   /** Per-vendor commission override for Member Settlements — `null` means "use
    *  `FinanceSettings.defaultCommissionRatePercent`" (see `api/rbac/settlements.ts`'s
