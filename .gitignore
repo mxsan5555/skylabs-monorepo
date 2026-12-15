@@ -72,3 +72,8 @@ vitest.config.*.timestamp*
 __screenshots__/
 
 .superpowers/
+
+# Ad-hoc verification output and scratch files (never committed)
+apps/mera-driver-api/verification/
+.scratch/
+.diag-scratch.js
