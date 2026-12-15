@@ -17,7 +17,7 @@ const PAGE_SIZE = 50;
  * (notification volume per user is small — no need for a second backend query param).
  */
 export function NotificationsPage() {
-  const { token } = useAuth();
+  const { token, can } = useAuth();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,7 +48,7 @@ export function NotificationsPage() {
       await markNotificationRead(token, notification.id);
       await load();
     }
-    const link = notificationLink(notification);
+    const link = notificationLink(notification, can);
     if (link) navigate(link);
   }
 

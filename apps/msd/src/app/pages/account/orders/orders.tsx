@@ -19,6 +19,7 @@ import {
 import { listVendors, type Vendor } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { formatINR, formatStreetAddress } from '../../../../utils/format';
+import { FULFILMENT_COLUMN, fulfilmentStatus } from './fulfilment-status';
 const ALLOWED_NEXT: Record<OrderStatus, OrderStatus[]> = {
   PENDING_PAYMENT: ['CONFIRMED', 'CANCELLED'],
   CONFIRMED: ['COMPLETED', 'CANCELLED'],
@@ -26,7 +27,7 @@ const ALLOWED_NEXT: Record<OrderStatus, OrderStatus[]> = {
   CANCELLED: [],
 };
 
-const ORDER_COLUMNS = JSON.stringify([
+const orderColumns = (scope: 'admin' | 'member') => JSON.stringify([
   { key: 'Order', label: 'Order', secondaryKey: 'Order Date', width: '150px' },
   { key: 'Customer', label: 'Customer', secondaryKey: 'Customer Phone' },
   { key: 'Purchase', label: 'Purchase / Member', secondaryKey: 'Purchase Detail' },
@@ -37,12 +38,14 @@ const ORDER_COLUMNS = JSON.stringify([
     type: 'status',
     statusMap: { CREATED: 'info', PAID: 'success', FAILED: 'error', CANCELLED: 'warning' },
   },
-  {
-    key: 'Order Status',
-    label: 'Order Status',
-    type: 'status',
-    statusMap: { PENDING_PAYMENT: 'warning', CONFIRMED: 'info', COMPLETED: 'success', CANCELLED: 'error' },
-  },
+  scope === 'member'
+    ? FULFILMENT_COLUMN
+    : {
+        key: 'Order Status',
+        label: 'Order Status',
+        type: 'status',
+        statusMap: { PENDING_PAYMENT: 'warning', CONFIRMED: 'info', COMPLETED: 'success', CANCELLED: 'error' },
+      },
 ]);
 
 const ORDER_STATUS_FILTERS = JSON.stringify([
@@ -51,6 +54,22 @@ const ORDER_STATUS_FILTERS = JSON.stringify([
   { label: 'Completed', value: 'COMPLETED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ]);
+
+/** A member's status filter matches the status column they see (fulfilment, from the vouchers),
+ *  not the order's own status, which stays CONFIRMED after payment. */
+const MEMBER_STATUS_FILTERS = JSON.stringify([
+  { label: 'Pending', value: 'FULFIL_PENDING' },
+  { label: 'In progress', value: 'FULFIL_IN_PROGRESS' },
+  { label: 'Completed', value: 'FULFIL_COMPLETED' },
+  { label: 'Pending payment', value: 'PENDING_PAYMENT' },
+  { label: 'Cancelled', value: 'CANCELLED' },
+]);
+
+const FULFILMENT_FILTER_VALUES = {
+  FULFIL_PENDING: 'PENDING',
+  FULFIL_IN_PROGRESS: 'IN_PROGRESS',
+  FULFIL_COMPLETED: 'COMPLETED',
+} as const;
 
 const PAYMENT_STATUS_OPTIONS: { value: PaymentStatus; label: string }[] = [
   { value: 'CREATED', label: 'Created' },
@@ -112,21 +131,24 @@ function toOrderRow(order: Order, scope: 'admin' | 'member'): Record<string, str
     'Customer Phone': order.customer.phone ?? '—',
     Purchase: purchasePrimary,
     'Purchase Detail': `${describeOrderComposition(order)} · ${memberLabel}`,
+    // `order.total` is order-wide across every vendor; a vendor sees only their own items' sum.
     Amount: new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
       maximumFractionDigits: 2,
-    }).format(Number(order.total)),
+    }).format(scope === 'member' ? order.items.reduce((sum, i) => sum + Number(i.lineTotal), 0) : Number(order.total)),
     'Payment Status': latestPayment?.status ?? '—',
-    'Order Status': order.status,
+    'Order Status': scope === 'member' ? fulfilmentStatus(order) : order.status,
     'Created At': new Date(order.createdAt).toLocaleString(),
-    'Customer Email': order.customer.email ?? '—',
+    // Vendor rows carry no email, order-wide subtotal or payment internals (the row drawer shows every key).
+    ...(scope === 'admin' ? { 'Customer Email': order.customer.email ?? '—' } : {}),
     'Branch Address':
       (order.branch && formatStreetAddress([order.branch.address, order.branch.city])) || '—',
-    Subtotal: `₹${order.subtotal}`,
+    ...(scope === 'admin' ? { Subtotal: `₹${order.subtotal}` } : {}),
     Quantity: order.items.reduce((n, i) => n + i.quantity, 0),
-    'Payment Provider': latestPayment?.provider ?? '—',
-    'Payment Failure Reason': latestPayment?.failureReason ?? '—',
+    ...(scope === 'admin'
+      ? { 'Payment Provider': latestPayment?.provider ?? '—', 'Payment Failure Reason': latestPayment?.failureReason ?? '—' }
+      : {}),
     'Cancellation Reason': order.cancellationReason ?? '—',
     '__orderId': order.id,
     '__customerId': order.customer.id,
@@ -175,15 +197,16 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
       page: parsePositiveInteger(searchParams.get('page'), DEFAULT_PARAMS.page),
       pageSize: parsePositiveInteger(searchParams.get('pageSize'), DEFAULT_PARAMS.pageSize),
       search: searchParams.get('search') ?? DEFAULT_PARAMS.search,
-      filter: ORDER_STATUSES.includes(filter as OrderStatus) ? filter : '',
-      paymentStatus: PAYMENT_STATUS_OPTIONS.some((option) => option.value === paymentStatus)
+      filter: ORDER_STATUSES.includes(filter as OrderStatus) || (scope === 'member' && filter in FULFILMENT_FILTER_VALUES) ? filter : '',
+      // Payment attempts mean nothing to a vendor (they only see paid orders), so the member scope ignores the param.
+      paymentStatus: scope === 'admin' && PAYMENT_STATUS_OPTIONS.some((option) => option.value === paymentStatus)
         ? (paymentStatus as PaymentStatus)
         : '',
       vendorId: searchParams.get('vendorId') ?? '',
       customerId: searchParams.get('customerId') || undefined,
       excludeOrderId: searchParams.get('excludeOrderId') || undefined,
     };
-  }, [searchParams]);
+  }, [searchParams, scope]);
   const setParams = useCallback(
     (next: Pick<TableParams, 'page' | 'pageSize' | 'search' | 'filter'>) => {
       setSearchParams(
@@ -229,6 +252,8 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
   // orders only, for deals and products alike. The API refuses members with 403 as well.
   const canChangeStatus = can('orders', 'status_change');
   const canViewCustomers = can('customers', 'view');
+  // A member opens their own customer page (member-scoped, no admin `customers:view` needed).
+  const canViewMemberCustomers = scope === 'member' && can('vendor-portal.customers', 'view');
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [total, setTotal] = useState(0);
@@ -297,7 +322,8 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
       const { data, meta } = await listOrders(token, {
         page: params.page,
         pageSize: params.pageSize,
-        status: (params.filter || undefined) as OrderStatus | undefined,
+        status: (params.filter in FULFILMENT_FILTER_VALUES ? undefined : params.filter || undefined) as OrderStatus | undefined,
+        fulfilment: FULFILMENT_FILTER_VALUES[params.filter as keyof typeof FULFILMENT_FILTER_VALUES],
         paymentStatus: params.paymentStatus || undefined,
         vendorId: params.vendorId || undefined,
         customerId: params.customerId,
@@ -347,15 +373,16 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
   const scopedByFilter = Boolean(params.vendorId || params.search || params.customerId);
 
   const rows = useMemo(() => JSON.stringify(orders.map((o) => toOrderRow(o, scope))), [orders, scope]);
+  const columns = useMemo(() => orderColumns(scope), [scope]);
 
   const actions = useMemo(
     () =>
       JSON.stringify([
-        { icon: 'visibility', label: 'View', event: 'view-order' },
-        ...(canViewCustomers ? [{ icon: 'person', label: 'View Customer', event: 'view-customer' }] : []),
+        { icon: 'visibility', label: scope === 'member' ? 'View order' : 'View', event: 'view-order' },
+        ...(canViewCustomers || canViewMemberCustomers ? [{ icon: 'person', label: 'View Customer', event: 'view-customer' }] : []),
         ...(canChangeStatus ? [{ icon: 'sync_alt', label: 'Change status', event: 'change-status' }] : []),
       ]),
-    [canChangeStatus, canViewCustomers],
+    [scope, canChangeStatus, canViewCustomers, canViewMemberCustomers],
   );
 
   const openStatusDialog = useCallback((order: Order) => {
@@ -383,7 +410,7 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
       }
       if (detail.action === 'view-customer') {
         const customerId = detail.row['__customerId'];
-        if (typeof customerId === 'string') navigate(`/account/customers/${customerId}`);
+        if (typeof customerId === 'string') navigate(scope === 'member' ? `/account/vendor-customers/${customerId}` : `/account/customers/${customerId}`);
         return;
       }
       if (detail.action === 'change-status') {
@@ -462,7 +489,7 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
         )
       )}
 
-      {vendorIdParam && (
+      {scope === 'admin' && vendorIdParam && (
         <p className="field-hint">
           Showing one member's orders.{' '}
           <Link className="text-link" to="/account/orders">
@@ -486,6 +513,7 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
 
       </>}
 
+      {scope === 'admin' && (
       <div className="form-grid" style={{ maxWidth: 420, marginBottom: 16 }}>
         <OutlinedSelect
           label="Payment Status"
@@ -498,40 +526,37 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
           ))}
         </OutlinedSelect>
 
-        {scope === 'admin' && (
-          <>
-            <OutlinedTextField
-              label="Search members"
-              value={vendorSearch}
-              onInput={(e: Event) => setVendorSearch((e.target as HTMLInputElement).value)}
-            />
-            <OutlinedSelect
-              label="Member"
-              value={params.vendorId}
-              onChange={(e: Event) => updateFilter('vendorId', (e.target as HTMLSelectElement).value)}
-            >
-              <SelectOption value=""><div slot="headline">All members</div></SelectOption>
-              {vendorOptions.map((v) => (
-                <SelectOption key={v.id} value={v.id}><div slot="headline">{v.businessName ?? v.id}</div></SelectOption>
-              ))}
-            </OutlinedSelect>
-          </>
-        )}
+        <OutlinedTextField
+          label="Search members"
+          value={vendorSearch}
+          onInput={(e: Event) => setVendorSearch((e.target as HTMLInputElement).value)}
+        />
+        <OutlinedSelect
+          label="Member"
+          value={params.vendorId}
+          onChange={(e: Event) => updateFilter('vendorId', (e.target as HTMLSelectElement).value)}
+        >
+          <SelectOption value=""><div slot="headline">All members</div></SelectOption>
+          {vendorOptions.map((v) => (
+            <SelectOption key={v.id} value={v.id}><div slot="headline">{v.businessName ?? v.id}</div></SelectOption>
+          ))}
+        </OutlinedSelect>
       </div>
+      )}
 
       <sky-data-table no-skeleton
         ref={tableRef as RefObject<HTMLElement>}
         caption="Orders"
-        columns={ORDER_COLUMNS}
+        columns={columns}
         rows={rows}
         total={total}
         page={params.page}
         page-size={params.pageSize}
         loading={loading}
         searchable
-        search-placeholder="Search by customer, phone, vendor, branch, or item…"
-        filter-label="Order Status"
-        filter-options={ORDER_STATUS_FILTERS}
+        search-placeholder={scope === 'member' ? 'Search by customer or item…' : 'Search by customer, phone, vendor, branch, or item…'}
+        filter-label={scope === 'member' ? 'Status' : 'Order Status'}
+        filter-options={scope === 'member' ? MEMBER_STATUS_FILTERS : ORDER_STATUS_FILTERS}
         actions={actions}
       />
 

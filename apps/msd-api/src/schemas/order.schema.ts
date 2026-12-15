@@ -72,6 +72,10 @@ export const OrderListQuerySchema = PaginationQuerySchema.extend({
   /** Free-text search across customer name/phone, the checkout-time `contactPhone` snapshot,
    *  vendor/branch name snapshot, and item names. */
   search: z.string().max(200).optional(),
+  /** Fulfilment state derived from the order's vouchers (the vendor Orders table's status): only
+   *  paid orders match. COMPLETED = every live voucher used; PENDING = none started; IN_PROGRESS
+   *  = anything in between. */
+  fulfilment: z.enum(['PENDING', 'IN_PROGRESS', 'COMPLETED']).optional(),
 });
 
 /** Same filters as `OrderListQuerySchema`, minus `page`/`pageSize`/`status`/`paymentStatus` —

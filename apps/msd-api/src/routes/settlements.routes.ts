@@ -1,16 +1,13 @@
 import { Router } from 'express';
-import type { Request, Response, NextFunction } from 'express';
-import { can } from '@skylabs-monorepo/shared-permissions';
+import type { Request } from 'express';
 import { authenticate } from '../middleware/authenticate';
 import { requirePermission } from '../middleware/requirePermission';
 import { requireSuperAdmin } from '../middleware/requireSuperAdmin';
 import { validateBody, validateParams, validateQuery } from '../middleware/validate';
-import { MemberSettlementsQuerySchema, RecordPayoutSchema, VendorIdParamSchema, VendorCommissionRateUpdateSchema } from '../schemas/settlement.schema';
+import { MemberSettlementsQuerySchema, MyEarningsQuerySchema, RecordPayoutSchema, VendorIdParamSchema, VendorCommissionRateUpdateSchema } from '../schemas/settlement.schema';
 import * as settlementService from '../services/settlement.service';
-import { getVendorByOwnerUserId } from '../services/vendor.service';
-import { resolveGrantedPermissionKeys } from '../services/permission-resolver.service';
 import { writeAuditLog } from '../services/audit.service';
-import { sendData, sendError } from '../lib/http';
+import { sendData } from '../lib/http';
 
 /**
  * Member Settlements — vendor-wise aggregates, per-vendor detail (bank details, statement,
@@ -23,44 +20,6 @@ router.use(authenticate);
 
 function requestMeta(req: Request) {
   return { ip: req.ip, userAgent: req.headers['user-agent'] };
-}
-
-/**
- * Passes if the caller holds `accounts.member-settlements:view` (admin/super_admin — sees any
- * vendor) OR holds `vendor-portal.payments:view` AND is requesting their OWN vendorId, resolved
- * via `getVendorByOwnerUserId` — the same self-service ownership choke point every other
- * `/vendors/me/*` route uses (mirrors `orders.routes.ts`'s `requireOrdersOrVendorSelf`). This is
- * what lets the `vendor` role's "Earnings & Payouts" page call this same
- * `GET /settlements/members/:vendorId` admin route with its own vendor id, without granting the
- * admin-wide `accounts.member-settlements` permission or a parallel endpoint — no new permission
- * key, no response-shape change: `getMemberSettlementDetail` is already scoped to the one
- * `:vendorId` in the URL, so a vendor caller can never see another vendor's data this way; this
- * middleware only decides who may pass that one `:vendorId` check, same as before.
- */
-function requireMemberSettlementsOrVendorSelf() {
-  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    if (!req.user) {
-      sendError(res, 'UNAUTHORIZED', 'Authentication required');
-      return;
-    }
-    try {
-      const granted = await resolveGrantedPermissionKeys(req.user.roles);
-      if (can(granted, 'accounts.member-settlements', 'view')) {
-        next();
-        return;
-      }
-      if (can(granted, 'vendor-portal.payments', 'view')) {
-        const vendor = await getVendorByOwnerUserId(req.user.sub);
-        if (vendor && vendor.id === req.params.vendorId) {
-          next();
-          return;
-        }
-      }
-      sendError(res, 'FORBIDDEN', 'Missing permission accounts.member-settlements:view');
-    } catch (err) {
-      next(err);
-    }
-  };
 }
 
 router.get(
@@ -78,10 +37,30 @@ router.get(
   },
 );
 
+/**
+ * The vendor's own Earnings & Payouts page. Always the caller's own vendor (resolved from the
+ * token, no id in the URL), and a vendor-safe shape: totals, masked payout destination, one
+ * statement page, payout history. The raw admin detail below is staff-only.
+ */
+router.get(
+  '/me/earnings',
+  requirePermission('vendor-portal.payments', 'view'),
+  validateQuery(MyEarningsQuerySchema),
+  async (req, res, next) => {
+    try {
+      const { page, pageSize, search } = req.validatedQuery as ReturnType<typeof MyEarningsQuerySchema.parse>;
+      const { statementTotal, ...earnings } = await settlementService.getMyEarnings(req.user!.sub, { page, pageSize, search });
+      sendData(res, earnings, { meta: { total: statementTotal, page, pageSize } });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.get(
   '/members/:vendorId',
   validateParams(VendorIdParamSchema),
-  requireMemberSettlementsOrVendorSelf(),
+  requirePermission('accounts.member-settlements', 'view'),
   async (req, res, next) => {
     try {
       sendData(res, await settlementService.getMemberSettlementDetail(req.params.vendorId));

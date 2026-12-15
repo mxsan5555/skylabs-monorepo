@@ -1,42 +1,28 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { MemberSettlementDetail, PurchaseEntitlement } from '../../../../api/rbac/settlements';
+import type { MyEarnings, MyEarningsStatementRow } from '../../../../api/rbac/settlements';
 import { EarningsPayouts } from './earnings-payouts';
 import { ApiRequestError } from '../../../../api/rbac/client';
 
 /**
- * Feature: Member "Earnings & Payouts" (`earnings-payouts.tsx`) — reworked to `sky-data-table` +
- * the "Service Pending" card rename. No test coverage existed for this page before this task
- * even though it was changed; this covers the empty states, the renamed card, and the
- * statement row's "Open" action routing to the resumable verification page.
+ * Feature: vendor "Earnings & Payouts" (`/account/vendor-payments`)
+ * Scenario: four balance cards, a searchable and
+ * paginated order-wise statement whose rows open their order, and the payout history table.
+ * Data is the vendor-safe `GET /settlements/me/earnings`.
  *
- * Given: the member's settlement detail has loaded (or 403s, or has zero statement/payout rows)
- * When: the page renders
- * Then: "Service Pending" (not the old "Pending Fulfilment") is the first card's title, empty
- *       states read exactly "No vouchers yet." / "No payouts received yet.", and the statement
- *       table's "Open" action navigates to `/account/vendor-orders/verify/:voucherCode`
- *
- * Edge cases:
- * - zero statement rows -> "No vouchers yet." (table not rendered)
- * - zero payout history -> "No payouts received yet."
- * - a 403 (member not yet granted the settlements permission) shows the documented grant-request
- *   copy, never a raw error
+ * Edge cases: empty statement / payouts, no payout destination, a 403 (permission not granted),
+ * a generic failure, a hold that has already ended reading "Ready for payout".
  */
 
 const LONG = { timeout: 5000 };
 
 vi.mock('@skylabs-monorepo/shared-auth/react', () => ({ useAuth: () => ({ token: 'tok' }) }));
 
-const getMyVendorMock = vi.fn();
-vi.mock('../../../../api/rbac/vendors', async () => {
-  const actual = await vi.importActual<typeof import('../../../../api/rbac/vendors')>('../../../../api/rbac/vendors');
-  return { ...actual, getMyVendor: (...args: unknown[]) => getMyVendorMock(...args) };
-});
-
-const getMemberSettlementDetailMock = vi.fn();
+const getMyEarningsMock = vi.fn();
 vi.mock('../../../../api/rbac/settlements', async () => {
   const actual = await vi.importActual<typeof import('../../../../api/rbac/settlements')>('../../../../api/rbac/settlements');
-  return { ...actual, getMemberSettlementDetail: (...args: unknown[]) => getMemberSettlementDetailMock(...args) };
+  return { ...actual, getMyEarnings: (...args: unknown[]) => getMyEarningsMock(...args) };
 });
 
 const navigateMock = vi.fn();
@@ -45,136 +31,181 @@ vi.mock('react-router-dom', async () => {
   return { ...actual, useNavigate: () => navigateMock };
 });
 
-
-function entitlement(overrides: Partial<PurchaseEntitlement> = {}): PurchaseEntitlement {
+function row(overrides: Partial<MyEarningsStatementRow> = {}): MyEarningsStatementRow {
   return {
     id: 'ent-1',
-    orderItemId: 'item-1',
-    sequenceNo: 1,
     voucherCode: 'MSD-DL-ABC123',
-    customerId: 'cust-1',
-    vendorId: 'vendor-1',
-    branchId: null,
-    fulfilmentKind: 'SERVICE_SESSION',
-    entitlementStatus: 'ACTIVE',
-    serviceStartedAt: null,
-    completedAt: null,
-    carrier: null,
-    trackingNumber: null,
-    shippedAt: null,
-    deliveryEvidenceStorageKey: null,
-    deliveryEvidenceNote: null,
-    recordedByUserId: null,
-    grossAmount: '1000.00',
-    commissionRatePercent: '10',
-    commissionAmount: '100.00',
-    memberShareAmount: '900.00',
+    itemName: 'Deep Tissue Massage',
+    orderId: 'order-1',
+    customerPaid: 1000,
+    commission: 100,
+    share: 900,
     settlementStatus: 'PENDING_FULFILMENT',
-    preDisputeStatus: null,
     holdUntil: null,
-    payoutItemId: null,
     createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-    adjustments: [],
-    orderItem: { itemName: 'Deep Tissue Massage', orderId: 'order-1' },
     ...overrides,
   };
 }
 
-function detailFixture(overrides: Partial<MemberSettlementDetail> = {}): MemberSettlementDetail {
+function earnings(overrides: Partial<MyEarnings> = {}): MyEarnings {
   return {
-    vendor: { id: 'vendor-1', businessName: 'Zen Spa', bankAccountHolder: null, bankName: null, bankAccountNumber: null, bankIfsc: null, upiId: null },
+    totals: { pending: 0, onHold: 0, eligible: 0, processing: 0, received: 0, totalShare: 0 },
     statement: [],
-    eligibleItems: [],
     payoutHistory: [],
-    auditTrail: [],
     ...overrides,
   };
 }
 
-function tableRows(): Record<string, unknown>[] {
-  const table = document.querySelector('sky-data-table');
-  return JSON.parse(table?.getAttribute('rows') ?? '[]');
-}
+const resolveWith = (data: MyEarnings, total = data.statement.length) => getMyEarningsMock.mockResolvedValue({ data, meta: { total } });
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <EarningsPayouts />
+    </MemoryRouter>,
+  );
+const tables = () => Array.from(document.querySelectorAll('sky-data-table'));
+const rowsOf = (table: Element) => JSON.parse(table.getAttribute('rows') ?? '[]') as Record<string, string>[];
 
 beforeEach(() => {
   vi.clearAllMocks();
-  getMyVendorMock.mockResolvedValue({ data: { id: 'vendor-1' } });
 });
 
-describe('EarningsPayouts — card rename + empty states', () => {
-  it('renders "Service Pending" (not the old "Pending Fulfilment") as the first stat card title', async () => {
-    getMemberSettlementDetailMock.mockResolvedValue({ data: detailFixture() });
-    render(<EarningsPayouts />);
-    expect(await screen.findByText('Service Pending', {}, LONG)).toBeTruthy();
-    expect(screen.queryByText('Pending Fulfilment')).toBeNull();
+describe('EarningsPayouts — balance cards', () => {
+  it('shows the four balance cards with their amounts, and what is processing on the Received card', async () => {
+    resolveWith(earnings({ totals: { pending: 100, onHold: 200, eligible: 300, processing: 40, received: 500, totalShare: 1140 } }));
+    renderPage();
+
+    expect(await screen.findByText('Ready for Payout', {}, LONG)).toBeTruthy();
+    const cards = Array.from(document.querySelectorAll('.vendor-payment-cards sky-card'));
+    expect(cards.map((c) => c.querySelector('.vendor-card-label')?.textContent)).toEqual(['Service Pending', 'On Hold', 'Ready for Payout', 'Received']);
+    expect(cards[2].querySelector('.vendor-card-amount')?.textContent).toContain('300');
+    expect(cards[3].textContent).toContain('more is being processed');
+    expect(screen.queryByRole('heading', { name: 'Totals' })).toBeNull(); // no separate totals panel
   });
 
-  it('shows "No vouchers yet." when the statement is empty — no table rendered', async () => {
-    getMemberSettlementDetailMock.mockResolvedValue({ data: detailFixture() });
-    render(<EarningsPayouts />);
+  it('leaves the Received note plain when nothing is processing', async () => {
+    resolveWith(earnings());
+    renderPage();
+    expect(await screen.findByText('Already paid to your bank account.', {}, LONG)).toBeTruthy();
+    expect(screen.queryByText(/more is being processed/)).toBeNull();
+  });
+});
+
+describe('EarningsPayouts — empty and error states', () => {
+  it('shows "No vouchers yet." with no statement table, and "No payouts received yet."', async () => {
+    resolveWith(earnings());
+    renderPage();
     expect(await screen.findByText('No vouchers yet.', {}, LONG)).toBeTruthy();
-    expect(document.querySelector('sky-data-table')).toBeNull();
+    expect(screen.getByText('No payouts received yet.')).toBeTruthy();
+    expect(tables()).toHaveLength(0);
   });
 
-  it('shows "No payouts received yet." when payout history is empty', async () => {
-    getMemberSettlementDetailMock.mockResolvedValue({ data: detailFixture() });
-    render(<EarningsPayouts />);
-    expect(await screen.findByText('No payouts received yet.', {}, LONG)).toBeTruthy();
-  });
-
-  it('shows the documented grant-request copy (never a raw error) on a 403', async () => {
-    getMemberSettlementDetailMock.mockRejectedValue(new ApiRequestError('FORBIDDEN', 'Forbidden', 403));
-    render(<EarningsPayouts />);
+  it('shows the grant-request copy (never a raw error) on a 403', async () => {
+    getMyEarningsMock.mockRejectedValue(new ApiRequestError('FORBIDDEN', 'Forbidden', 403));
+    renderPage();
     expect(await screen.findByText(/doesn.t have access to earnings data yet/, {}, LONG)).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('shows a generic error state for a non-403 failure', async () => {
-    getMemberSettlementDetailMock.mockRejectedValue(new Error('network down'));
-    render(<EarningsPayouts />);
+  it('shows an error for any other failure', async () => {
+    getMyEarningsMock.mockRejectedValue(new Error('network down'));
+    renderPage();
     expect(await screen.findByRole('alert', {}, LONG)).toBeTruthy();
   });
 });
 
-describe('EarningsPayouts — statement table + "Open" action', () => {
-  it('renders one statement row per entitlement with My Share computed via payable()', async () => {
-    getMemberSettlementDetailMock.mockResolvedValue({ data: detailFixture({ statement: [entitlement()] }) });
-    render(<EarningsPayouts />);
-    await waitFor(() => expect(tableRows().length).toBe(1), LONG);
-    const [row] = tableRows();
-    expect(row.Purchase).toBe('Deep Tissue Massage');
-    expect(row['My Share']).toBe('₹900');
-    expect(row.__voucherCode).toBe('MSD-DL-ABC123');
+describe('EarningsPayouts — statement table', () => {
+  it('maps each voucher to a row with the vendor-facing payout status; a finished hold reads Ready for payout', async () => {
+    resolveWith(
+      earnings({
+        statement: [
+          row(),
+          row({ id: 'e2', settlementStatus: 'ON_HOLD', holdUntil: '2020-01-01T00:00:00.000Z' }),
+          row({ id: 'e3', settlementStatus: 'ON_HOLD', holdUntil: '2999-01-01T00:00:00.000Z' }),
+          row({ id: 'e4', settlementStatus: 'PAID' }),
+        ],
+      }),
+    );
+    renderPage();
+    await waitFor(() => expect(tables()).toHaveLength(1), LONG);
+
+    const rows = rowsOf(tables()[0]);
+    expect(rows.map((r) => r['Payout Status'])).toEqual(['Awaiting service', 'Ready for payout', 'On hold', 'Paid to you']);
+    expect(rows[0]).toMatchObject({ Purchase: 'Deep Tissue Massage' });
+    expect(rows[0]['Voucher Detail']).toContain('MSD-DL-ABC123');
+    expect(tables()[0].hasAttribute('searchable')).toBe(true);
+    expect(JSON.parse(tables()[0].getAttribute('columns') ?? '[]').map((c: { key: string }) => c.key)).not.toContain('Action');
   });
 
-  // KNOWN BUG, caught by this test (reported — not fixed here per QA process; see
-  // `earnings-payouts.tsx:125-136`): the `sky-dt-row-action` listener is attached inside a
-  // `useEffect` keyed only on `[navigate]` (line 136), but `tableRef.current` is still `null` the
-  // first time that effect runs — the `<sky-data-table>` itself is rendered conditionally, only
-  // once `detail.statement.length > 0` (i.e. after the async `load()` resolves), so on mount the
-  // effect sees `el === null` and returns immediately. Nothing re-runs it once the table actually
-  // appears (the dependency array has nothing that changes when `detail` loads), so the listener
-  // is never attached to the real element — clicking "Open" on any statement row silently does
-  // nothing in production. This test intentionally asserts the CORRECT behaviour and is expected
-  // to fail until that effect is fixed (e.g. add `detail` to its dependency array, or attach via
-  // a ref callback instead of an effect).
-  it('clicking "Open" on a statement row navigates to the verify route for that voucher', async () => {
-    getMemberSettlementDetailMock.mockResolvedValue({ data: detailFixture({ statement: [entitlement({ voucherCode: 'MSD-DL-XYZ999' })] }) });
-    render(<EarningsPayouts />);
-    await waitFor(() => expect(tableRows().length).toBe(1), LONG);
+  it('sends search and paging to the API', async () => {
+    resolveWith(earnings({ statement: [row()] }), 25);
+    renderPage();
+    await waitFor(() => expect(tables()).toHaveLength(1), LONG);
+    expect(getMyEarningsMock).toHaveBeenLastCalledWith('tok', { page: 1, pageSize: 10, search: undefined });
 
-    const table = document.querySelector('sky-data-table') as Element;
-    fireEvent(table, new CustomEvent('sky-dt-row-action', { detail: { action: 'open-voucher', row: tableRows()[0] } }));
-
-    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders/verify/MSD-DL-XYZ999');
+    fireEvent(tables()[0], new CustomEvent('sky-dt-params-change', { detail: { page: 2, pageSize: 10, search: 'thai', filter: '' } }));
+    await waitFor(() => expect(getMyEarningsMock).toHaveBeenLastCalledWith('tok', { page: 2, pageSize: 10, search: 'thai' }), LONG);
   });
 
-  it('never renders a payout-release/record-payment action — read-only for the member', async () => {
-    getMemberSettlementDetailMock.mockResolvedValue({ data: detailFixture({ statement: [entitlement()] }) });
-    render(<EarningsPayouts />);
-    await waitFor(() => expect(tableRows().length).toBe(1), LONG);
-    const actions = JSON.parse(document.querySelector('sky-data-table')?.getAttribute('actions') ?? '[]');
-    expect(actions).toEqual([{ icon: 'arrow_forward', label: 'Open', event: 'open-voucher' }]);
+  it('opens the order (not the scan page) from the row action and remembers the way back', async () => {
+    resolveWith(earnings({ statement: [row()] }));
+    renderPage();
+    await waitFor(() => expect(tables()).toHaveLength(1), LONG);
+
+    fireEvent(tables()[0], new CustomEvent('sky-dt-row-action', { detail: { action: 'view-order', row: rowsOf(tables()[0])[0] } }));
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders/order-1', { state: { backTo: '/' } });
+  });
+});
+
+describe('EarningsPayouts — payout history', () => {
+  it('is a visible table with date, amount, vouchers, reference and a readable status', async () => {
+    resolveWith(
+      earnings({
+        payoutHistory: [{ id: 'p1', amount: 780, status: 'PAID', reference: 'UTR123', date: '2026-02-01T00:00:00.000Z', itemCount: 2 }],
+      }),
+    );
+    renderPage();
+    await waitFor(() => expect(tables()).toHaveLength(1), LONG);
+
+    expect(document.querySelector('details')).toBeNull();
+    const history = tables().find((t) => t.getAttribute('caption') === 'Payout history') as Element;
+    expect(rowsOf(history)[0]).toMatchObject({ Items: '2', Reference: 'UTR123', Status: 'Paid' });
+  });
+});
+
+describe('EarningsPayouts — payout history sorting', () => {
+  const PAYOUTS = [
+    { id: 'p1', amount: 1000, status: 'PAID', reference: 'UTR-B', date: '2026-02-01T00:00:00.000Z', itemCount: 2 },
+    { id: 'p2', amount: 250, status: 'PAID', reference: 'UTR-A', date: '2026-03-01T00:00:00.000Z', itemCount: 10 },
+    { id: 'p3', amount: 9000, status: 'FAILED', reference: null, date: '2026-01-01T00:00:00.000Z', itemCount: 1 },
+  ];
+  const history = () => tables().find((t) => t.getAttribute('caption') === 'Payout history') as Element;
+  const sortBy = (sortKey: string, sortDir: string) =>
+    act(() => {
+      history().dispatchEvent(new CustomEvent('sky-dt-params-change', { detail: { page: 1, pageSize: 3, sortKey, sortDir, search: '', filter: '' } }));
+    });
+  const references = () => rowsOf(history()).map((r) => r.Reference);
+
+  it('marks every column sortable', async () => {
+    resolveWith(earnings({ payoutHistory: PAYOUTS }));
+    renderPage();
+    await waitFor(() => expect(tables()).toHaveLength(1), LONG);
+    const columns = JSON.parse(history().getAttribute('columns') ?? '[]') as { sortable?: boolean }[];
+    expect(columns.every((c) => c.sortable)).toBe(true);
+  });
+
+  it('sorts by the real amount, date and voucher count, not the formatted text', async () => {
+    resolveWith(earnings({ payoutHistory: PAYOUTS }));
+    renderPage();
+    await waitFor(() => expect(tables()).toHaveLength(1), LONG);
+
+    sortBy('Amount', 'asc'); // text order would put 1000 before 250
+    await waitFor(() => expect(references()).toEqual(['UTR-A', 'UTR-B', '—']));
+    sortBy('Amount', 'desc');
+    await waitFor(() => expect(references()).toEqual(['—', 'UTR-B', 'UTR-A']));
+    sortBy('Date', 'asc');
+    await waitFor(() => expect(references()).toEqual(['—', 'UTR-B', 'UTR-A']));
+    sortBy('Items', 'desc'); // text order would put 2 after 10
+    await waitFor(() => expect(references()).toEqual(['UTR-A', 'UTR-B', '—']));
   });
 });

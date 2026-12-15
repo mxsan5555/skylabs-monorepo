@@ -124,6 +124,8 @@ export interface ListOrdersOpts {
   createdTo?: string;
   /** Free-text search across customer name, vendor/branch name snapshot, and item names. */
   search?: string;
+  /** Fulfilment state derived from the vouchers (vendor Orders table); paid orders only. */
+  fulfilment?: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
 }
 
 /** Admin sees every order (optionally ?vendorId=); a vendor caller is force-scoped server-side

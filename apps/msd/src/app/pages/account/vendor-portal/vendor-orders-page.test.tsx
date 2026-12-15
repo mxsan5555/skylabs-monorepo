@@ -88,7 +88,7 @@ describe('VendorOrdersPage — count summaries', () => {
     });
     renderAt();
     await waitFor(() => expect(tile('Service Waiting').textContent).toContain('3'));
-    expect(tile('Service Already Scanned').textContent).toContain('12');
+    expect(tile('Service Scanned').textContent).toContain('12');
     expect(tile('Product to Send').textContent).toContain('2');
     expect(tile('Product Delivered').textContent).toContain('1,234');
   });
@@ -96,7 +96,7 @@ describe('VendorOrdersPage — count summaries', () => {
   it('falls back to zero when the API sends no counts', async () => {
     renderAt();
     await screen.findByText('order-history-stub');
-    for (const label of ['Service Waiting', 'Service Already Scanned', 'Product to Send', 'Product Delivered']) {
+    for (const label of ['Service Waiting', 'Service Scanned', 'Product to Send', 'Product Delivered']) {
       expect(tile(label).querySelector('.dashboard-stat__value')?.textContent).toBe('0');
     }
   });
@@ -182,5 +182,54 @@ describe('VendorOrdersPage — legacy deep links', () => {
     await screen.findByText('order-history-stub');
     expect(navigateMock).not.toHaveBeenCalledWith('/account/vendor-orders/scan');
     expect(screen.getByText('Services waiting (0)')).toBeTruthy();
+  });
+});
+
+describe('VendorOrdersPage — View order links', () => {
+  it('each pending row opens its own vendor order page and remembers the way back', async () => {
+    listPendingFulfilmentMock.mockResolvedValue({
+      data: {
+        servicesWaiting: [{ id: 's1', voucherCode: 'MSD-DL-1', itemName: 'Deep Tissue Massage', kind: 'DEAL', customerPhone: null, validTill: null, orderId: 'order-1' }],
+        productsPending: [{ id: 'p2', voucherCode: 'MSD-PR-2', itemName: 'Oil', fulfilmentKind: 'PRODUCT_SHIPPED', customerPhone: null, orderId: 'order-3' }],
+      },
+    });
+    renderAt();
+    await screen.findByText('Deep Tissue Massage');
+    const link = (label: string) => Array.from(document.querySelectorAll('md-text-button')).find((el) => el.textContent?.includes(label)) as Element;
+
+    fireEvent.click(link('View order'));
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders/order-1', { state: { backTo: '/account/vendor-orders' } });
+    fireEvent.click(link('Record delivery'));
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders/order-3', { state: { backTo: '/account/vendor-orders' } });
+  });
+});
+
+describe('VendorOrdersPage — tiles open their history or scroll to their list', () => {
+  it('Service Scanned and Product Delivered link to their history pages; the open-work tiles scroll to their lists', async () => {
+    listPendingFulfilmentMock.mockResolvedValue({ data: { servicesWaiting: [], productsPending: [], counts: { serviceWaiting: 1, serviceScanned: 2, productToSend: 3, productDelivered: 4 } } });
+    renderAt();
+    await screen.findByText('Service Waiting');
+    const tile = (label: string) => screen.getByText(label).closest('.dashboard-stat') as HTMLElement;
+    expect(tile('Service Scanned').getAttribute('href')).toBe('/account/vendor-orders/history/services');
+    expect(tile('Product Delivered').getAttribute('href')).toBe('/account/vendor-orders/history/products');
+    expect(tile('Service Waiting').getAttribute('href')).toBe('#services-waiting-title');
+    expect(tile('Product to Send').getAttribute('href')).toBe('#products-pending-title');
+  });
+
+  it('clicking Service Waiting / Product to Send scrolls to that section and focuses its heading', async () => {
+    listPendingFulfilmentMock.mockResolvedValue({ data: { servicesWaiting: [], productsPending: [], counts: { serviceWaiting: 1, serviceScanned: 2, productToSend: 3, productDelivered: 4 } } });
+    renderAt();
+    await screen.findByText('Service Waiting');
+    const scrollMock = vi.fn();
+    Element.prototype.scrollIntoView = scrollMock;
+    const tile = (label: string) => screen.getByText(label).closest('.dashboard-stat') as HTMLElement;
+
+    fireEvent.click(tile('Product to Send'));
+    expect(scrollMock).toHaveBeenCalledTimes(1);
+    expect(document.activeElement?.id).toBe('products-pending-title');
+
+    fireEvent.click(tile('Service Waiting'));
+    expect(scrollMock).toHaveBeenCalledTimes(2);
+    expect(document.activeElement?.id).toBe('services-waiting-title');
   });
 });

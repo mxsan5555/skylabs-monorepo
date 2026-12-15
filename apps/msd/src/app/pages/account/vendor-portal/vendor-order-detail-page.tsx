@@ -1,6 +1,6 @@
 import './vendor-portal.css';
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FilledButton, Icon, OutlinedButton, OutlinedTextField } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { getOrder, shortOrderNumber, type Order, type PurchaseEntitlement } from '../../../../api/rbac/orders';
@@ -8,6 +8,7 @@ import { markProductPickedUp, shipVoucher, recordDeliveryEvidence } from '../../
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
 import { formatINR, formatLongDate } from '../../../../utils/format';
+import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import { ShipForm } from './ship-form';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -50,7 +51,13 @@ export function VendorOrderDetailPage() {
   const { orderId = '' } = useParams<{ orderId: string }>();
   const { token, can } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Set when opened from another page (e.g. the vendor Customer Detail orders table).
+  const backTo = (location.state as { backTo?: string } | null)?.backTo ?? '/account/vendor-orders';
+  const backLabel = backTo === '/account/vendor-orders' ? 'Back to orders' : 'Back';
   const canAct = can('vendor-portal.orders', 'custom');
+  const canViewCustomer = can('vendor-portal.customers', 'view');
+  useSetBreadcrumbs([{ label: 'Orders', to: '/account/vendor-orders' }, { label: `Order ${shortOrderNumber(orderId)}` }]);
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
@@ -135,12 +142,13 @@ export function VendorOrderDetailPage() {
     return (
       <div className="admin-page admin-page--wide vendor-portal">
         <p className="error-state" role="alert">{error || 'Order not found.'}</p>
-        <OutlinedButton onClick={() => navigate('/account/vendor-orders')}>Back to orders</OutlinedButton>
+        <OutlinedButton onClick={() => navigate(backTo)}>{backLabel}</OutlinedButton>
       </div>
     );
   }
 
-  const paidAmount = order.payments.filter((p) => p.status === 'PAID').reduce((sum, p) => sum + Number(p.amount), 0);
+  // `order.payments` covers the whole order; the vendor's own (already scoped) items are what they earn from.
+  const yourItemsTotal = order.items.reduce((sum, item) => sum + Number(item.lineTotal), 0);
 
   return (
     <div className="admin-page admin-page--wide vendor-portal">
@@ -153,10 +161,24 @@ export function VendorOrderDetailPage() {
             {formatLongDate(order.createdAt)} · {order.customer.phone ?? 'No phone on file'}
           </p>
         </div>
-        <OutlinedButton onClick={() => navigate('/account/vendor-orders')}>
-          <Icon slot="icon" aria-hidden="true">arrow_back</Icon>
-          Back to orders
-        </OutlinedButton>
+        <div className="vendor-action-row">
+          {canViewCustomer && (
+            <OutlinedButton
+              onClick={() =>
+                navigate(`/account/vendor-customers/${order.customer.id}`, {
+                  state: { fromOrderBackTo: `${location.pathname}${location.search}` },
+                })
+              }
+            >
+              <Icon slot="icon" aria-hidden="true">person</Icon>
+              View customer
+            </OutlinedButton>
+          )}
+          <OutlinedButton onClick={() => navigate(backTo)}>
+            <Icon slot="icon" aria-hidden="true">arrow_back</Icon>
+            {backLabel}
+          </OutlinedButton>
+        </div>
       </header>
 
       <ul className="pending-list">
@@ -217,7 +239,7 @@ export function VendorOrderDetailPage() {
       <section aria-labelledby="order-payment-title" className="panel">
         <h2 id="order-payment-title" className="section-title">Payment</h2>
         <dl className="vendor-facts">
-          <div><dt>Customer paid</dt><dd>{formatINR(paidAmount)}</dd></div>
+          <div><dt>Order value (your items)</dt><dd>{formatINR(yourItemsTotal)}</dd></div>
         </dl>
       </section>
     </div>

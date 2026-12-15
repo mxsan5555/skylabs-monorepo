@@ -305,7 +305,7 @@ Visible to every viewer of the list; one name lookup per list.
 Member detail counts (P10-49): `GET /members/:id` (and `/vendors/:id`) also returns
 `customerCount` and `orderCount`: distinct customers and distinct orders with at least one order
 line from the member (any status), the same rows as the Customers list. List routes do not carry
-them. `GET /orders?vendorId=` (existing filter) backs the "N orders" link.
+them. `GET /orders?vendorId=` (existing filter) backs the "N orders" link. `GET /settlements/me/earnings?page&pageSize&search` (gated `vendor-portal.payments:view`, the caller's own vendor, no id in the URL) returns `{ totals { pending, onHold, eligible, processing, received, totalShare }, statement[] (voucherCode, itemName, orderId, customerPaid, commission, share, settlementStatus, holdUntil, createdAt), payoutHistory[] }` with `meta.total` for the statement; no bank details, raw voucher rows or audit trail are returned. `GET /settlements/members/:vendorId` is staff-only (`accounts.member-settlements:view`); a vendor no longer reads it. `GET /vouchers/history?type=services|products&page&pageSize&search` (gated `vendor-portal.orders:custom`, own vendor only) lists the vouchers behind the Orders page's Service Scanned (STARTED or COMPLETED services) and Product Delivered (COMPLETED products) tiles, newest activity first, with scanned/completed/shipped dates and the order id; search matches item and customer name only. `GET /orders?fulfilment=PENDING|IN_PROGRESS|COMPLETED` (additive) filters paid orders by their vouchers' state (the vendor Orders table's status; cancelled/refunded vouchers ignored, a member sees only their own items' vouchers).
 
 Member activity (P3-24): `GET /members/:id/activity` (and the `/vendors/:id/activity` alias,
 `members:view`) returns items newest first with `kind`, `at`, `summary` (plain sentence, kept for
@@ -713,8 +713,11 @@ Planned: every content route moves from the `cms.*` keys to `content:<action>` (
 - Slide create body: `itemType` `deal | product`, `itemId`, `state` (null = Global), `sortOrder`.
   Item outside the state is 422; the same item twice in one slider is 409. Update accepts `sortOrder`
   only.
-- `GET /catalog/home-hero?state=`: `{ state, slides: [{ id, type, deal?, product? }] }`; a state's
-  slider with 5 or more eligible slides, else the Global one, else an empty list.
+- `GET /catalog/home-hero?state=&latitude=&longitude=&radiusKm=`: `{ state, slides: [{ id, type, deal?, product? }] }`; a state's
+  slider with 5 or more eligible slides, else the Global one, else an empty list. With
+  `latitude` + `longitude` (sent together; `radiusKm` default 20) it returns the state's then
+  Global's slides merged, keeping only deals whose branch is within the radius (product slides are
+  dropped, no minimum count, no other-city fallback); nothing near → an empty list.
 
 ### 7.1 Home tag sections (built 2026-10-28, PLANNING.md §7.1)
 

@@ -21,6 +21,7 @@ import {
   recordMemberPayout,
   listMemberSettlements,
   getAccountsOverview,
+  getMyEarnings,
 } from './settlement.service';
 
 const prismaMock = vi.mocked(prisma, true);
@@ -539,5 +540,92 @@ describe('getAccountsOverview — readyForPayoutMemberCount', () => {
     const overview = await getAccountsOverview();
 
     expect(overview.readyForPayoutMemberCount).toBe(0);
+  });
+});
+
+/**
+ * Feature: getMyEarnings, the vendor's own earnings in a vendor-safe shape.
+ * Scenario: totals by payout state (share = member share + adjustments), one statement page,
+ * payout history, no bank details; FAILED/VOID vouchers count nowhere.
+ */
+describe('getMyEarnings', () => {
+  const PAST = new Date(Date.now() - 60 * 60 * 1000);
+  const FUTURE = new Date(Date.now() + 60 * 60 * 1000);
+  const light = (settlementStatus: string, share: string, holdUntil: Date | null = null, adjustments: string[] = []) => ({
+    settlementStatus,
+    holdUntil,
+    memberShareAmount: new Prisma.Decimal(share),
+    adjustments: adjustments.map((amount) => ({ amount: new Prisma.Decimal(amount) })),
+  });
+
+  beforeEach(() => {
+    prismaMock.member.findUnique.mockResolvedValue({
+      id: VENDOR_ID,
+      bankAccountHolder: 'ABC Spa',
+      bankName: 'HDFC',
+      bankAccountNumber: '123456781234',
+      bankIfsc: 'HDFC0001234',
+      upiId: 'abc@upi',
+    } as never);
+    prismaMock.purchaseEntitlement.count.mockResolvedValue(0);
+    prismaMock.memberPayout.findMany.mockResolvedValue([]);
+  });
+
+  it('throws NOT_FOUND without a vendor profile', async () => {
+    prismaMock.member.findUnique.mockResolvedValue(null);
+    await expect(getMyEarnings('owner-1', { page: 1, pageSize: 10 })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('buckets each voucher once, adds adjustments, and ignores FAILED/VOID', async () => {
+    prismaMock.purchaseEntitlement.findMany
+      .mockResolvedValueOnce([
+        light('PENDING_FULFILMENT', '100'),
+        light('ON_HOLD', '200', FUTURE),
+        light('ON_HOLD', '300', PAST, ['-50']),
+        light('DISPUTED_BLOCKED', '40'),
+        light('PROCESSING', '10'),
+        light('PAID', '1000'),
+        light('FAILED', '5'),
+        light('VOID', '7'),
+      ] as never)
+      .mockResolvedValueOnce([] as never);
+
+    const { totals } = await getMyEarnings('owner-1', { page: 1, pageSize: 10 });
+
+    expect(totals).toEqual({ pending: 100, onHold: 240, eligible: 250, processing: 10, received: 1000, totalShare: 1600 });
+  });
+
+  it('pages and searches the statement for the caller\'s own vendor, and maps rows and payouts', async () => {
+    prismaMock.purchaseEntitlement.findMany
+      .mockResolvedValueOnce([] as never)
+      .mockResolvedValueOnce([
+        {
+          id: 'e1',
+          voucherCode: 'MSD-DL-1',
+          grossAmount: new Prisma.Decimal('1000'),
+          commissionAmount: new Prisma.Decimal('200'),
+          memberShareAmount: new Prisma.Decimal('800'),
+          settlementStatus: 'PAID',
+          holdUntil: null,
+          createdAt: PAST,
+          adjustments: [{ amount: new Prisma.Decimal('-20') }],
+          orderItem: { itemName: 'Thai Massage', orderId: 'o1' },
+        },
+      ] as never);
+    prismaMock.purchaseEntitlement.count.mockResolvedValue(11);
+    prismaMock.memberPayout.findMany.mockResolvedValue([
+      { id: 'p1', amount: new Prisma.Decimal('780'), status: 'PAID', reference: 'UTR1', transferDate: PAST, createdAt: PAST, _count: { items: 1 } },
+    ] as never);
+
+    const res = await getMyEarnings('owner-1', { page: 2, pageSize: 10, search: 'thai' });
+
+    const pageCall = prismaMock.purchaseEntitlement.findMany.mock.calls[1][0]!;
+    expect(pageCall.where).toMatchObject({ vendorId: VENDOR_ID });
+    expect(JSON.stringify(pageCall.where)).toContain('itemName');
+    expect(pageCall.skip).toBe(10);
+    expect(res.statementTotal).toBe(11);
+    expect(res.statement[0]).toMatchObject({ itemName: 'Thai Massage', orderId: 'o1', customerPaid: 1000, commission: 200, share: 780 });
+    expect(res.statement[0]).not.toHaveProperty('otpHash');
+    expect(res.payoutHistory[0]).toMatchObject({ id: 'p1', amount: 780, status: 'PAID', reference: 'UTR1', itemCount: 1 });
   });
 });

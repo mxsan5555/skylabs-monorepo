@@ -138,3 +138,20 @@ describe('VendorCustomerDetailPage — back navigation context', () => {
     expect(navigateMock).toHaveBeenCalledWith('/account/orders/order-1');
   });
 });
+
+describe('VendorCustomerDetailPage — order row action', () => {
+  it('opens the vendor order page (not the staff /account/orders route) and remembers where to come back to', async () => {
+    getMyCustomerMock.mockResolvedValue({ data: { id: CUSTOMER_ID, name: 'Priya', phone: null, email: null, totalOrders: 1, confirmedPaymentsTotal: 0 } });
+    renderAt();
+    await screen.findByRole('heading', { level: 1 }, LONG);
+    await waitFor(() => expect(document.querySelector('sky-data-table')).toBeTruthy(), LONG);
+
+    fireEvent(
+      document.querySelector('sky-data-table') as Element,
+      new CustomEvent('sky-dt-row-action', { detail: { action: 'view', row: { 'Order ID': 'order-9' } } }),
+    );
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders/order-9', {
+      state: { backTo: `/account/vendor-customers/${CUSTOMER_ID}` },
+    });
+  });
+});

@@ -281,7 +281,7 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
   table; an empty search keeps the table; Last Order is the formatted date.
   `?search=` (service cases): trimmed, case-insensitive on name; phone/email match only with an open
   order (never probes hidden contact); `meta.total` follows the filter; blank = no filter; over 200 chars is 422.
-- Vendor console polish (frontend): `dashboard-groups.test.tsx` (vendor cards, links by permission, staff unchanged); `vendor-business-profile.test.tsx` (one badge, no "Status:", success snackbar only after save, error snackbar); `vendor-deals.test.tsx` (client search and status filter, total follows); `vendor-products.test.tsx` (server search/filter/paging, first-click edit, delete Yes / No / failure); `vendor-customers.test.tsx` (`search` param, back to page 1); `customer-detail-orders.test.tsx` (`showVendor`); `vendor-orders-page.test.tsx` (floating scan button, counts, zero fallback, In progress).
+- Vendor console polish (frontend): `dashboard-groups.test.tsx` (vendor cards, links by permission, staff unchanged); `vendor-business-profile.test.tsx` (one badge, no "Status:", success snackbar only after save, error snackbar); `vendor-deals.test.tsx` (client search and status filter, total follows); `vendor-products.test.tsx` (server search/filter/paging, first-click edit, delete Yes / No / failure); `vendor-customers.test.tsx` (`search` param, back to page 1); `earnings-payouts.test.tsx` (balance cards, empty/403/error, statement mapping, search/paging, View order, payout history table); `settlement.service.test.ts` (`getMyEarnings` totals, paging); `settlements.routes.test.ts` (`/me/earnings` gate and shape, `/members/:vendorId` staff-only); `customer-detail-orders.test.tsx` (`showVendor`, search param, `vendorView` fulfilment status); `vendor-customer-detail-page.test.tsx` (order View opens `/account/vendor-orders/:id` with `backTo`); `vendor-order-detail-page.test.tsx` (Back honours `backTo`); `orders.test.tsx` member scope (fulfilment status, filter → `fulfilment`/`status`, View Customer); `vendor-orders-page.test.tsx` (View order / Record delivery links, tile links); `fulfilment-history-page.test.tsx` (history tables, search, View order, empty/error/unknown type); `voucher.service.test.ts` (`listFulfilmentHistory`); `order.service.test.ts` (`fulfilment` filter); `vendor-orders-page.test.tsx` (floating scan button, counts, zero fallback, In progress).
 - Pending fulfilment `counts` (`voucher.service.test.ts` "listPendingFulfilment", `vouchers.routes.test.ts`):
   per-status tallies (service ACTIVE / STARTED+COMPLETED, product ACTIVE / COMPLETED, other statuses
   ignored), zero counts for an empty vendor, `groupBy` scoped to the caller vendor only.
@@ -458,6 +458,48 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
   - Legacy `?tab=scan`/`?tab=verify` deep links from the deleted 3-tab page redirect to the
     scanner / this page's own Services-waiting list respectively, rather than landing on a tab
     that no longer exists.
+  - **Vendor order flow refinement:** every vendor entry point (customer detail orders table,
+    orders table, pending lists, payments statement) opens the one `/account/vendor-orders/:orderId`
+    page, and the row action reads "View order" everywhere in the vendor console. Cases:
+    - `orders.test.tsx`: `scope="member"` renders no Payment Status select (only the table's
+      Status filter), and sends no `paymentStatus` to `listOrders` even when `?paymentStatus=PAID`
+      is in the URL; `scope="admin"` still renders it and sends it. Member row action label is
+      "View order", admin stays "View".
+    - `customer-detail-orders.test.tsx`: with `vendorView` the row action is "View order" and calls
+      `onView`; the admin/customer versions keep "View".
+    - `vendor-order-detail-page.test.tsx`: "View customer" links to
+      `/account/vendor-customers/:customerId` with `state.fromOrderBackTo` set to the order page,
+      and is hidden without `vendor-portal.customers:view`.
+
+  - **Vendor table sorting (client-side only, X-13):** only tables that already hold every row in
+    the browser get `sortable` columns: Deals, Therapists, Payout history. Server-paged tables
+    (orders, products, customers, statement, history) stay unsorted until their API takes `sort`.
+    Cases:
+    - Same pattern as the showcase: the page reads `sortKey`/`sortDir` from `sky-dt-params-change`,
+      sorts the rows with `localeCompare`, then slices the page. No shared helper.
+    - `vendor-deals.test.tsx`: Deal sort reorders the whole filtered list before paging (page 1
+      shows the true first rows), and a row action after sorting acts on the clicked deal. Price
+      stays unsortable (its text is not comparable).
+    - `vendor-therapists.test.tsx`: Name sort; a list longer than the page size shows only that
+      page's rows and the next page the rest; a row action acts on the clicked therapist.
+    - `earnings-payouts.test.tsx`: Amount/Date sort uses the real amount and date, not the
+      formatted text.
+
+  - **Vendor flow audit fixes (X-14, frontend only):**
+    - Money: vendor order rows and the vendor order page show the sum of the vendor's own items,
+      never `order.total` or the order-wide payment (`orders.test.tsx`, `customer-detail-orders.test.tsx`,
+      `vendor-order-detail-page.test.tsx`); vendor rows carry no email, subtotal or payment internals,
+      admin rows are unchanged.
+    - Notifications: a vendor (no `orders:view`/`vendors:view`) opens `/account/vendor-orders/:id`,
+      `/account/vendor-deals/:id` or `/account/vendor-profile`; staff links unchanged
+      (`notification-link.test.ts`).
+    - Not unit-tested (verify by hand): therapist Edit opens on the first click; Products keeps its
+      table when categories fail to load; one `noindex` tag in the account layout; breadcrumbs on the
+      vendor order and scan pages; "Show all orders" hidden for vendors.
+    - Held (needs API): order list/detail scoping server-side, customer detail contact masking.
+  - **Vendor checkboxes (X-15):** Products and Deals set `selectable`, exactly as the showcase demo
+    does: a checkbox column and select-all, no bulk action behind them (selection clears on a page,
+    search or filter change, a shared-ui limit). Tests assert the attribute on both tables.
 
 ### 4.4 Storefront
 
@@ -671,16 +713,16 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
   - Deal and therapist results use a 20 km radius from the point, nearest first; the Distance
     filter changes it and writes `radius` to the URL (`listing-params.test.ts`,
     `category.test.tsx`).
-  - Nothing within 20 km: "No deals within 20 km of {place}" with Show within 50 km, then 100 km;
-    nothing within 100 km: "No deals available near {place}" with the location control inline.
-    Header and footer stay; no dialog opens. Covered on category/explore/`/deals`/`/therapists`
-    (`ListingBody`, `category.test.tsx`) and on home's "Deals near you" rail (`deals-near-you.tsx`,
-    `home.test.tsx`). The header search panel shows the same "No deals within {km} km" text (no
+  - Nothing near the visitor: "No deals near {short place}" (hero: "No deals in …", full address as
+    tooltip; `short-place.test.ts`) with a "Search another location" button
+    that fires the open-picker event (no 50/100 km buttons). Header and footer stay. Covered by
+    `no-deals-panel.test.tsx`, on category/explore/`/deals`/`/therapists` (`ListingBody`,
+    `category.test.tsx`) and on home's "Deals near you" rail (`deals-near-you.tsx`, `home.test.tsx`). The header search panel shows the same "No deals within {km} km" text (no
     inline widen button in that compact panel) when the query still matched something else —
-    unless the search bar's own city override (item F4, `SearchCitySelect`, independent of this
-    visitor location) is set, which keeps the pre-D40 "No deals in {city} yet, these are from
-    other states" city-text fallback instead (`use-search-suggestions.test.ts`,
-    `site-header.test.tsx`).
+    (`use-search-suggestions.test.ts`, `site-header.test.tsx`). The row shows the full address;
+    the old Search city control and `msd.searchCity` are gone. Home hero by location
+    (`home-hero.service.test.ts`: radius filter, no cross-city fallback, products dropped, empty list;
+    browser-checked 2026-12-11 on desktop and mobile with the empty state and Change Location).
   - Available cities lists each city with its count, links to its city page, marks the current
     city page, and its counts do not change with the visitor's location (`filter-panel.test.tsx`).
     ST-58 check (2026-12-01): Chromium confirmed the anchors and `aria-current` on
@@ -689,7 +731,7 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
     hydration. A therapy category produced links to `/therapists/:city`. `/explore` is a follow-up.
   - Focused D40 run (2026-12-01): 156 tests passed across `site-header.test.tsx`,
     `location-context.test.tsx`, `filter-panel.test.tsx`, `listing-page.test.tsx`,
-    `category.test.tsx`, `search-city-select.test.tsx`, `location-search.test.tsx`,
+    `category.test.tsx`, `location-search.test.tsx`,
     `city-picker-dialog.test.tsx`, `loaders.test.ts` and `use-search-suggestions.test.ts`.
   - City pages (`/deals/:city`, `/category/:slug/:city`, `/therapists/:city`) still prerender and
     stay in the sitemap.
@@ -714,9 +756,9 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
   dashboard; close by button, scrim, Escape with scroll restored; link click navigates and closes;
   Wishlist and Cart actions show real counts and no badge at zero. Manual: 360 px and 430 px
   widths, no horizontal scroll, desktop header unchanged.
-- **ST-66 (2026-12-03), `sky-skeleton`:** defaults are rect, elevation 0, not animated; variant,
+- **ST-66 (2026-12-03), `sky-skeleton`:** defaults are rectangle, elevation 0, not animated; variant,
   elevation and animated reflect; text renders 1 to 10 bones (0 gives 1, 50 gives 10) and only the
-  last of several is shorter; rect and circle ignore `lines`; `width` / `height` reach the bone and
+  last of several is shorter; rectangle and circle ignore `lines`; `width` / `height` reach the bone and
   a circle takes its height as width; elevation 0 to 3 map to `--sky-elevation-N`; the shimmer uses
   the motion token; no `label` is decorative, a `label` gives `role="status"`, `aria-busy` and
   one sr-only text, and removing it drops the role. Tests in `sky-skeleton.test.ts`. Manual: the

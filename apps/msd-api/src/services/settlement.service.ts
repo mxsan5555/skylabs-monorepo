@@ -487,3 +487,114 @@ export async function recordMemberPayout(
 
   return payout;
 }
+
+
+// --- Vendor "Earnings & Payouts" (self-service, vendor-safe) ---------------------------------
+
+export interface MyEarningsTotals {
+  /** Share awaiting service/product completion. */
+  pending: number;
+  /** Within the hold period, or blocked by a dispute. */
+  onHold: number;
+  /** Hold over, waiting for the next payout. */
+  eligible: number;
+  /** A payout is being processed. */
+  processing: number;
+  /** Already paid to the vendor. */
+  received: number;
+  /** Everything above, i.e. the vendor's whole share. */
+  totalShare: number;
+}
+
+/**
+ * The signed-in vendor's own earnings, shaped for the vendor page and nothing else: totals by
+ * payout state, one page of the
+ * order-wise statement, and the payout history. Unlike the admin `getMemberSettlementDetail`
+ * it never returns raw voucher rows, the payout audit trail, or any bank details. A voucher's
+ * share is its member share plus its adjustments; FAILED/VOID vouchers count nowhere.
+ */
+export async function getMyEarnings(
+  callerUserId: string,
+  opts: { page: number; pageSize: number; search?: string },
+) {
+  const vendor = await prisma.member.findUnique({ where: { ownerUserId: callerUserId }, select: { id: true } });
+  if (!vendor) throw new ApiError('NOT_FOUND', 'Complete your business profile first');
+
+  const shareOf = (memberShare: Prisma.Decimal, adjustments: { amount: Prisma.Decimal }[]) =>
+    adjustments.reduce((sum, a) => sum + Number(a.amount), Number(memberShare));
+
+  const contains = opts.search ? { contains: opts.search, mode: 'insensitive' as const } : undefined;
+  const statementWhere: Prisma.PurchaseEntitlementWhereInput = {
+    vendorId: vendor.id,
+    ...(contains ? { OR: [{ voucherCode: contains }, { orderItem: { itemName: contains } }] } : {}),
+  };
+
+  const [light, page, matching, payouts] = await Promise.all([
+    prisma.purchaseEntitlement.findMany({
+      where: { vendorId: vendor.id },
+      select: { settlementStatus: true, holdUntil: true, memberShareAmount: true, adjustments: { select: { amount: true } } },
+    }),
+    prisma.purchaseEntitlement.findMany({
+      where: statementWhere,
+      orderBy: { createdAt: 'desc' },
+      skip: (opts.page - 1) * opts.pageSize,
+      take: opts.pageSize,
+      select: {
+        id: true,
+        voucherCode: true,
+        grossAmount: true,
+        commissionAmount: true,
+        memberShareAmount: true,
+        settlementStatus: true,
+        holdUntil: true,
+        createdAt: true,
+        adjustments: { select: { amount: true } },
+        orderItem: { select: { itemName: true, orderId: true } },
+      },
+    }),
+    prisma.purchaseEntitlement.count({ where: statementWhere }),
+    prisma.memberPayout.findMany({
+      where: { vendorId: vendor.id },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, amount: true, status: true, reference: true, transferDate: true, createdAt: true, _count: { select: { items: true } } },
+    }),
+  ]);
+
+  const now = Date.now();
+  const totals: MyEarningsTotals = { pending: 0, onHold: 0, eligible: 0, processing: 0, received: 0, totalShare: 0 };
+  for (const e of light) {
+    const amount = shareOf(e.memberShareAmount, e.adjustments);
+    if (e.settlementStatus === 'PENDING_FULFILMENT') totals.pending += amount;
+    else if (e.settlementStatus === 'PAID') totals.received += amount;
+    else if (e.settlementStatus === 'PROCESSING') totals.processing += amount;
+    else if (e.settlementStatus === 'ON_HOLD' && e.holdUntil && e.holdUntil.getTime() <= now) totals.eligible += amount;
+    else if (e.settlementStatus === 'ON_HOLD' || e.settlementStatus === 'DISPUTED_BLOCKED') totals.onHold += amount;
+    else continue;
+    totals.totalShare += amount;
+  }
+
+  return {
+    totals,
+    statement: page.map((e) => ({
+      id: e.id,
+      voucherCode: e.voucherCode,
+      itemName: e.orderItem?.itemName ?? null,
+      orderId: e.orderItem?.orderId ?? null,
+      customerPaid: Number(e.grossAmount),
+      commission: Number(e.commissionAmount),
+      share: shareOf(e.memberShareAmount, e.adjustments),
+      settlementStatus: e.settlementStatus,
+      holdUntil: e.holdUntil,
+      createdAt: e.createdAt,
+    })),
+    statementTotal: matching,
+    payoutHistory: payouts.map((p) => ({
+      id: p.id,
+      amount: Number(p.amount),
+      status: p.status,
+      reference: p.reference,
+      date: p.transferDate ?? p.createdAt,
+      itemCount: p._count.items,
+    })),
+  };
+}

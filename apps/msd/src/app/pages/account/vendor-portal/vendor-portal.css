@@ -14,7 +14,6 @@
 .vendor-card-label { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
 .vendor-card-amount { margin: 10px 0 6px; font-size: 1.75rem; font-weight: 700; color: var(--md-sys-color-primary); overflow-wrap: anywhere; }
 .vendor-portal .field-hint { margin: 4px 0; }
-.vendor-payment-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .vendor-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .vendor-summary-grid > *, .vendor-portal .summary-layout > * { min-width: 0; }
 .vendor-facts { margin: 0; display: flex; flex-direction: column; gap: 12px; }

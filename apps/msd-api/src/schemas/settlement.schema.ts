@@ -42,6 +42,11 @@ export const MemberSettlementsQuerySchema = PaginationQuerySchema.extend({
   status: z.enum(['ready']).optional(),
 });
 
+/** The vendor's own Earnings & Payouts page: one page of the order-wise statement. */
+export const MyEarningsQuerySchema = PaginationQuerySchema.extend({
+  search: z.string().trim().max(200).optional(),
+});
+
 export const VendorIdParamSchema = z.object({ vendorId: z.string().uuid() });
 
 /**

@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { ApiError } from '../lib/http';
-import { Prisma, type OrderStatus, type OrderType } from '../generated/prisma-client';
+import { Prisma, type EntitlementStatus, type OrderStatus, type OrderType } from '../generated/prisma-client';
 import { getVendorByOwnerUserId } from './vendor.service';
 import { VISIBLE_DEAL_WHERE, VISIBLE_PRODUCT_WHERE, VISIBLE_THERAPIST_WHERE } from './catalog.service';
 import { assertDealPurchasable, hasPurchaseLimits } from './deal-limits';
@@ -477,6 +477,7 @@ interface OrderListFilters {
   createdFrom?: string;
   createdTo?: string;
   search?: string;
+  fulfilment?: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
 }
 
 interface ScopableItem {
@@ -605,6 +606,19 @@ function orderSearch(search: string, memberId?: string): Prisma.OrderWhereInput[
   ];
 }
 
+/** Orders by fulfilment state, from the vouchers on the (vendor's own) items. Mirrors the
+ *  `fulfilmentStatus` the vendor table shows: cancelled/refunded vouchers are ignored, and only paid
+ *  orders (CONFIRMED/COMPLETED) have a fulfilment state. */
+function fulfilmentWhere(fulfilment: NonNullable<OrderListFilters['fulfilment']>, vendorId?: string): Prisma.OrderWhereInput {
+  const has = (statuses: EntitlementStatus[]): Prisma.OrderWhereInput => ({
+    items: { some: { ...(vendorId ? { vendorId } : {}), purchaseEntitlements: { some: { entitlementStatus: { in: statuses } } } } },
+  });
+  const paid: Prisma.OrderWhereInput = { status: { in: ['CONFIRMED', 'COMPLETED'] } };
+  if (fulfilment === 'COMPLETED') return { AND: [paid, has(['COMPLETED']), { NOT: has(['ACTIVE', 'STARTED', 'OTP_REQUESTED']) }] };
+  if (fulfilment === 'PENDING') return { AND: [paid, has(['ACTIVE']), { NOT: has(['STARTED', 'OTP_REQUESTED', 'COMPLETED']) }] };
+  return { AND: [paid, { OR: [has(['STARTED', 'OTP_REQUESTED']), { AND: [has(['COMPLETED']), has(['ACTIVE'])] }] }] };
+}
+
 /** ALL = the caller holds orders:{action}; OWN = member self-service, own business only. */
 export type OrderScope = 'ALL' | 'OWN';
 
@@ -627,6 +641,7 @@ export async function listOrders(callerUserId: string, scope: OrderScope, opts: 
         }
       : {}),
     ...(opts.search ? { OR: orderSearch(opts.search, vendor?.id) } : {}),
+    ...(opts.fulfilment ? { AND: [fulfilmentWhere(opts.fulfilment, vendor?.id)] } : {}),
   };
   const [rawItems, total] = await Promise.all([
     prisma.order.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (opts.page - 1) * opts.pageSize, take: opts.pageSize, include: ORDER_INCLUDE }),

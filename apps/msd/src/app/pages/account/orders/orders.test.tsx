@@ -141,6 +141,31 @@ describe('OrderManagement — reworked row mapping', () => {
     expect(row.__customerId).toBe('cust-1');
   });
 
+  it('a vendor row shows only their items as Amount and carries no email, subtotal or payment internals', async () => {
+    const order: Order = { ...BASE_ORDER, total: '5000.00', subtotal: '5000.00' };
+    listOrdersMock.mockResolvedValue({ data: [order], meta: { total: 1 } });
+    render(
+      <MemoryRouter initialEntries={['/account/vendor-orders']}>
+        <OrderManagement scope="member" />
+      </MemoryRouter>,
+    );
+    await waitForTableLoaded(1);
+    const [row] = tableRows();
+    expect(row.Amount).toBe('₹1,000.00'); // the one scoped item, not the ₹5,000 order total
+    for (const key of ['Customer Email', 'Subtotal', 'Payment Provider', 'Payment Failure Reason']) expect(row).not.toHaveProperty(key);
+  });
+
+  it('keeps the order-wide Amount, email and payment fields for admin', async () => {
+    const order: Order = { ...BASE_ORDER, total: '5000.00', subtotal: '5000.00' };
+    listOrdersMock.mockResolvedValue({ data: [order], meta: { total: 1 } });
+    renderPage();
+    await waitForTableLoaded(1);
+    const [row] = tableRows();
+    expect(row.Amount).toBe('₹5,000.00');
+    expect(row['Customer Email']).toBe('asha@example.com');
+    expect(row.Subtotal).toBe('₹5000.00');
+  });
+
   it('shows "+N more items" and "N members" for a multi-item, multi-vendor order', async () => {
     const order: Order = {
       ...BASE_ORDER,
@@ -334,10 +359,44 @@ describe('OrderManagement — scope="member" hides the admin-only member picker'
     );
     await waitForTableLoaded(1);
 
-    // Only "Payment Status" remains — "Search members" (text field) and "Member" (select) are gone.
+    // The whole filter row is admin-only: "Payment Status", "Search members" and "Member" are gone.
     expect(filterRowTextFieldCount()).toBe(0);
-    expect(filterRowSelectCount()).toBe(1);
+    expect(filterRowSelectCount()).toBe(0);
     expect(listVendorsMock).not.toHaveBeenCalled();
+  });
+
+  it('ignores ?paymentStatus= under scope="member" but sends it under scope="admin"', async () => {
+    listOrdersMock.mockResolvedValue({ data: [BASE_ORDER], meta: { total: 1 } });
+    render(
+      <MemoryRouter initialEntries={['/account/vendor-orders?paymentStatus=PAID']}>
+        <OrderManagement scope="member" />
+      </MemoryRouter>,
+    );
+    await waitForTableLoaded(1);
+    expect(listOrdersMock).toHaveBeenCalled();
+    expect(listOrdersMock.mock.calls.every(([, opts]) => opts.paymentStatus === undefined)).toBe(true);
+
+    listOrdersMock.mockClear();
+    renderPage('/account/orders?paymentStatus=PAID');
+    await waitFor(() => expect(listOrdersMock).toHaveBeenCalledWith('test-token', expect.objectContaining({ paymentStatus: 'PAID' })));
+  });
+
+  it('labels the row action "View order" for members and "View" for admin', async () => {
+    listOrdersMock.mockResolvedValue({ data: [BASE_ORDER], meta: { total: 1 } });
+    const label = () =>
+      (JSON.parse(document.querySelector('sky-data-table')?.getAttribute('actions') ?? '[]') as { label: string }[])[0]?.label;
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/account/vendor-orders']}>
+        <OrderManagement scope="member" />
+      </MemoryRouter>,
+    );
+    await waitForTableLoaded(1);
+    expect(label()).toBe('View order');
+    unmount();
+
+    renderPage();
+    await waitForTableLoaded(1);
+    expect(label()).toBe('View');
   });
 
   it('still renders pagination/search/status-filter/summary cards under scope="member" — only the member picker is removed', async () => {
@@ -483,5 +542,81 @@ describe('OrderManagement — "View" row action targets the right order-detail r
     fireEvent(table(), new CustomEvent('sky-dt-row-action', { detail: { action: 'view-order', row: { __orderId: 'order-1' } } }));
 
     expect(navigateMock).toHaveBeenCalledWith('/account/orders/order-1', expect.anything());
+  });
+});
+
+/**
+ * Feature: the vendor's "All orders" table shows fulfilment status (from the vouchers), because
+ * `order.status` stays CONFIRMED after payment. Its status filter offers the same values and asks
+ * the API for them via `fulfilment`; View Customer opens the member-scoped customer page.
+ */
+describe('OrderManagement — scope="member" fulfilment status', () => {
+  const ent = (entitlementStatus: string) => ({ entitlementStatus });
+  const memberOrder = (ents: string[]): Order =>
+    ({ ...BASE_ORDER, items: [{ ...BASE_ORDER.items[0], purchaseEntitlements: ents.map(ent) }] }) as unknown as Order;
+  const tableAttr = (name: string) => {
+    const table = document.querySelector('sky-data-table') as (HTMLElement & Record<string, unknown>) | null;
+    return String(table?.[name] ?? table?.getAttribute(name === 'filterOptions' ? 'filter-options' : name) ?? '');
+  };
+
+  beforeEach(() => {
+    grantedPermissions = new Set(['vendor-portal.orders:view', 'vendor-portal.customers:view']);
+  });
+
+  it('shows Completed once every voucher is used and offers fulfilment filter values', async () => {
+    listOrdersMock.mockResolvedValue({ data: [memberOrder(['COMPLETED'])], meta: { total: 1 } });
+    render(
+      <MemoryRouter initialEntries={['/account/vendor-orders']}>
+        <OrderManagement scope="member" />
+      </MemoryRouter>,
+    );
+    await waitForTableLoaded(1);
+    expect(JSON.parse(tableAttr('rows'))[0]['Order Status']).toBe('Completed');
+    expect(tableAttr('filterOptions')).toContain('FULFIL_IN_PROGRESS');
+    expect(tableAttr('columns')).not.toContain('PENDING_PAYMENT'); // fulfilment column, not the order-status map
+  });
+
+  it('sends the chosen fulfilment filter to the API as `fulfilment`, not `status`', async () => {
+    listOrdersMock.mockResolvedValue({ data: [memberOrder(['STARTED'])], meta: { total: 1 } });
+    render(
+      <MemoryRouter initialEntries={['/account/vendor-orders']}>
+        <OrderManagement scope="member" />
+      </MemoryRouter>,
+    );
+    await waitForTableLoaded(1);
+    fireEvent(
+      document.querySelector('sky-data-table') as Element,
+      new CustomEvent('sky-dt-params-change', { detail: { page: 1, pageSize: 10, search: '', filter: 'FULFIL_IN_PROGRESS' } }),
+    );
+    await waitFor(
+      () => expect(listOrdersMock).toHaveBeenLastCalledWith('test-token', expect.objectContaining({ fulfilment: 'IN_PROGRESS', status: undefined })),
+      LONG,
+    );
+  });
+
+  it('a plain order-status filter (Cancelled) still goes out as `status`', async () => {
+    listOrdersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
+    render(
+      <MemoryRouter initialEntries={['/account/vendor-orders?filter=CANCELLED']}>
+        <OrderManagement scope="member" />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(listOrdersMock).toHaveBeenCalledWith('test-token', expect.objectContaining({ status: 'CANCELLED', fulfilment: undefined })), LONG);
+  });
+
+  it('View Customer opens the member customer page, not the staff one', async () => {
+    listOrdersMock.mockResolvedValue({ data: [memberOrder(['ACTIVE'])], meta: { total: 1 } });
+    render(
+      <MemoryRouter initialEntries={['/account/vendor-orders']}>
+        <OrderManagement scope="member" />
+      </MemoryRouter>,
+    );
+    await waitForTableLoaded(1);
+    expect(tableAttr('actions')).toContain('view-customer');
+    fireEvent(
+      document.querySelector('sky-data-table') as Element,
+      new CustomEvent('sky-dt-row-action', { detail: { action: 'view-customer', row: { __customerId: 'cust-1', __orderId: 'order-1' } } }),
+    );
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-customers/cust-1');
   });
 });

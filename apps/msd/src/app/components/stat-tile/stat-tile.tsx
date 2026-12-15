@@ -13,6 +13,18 @@ export interface StatTileProps {
   to?: string;
   /** The value is still loading: a skeleton stands in for it. */
   loading?: boolean;
+  /** Id of an element on the same page; the whole card scrolls to it and moves focus there
+   *  (a same-page link, shown with a down arrow). Ignored when `to` is set. */
+  scrollToId?: string;
+}
+
+function scrollToElement(id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
 }
 
 /**
@@ -20,7 +32,7 @@ export interface StatTileProps {
  * whole card is one link with an arrow. Shared by the admin dashboard and the member page
  * (item 7) so both read the same way. Styles: `.dashboard-stat*` in styles.css.
  */
-export function StatTile({ icon, value, label, detail, to, loading = false }: StatTileProps) {
+export function StatTile({ icon, value, label, detail, to, loading = false, scrollToId }: StatTileProps) {
   const body = (
     <>
       <span className="dashboard-stat__icon">
@@ -46,6 +58,23 @@ export function StatTile({ icon, value, label, detail, to, loading = false }: St
       </span>
     </>
   );
+  if (!to && scrollToId) {
+    return (
+      <a
+        href={`#${scrollToId}`}
+        className="dashboard-stat"
+        onClick={(e) => {
+          e.preventDefault();
+          scrollToElement(scrollToId);
+        }}
+      >
+        {body}
+        <span className="dashboard-stat__go">
+          <Icon aria-hidden="true">arrow_downward</Icon>
+        </span>
+      </a>
+    );
+  }
   if (!to) return <div className="dashboard-stat">{body}</div>;
   return (
     <Link to={to} className="dashboard-stat">

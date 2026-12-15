@@ -62,7 +62,7 @@ export function VendorCustomerDetailPage() {
   const backTo = (location.state as BackState | null)?.fromOrderBackTo;
 
   const openOrder = useCallback(
-    (orderId: string) => navigate(`/account/orders/${orderId}`, { state: { backTo: `${location.pathname}${location.search}` } }),
+    (orderId: string) => navigate(`/account/vendor-orders/${orderId}`, { state: { backTo: `${location.pathname}${location.search}` } }),
     [navigate, location.pathname, location.search],
   );
 
@@ -122,7 +122,7 @@ export function VendorCustomerDetailPage() {
 
       <section aria-labelledby="vendor-customer-orders-title">
         <h2 id="vendor-customer-orders-title" className="section-title">Orders with My Business</h2>
-        <CustomerDetailOrders token={token} customerId={customer.id} mode="orders" showVendor={false} onView={openOrder} />
+        <CustomerDetailOrders token={token} customerId={customer.id} mode="orders" showVendor={false} vendorView onView={openOrder} />
       </section>
     </div>
   );

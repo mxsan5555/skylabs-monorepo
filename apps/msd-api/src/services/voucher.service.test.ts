@@ -14,7 +14,7 @@ vi.mock('./media-validation.service', () => ({ validateMediaFile: () => ({ exten
 
 import { prisma } from '../lib/prisma';
 import { Prisma } from '../generated/prisma-client';
-import { verifyVoucher, startService, finishService, markProductPickedUp, listPendingFulfilment, recordDeliveryEvidence } from './voucher.service';
+import { verifyVoucher, startService, finishService, markProductPickedUp, listPendingFulfilment, listFulfilmentHistory, recordDeliveryEvidence } from './voucher.service';
 
 const prismaMock = vi.mocked(prisma, true);
 
@@ -575,5 +575,64 @@ describe('recordDeliveryEvidence', () => {
         }),
       }),
     );
+  });
+});
+
+/**
+ * Feature: listFulfilmentHistory, the vouchers behind the Orders page's Service Scanned /
+ * Product Delivered tiles. Own vendor only; search is item/customer name only.
+ */
+describe('listFulfilmentHistory', () => {
+  const row = (overrides: Record<string, unknown> = {}) => ({
+    id: ENTITLEMENT_ID,
+    fulfilmentKind: 'SERVICE_SESSION',
+    entitlementStatus: 'COMPLETED',
+    serviceStartedAt: new Date('2026-12-01T10:00:00.000Z'),
+    completedAt: new Date('2026-12-01T11:00:00.000Z'),
+    shippedAt: null,
+    orderItem: { itemName: 'Thai Massage', therapistId: null, dealId: 'd1', orderId: ORDER_ID },
+    customer: { name: 'Priya', phone: '+919876543210' },
+    ...overrides,
+  });
+
+  it('throws NOT_FOUND without a vendor profile', async () => {
+    prismaMock.member.findUnique.mockResolvedValue(null);
+    await expect(listFulfilmentHistory(CALLER_ID, { type: 'services', page: 1, pageSize: 10 })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('services: own vendor, scanned (STARTED/COMPLETED) service vouchers, mapped with dates', async () => {
+    prismaMock.member.findUnique.mockResolvedValue({ id: VENDOR_ID } as never);
+    prismaMock.purchaseEntitlement.findMany.mockResolvedValue([row()] as never);
+    prismaMock.purchaseEntitlement.count.mockResolvedValue(1);
+
+    const { items, total } = await listFulfilmentHistory(CALLER_ID, { type: 'services', page: 1, pageSize: 10 });
+
+    expect(prismaMock.purchaseEntitlement.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { vendorId: VENDOR_ID, fulfilmentKind: 'SERVICE_SESSION', entitlementStatus: { in: ['STARTED', 'COMPLETED'] } },
+        skip: 0,
+        take: 10,
+      }),
+    );
+    expect(total).toBe(1);
+    expect(items[0]).toMatchObject({ kind: 'DEAL', itemName: 'Thai Massage', orderId: ORDER_ID, customerName: 'Priya' });
+    expect(items[0].scannedAt).toBeInstanceOf(Date);
+  });
+
+  it('products: only COMPLETED pickup/shipped vouchers; search covers item and customer name only', async () => {
+    prismaMock.member.findUnique.mockResolvedValue({ id: VENDOR_ID } as never);
+    prismaMock.purchaseEntitlement.findMany.mockResolvedValue([row({ fulfilmentKind: 'PRODUCT_PICKUP' })] as never);
+    prismaMock.purchaseEntitlement.count.mockResolvedValue(1);
+
+    const { items } = await listFulfilmentHistory(CALLER_ID, { type: 'products', page: 2, pageSize: 5, search: 'oil' });
+
+    const args = prismaMock.purchaseEntitlement.findMany.mock.calls.at(-1)![0]!;
+    expect(args.where).toMatchObject({ vendorId: VENDOR_ID, fulfilmentKind: { in: ['PRODUCT_PICKUP', 'PRODUCT_SHIPPED'] }, entitlementStatus: 'COMPLETED' });
+    expect(args.skip).toBe(5);
+    const searched = JSON.stringify(args.where!.OR);
+    expect(searched).toContain('itemName');
+    expect(searched).not.toContain('phone');
+    expect(searched).not.toContain('voucherCode');
+    expect(items[0].kind).toBe('PRODUCT');
   });
 });

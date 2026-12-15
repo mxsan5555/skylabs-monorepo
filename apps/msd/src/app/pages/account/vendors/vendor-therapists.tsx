@@ -37,12 +37,12 @@ import { skipIfUnchanged } from '../../../../utils/dirty';
 import { MediaUploader } from '../../../components/media-uploader';
 
 const THERAPIST_COLUMNS = JSON.stringify([
-  { key: 'Type', label: 'Type' },
-  { key: 'Name', label: 'Name' },
-  { key: 'Branch', label: 'Branch' },
-  { key: 'Specialization', label: 'Specialization' },
-  { key: 'Experience', label: 'Experience' },
-  { key: 'Status', label: 'Status', type: 'status', statusMap: { Active: 'success', Inactive: 'error' } },
+  { key: 'Type', label: 'Type', sortable: true },
+  { key: 'Name', label: 'Name', sortable: true },
+  { key: 'Branch', label: 'Branch', sortable: true },
+  { key: 'Specialization', label: 'Specialization', sortable: true },
+  { key: 'Experience', label: 'Experience', sortable: true },
+  { key: 'Status', label: 'Status', sortable: true, type: 'status', statusMap: { Active: 'success', Inactive: 'error' } },
 ]);
 
 /** A therapist row joined with the branch it belongs to, so the flat merged list (across all
@@ -72,9 +72,11 @@ const THERAPIST_ACTIONS = JSON.stringify([
 interface TableParams {
   page: number;
   pageSize: number;
+  sortKey: string;
+  sortDir: 'asc' | 'desc' | '';
 }
 
-const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 20 };
+const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 20, sortKey: '', sortDir: '' };
 
 /**
  * Vendor self-service "Therapists" page. The API is branch-scoped
@@ -164,7 +166,19 @@ export function VendorTherapists() {
     () => new Map(specializationCategories.map((category) => [category.id, category.name])),
     [specializationCategories],
   );
-  const rows = useMemo(() => JSON.stringify(therapists.map((t) => toRow(t, specializationNameMap))), [therapists, specializationNameMap]);
+  // Same pattern as the showcase: sort the whole list, then slice the page. The page's therapists
+  // are kept beside their rows so a row action always acts on the therapist that was clicked.
+  const pageTherapists = useMemo(() => {
+    const entries = therapists.map((therapist) => ({ therapist, row: toRow(therapist, specializationNameMap) }));
+    if (params.sortKey) {
+      entries.sort((a, b) => {
+        const cmp = String(a.row[params.sortKey]).localeCompare(String(b.row[params.sortKey]), undefined, { numeric: true });
+        return params.sortDir === 'desc' ? -cmp : cmp;
+      });
+    }
+    return entries.slice((params.page - 1) * params.pageSize, params.page * params.pageSize);
+  }, [therapists, specializationNameMap, params]);
+  const rows = useMemo(() => JSON.stringify(pageTherapists.map((entry) => entry.row)), [pageTherapists]);
 
   useEffect(() => {
     const el = tableRef.current;
@@ -172,15 +186,14 @@ export function VendorTherapists() {
 
     const onParamsChange = (e: Event) => {
       const detail = (e as CustomEvent<SkyDataTableParamsDetail>).detail;
-      setParams({ page: detail.page, pageSize: detail.pageSize });
+      setParams({ page: detail.page, pageSize: detail.pageSize, sortKey: detail.sortKey, sortDir: detail.sortDir });
     };
     const onRowAction = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string; row: Record<string, unknown>; rowIndex: number }>).detail;
-      const therapist = therapists[detail.rowIndex];
+      const therapist = pageTherapists[detail.rowIndex]?.therapist;
       if (!therapist) return;
       if (detail.action === 'edit') {
         setEditingTherapist(therapist);
-        editDialogRef.current?.show();
       } else if (detail.action === 'manage-packages') {
         setManagingTherapist(therapist);
         packagesDialogRef.current?.show();
@@ -196,7 +209,7 @@ export function VendorTherapists() {
       el.removeEventListener('sky-dt-row-action', onRowAction);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [therapists]);
+  }, [pageTherapists]);
 
   return (
     <div className="admin-page admin-page--wide">
@@ -315,6 +328,13 @@ function TherapistFormDialog({
   const submittingRef = useRef(false);
 
   const set = <K extends keyof TherapistInput>(key: K, value: TherapistInput[K]) => setForm((f) => ({ ...f, [key]: value }));
+
+  // The edit dialog only mounts once a therapist is picked (keyed by id), so it opens itself on
+  // mount; calling `show()` from the row action ran against a still-null ref and needed a second
+  // click. The Add dialog is always mounted (no `therapist`) and is opened by its own button.
+  useEffect(() => {
+    if (therapist) dialogRef.current?.show();
+  }, [dialogRef, therapist]);
 
   const submit = async () => {
     if (submittingRef.current) return;

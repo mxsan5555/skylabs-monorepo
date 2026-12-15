@@ -124,6 +124,35 @@ export function listPendingFulfilment(token: string | null) {
   return apiGet<PendingFulfilmentResponse>('/vouchers/pending-fulfilment', token);
 }
 
+export type FulfilmentHistoryType = 'services' | 'products';
+
+/** One voucher behind the Service Scanned / Product Delivered tiles. */
+export interface FulfilmentHistoryRow {
+  id: string;
+  itemName: string;
+  kind: 'DEAL' | 'THERAPIST' | 'PRODUCT';
+  fulfilmentKind: FulfilmentKind;
+  entitlementStatus: EntitlementStatus;
+  customerName: string | null;
+  customerPhone: string | null;
+  orderId: string;
+  scannedAt: string | null;
+  completedAt: string | null;
+  shippedAt: string | null;
+}
+
+/** The vouchers behind the Orders page's two lifetime tiles; paginated, searchable, own vendor only. */
+export function listFulfilmentHistory(
+  token: string | null,
+  opts: { type: FulfilmentHistoryType; page?: number; pageSize?: number; search?: string },
+) {
+  const usp = new URLSearchParams({ type: opts.type });
+  if (opts.page) usp.set('page', String(opts.page));
+  if (opts.pageSize) usp.set('pageSize', String(opts.pageSize));
+  if (opts.search) usp.set('search', opts.search);
+  return apiGet<FulfilmentHistoryRow[]>(`/vouchers/history?${usp.toString()}`, token);
+}
+
 export function startService(token: string | null, code: string) {
   return apiPost<VoucherEntitlement>(`/vouchers/${code}/start`, token);
 }

@@ -9,13 +9,14 @@ import { showSnackbar } from '../../../../snackbar/snackbar';
 import { fromPriceLabel } from './deal-format';
 
 const DEAL_COLUMNS = JSON.stringify([
-  { key: 'Deal', label: 'Deal' },
-  { key: 'Branch', label: 'Branch' },
-  { key: 'Packages', label: 'Packages' },
+  { key: 'Deal', label: 'Deal', sortable: true },
+  { key: 'Branch', label: 'Branch', sortable: true },
+  { key: 'Packages', label: 'Packages', sortable: true },
   { key: 'Price', label: 'Price' },
   {
     key: 'Status',
     label: 'Status',
+    sortable: true,
     type: 'status',
     statusMap: { ACTIVE: 'success', DRAFT: 'warning', INACTIVE: 'error', EXPIRED: 'error' },
   },
@@ -50,6 +51,8 @@ interface TableParams {
   pageSize: number;
   search: string;
   filter: string;
+  sortKey: string;
+  sortDir: 'asc' | 'desc' | '';
 }
 
 /** Search matches the deal title, branch (name and city) and category, case-insensitively. */
@@ -72,7 +75,7 @@ export function VendorDeals() {
   const [deals, setDeals] = useState<Deal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [params, setParams] = useState<TableParams>({ page: 1, pageSize: 20, search: '', filter: '' });
+  const [params, setParams] = useState<TableParams>({ page: 1, pageSize: 20, search: '', filter: '', sortKey: '', sortDir: '' });
   const tableRef = useRef<HTMLElement>(null);
 
   const load = useCallback(async () => {
@@ -106,10 +109,17 @@ export function VendorDeals() {
     }
   };
 
-  const filtered = useMemo(
-    () => deals.filter((d) => matchesSearch(d, params.search) && (!params.filter || d.status === params.filter)),
-    [deals, params.search, params.filter],
-  );
+  // Same pattern as the showcase: filter, sort the whole list, then slice the page.
+  const filtered = useMemo(() => {
+    const data = deals.filter((d) => matchesSearch(d, params.search) && (!params.filter || d.status === params.filter));
+    if (!params.sortKey) return data;
+    const withRows = data.map((deal) => ({ deal, row: toRow(deal) }));
+    withRows.sort((a, b) => {
+      const cmp = String(a.row[params.sortKey]).localeCompare(String(b.row[params.sortKey]), undefined, { numeric: true });
+      return params.sortDir === 'desc' ? -cmp : cmp;
+    });
+    return withRows.map((entry) => entry.deal);
+  }, [deals, params.search, params.filter, params.sortKey, params.sortDir]);
   const pageRows = useMemo(
     () => filtered.slice((params.page - 1) * params.pageSize, params.page * params.pageSize),
     [filtered, params.page, params.pageSize],
@@ -121,7 +131,7 @@ export function VendorDeals() {
     if (!el) return;
     const onParamsChange = (e: Event) => {
       const detail = (e as CustomEvent<SkyDataTableParamsDetail>).detail;
-      setParams({ page: detail.page, pageSize: detail.pageSize, search: detail.search, filter: detail.filter });
+      setParams({ page: detail.page, pageSize: detail.pageSize, search: detail.search, filter: detail.filter, sortKey: detail.sortKey, sortDir: detail.sortDir });
     };
     const onRowAction = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string; rowIndex: number }>).detail;
@@ -181,6 +191,7 @@ export function VendorDeals() {
           loading={loading}
           searchable
           search-placeholder="Search by deal, branch or category…"
+          selectable
           filter-label="Status"
           filter-options={DEAL_FILTERS}
           actions={DEAL_ACTIONS}

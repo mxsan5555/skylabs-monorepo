@@ -83,6 +83,7 @@ describe('VendorProducts', () => {
     expect(listMyProductsMock).toHaveBeenCalledWith('tok', { page: 1, pageSize: 20, search: undefined, status: undefined });
     expect(table().getAttribute('total')).toBe('41');
     expect(table().hasAttribute('searchable')).toBe(true);
+    expect(table().hasAttribute('selectable')).toBe(true); // checkboxes + select-all, as in the showcase
     expect(JSON.parse(table().getAttribute('filter-options') ?? '[]').map((o: { value: string }) => o.value)).toEqual(['', 'active', 'inactive']);
   });
 

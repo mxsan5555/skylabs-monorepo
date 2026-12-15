@@ -123,6 +123,8 @@ function AdminShell() {
             <NotificationBell />
           </div>
           <main className="admin-content">
+            {/* Every account console page is private: one tag here instead of one per page. */}
+            <meta name="robots" content="noindex" />
             <Suspense fallback={<AdminLoading />}>
               <Outlet />
             </Suspense>

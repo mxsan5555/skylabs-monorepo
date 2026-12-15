@@ -528,8 +528,45 @@ A member who opens another member's deal, branch, package or therapist gets 404.
 - **Tables:** Deals search (title, branch, category) and status filter run on the loaded list. Products search and Active/Inactive filter go to `GET /vendors/me/products` with real paging. Customers search goes to `GET /vendors/me/customers?search=` (name, phone, email); the staff view of a member's customers has no search.
 - **Products:** Edit opens on the first click (dialog always mounted, opened from an effect). Delete asks "Delete '<name>'? This can be undone." with Yes / No and reports the result in a snackbar. Wording to confirm: the API delete is permanent today.
 - **Customer detail:** `CustomerDetailOrders` takes `showVendor` (default true); the vendor portal passes false.
-- **Vendor Customers list (rules, D19 applies):** columns Name, City, Orders, Last Order, Contact. Contact is one cell: phone on the first line, email beneath it, shown only while the customer has an open order (a `CONFIRMED` order with this member, `hasOpenOrder`); otherwise "Hidden until an order is open". Staff on a member's Customers tab always see contact (D12) and their View action opens `/account/customers/:id` (needs `customers:view`); the member's own View opens `/account/vendor-customers/:id`. A failed load shows only the error, never an empty table. A member with no customers sees "No customers yet" instead of an empty table; an empty search result keeps the table's own message. No sort, filter, Total Spent or average values until the API supplies them (sort and filter on one page of a paginated list would be wrong).
+- **Vendor Earnings & Payouts (`/account/vendor-payments`, rules):** read-only, `vendor-portal.payments:view`. Four balance cards (Service Pending, On Hold, Ready for Payout, Received). Payout details (bank, UPI) are not repeated here; they live in Business profile → Bank details. The order-wise statement is server-side searchable and paginated (newest first) with the columns Purchase (+ voucher and order), Customer paid, MSD fee, Your share, Payout status; the single row action opens the vendor order page `/account/vendor-orders/:orderId` (never the scan page). A voucher whose hold has ended reads Ready for payout. Payout history is a visible table (date, amount, vouchers, reference, status). A voucher's share is its member share plus adjustments; FAILED and VOID vouchers count nowhere. The vendor reads `GET /settlements/me/earnings`, not the admin detail route, which is now staff-only.
+- **Vendor Customers list (rules, D19 applies):** columns Name, City, Orders, Last Order, Contact. Contact is one cell: phone on the first line, email beneath it, shown only while the customer has an open order (a `CONFIRMED` order with this member, `hasOpenOrder`); otherwise "Hidden until an order is open". Staff on a member's Customers tab always see contact (D12) and their View action opens `/account/customers/:id` (needs `customers:view`); the member's own View opens `/account/vendor-customers/:id`. On that page the orders table is searchable (`search` param of `GET /orders`, member-scoped server-side) and its View action opens `/account/vendor-orders/:orderId` (a member lacks the staff `orders` permission, so `/account/orders/:id` would bounce to the profile), with Back returning to the customer. The table's status column for a member is the fulfilment status derived from the order's vouchers (Pending, In progress, Completed, Cancelled, Pending payment), not `order.status`, which stays CONFIRMED after payment until staff change it by hand. The vendor Orders page (`/account/vendor-orders`) follows the same rule: its "All orders" table shows that fulfilment status, the Service Scanned and Product Delivered tiles open `/account/vendor-orders/history/services|products` (searchable, paginated vouchers with dates, each row opens its order); its status filter (Pending, In progress, Completed, Pending payment, Cancelled) matches the column (`fulfilment` / `status` params), View Customer opens `/account/vendor-customers/:id`, search covers customer name and the member's own item names only, and every pending-list row links to its order (shipped products: Record delivery). A failed load shows only the error, never an empty table. A member with no customers sees "No customers yet" instead of an empty table; an empty search result keeps the table's own message. No sort, filter, Total Spent or average values until the API supplies them (sort and filter on one page of a paginated list would be wrong).
 - **Orders:** the scan button floats at the bottom centre (navigation only). Above each list a count pair from `counts` on `GET /vouchers/pending-fulfilment` (Service Waiting, Service Already Scanned, Product to Send, Product Delivered); absent counts read 0. A started service reads "In progress" when the row carries `entitlementStatus: 'STARTED'`.
+
+### 3.y Vendor table sorting, server-side (PROPOSED 2026-12-15, awaiting review, no code yet)
+
+Why: Products, Orders, Customers and the Payments statement load one page from the API. Sorting
+only the rows on screen gives wrong answers, so the API must sort before it pages.
+
+- **Contract (same on all four):** two optional query params, `sort` (a per-endpoint allowlist
+  below) and `dir` (`asc` | `desc`). Same shape as `GET /vendors` today. No `sort` keeps today's
+  order exactly (newest first; customers: last order first), so nothing changes for existing
+  callers. `dir` without `sort` is ignored. A value outside the allowlist is a 400 from Zod,
+  never passed to Prisma.
+- **Safety:** each endpoint maps an allowlisted key to a fixed Prisma `orderBy` (no raw SQL, no
+  caller-supplied column names). Vendor scoping (`vendorId` forced from the signed-in owner) and
+  the existing search/filter run first, then the sort, then paging. A second key `id` breaks ties so
+  a page never repeats or skips a row.
+- **Allowlists:**
+  - `GET /vendors/me/products`: `name`, `brand`, `price`, `isActive`, `createdAt`.
+  - `GET /orders` (vendor and admin callers): `createdAt`, `customerName`. Not `total` or the
+    status column: a vendor's Amount is the sum of their own items and the vendor Status comes from
+    the vouchers, neither is a stored column, so sorting them in the database would not match what
+    the table shows. Those two columns stay unsortable.
+  - `GET /vendors/me/customers`: `name`, `city`, `orderCount`, `lastOrderAt`. The list is already
+    built and sorted in memory before paging, so this swaps the comparator only.
+  - `GET /settlements/me/earnings` (statement only): `createdAt`, `itemName`. Amount columns are
+    derived from entitlement fields; they are added only if the build confirms a stored column
+    that matches the shown value. Otherwise they stay unsortable.
+- **Frontend (msd):** only columns in the allowlist get `sortable`. The page maps the column key to
+  the `sort` value, sends `sort`/`dir` with the other params, and returns to page 1 when the sort
+  changes. Deals, Therapists and Payout history already sort in the page and are unchanged.
+- **No schema change, no migration.** `docs/msd/API.md` and the OpenAPI schemas gain the two params.
+- **Tests (written into TESTING.md before code):** each service passes the mapped `orderBy` plus the
+  `id` tie-break and keeps the vendor filter; an unknown `sort` is a 400; no `sort` leaves the order
+  unchanged; one vendor can never see another's rows under any sort; each page sends `sort`/`dir`
+  and resets to page 1.
+- **Open for your decision:** (1) agree with leaving Orders amount/status and the statement amount
+  columns unsortable? (2) OK to add `customerName` sort on `GET /orders` for staff too, or vendor only?
 
 ## 4. Storefront
 
@@ -571,11 +608,15 @@ A member who opens another member's deal, branch, package or therapist gets 404.
     The sidebar Distance filter (1, 5, 10, 20, 50, 100 km) changes the radius; with no `radius`
     in the URL it is 20 km. Relevance and price sorts stay selectable. Products stay not location
     bound (D29).
-  - **No deals** (inline panel in place of the cards, never a popup; header and footer stay):
-    1. Nothing within the radius: "No deals within {km} km of {place}" with "Show within 50 km",
-       then "Show within 100 km" (each sets `radius`).
-    2. Nothing within 100 km: "No deals available near {place}. Try another location." with the
-       location control inline.
+  - **No deals** (inline `NoDealsPanel` in place of the cards; header and footer stay): one
+    card, a badge, "No deals near {place}" (hero: "No deals in {place}"), one line "Try another
+    location to explore spas and wellness deals nearby.", and a "Search another location" button
+    that opens the header location picker (`openLocationPicker()`). {place} is the short name from
+    `shortPlaceName` (`location/short-place.ts`): "{locality}, {city}" taken from the label
+    ("Talwandi, Jaipur"), else the city, else the label's first part, else "this area"; the full
+    address is the heading's `title`. No radius-widening steps; the Distance filter stays the only
+    radius control. One `NoDealsPanel` serves the home hero (stacked card), home's "Deals near
+    you" and the listings (full-width card, a row from 600px, stacked and centred below).
   - **City pages stay for search engines** (`/deals/:city`, `/category/:slug/:city`,
     `/therapists/:city`, prerendered, in the sitemap). They list that city's deals as today. The
     visitor's point only sorts them by distance.
@@ -625,12 +666,9 @@ A member who opens another member's deal, branch, package or therapist gets 404.
   bound); each a row with image, member, title, place, distance and price, 4 per group. The
   footer "Show all results" opens `/explore?q=` and carries the result count from the API, except
   while that note shows (ST-57: the shown rows no longer match the plain count, same as the
-  "elsewhere" case below). **Search bar's own city override (item F4, independent of this
-  location):** `SearchCitySelect` is in the search results panel. It lets the visitor pin results
-  to one city regardless of their resolved point; while set, Deals and Therapists are filtered
-  by that city/state text instead of the radius, widened to every city (nearest first, under a
-  "No deals in {city} yet" note) if it
-  has none — the pre-D40 behaviour, kept only for this explicit override. Change switches the
+  "elsewhere" case below). The location row shows the visitor's full Google address
+  (`label`, the city only when no label resolved). There is no separate city filter: one selected
+  location (point + radius) drives the panel, `/explore`, the lists and the hero. Change switches the
   panel to a location step holding the location control (`LocationSearch`, Location rule above).
   Picking a location re-runs the search for it and returns to the results. Combobox keyboard
   path: arrows move through result rows, Enter opens one, Escape closes, Tab reaches Change and
@@ -638,7 +676,7 @@ A member who opens another member's deal, branch, package or therapist gets 404.
 - **Home:** hero with search, deals by category (5x2 tile grid from 840px, 2 columns below), deals near you (category tabs, within the radius, nearest first),
   how it works, therapists, offers, products, popular treatments, FAQ, partner banner.
 - **Skeleton** (`sky-skeleton`, showcase "Skeleton", ST-66): loading placeholder in `shared-ui`.
-  `variant` text / rect / circle, `lines` (text, 1 to 10, last line shorter), `width` / `height`,
+  `variant` text / rectangle / circle, `lines` (text, 1 to 10, last line shorter), `width` / `height`,
   `shape` (M3 corners), `animated` (shimmer, driven by `--md-sys-motion-duration-extra-long2`, so it
   stops under reduced motion), and `elevation` 0 to 3 as a CSS `box-shadow` from
   `--sky-elevation-N` (not Shadow DOM). Default is flat (elevation 0) and still. Without `label` it

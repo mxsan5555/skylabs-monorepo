@@ -127,7 +127,7 @@ export function VendorProducts() {
     load();
   }, [load]);
 
-  const showTable = loading || categories.length > 0;
+  const showTable = loading || categories.length > 0 || products.length > 0;
 
   const save = async (input: VendorProductInput, existing?: VendorProduct) => {
     const { data } = existing ? await updateMyProduct(token, existing.id, input) : await createMyProduct(token, input);
@@ -237,6 +237,7 @@ export function VendorProducts() {
           loading={loading}
           searchable
           search-placeholder="Search by name or brand…"
+          selectable
           filter-label="Status"
           filter-options={PRODUCT_FILTERS}
           actions={PRODUCT_ACTIONS}

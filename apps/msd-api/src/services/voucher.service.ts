@@ -401,3 +401,80 @@ export async function listPendingFulfilment(callerUserId: string) {
 
   return { servicesWaiting, productsPending, counts };
 }
+
+// --- Fulfilment history (the Orders page's Service Scanned / Product Delivered tiles) ---------
+
+export interface FulfilmentHistoryRow {
+  id: string;
+  itemName: string;
+  kind: 'DEAL' | 'THERAPIST' | 'PRODUCT';
+  fulfilmentKind: 'SERVICE_SESSION' | 'PRODUCT_PICKUP' | 'PRODUCT_SHIPPED';
+  entitlementStatus: EntitlementStatus;
+  customerName: string | null;
+  customerPhone: string | null;
+  orderId: string;
+  /** When the service was scanned (services only). */
+  scannedAt: Date | null;
+  /** When it was finished / picked up / delivered. */
+  completedAt: Date | null;
+  shippedAt: Date | null;
+}
+
+/**
+ * The vouchers behind the two lifetime tiles, newest activity first: services = scanned
+ * (STARTED or COMPLETED, the same set listPendingFulfilment's serviceScanned counts), products =
+ * delivered (COMPLETED pickup or shipped). Always the caller's own vendor; search matches item
+ * and customer name only, never a voucher code or contact detail (same rule as the order
+ * search). Read-only, no new data: the timestamps already live on PurchaseEntitlement.
+ */
+export async function listFulfilmentHistory(
+  callerUserId: string,
+  opts: { type: 'services' | 'products'; page: number; pageSize: number; search?: string },
+) {
+  const vendor = await getVendorByOwnerUserId(callerUserId);
+  if (!vendor) throw new ApiError('NOT_FOUND', 'Complete your business profile first');
+
+  const contains = opts.search ? { contains: opts.search, mode: 'insensitive' as const } : undefined;
+  const where: Prisma.PurchaseEntitlementWhereInput = {
+    vendorId: vendor.id,
+    ...(opts.type === 'services'
+      ? { fulfilmentKind: 'SERVICE_SESSION', entitlementStatus: { in: ['STARTED', 'COMPLETED'] } }
+      : { fulfilmentKind: { in: ['PRODUCT_PICKUP', 'PRODUCT_SHIPPED'] }, entitlementStatus: 'COMPLETED' }),
+    ...(contains ? { OR: [{ orderItem: { itemName: contains } }, { customer: { name: contains } }] } : {}),
+  };
+
+  const [rows, total] = await Promise.all([
+    prisma.purchaseEntitlement.findMany({
+      where,
+      orderBy: { updatedAt: 'desc' },
+      skip: (opts.page - 1) * opts.pageSize,
+      take: opts.pageSize,
+      select: {
+        id: true,
+        fulfilmentKind: true,
+        entitlementStatus: true,
+        serviceStartedAt: true,
+        completedAt: true,
+        shippedAt: true,
+        orderItem: { select: { itemName: true, therapistId: true, dealId: true, orderId: true } },
+        customer: { select: { name: true, phone: true } },
+      },
+    }),
+    prisma.purchaseEntitlement.count({ where }),
+  ]);
+
+  const items: FulfilmentHistoryRow[] = rows.map((e) => ({
+    id: e.id,
+    itemName: e.orderItem.itemName,
+    kind: e.fulfilmentKind !== 'SERVICE_SESSION' ? 'PRODUCT' : e.orderItem.therapistId ? 'THERAPIST' : 'DEAL',
+    fulfilmentKind: e.fulfilmentKind,
+    entitlementStatus: e.entitlementStatus,
+    customerName: e.customer.name,
+    customerPhone: e.customer.phone,
+    orderId: e.orderItem.orderId,
+    scannedAt: e.serviceStartedAt,
+    completedAt: e.completedAt,
+    shippedAt: e.shippedAt,
+  }));
+  return { items, total };
+}

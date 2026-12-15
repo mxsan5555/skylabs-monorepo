@@ -49,6 +49,7 @@ describe('VendorDeals search and filter', () => {
     render(<MemoryRouter><VendorDeals /></MemoryRouter>);
     await waitFor(() => expect(titles()).toHaveLength(3));
     expect(table().hasAttribute('searchable')).toBe(true);
+    expect(table().hasAttribute('selectable')).toBe(true); // checkboxes + select-all, as in the showcase
     expect(JSON.parse(table().getAttribute('filter-options') ?? '[]').map((o: { value: string }) => o.value)).toEqual(['', 'ACTIVE', 'DRAFT', 'INACTIVE', 'EXPIRED']);
   });
 
@@ -73,5 +74,38 @@ describe('VendorDeals search and filter', () => {
 
     paramsChange({ filter: 'ACTIVE', search: 'colaba' });
     await waitFor(() => expect(titles()).toEqual(['Aroma Relax']));
+  });
+});
+
+describe('VendorDeals sorting', () => {
+  it('marks Deal, Branch, Packages and Status sortable but not Price', async () => {
+    render(<MemoryRouter><VendorDeals /></MemoryRouter>);
+    await waitFor(() => expect(titles()).toHaveLength(3));
+    const columns = JSON.parse(table().getAttribute('columns') ?? '[]') as { key: string; sortable?: boolean }[];
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['Deal', 'Branch', 'Packages', 'Status']);
+  });
+
+  it('sorts the whole list ascending and descending, and keeps search applied', async () => {
+    render(<MemoryRouter><VendorDeals /></MemoryRouter>);
+    await waitFor(() => expect(titles()).toHaveLength(3));
+
+    paramsChange({ sortKey: 'Deal', sortDir: 'asc' });
+    await waitFor(() => expect(titles()).toEqual(['Aroma Relax', 'Deep Tissue', 'Foot Reflexology']));
+
+    paramsChange({ sortKey: 'Deal', sortDir: 'desc' });
+    await waitFor(() => expect(titles()).toEqual(['Foot Reflexology', 'Deep Tissue', 'Aroma Relax']));
+
+    paramsChange({ sortKey: 'Deal', sortDir: 'asc', search: 'colaba' });
+    await waitFor(() => expect(titles()).toEqual(['Aroma Relax', 'Foot Reflexology']));
+  });
+
+  it('sorts before paging, so page 1 holds the true first rows', async () => {
+    render(<MemoryRouter><VendorDeals /></MemoryRouter>);
+    await waitFor(() => expect(titles()).toHaveLength(3));
+
+    paramsChange({ sortKey: 'Deal', sortDir: 'desc', pageSize: 1 });
+    await waitFor(() => expect(titles()).toEqual(['Foot Reflexology']));
+    paramsChange({ sortKey: 'Deal', sortDir: 'desc', pageSize: 1, page: 2 });
+    await waitFor(() => expect(titles()).toEqual(['Deep Tissue']));
   });
 });

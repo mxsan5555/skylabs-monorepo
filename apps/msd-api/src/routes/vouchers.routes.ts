@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/authenticate';
 import { requirePermission } from '../middleware/requirePermission';
-import { validateBody, validateParams } from '../middleware/validate';
+import { validateBody, validateParams, validateQuery } from '../middleware/validate';
 import { documentUpload } from '../lib/media-upload.middleware';
-import { VoucherCodeParamSchema, VoucherVerifySchema, VoucherShipSchema, VoucherDeliveryEvidenceSchema } from '../schemas/voucher.schema';
+import { VoucherCodeParamSchema, VoucherHistoryQuerySchema, VoucherVerifySchema, VoucherShipSchema, VoucherDeliveryEvidenceSchema } from '../schemas/voucher.schema';
 import * as voucherService from '../services/voucher.service';
 import { writeAuditLog } from '../services/audit.service';
 import { sendData, ApiError } from '../lib/http';
@@ -36,6 +36,17 @@ router.post('/verify', validateBody(VoucherVerifySchema), async (req, res, next)
 router.get('/pending-fulfilment', async (req, res, next) => {
   try {
     sendData(res, await voucherService.listPendingFulfilment(req.user!.sub));
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** History behind the Service Scanned / Product Delivered tiles: paginated, searchable, own vendor only. */
+router.get('/history', validateQuery(VoucherHistoryQuerySchema), async (req, res, next) => {
+  try {
+    const { type, page, pageSize, search } = req.validatedQuery as ReturnType<typeof VoucherHistoryQuerySchema.parse>;
+    const { items, total } = await voucherService.listFulfilmentHistory(req.user!.sub, { type, page, pageSize, search });
+    sendData(res, items, { meta: { total, page, pageSize } });
   } catch (err) {
     next(err);
   }

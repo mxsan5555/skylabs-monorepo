@@ -91,12 +91,13 @@ describe('POST /api/v1/settlements/members/:vendorId/payouts — requireSuperAdm
 });
 
 /**
- * Feature: `GET /settlements/members/:vendorId` ownership widening
- * Scenario: an admin/super_admin holding `accounts.member-settlements:view` may fetch ANY
- * vendor's detail; a `vendor` role holding only `vendor-portal.payments:view` may fetch ONLY
- * their own vendorId (resolved via `getVendorByOwnerUserId`) — any other vendorId 403s.
+ * Feature: `GET /settlements/members/:vendorId` is staff-only
+ * Scenario: an admin holding `accounts.member-settlements:view` may fetch any vendor's detail.
+ * A vendor holding only `vendor-portal.payments:view` may NOT, not even their own id: the raw
+ * admin payload (voucher rows, audit trail, full bank details) is not for vendors; they use
+ * `GET /settlements/me/earnings` instead.
  */
-describe('GET /api/v1/settlements/members/:vendorId — ownership', () => {
+describe('GET /api/v1/settlements/members/:vendorId — staff only', () => {
   function armDetail() {
     prismaMock.member.findUnique.mockResolvedValue({
       id: VENDOR_ID,
@@ -122,38 +123,12 @@ describe('GET /api/v1/settlements/members/:vendorId — ownership', () => {
     expect(res.status).toBe(200);
   });
 
-  it("a vendor holding only vendor-portal.payments:view may fetch their OWN vendorId", async () => {
+  it('403s a vendor holding only vendor-portal.payments:view, even for their OWN vendorId', async () => {
     resolveMock.mockResolvedValue(['vendor-portal.payments:view']);
-    prismaMock.member.findUnique.mockImplementation((args: unknown) => {
-      const where = (args as { where?: { ownerUserId?: string; id?: string } }).where;
-      if (where?.ownerUserId === VENDOR_OWNER_USER_ID) return Promise.resolve({ id: VENDOR_ID } as never);
-      if (where?.id === VENDOR_ID) {
-        return Promise.resolve({
-          id: VENDOR_ID, businessName: 'ABC Spa', bankAccountHolder: null, bankName: null, bankAccountNumber: null, bankIfsc: null, upiId: null,
-        } as never);
-      }
-      return Promise.resolve(null as never);
-    });
-    prismaMock.purchaseEntitlement.findMany.mockResolvedValue([]);
-    prismaMock.memberPayout.findMany.mockResolvedValue([]);
+    armDetail();
 
     const res = await request(app)
       .get(`/api/v1/settlements/members/${VENDOR_ID}`)
-      .set('Authorization', bearerFor({ sub: VENDOR_OWNER_USER_ID, roles: ['vendor'] }));
-
-    expect(res.status).toBe(200);
-  });
-
-  it("403s a vendor holding only vendor-portal.payments:view requesting a DIFFERENT vendor's data", async () => {
-    resolveMock.mockResolvedValue(['vendor-portal.payments:view']);
-    prismaMock.member.findUnique.mockImplementation((args: unknown) => {
-      const where = (args as { where?: { ownerUserId?: string } }).where;
-      if (where?.ownerUserId === VENDOR_OWNER_USER_ID) return Promise.resolve({ id: VENDOR_ID } as never); // caller owns VENDOR_ID, not OTHER_VENDOR_ID
-      return Promise.resolve(null as never);
-    });
-
-    const res = await request(app)
-      .get(`/api/v1/settlements/members/${OTHER_VENDOR_ID}`)
       .set('Authorization', bearerFor({ sub: VENDOR_OWNER_USER_ID, roles: ['vendor'] }));
 
     expect(res.status).toBe(403);
@@ -203,5 +178,56 @@ describe('GET /api/v1/settlements/members?status=ready', () => {
       .get('/api/v1/settlements/members?status=bogus')
       .set('Authorization', bearerFor({ sub: ADMIN_USER_ID, roles: ['admin'] }));
     expect(res.status).toBe(422);
+  });
+});
+
+/**
+ * Feature: `GET /settlements/me/earnings` — the vendor's own, vendor-safe earnings
+ * Scenario: gated `vendor-portal.payments:view`; always the caller's own vendor; never raw
+ * voucher rows, the audit trail, or any bank details.
+ */
+describe('GET /api/v1/settlements/me/earnings', () => {
+  function armEarnings() {
+    prismaMock.member.findUnique.mockResolvedValue({
+      id: VENDOR_ID,
+      bankAccountHolder: 'ABC Spa',
+      bankName: 'HDFC',
+      bankAccountNumber: '123456781234',
+      bankIfsc: 'HDFC0001234',
+      upiId: null,
+    } as never);
+    prismaMock.purchaseEntitlement.findMany.mockResolvedValue([]);
+    prismaMock.purchaseEntitlement.count.mockResolvedValue(0);
+    prismaMock.memberPayout.findMany.mockResolvedValue([]);
+  }
+
+  it('returns totals and no admin-only or bank fields to a vendor', async () => {
+    resolveMock.mockResolvedValue(['vendor-portal.payments:view']);
+    armEarnings();
+
+    const res = await request(app)
+      .get('/api/v1/settlements/me/earnings')
+      .set('Authorization', bearerFor({ sub: VENDOR_OWNER_USER_ID, roles: ['vendor'] }));
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).not.toHaveProperty('payoutDestination');
+    expect(JSON.stringify(res.body)).not.toContain('123456781234');
+    expect(JSON.stringify(res.body)).not.toContain('HDFC0001234');
+    expect(res.body.data).not.toHaveProperty('auditTrail');
+    expect(res.body.data).not.toHaveProperty('eligibleItems');
+    expect(res.body.meta).toMatchObject({ total: 0, page: 1 });
+  });
+
+  it('403s a caller without vendor-portal.payments:view', async () => {
+    resolveMock.mockResolvedValue([]);
+    const res = await request(app)
+      .get('/api/v1/settlements/me/earnings')
+      .set('Authorization', bearerFor({ sub: VENDOR_OWNER_USER_ID, roles: ['customer'] }));
+    expect(res.status).toBe(403);
+  });
+
+  it('401s with no token', async () => {
+    const res = await request(app).get('/api/v1/settlements/me/earnings');
+    expect(res.status).toBe(401);
   });
 });

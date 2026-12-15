@@ -19,7 +19,7 @@ const DROPDOWN_PAGE_SIZE = 8;
  * rather than introducing new infrastructure for a single feature.
  */
 export function NotificationBell() {
-  const { token } = useAuth();
+  const { token, can } = useAuth();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -61,7 +61,7 @@ export function NotificationBell() {
       }
       await load();
     }
-    const link = notificationLink(notification);
+    const link = notificationLink(notification, can);
     if (link) navigate(link);
   }
 

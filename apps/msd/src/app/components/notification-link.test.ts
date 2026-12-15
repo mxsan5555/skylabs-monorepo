@@ -46,3 +46,22 @@ describe('notificationLink', () => {
     expect(notificationLink(note({ entityId: 'a/b', metadata: { vendorId: 'v 1' } }))).toBe('/account/vendors/v%201/deals/a%2Fb');
   });
 });
+
+describe('notificationLink for a vendor (no orders/vendors view)', () => {
+  const vendorCan = () => false;
+  const staffCan = () => true;
+
+  it('opens their own order page instead of the staff Orders list', () => {
+    expect(notificationLink(note({ entityType: 'ORDER', entityId: 'order-1', metadata: null }), vendorCan)).toBe('/account/vendor-orders/order-1');
+  });
+
+  it('opens their own deal and profile instead of the staff vendor pages', () => {
+    expect(notificationLink(note({}), vendorCan)).toBe('/account/vendor-deals/deal-1');
+    expect(notificationLink(note({ entityType: 'VENDOR', entityId: 'vendor-2', metadata: null }), vendorCan)).toBe('/account/vendor-profile');
+  });
+
+  it('keeps the staff links for a staff user', () => {
+    expect(notificationLink(note({ entityType: 'ORDER', entityId: 'order-1', metadata: null }), staffCan)).toBe('/account/orders?orderId=order-1');
+    expect(notificationLink(note({}), staffCan)).toBe('/account/vendors/vendor-1/deals/deal-1');
+  });
+});

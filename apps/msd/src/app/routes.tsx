@@ -87,6 +87,7 @@ const VendorSettlementsPage = lazy(() => import('./pages/account/accounts/vendor
 const VendorSettlementDetailPage = lazy(() => import('./pages/account/accounts/vendor-settlement-detail').then((m) => ({ default: m.VendorSettlementDetailPage })));
 const RefundsDisputesPage = lazy(() => import('./pages/account/accounts/refunds-disputes').then((m) => ({ default: m.RefundsDisputesPage })));
 const VendorOrdersPage = lazy(() => import('./pages/account/vendor-portal/vendor-orders-page').then((m) => ({ default: m.VendorOrdersPage })));
+const FulfilmentHistoryPage = lazy(() => import('./pages/account/vendor-portal/fulfilment-history-page').then((m) => ({ default: m.FulfilmentHistoryPage })));
 const ScanQrPage = lazy(() => import('./pages/account/vendor-portal/scan-qr-page').then((m) => ({ default: m.ScanQrPage })));
 const VoucherFulfilmentPage = lazy(() => import('./pages/account/vendor-portal/voucher-fulfilment-page').then((m) => ({ default: m.VoucherFulfilmentPage })));
 const VendorOrderDetailPage = lazy(() => import('./pages/account/vendor-portal/vendor-order-detail-page').then((m) => ({ default: m.VendorOrderDetailPage })));
@@ -670,6 +671,17 @@ export function AppRoutes() {
             element={
               <RequirePermission menuKey="vendor-portal.orders" action="custom">
                 <ScanQrPage />
+              </RequirePermission>
+            }
+          />
+          {/* History behind the Orders page's Service Scanned / Product Delivered tiles. The API
+            (`GET /vouchers/history`) is gated `vendor-portal.orders:custom` like the rest of the
+            voucher router. */}
+          <Route
+            path="/account/vendor-orders/history/:type"
+            element={
+              <RequirePermission menuKey="vendor-portal.orders" action="custom">
+                <FulfilmentHistoryPage />
               </RequirePermission>
             }
           />

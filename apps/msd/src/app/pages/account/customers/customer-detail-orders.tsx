@@ -3,6 +3,7 @@ import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { listOrders, type Order } from '../../../../api/rbac/orders';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { formatINR } from '../../../../utils/format';
+import { FULFILMENT_COLUMN, fulfilmentStatus } from '../orders/fulfilment-status';
 
 const BASE_COLUMNS = [
   { key: 'Order ID', label: 'Order ID', width: '110px' },
@@ -26,13 +27,16 @@ const BASE_COLUMNS = [
   { key: 'Created At', label: 'Created At' },
 ];
 
-const columnsJson = (showVendor: boolean) => JSON.stringify(showVendor ? BASE_COLUMNS : BASE_COLUMNS.filter((c) => c.key !== 'Vendor'));
+const columnsJson = (showVendor: boolean, fulfilment: boolean) =>
+  JSON.stringify(
+    BASE_COLUMNS.filter((c) => showVendor || c.key !== 'Vendor').map((c) => (fulfilment && c.key === 'Order Status' ? FULFILMENT_COLUMN : c)),
+  );
 
 /** Flat row for <sky-data-table> — same shape as the Vendor Detail "Orders" tab, minus the
  *  now-redundant "Customer" column (every row on this tab already belongs to the one selected
  *  customer). "Vendor" is on by default (a customer can order from many vendors); the vendor
  *  portal turns it off, since every row there is the signed-in vendor's own. */
-function toOrderRow(order: Order, showVendor: boolean): Record<string, string | number> {
+function toOrderRow(order: Order, showVendor: boolean, fulfilment: boolean): Record<string, string | number> {
   const latestPayment = order.payments.length
     ? [...order.payments].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
     : null;
@@ -42,9 +46,10 @@ function toOrderRow(order: Order, showVendor: boolean): Record<string, string | 
     Branch: order.branchNameSnapshot,
     Type: order.type,
     Item: order.items.map((i) => i.itemName).join(', ') || '—',
-    Amount: formatINR(Number(order.total)),
+    // A vendor sees the sum of their own items; `order.total` spans every vendor on the order.
+    Amount: formatINR(fulfilment ? order.items.reduce((sum, i) => sum + Number(i.lineTotal), 0) : Number(order.total)),
     'Payment Status': latestPayment?.status ?? '—',
-    'Order Status': order.status,
+    'Order Status': fulfilment ? fulfilmentStatus(order) : order.status,
     'Created At': new Date(order.createdAt).toLocaleString(),
   };
 }
@@ -52,9 +57,10 @@ function toOrderRow(order: Order, showVendor: boolean): Record<string, string | 
 interface TableParams {
   page: number;
   pageSize: number;
+  search: string;
 }
 
-const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10 };
+const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10, search: '' };
 
 /**
  * SuperAdmin "Orders"/"Invoices" tab on the Customer Detail page — this one customer's order
@@ -73,6 +79,7 @@ export function CustomerDetailOrders({
   customerId,
   mode = 'orders',
   showVendor = true,
+  vendorView = false,
   onView,
 }: {
   token: string | null;
@@ -80,6 +87,8 @@ export function CustomerDetailOrders({
   mode?: 'orders' | 'invoices';
   /** Show the Vendor column. Default true; the vendor portal passes false. */
   showVendor?: boolean;
+  /** Vendor portal: show fulfilment status (from the vouchers) instead of the order's own status. */
+  vendorView?: boolean;
   onView: (orderId: string) => void;
 }) {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -98,6 +107,7 @@ export function CustomerDetailOrders({
         page: params.page,
         pageSize: params.pageSize,
         customerId,
+        search: params.search || undefined,
         ...(mode === 'invoices' ? { paymentStatus: 'PAID' as const } : {}),
       });
       setOrders(data);
@@ -113,11 +123,11 @@ export function CustomerDetailOrders({
     load();
   }, [load]);
 
-  const rows = useMemo(() => JSON.stringify(orders.map((o) => toOrderRow(o, showVendor))), [orders, showVendor]);
-  const columns = useMemo(() => columnsJson(showVendor), [showVendor]);
+  const rows = useMemo(() => JSON.stringify(orders.map((o) => toOrderRow(o, showVendor, vendorView))), [orders, showVendor, vendorView]);
+  const columns = useMemo(() => columnsJson(showVendor, vendorView), [showVendor, vendorView]);
   const actions = useMemo(
-    () => JSON.stringify([{ icon: mode === 'invoices' ? 'receipt_long' : 'visibility', label: mode === 'invoices' ? 'View Invoice' : 'View', event: 'view' }]),
-    [mode],
+    () => JSON.stringify([{ icon: mode === 'invoices' ? 'receipt_long' : 'visibility', label: mode === 'invoices' ? 'View Invoice' : vendorView ? 'View order' : 'View', event: 'view' }]),
+    [mode, vendorView],
   );
 
   useEffect(() => {
@@ -126,7 +136,7 @@ export function CustomerDetailOrders({
 
     const onParamsChange = (e: Event) => {
       const detail = (e as CustomEvent<SkyDataTableParamsDetail>).detail;
-      setParams({ page: detail.page, pageSize: detail.pageSize });
+      setParams({ page: detail.page, pageSize: detail.pageSize, search: detail.search });
     };
     const onRowAction = (e: Event) => {
       const detail = (e as CustomEvent<{ action: string; row: Record<string, unknown> }>).detail;
@@ -154,6 +164,8 @@ export function CustomerDetailOrders({
         page={params.page}
         page-size={params.pageSize}
         loading={loading}
+        searchable
+        search-placeholder={showVendor ? 'Search by vendor, branch or item…' : 'Search by branch or item…'}
         actions={actions}
       />
       {mode === 'invoices' && !loading && orders.length === 0 && !error && (

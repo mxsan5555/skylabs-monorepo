@@ -505,3 +505,44 @@ describe('listOrders — customerId linkage survives a customer name/phone edit'
     expect(prismaMock.user.findUnique).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * Feature: `listOrders({ fulfilment })` — the vendor Orders table's status filter, derived from
+ * the vouchers on the vendor's own items (paid orders only; cancelled/refunded vouchers ignored).
+ */
+describe('listOrders — fulfilment filter', () => {
+  const whereFor = async (fulfilment: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED') => {
+    prismaMock.member.findUnique.mockResolvedValue({ id: 'vendor-1' } as never);
+    prismaMock.order.findMany.mockResolvedValue([]);
+    prismaMock.order.count.mockResolvedValue(0);
+    await listOrders('vendor-owner-1', 'OWN', { page: 1, pageSize: 20, fulfilment });
+    return JSON.stringify(prismaMock.order.findMany.mock.calls[0][0]!.where);
+  };
+
+  it('COMPLETED needs a used voucher and no open one, on this vendor\'s items, in a paid order', async () => {
+    const where = await whereFor('COMPLETED');
+    expect(where).toContain('"status":{"in":["CONFIRMED","COMPLETED"]}');
+    expect(where).toContain('"vendorId":"vendor-1"');
+    expect(where).toContain('"NOT"');
+    expect(where).toContain('"in":["ACTIVE","STARTED","OTP_REQUESTED"]');
+  });
+
+  it('PENDING needs an unscanned voucher and nothing started or used', async () => {
+    const where = await whereFor('PENDING');
+    expect(where).toContain('"in":["ACTIVE"]');
+    expect(where).toContain('"in":["STARTED","OTP_REQUESTED","COMPLETED"]');
+  });
+
+  it('IN_PROGRESS is started, or part used with another still open', async () => {
+    const where = await whereFor('IN_PROGRESS');
+    expect(where).toContain('"OR"');
+    expect(where).toContain('"in":["STARTED","OTP_REQUESTED"]');
+  });
+
+  it('adds nothing when no fulfilment filter is sent', async () => {
+    prismaMock.order.findMany.mockResolvedValue([]);
+    prismaMock.order.count.mockResolvedValue(0);
+    await listOrders(ADMIN_USER_ID, 'ALL', { page: 1, pageSize: 20 });
+    expect(prismaMock.order.findMany.mock.calls.at(-1)![0]!.where).not.toHaveProperty('AND');
+  });
+});

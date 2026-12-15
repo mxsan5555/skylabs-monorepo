@@ -138,6 +138,31 @@ export function listMemberSettlements(
   return apiGet<MemberSettlementRow[]>(`/settlements/members${toQuery(opts)}`, token);
 }
 
+/** The vendor's own earnings (`GET /settlements/me/earnings`): a vendor-safe shape, no raw voucher rows. */
+export interface MyEarningsStatementRow {
+  id: string;
+  voucherCode: string;
+  itemName: string | null;
+  orderId: string | null;
+  customerPaid: number;
+  commission: number;
+  share: number;
+  settlementStatus: SettlementStatus;
+  holdUntil: string | null;
+  createdAt: string;
+}
+
+export interface MyEarnings {
+  totals: { pending: number; onHold: number; eligible: number; processing: number; received: number; totalShare: number };
+  /** One page of the statement; the full count is `meta.total`. */
+  statement: MyEarningsStatementRow[];
+  payoutHistory: { id: string; amount: number; status: 'PENDING' | 'PROCESSING' | 'PAID' | 'FAILED'; reference: string | null; date: string; itemCount: number }[];
+}
+
+export function getMyEarnings(token: string | null, opts: { page?: number; pageSize?: number; search?: string } = {}) {
+  return apiGet<MyEarnings>(`/settlements/me/earnings${toQuery(opts)}`, token);
+}
+
 export function getMemberSettlementDetail(token: string | null, vendorId: string) {
   return apiGet<MemberSettlementDetail>(`/settlements/members/${vendorId}`, token);
 }

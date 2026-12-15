@@ -59,6 +59,7 @@ function item(overrides: Record<string, unknown> = {}): Record<string, unknown> 
     id: 'item-1',
     itemName: 'Serum',
     quantity: 1,
+    lineTotal: '1000.00',
     purchaseEntitlements: [
       { id: 'ent-1', voucherCode: 'MSD-PR-1', fulfilmentKind: 'PRODUCT_PICKUP', entitlementStatus: 'ACTIVE', settlementStatus: 'PENDING_FULFILMENT', carrier: null, trackingNumber: null, shippedAt: null, deliveryEvidenceStorageKey: null, deliveryEvidenceNote: null },
     ],
@@ -66,9 +67,9 @@ function item(overrides: Record<string, unknown> = {}): Record<string, unknown> 
   };
 }
 
-function renderAt() {
+function renderAt(state?: Record<string, unknown>) {
   return render(
-    <MemoryRouter initialEntries={[`/account/vendor-orders/${ORDER_ID}`]}>
+    <MemoryRouter initialEntries={[{ pathname: `/account/vendor-orders/${ORDER_ID}`, state }]}>
       <Routes>
         <Route path="/account/vendor-orders/:orderId" element={<VendorOrderDetailPage />} />
       </Routes>
@@ -89,6 +90,44 @@ describe('VendorOrderDetailPage — header', () => {
     await screen.findByText(/Order ORD-/, {}, LONG);
     expect(screen.getByText(/\+919876543210/)).toBeTruthy();
     expect(screen.getByText('₹1,000')).toBeTruthy();
+  });
+});
+
+describe('VendorOrderDetailPage — order value', () => {
+  it("shows only the vendor's own items, never the order-wide payment", async () => {
+    // The whole order was paid ₹5,000 across several vendors; this vendor's scoped item is ₹1,000.
+    const order = baseOrder([item()]);
+    order.payments = [{ id: 'pay-1', status: 'PAID', provider: 'razorpay', amount: '5000.00', currency: 'INR', failureReason: null, createdAt: '2026-11-01T10:05:00.000Z' }];
+    getOrderMock.mockResolvedValue({ data: order });
+    renderAt();
+
+    await screen.findByText('Order value (your items)', {}, LONG);
+    expect(screen.getByText('₹1,000')).toBeTruthy();
+    expect(screen.queryByText('₹5,000')).toBeNull();
+  });
+});
+
+describe('VendorOrderDetailPage — View customer', () => {
+  const viewCustomer = () =>
+    Array.from(document.querySelectorAll('md-outlined-button')).find((el) => el.textContent?.includes('View customer'));
+
+  it('opens the vendor customer page and remembers this order as the way back', async () => {
+    grantedPermissions = new Set(['vendor-portal.orders:custom', 'vendor-portal.customers:view']);
+    getOrderMock.mockResolvedValue({ data: baseOrder([item()]) });
+    renderAt();
+    await screen.findByText('Serum', {}, LONG);
+
+    fireEvent.click(viewCustomer() as HTMLElement);
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-customers/cust-1', {
+      state: { fromOrderBackTo: `/account/vendor-orders/${ORDER_ID}` },
+    });
+  });
+
+  it('is hidden without the vendor customers view permission', async () => {
+    getOrderMock.mockResolvedValue({ data: baseOrder([item()]) });
+    renderAt();
+    await screen.findByText('Serum', {}, LONG);
+    expect(viewCustomer()).toBeUndefined();
   });
 });
 
@@ -185,5 +224,17 @@ describe('VendorOrderDetailPage — load error', () => {
 
     expect(await screen.findByRole('alert', {}, LONG)).toBeTruthy();
     expect(Array.from(document.querySelectorAll('md-outlined-button')).some((el) => el.textContent?.includes('Back to orders'))).toBe(true);
+  });
+});
+
+describe('VendorOrderDetailPage — back navigation', () => {
+  it('goes back to the page it was opened from (state.backTo)', async () => {
+    grantedPermissions = new Set(['vendor-portal.orders:view']);
+    getOrderMock.mockResolvedValue({ data: baseOrder([item()]) });
+    renderAt({ backTo: '/account/vendor-customers/cust-1' });
+    await screen.findByRole('heading', { level: 1 }, LONG);
+    const back = Array.from(document.querySelectorAll('md-outlined-button')).find((el) => el.textContent?.includes('Back'));
+    fireEvent.click(back as Element);
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-customers/cust-1');
   });
 });

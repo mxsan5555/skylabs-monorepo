@@ -1,7 +1,7 @@
 import './vendor-portal.css';
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { FilledButton, Icon, OutlinedButton } from '@skylabs-monorepo/shared-ui/react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { FilledButton, Icon, OutlinedButton, TextButton } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import {
   EMPTY_FULFILMENT_COUNTS,
@@ -38,6 +38,9 @@ const countText = (n: number) => n.toLocaleString('en-IN');
 export function VendorOrdersPage() {
   const { token } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const openOrder = (orderId: string) =>
+    navigate(`/account/vendor-orders/${orderId}`, { state: { backTo: `${location.pathname}${location.search}` } });
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -123,8 +126,8 @@ export function VendorOrdersPage() {
       <section aria-labelledby="services-waiting-title">
         <h2 id="services-waiting-title" className="section-title">Services waiting ({servicesWaiting.length})</h2>
         <ul className="dashboard-stats vendor-orders-counts" aria-busy={loading}>
-          <li><StatTile icon="hourglass_top" value={countText(counts.serviceWaiting)} label="Service Waiting" /></li>
-          <li><StatTile icon="qr_code_scanner" value={countText(counts.serviceScanned)} label="Service Scanned" /></li>
+          <li><StatTile icon="hourglass_top" value={countText(counts.serviceWaiting)} label="Service Waiting" scrollToId="services-waiting-title" /></li>
+          <li><StatTile icon="qr_code_scanner" value={countText(counts.serviceScanned)} label="Service Scanned" to="/account/vendor-orders/history/services" /></li>
         </ul>
         {loading ? (
           <p className="loading-state" role="status">Loading…</p>
@@ -147,6 +150,7 @@ export function VendorOrdersPage() {
                 ) : (
                   <sky-badge status="neutral">Waiting for scan</sky-badge>
                 )}
+                <TextButton onClick={() => openOrder(row.orderId)}>View order</TextButton>
               </li>
             ))}
           </ul>
@@ -156,8 +160,8 @@ export function VendorOrdersPage() {
       <section aria-labelledby="products-pending-title">
         <h2 id="products-pending-title" className="section-title">Products to give or send ({productsPending.length})</h2>
         <ul className="dashboard-stats vendor-orders-counts" aria-busy={loading}>
-          <li><StatTile icon="inventory_2" value={countText(counts.productToSend)} label="Product to Send" /></li>
-          <li><StatTile icon="task_alt" value={countText(counts.productDelivered)} label="Product Delivered" /></li>
+          <li><StatTile icon="inventory_2" value={countText(counts.productToSend)} label="Product to Send" scrollToId="products-pending-title" /></li>
+          <li><StatTile icon="task_alt" value={countText(counts.productDelivered)} label="Product Delivered" to="/account/vendor-orders/history/products" /></li>
         </ul>
         {loading ? (
           <p className="loading-state" role="status">Loading…</p>
@@ -178,11 +182,16 @@ export function VendorOrdersPage() {
                       <OutlinedButton onClick={() => setShippingId(shippingId === row.id ? null : row.id)} disabled={actionBusy}>
                         Ship instead
                       </OutlinedButton>
+                      <TextButton onClick={() => openOrder(row.orderId)}>View order</TextButton>
                     </div>
                     {shippingId === row.id && <ShipForm busy={actionBusy} onShip={(input) => doShip(row.voucherCode, input)} />}
                   </>
                 ) : (
-                  <sky-badge status="info">Shipped</sky-badge>
+                  <>
+                    <sky-badge status="info">Shipped</sky-badge>
+                    {/* Delivery evidence is recorded on the order page. */}
+                    <TextButton onClick={() => openOrder(row.orderId)}>Record delivery</TextButton>
+                  </>
                 )}
               </li>
             ))}
