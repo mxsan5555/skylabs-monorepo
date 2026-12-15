@@ -14,7 +14,8 @@ Builds a new feature end-to-end in the mera-driver app (Angular 21 + Tailwind, d
    - OpenAPI spec first (written before code)
    - Express route + Zod validation + Prisma query in `apps/mera-driver-api/`
    - JWT auth middleware + role check if required
-   - Roles available: `customer`, `driver`, `admin`, `marketing`, `sales`
+   - Roles: the 11 roles and their keys are defined in `docs/mera-driver/roles.md`. Do not list roles here
+   - Read the feature's spec in `docs/mera-driver/` first (create it with `/page` and `/feature` if missing)
 
 3. **skylabs-ravi** — Frontend implementation
    - Angular 21 standalone component in `apps/mera-driver/src/app/pages/`

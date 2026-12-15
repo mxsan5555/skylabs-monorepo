@@ -2,7 +2,7 @@
 
 How both apps ship: frontends on **Vercel**, Express APIs on **Railway**, Postgres on **Neon**,
 uploaded images on **Cloudflare R2**. App-specific env vars, scheduled jobs and release checks
-are in `docs/msd/DEPLOYMENT.md` and `docs/mera-driver/DEPLOYMENT.md`.
+are in `docs/msd/DEPLOYMENT.md` and `docs/mera-driver/deployment.md`.
 
 ## 1. Topology
 
@@ -164,7 +164,7 @@ Where each kind of variable lives:
 | `DATABASE_URL`, `JWT_SECRET`, OAuth secret, `SMTP_*`, `SMS_*`, `RAZORPAY_*`, `R2_*`, `CRON_SECRET` | API `.env.local` | no | yes (secret) |
 | `CORS_ORIGIN` / `CORS_ORIGINS` | yes | no | yes |
 
-Full per-service tables: `docs/msd/DEPLOYMENT.md` and `docs/mera-driver/DEPLOYMENT.md`. GitHub
+Full per-service tables: `docs/msd/DEPLOYMENT.md` and `docs/mera-driver/deployment.md`. GitHub
 Actions needs none of these (CI compiles with all of them unset).
 
 ## 8. Versioning and CI

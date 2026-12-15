@@ -1,7 +1,7 @@
 # Monorepo architecture
 
 Shared layer for both apps. App-specific design lives in `docs/msd/ARCHITECTURE.md` and
-`docs/mera-driver/ARCHITECTURE.md`.
+`docs/mera-driver/system-design.md`.
 
 ## 1. Rule of thumb
 

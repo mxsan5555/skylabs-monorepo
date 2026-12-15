@@ -10,12 +10,16 @@ file; other files link to it instead of repeating it.
 | How the monorepo is organised, shared packages, how RBAC works in both apps | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 | How the apps ship (Vercel, Railway, Neon, R2), first-time setup, local dev | [`DEPLOYMENT.md`](DEPLOYMENT.md) |
 | msd (massage deals): status, rules, design, data, API, tasks, tests, deploy | [`msd/README.md`](msd/README.md) |
-| mera-driver (driver booking): same set | [`mera-driver/README.md`](mera-driver/README.md) |
+| mera-driver (driver booking): feature specs, roles, pricing config, system design, research, decisions | [`mera-driver/README.md`](mera-driver/README.md) |
 | Conventions for Claude Code and the AI dev team | [`../CLAUDE.md`](../CLAUDE.md) |
 
-## The eight files per app
+## The eight files per app (msd)
 
-Each app folder (`msd/`, `mera-driver/`) has the same eight files. Inside each file the modules
+mera-driver does not use this layout. It is spec driven, with one spec per feature, and is
+described in [`mera-driver/README.md`](mera-driver/README.md). The rest of this page applies to
+msd.
+
+`msd/` has eight files. Inside each file the modules
 appear with the same headings in the same order, so section 2 of `PLANNING.md` and section 2 of
 `DATABASE.md` always describe the same module.
 
