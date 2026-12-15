@@ -1,0 +1,32 @@
+{
+  "name": "api-contract",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/api-contract/src",
+  "tags": ["type:tool", "scope:shared"],
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "parallel": false,
+        "commands": [
+          "tsx packages/api-contract/src/export-openapi.ts",
+          "openapi-typescript packages/api-contract/mera-driver/openapi.json -o packages/api-contract/mera-driver/schema.d.ts"
+        ]
+      }
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "parallel": false,
+        "commands": [
+          "tsx packages/api-contract/src/export-openapi.ts --check",
+          "openapi-typescript packages/api-contract/mera-driver/openapi.json -o packages/api-contract/mera-driver/schema.d.ts --check",
+          "tsc -p packages/api-contract/tsconfig.json"
+        ]
+      }
+    }
+  }
+}
