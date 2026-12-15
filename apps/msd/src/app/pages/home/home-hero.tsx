@@ -2,6 +2,8 @@ import { createElement, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@skylabs-monorepo/shared-ui/react';
 import '@skylabs-monorepo/shared-ui/carousel';
+import { NoDealsPanel } from '../../components/no-deals-panel/no-deals-panel';
+import { DEFAULT_RADIUS_KM } from '../../components/listing/listing-params';
 import type { CatalogDeal, CatalogHomeHeroSlide } from '../../../api/catalog';
 import { getCatalogHomeHero } from '../../../api/catalog';
 import { useCustomEvent } from '../../../hooks/use-custom-event';
@@ -94,35 +96,55 @@ const slideItem = (slide: CatalogHomeHeroSlide): OfferItem =>
  * Default when the state has no live slider or the location is unknown). Before the slider loads,
  * or when no slider is live, the photo with the single best-discount deal spotlight shows.
  */
-export function HomeHero({ spotlight }: { spotlight?: CatalogDeal }) {
+export function HomeHero({
+  spotlight,
+  nearbyLoaded = false,
+  radiusKm = DEFAULT_RADIUS_KM,
+}: {
+  spotlight?: CatalogDeal;
+  /** The nearby deals have loaded, so a missing `spotlight` means there are none near the visitor. */
+  nearbyLoaded?: boolean;
+  radiusKm?: number;
+}) {
   const navigate = useNavigate();
   const fieldRef = useRef<HTMLElement>(null);
   const carouselRef = useRef<SwiperHost>(null);
   const paginationRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const { status: locationStatus, state: locationState } = useVisitorLocation();
-  const [heroSlides, setHeroSlides] = useState<CatalogHomeHeroSlide[] | null>(null);
+  const { status: locationStatus, state: locationState, coords, label: locationLabel, city: locationCity } = useVisitorLocation();
+  const latitude = coords?.latitude;
+  const longitude = coords?.longitude;
+  const hasCoords = latitude != null && longitude != null;
+  // Slides are only valid for the location they were fetched for, so a pick never shows the
+  // previous place's deals while the new ones load.
+  const heroKey = `${locationState}|${latitude}|${longitude}|${radiusKm}`;
+  const [heroResult, setHeroResult] = useState<{ key: string; slides: CatalogHomeHeroSlide[]; failed?: boolean } | null>(null);
+  const heroSlides = heroResult && heroResult.key === heroKey ? heroResult.slides : null;
   // The copy is static, so a prerendered page already has it on screen and keeps it; only a page
   // built on the client holds the copy behind placeholders until the hero request settles, in step
   // with the right-hand visual.
   const prerendered = usePrerenderedData('home') !== undefined;
-  const copyLoading = heroSlides === null && !prerendered;
+  // The copy only waits for the first answer; later location changes swap the visual alone.
+  const copyLoading = heroResult === null && !prerendered;
   const wide = useMediaQuery('(min-width: 600px)', true);
 
   useEffect(() => {
     if (locationStatus === 'locating') return;
     let cancelled = false;
-    getCatalogHomeHero(locationState ?? undefined)
+    const near = hasCoords ? { latitude, longitude, radiusKm } : undefined;
+    getCatalogHomeHero(locationState ?? undefined, near)
       .then(({ data }) => {
-        if (!cancelled) setHeroSlides(data?.slides ?? []);
+        if (!cancelled) setHeroResult({ key: heroKey, slides: data?.slides ?? [] });
       })
       .catch(() => {
-        if (!cancelled) setHeroSlides([]);
+        if (!cancelled) setHeroResult({ key: heroKey, slides: [], failed: true });
       });
     return () => {
       cancelled = true;
     };
-  }, [locationStatus, locationState]);
+    // `heroKey` carries the state, point and radius.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locationStatus, heroKey]);
 
   useCustomEvent<{ value: string }>(fieldRef, 'sky-submit', (e) => {
     const q = e.detail.value;
@@ -150,6 +172,9 @@ export function HomeHero({ spotlight }: { spotlight?: CatalogDeal }) {
     host.initialize();
   }, [usingSlider, hasControls, reduceMotion]);
   const fallbackCard = spotlight ? toDealCardDeal(spotlight) : null;
+  // A known place with no live slides and no nearby deal at all: say so instead of showing the photo.
+  // (A failed request is not "nothing here", so it keeps the photo.)
+  const nothingNearby = hasCoords && heroSlides !== null && !usingSlider && !heroResult?.failed && nearbyLoaded && !spotlight;
   // The photo counts as ready until it is seen to still be downloading (so a prerendered page, whose
   // photo is already there, never flashes a placeholder); until then a skeleton holds its frame.
   const [photoReady, setPhotoReady] = useState(true);
@@ -235,6 +260,10 @@ export function HomeHero({ spotlight }: { spotlight?: CatalogDeal }) {
                 </div>
               </div>
             )}
+          </div>
+        ) : nothingNearby ? (
+          <div className="home-hero__visual">
+            <NoDealsPanel id="hero-empty-heading" variant="hero" label={locationLabel} city={locationCity} />
           </div>
         ) : (
           <div className={`home-hero__visual${photoReady ? '' : ' home-hero__visual--loading'}`}>

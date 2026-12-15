@@ -115,22 +115,11 @@
       "locateFailedTitle": "We could not find your location.",
       "locateFailedText": "Allow location access for this site in your browser settings, or search for a place above."
     },
-    "searchCity": {
-      "changeLabel": "Search city",
-      "dialogTitle": "Search in which city?",
-      "allCities": "City/Area",
-      "allCitiesOption": "All cities",
-      "close": "Close",
-      "filterLabel": "Search cities",
-      "filterPlaceholder": "Search cities",
-      "noMatch": "No partner city matches “{query}”",
-      "listLabel": "Cities"
-    },
     "searchSuggestions": {
       "listLabel": "Search results",
       "loading": "Searching…",
       "noResults": "No results for “{query}”. Try another word or a different location.",
-      "near": "Near {city}",
+      "near": "Near {place}",
       "nearYou": "Near your current location",
       "noLocation": "Set your location to see deals near you",
       "change": "Change",
@@ -141,7 +130,6 @@
       "showAll": "Show all results",
       "showAllCount": "Show all {count} results",
       "showAllOne": "Show 1 result",
-      "dealsElsewhere": "No deals in {city} yet. These are from other states.",
       "groups": {
         "browse": "Browse categories",
         "categories": "Categories",
@@ -676,9 +664,11 @@
     },
     "noDeals": {
       "withinRadius": "No deals within {km} km of {place}",
-      "showWithin50": "Show within 50 km",
-      "showWithin100": "Show within 100 km",
-      "noneNear": "No deals available near {place}. Try another location."
+      "headingHero": "No deals in {place}",
+      "headingSection": "No deals near {place}",
+      "text": "Try another location to explore spas and wellness deals nearby.",
+      "searchAnother": "Search another location",
+      "thisArea": "this area"
     },
     "filters": {
       "min": 0,

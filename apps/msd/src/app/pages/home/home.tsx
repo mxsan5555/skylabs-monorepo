@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import '@skylabs-monorepo/shared-ui/carousel';
 import { OfferCard, offerTagFor, type OfferTag } from '../../components/offer-card/offer-card';
 import { primaryImage, resolveDealMedia } from '../../../utils/media';
@@ -18,7 +18,6 @@ import { HowItWorks } from './how-it-works';
 import { HomeFaq } from './home-faq';
 import { TreatmentDirectory } from './treatment-directory';
 import { HOME_RAIL_SIZE, useHomeCatalog, } from './home-data';
-import { DEFAULT_RADIUS_KM } from '../../components/listing/listing-params';
 import content from '../../../content.json';
 import { RailSectionSkeleton } from '../../components/loading-skeleton/page-skeletons';
 import './home.css';
@@ -41,8 +40,7 @@ const getDealTag = (tag?: string | null, labelOverride?: string): OfferTag | und
 export function Home() {
   const { categories, status: shellStatus } = useCatalogShell();
   const { status: locationStatus, coords, city, label } = useVisitorLocation();
-  const [dealsRadiusKm, setDealsRadiusKm] = useState(DEFAULT_RADIUS_KM);
-  const catalog = useHomeCatalog(locationStatus === 'locating' ? undefined : coords, dealsRadiusKm);
+  const catalog = useHomeCatalog(locationStatus === 'locating' ? undefined : coords);
   const ready = catalog.status === 'ready';
   const spotlight = useMemo(() => [...catalog.deals].sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0))[0], [catalog.deals],);
   const jsonLd = useMemo(() => {
@@ -95,7 +93,7 @@ export function Home() {
   return (
     <div className="home">
       <Seo title={content.meta.home.title} description={content.meta.home.description} path="/" jsonLd={jsonLd} />
-      <HomeHero spotlight={ready ? spotlight : undefined} />
+      <HomeHero spotlight={ready ? spotlight : undefined} nearbyLoaded={ready} />
       <CategoryTiles categories={categories} loading={shellStatus === 'loading'} />
       <DealsNearYou
         status={catalog.status}
@@ -104,9 +102,8 @@ export function Home() {
         categories={categories}
         renderDeal={renderDeal}
         hasCoords={coords != null}
-        place={label ?? city}
-        radiusKm={dealsRadiusKm}
-        onWidenRadius={setDealsRadiusKm}
+        label={label}
+        city={city}
       />
       <HomeTagSections renderDeal={(deal, section) => renderDeal(deal, section)} />
       <HowItWorks />

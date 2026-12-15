@@ -2,8 +2,11 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import type { CatalogCategoryWithChildren, CatalogDeal, CatalogProduct, CatalogTherapist } from '../../../api/catalog';
+import { OPEN_LOCATION_PICKER_EVENT } from '../../../location/location-picker';
 import content from '../../../content.json';
 import { Home } from './home';
+
+const FULL_ADDRESS = 'Rajasthan University Campus, Talwandi, Jaipur, Rajasthan 302004, India';
 
 const m = vi.hoisted(() => ({
   deals: vi.fn(),
@@ -599,25 +602,36 @@ describe('Home', () => {
     expect(dealsSection().querySelectorAll('sky-product-card')).toHaveLength(2);
   });
 
-  it('shows the inline no-deals panel within the radius, then widens to 50 then 100 km (ST-57)', async () => {
+  it('shows one no-deals message with a Search another location button that opens the picker (ST-57)', async () => {
     m.deals.mockResolvedValue({ data: [] });
-    m.location = { status: 'ready', coords: { latitude: 26.76, longitude: 83.37 }, city: 'Gorakhpur', label: null };
+    m.location = { status: 'ready', coords: { latitude: 26.76, longitude: 83.37 }, city: 'Jaipur', label: FULL_ADDRESS };
     renderHome();
-    const infoHeading = () => {
-      const el = dealsSection()?.querySelector('sky-info-card') as (HTMLElement & { heading?: string }) | null;
-      return el?.heading ?? el?.getAttribute('heading') ?? undefined;
-    };
-    await waitFor(() => expect(infoHeading()).toBe(content.category.noDeals.withinRadius.replace('{km}', '20').replace('{place}', 'Gorakhpur')));
-    expect(m.deals).toHaveBeenLastCalledWith(expect.objectContaining({ radiusKm: 20 }));
+    const panelHeading = () => dealsSection()?.querySelector('.no-deals-panel__heading');
+    await waitFor(() => expect(panelHeading()?.textContent).toBe('No deals near Talwandi, Jaipur'));
+    expect(panelHeading()?.getAttribute('title')).toBe(FULL_ADDRESS);
+    expect(within(dealsSection()).queryByText(/within 50 km|within 100 km/i)).toBeNull();
+    const opened = vi.fn();
+    window.addEventListener(OPEN_LOCATION_PICKER_EVENT, opened);
+    fireEvent.click(within(dealsSection()).getByText(content.category.noDeals.searchAnother));
+    window.removeEventListener(OPEN_LOCATION_PICKER_EVENT, opened);
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
 
-    fireEvent.click(within(dealsSection()).getByText(content.category.noDeals.showWithin50));
-    await waitFor(() => expect(m.deals).toHaveBeenLastCalledWith(expect.objectContaining({ radiusKm: 50 })));
-    await waitFor(() => expect(infoHeading()).toBe(content.category.noDeals.withinRadius.replace('{km}', '50').replace('{place}', 'Gorakhpur')));
-    expect(within(dealsSection()).queryByText(content.category.noDeals.showWithin50)).toBeNull();
-
-    fireEvent.click(within(dealsSection()).getByText(content.category.noDeals.showWithin100));
-    await waitFor(() => expect(m.deals).toHaveBeenLastCalledWith(expect.objectContaining({ radiusKm: 100 })));
-    await waitFor(() => expect(infoHeading()).toBe(content.category.noDeals.noneNear.replace('{place}', 'Gorakhpur')));
+  it('shows the same short place in the hero empty state and its button opens the picker', async () => {
+    m.deals.mockResolvedValue({ data: [] });
+    m.location = { status: 'ready', coords: { latitude: 26.76, longitude: 83.37 }, city: 'Jaipur', label: FULL_ADDRESS };
+    renderHome();
+    const heading = await waitFor(() => {
+      const el = document.querySelector('.home-hero .no-deals-panel__heading');
+      if (!el) throw new Error('no hero empty state yet');
+      return el;
+    });
+    expect(heading.textContent).toBe('No deals in Talwandi, Jaipur');
+    const opened = vi.fn();
+    window.addEventListener(OPEN_LOCATION_PICKER_EVENT, opened);
+    fireEvent.click(within(document.querySelector('.home-hero') as HTMLElement).getByText(content.category.noDeals.searchAnother));
+    window.removeEventListener(OPEN_LOCATION_PICKER_EVENT, opened);
+    expect(opened).toHaveBeenCalledTimes(1);
   });
 
   it('hides the "Deals near you" rail on zero deals with no visitor location, as before', async () => {

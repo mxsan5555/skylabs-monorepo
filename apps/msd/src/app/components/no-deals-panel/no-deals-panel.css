@@ -1,0 +1,50 @@
+/* "No deals near you" state (PLANNING §4 Location, D40, ST-57): laid out like the 404 page
+   (`not-found.css`) — a large primary mark, heading, one line and a filled button, centred, no
+   card. One look for the hero, the home rail and the listings. Tokens only. */
+.no-deals-panel {
+  max-inline-size: 560px;
+  margin-inline: auto;
+  padding: 48px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--md-sys-color-on-surface);
+}
+
+.no-deals-panel__badge {
+  display: inline-grid;
+  place-items: center;
+  color: var(--md-sys-color-primary);
+  --md-icon-size: 64px;
+}
+
+.no-deals-panel__intro {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.no-deals-panel__heading {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.no-deals-panel__text {
+  margin: 0;
+  font-size: var(--md-sys-typescale-body-large-size);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.no-deals-panel__action {
+  margin-block-start: 8px;
+}
+
+/* Hero: sits beside the hero copy, so it needs less air above and below. */
+.no-deals-panel--hero {
+  padding-block: 24px;
+}

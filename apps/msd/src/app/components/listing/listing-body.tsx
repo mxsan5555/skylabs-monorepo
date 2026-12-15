@@ -1,5 +1,4 @@
 import { createElement, useState, type ReactNode } from 'react';
-import { FilledTonalButton } from '@skylabs-monorepo/shared-ui/react';
 import { useMediaQuery } from '../../../hooks/use-media-query';
 import { useVisitorLocation } from '../../../location/location-context';
 import type { PagedList } from '../../../hooks/use-paged-list';
@@ -14,13 +13,11 @@ import { CardGridSkeleton } from '../loading-skeleton/loading-skeleton';
 import { DealMap, type DealMapPoint } from '../deal-map/deal-map';
 import { LoadMore } from '../load-more/load-more';
 import { CityPickerDialog } from '../city-picker-dialog/city-picker-dialog';
-import { LocationSearch } from '../location-search/location-search';
+import { NoDealsPanel } from '../no-deals-panel/no-deals-panel';
 import type { PriceRange } from '../price-range-field/price-range-field';
 import { effectiveRadiusKm, FILTER_PARAMS, type ListingParams } from './listing-params';
 import { listingCopy } from './listing-cards';
-import { fillTemplate } from '../../../utils/format';
 import content from '../../../content.json';
-import './listing-body.css';
 
 const t = content.category;
 
@@ -136,26 +133,11 @@ export function ListingBody({
         : t.toolbar.filters,
   );
 
-  const effRadius = effectiveRadiusKm(radius);
-  // PLANNING §4 Location, D40, ST-57: with a location and nothing within the (effective) radius,
-  // offer to widen it (50 then 100 km) before admitting no partner is near at all — never the
-  // generic empty state, which would say nothing about why or offer a way out.
+  // PLANNING §4 Location, D40, ST-57: with a location and nothing near it, say so and offer to
+  // search another location — never the generic empty state, which offers no way out.
   const noDealsPanel =
     located && hasCoords && place && list.status === 'ready' && list.items.length === 0 ? (
-      effRadius < 100 ? (
-        <div className="listing-body__no-deals">
-          <sky-info-card icon="sentiment_dissatisfied" heading={fillTemplate(t.noDeals.withinRadius, { km: String(effRadius), place })} />
-          <div className="listing-body__no-deals-actions">
-            {effRadius < 50 && <FilledTonalButton onClick={() => setParams({ radius: '50' })}>{t.noDeals.showWithin50}</FilledTonalButton>}
-            <FilledTonalButton onClick={() => setParams({ radius: '100' })}>{t.noDeals.showWithin100}</FilledTonalButton>
-          </div>
-        </div>
-      ) : (
-        <div className="listing-body__no-deals">
-          <sky-info-card icon="location_off" heading={fillTemplate(t.noDeals.noneNear, { place })} />
-          <LocationSearch onDone={() => undefined} />
-        </div>
-      )
+      <NoDealsPanel variant="section" label={visitorLabel} city={visitorCity} />
     ) : undefined;
 
   const fallback =

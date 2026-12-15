@@ -50,7 +50,7 @@ export function ListingPage({ kind }: { kind: ListingKind }) {
   const copy = content.listingPages[kind];
   const { city: citySlugParam } = useParams<{ city?: string }>();
   const navigate = useNavigate();
-  const { coords } = useVisitorLocation();
+  const { coords, status: locationStatus } = useVisitorLocation();
   const { categories, locationsStatus, locations } = useCatalogShell();
   const located = kind !== 'products';
   const cityLocation = located && citySlugParam ? locations.find((l) => citySlug(l.city) === citySlugParam) : undefined;
@@ -65,7 +65,8 @@ export function ListingPage({ kind }: { kind: ListingKind }) {
   const sort = pickSort(params.sortParam, sortValuesFor(kind, hasCoords)) ?? defaultSortFor(kind, hasCoords);
   const lat = coords?.latitude ?? undefined;
   const lng = coords?.longitude ?? undefined;
-  const ready = !cityPending && !cityMissing;
+  // Located lists wait for the visitor's place, so they never flash unfiltered results first.
+  const ready = !cityPending && !cityMissing && !(located && locationStatus === 'locating');
 
   const base = {
     minPrice,

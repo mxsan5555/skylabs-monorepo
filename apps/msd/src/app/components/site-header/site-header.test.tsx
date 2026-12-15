@@ -291,11 +291,19 @@ describe('SiteHeader — search suggestions', () => {
   it('below the minimum query length shows the location row and categories, without calling the catalog APIs', async () => {
     renderHeader();
     await typeQuery('m');
-    expect(screen.getByText('Near Pune')).toBeTruthy();
+    expect(screen.getByText('Near Pune, Maharashtra')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Change' })).toBeTruthy();
     expect(suggestionOption('Massage').getAttribute('href')).toBeNull();
     expect(screen.queryByText(/Show all/)).toBeNull();
     expect(listCatalogDealsMock).not.toHaveBeenCalled();
+  });
+
+  it('shows the full address of the place, not only its city, and no separate Search city control', async () => {
+    shell.place = { label: 'Sector 15, Noida, Uttar Pradesh 201301, India', city: 'Noida', state: 'Uttar Pradesh' };
+    renderHeader();
+    await typeQuery('m');
+    expect(screen.getByText('Near Sector 15, Noida, Uttar Pradesh 201301, India')).toBeTruthy();
+    expect(screen.queryByText(/Search city/i)).toBeNull();
   });
 
   it('exposes the inner input as an expanded list combobox while the panel is open', async () => {

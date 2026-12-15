@@ -32,14 +32,6 @@ export interface LocationValue {
    *  when the visitor refused or the lookup failed, and `superseded` when a newer request or a
    *  `setLocation` call won meanwhile. */
   requestBrowser: () => Promise<BrowserLocateResult>;
-  /** The search bar's own city/area selector (item F4) — deliberately independent of `city`
-   *  above (which still drives the footer's popular-searches links and the listing pages'
-   *  "near you" copy, unaffected by this). Defaults once from `city` the first time it resolves,
-   *  then persists whatever the visitor explicitly picks (including clearing it back to "all
-   *  cities"); cleared automatically if a new `setLocation` pick puts it outside the chosen
-   *  state. */
-  searchCity: string | null;
-  setSearchCity: (city: string | null) => void;
 }
 
 /** What's persisted under `STORAGE_KEY` (PLANNING §4: "{ label, latitude, longitude, city,
@@ -56,12 +48,11 @@ interface Resolved {
 }
 
 const STORAGE_KEY = 'msd.location';
-const SEARCH_CITY_KEY = 'msd.searchCity';
 const NONE: Resolved = { status: 'none', source: 'none', label: null, city: null, state: null, coords: null };
 const noop = () => undefined;
 const failed = () => Promise.resolve<BrowserLocateResult>('failed');
 
-const LocationContext = createContext<LocationValue>({ ...NONE, setLocation: noop, requestBrowser: failed, searchCity: null, setSearchCity: noop });
+const LocationContext = createContext<LocationValue>({ ...NONE, setLocation: noop, requestBrowser: failed });
 
 function isPersistedLocation(value: unknown): value is PersistedLocation {
   if (typeof value !== 'object' || value === null) return false;
@@ -84,23 +75,6 @@ function writeSaved(value: PersistedLocation | null) {
   try {
     if (value) localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
     else localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Storage blocked (private mode): the choice lasts for this visit only.
-  }
-}
-
-function readSearchCity(): string | null {
-  try {
-    return localStorage.getItem(SEARCH_CITY_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function writeSearchCity(city: string | null) {
-  try {
-    if (city) localStorage.setItem(SEARCH_CITY_KEY, city);
-    else localStorage.removeItem(SEARCH_CITY_KEY);
   } catch {
     // Storage blocked (private mode): the choice lasts for this visit only.
   }
@@ -167,17 +141,8 @@ async function reverseGeocodeSafe(coords: Coordinates): Promise<{ label: string 
  */
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [resolved, setResolved] = useState<Resolved>({ ...NONE, status: 'locating' });
-  const [searchCityState, setSearchCityState] = useState<string | null>(() => readSearchCity());
   const choiceGen = useRef(0);
   const browserRequestId = useRef(0);
-  const searchCityRef = useRef(searchCityState);
-  // True once the visitor has an explicit (or previously-persisted) search city, including
-  // deliberately clearing it to "all cities" — only the one-time default-from-`city` below must
-  // never overwrite that.
-  const searchCityDefaulted = useRef(searchCityState !== null);
-  useEffect(() => {
-    searchCityRef.current = searchCityState;
-  }, [searchCityState]);
 
   useEffect(() => {
     let cancelled = false;
@@ -212,26 +177,10 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const setLocation = useCallback(
-    (place: LocationPlace) => {
-      choiceGen.current += 1;
-      writeSaved({ label: place.label, latitude: place.latitude, longitude: place.longitude, city: place.city, state: place.state, source: 'saved' });
-      setResolved({ status: 'ready', source: 'saved', label: place.label, city: place.city, state: place.state, coords: { latitude: place.latitude, longitude: place.longitude } });
-      // A search city picked under the PREVIOUS state is meaningless under the new one — clear
-      // it rather than leave a "searching in {old city}" filter silently scoped to a place the
-      // visitor no longer has selected.
-      if (searchCityRef.current && place.state !== null && place.city !== searchCityRef.current) {
-        writeSearchCity(null);
-        setSearchCityState(null);
-      }
-    },
-    [],
-  );
-
-  const setSearchCity = useCallback((city: string | null) => {
-    searchCityDefaulted.current = true;
-    writeSearchCity(city);
-    setSearchCityState(city);
+  const setLocation = useCallback((place: LocationPlace) => {
+    choiceGen.current += 1;
+    writeSaved({ label: place.label, latitude: place.latitude, longitude: place.longitude, city: place.city, state: place.state, source: 'saved' });
+    setResolved({ status: 'ready', source: 'saved', label: place.label, city: place.city, state: place.state, coords: { latitude: place.latitude, longitude: place.longitude } });
   }, []);
 
   const requestBrowser = useCallback(async (): Promise<BrowserLocateResult> => {
@@ -253,21 +202,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     return 'located';
   }, []);
 
-  // One-time default: the first time a real city resolves (auto-detected or a legacy saved
-  // pick), it also seeds the search bar's own city selector — but never overwrites a choice the
-  // visitor already made there (including explicitly clearing it), per `searchCityDefaulted`.
-  useEffect(() => {
-    if (!searchCityDefaulted.current && resolved.city) {
-      searchCityDefaulted.current = true;
-      writeSearchCity(resolved.city);
-      setSearchCityState(resolved.city);
-    }
-  }, [resolved.city]);
-
-  const value = useMemo<LocationValue>(
-    () => ({ ...resolved, setLocation, requestBrowser, searchCity: searchCityState, setSearchCity }),
-    [resolved, setLocation, requestBrowser, searchCityState, setSearchCity],
-  );
+  const value = useMemo<LocationValue>(() => ({ ...resolved, setLocation, requestBrowser }), [resolved, setLocation, requestBrowser]);
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
 }

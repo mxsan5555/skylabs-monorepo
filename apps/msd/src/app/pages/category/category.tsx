@@ -41,7 +41,7 @@ function isDealCategory(category: CatalogCategoryWithChildren): boolean {
 export function Category() {
   const { slug = '', city: citySlugParam } = useParams<{ slug: string; city?: string }>();
   const navigate = useNavigate();
-  const { coords } = useVisitorLocation();
+  const { coords, status: locationStatus } = useVisitorLocation();
   const { locationsStatus, locations } = useCatalogShell();
   const cityLocation = citySlugParam ? locations.find((l) => citySlug(l.city) === citySlugParam) : undefined;
   const initial = usePrerenderedData<CategoryData>(categoryDataKey(slug, cityLocation?.city));
@@ -88,8 +88,9 @@ export function Category() {
   const sort = pickSort(params.sortParam, sortValuesFor(kind, hasCoords)) ?? defaultSortFor(kind, hasCoords);
   const lat = coords?.latitude ?? undefined;
   const lng = coords?.longitude ?? undefined;
-  const ready = !!category && !cityPending && !cityMissing;
   const located = kind !== 'products';
+  // Located lists wait for the visitor's place, so they never flash unfiltered results first.
+  const ready = !!category && !cityPending && !cityMissing && !(located && locationStatus === 'locating');
   const city = kind === 'deals' ? cityLocation : undefined;
  const base = {categoryId: category?.id, subcategoryId: activeSubcategory?.id,
     minPrice, maxPrice,

@@ -119,9 +119,8 @@ export interface SearchPanelProps {
   listboxId: string;
   query: string;
   mode: SearchPanelMode;
-  /** "Near {city}" text, or null when the visitor has no location yet. */
+  /** "Near {address}" text, or null when the visitor has no location yet. */
   locationLabel: string | null;
-  cityFilter?: ReactNode;
   loading: boolean;
   groups: SearchSuggestionGroup[];
   total: number | null;
@@ -201,7 +200,6 @@ export function SearchPanel(props: SearchPanelProps) {
         </button>
       </div>
 
-      {props.cityFilter && <div className="search-panel__location">{props.cityFilter}</div>}
       <div className="search-panel__scroll">
         <div
           ref={props.listboxRef}

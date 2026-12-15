@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@skylabs-monorepo/shared-ui/react';
 import { useVisitorLocation } from '../../../location/location-context';
+import { OPEN_LOCATION_PICKER_EVENT } from '../../../location/location-picker';
 import { CityPickerDialog } from '../city-picker-dialog/city-picker-dialog';
 import content from '../../../content.json';
 
@@ -14,6 +15,13 @@ export function CityChip() {
   const label = place || city || state || t.setLocation;
   // Until the place resolves "Set location" would be wrong (it may be about to say Delhi).
   const resolving = status === 'locating' && !(place || city || state);
+
+  // Other screens (an empty state's "Change location") open this same dialog.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_LOCATION_PICKER_EVENT, show);
+    return () => window.removeEventListener(OPEN_LOCATION_PICKER_EVENT, show);
+  }, []);
 
   // The dialog unmounts on close, so md-dialog cannot restore focus itself; return it to the chip.
   const close = () => {

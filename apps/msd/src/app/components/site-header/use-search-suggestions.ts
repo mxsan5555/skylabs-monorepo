@@ -70,15 +70,8 @@ export interface SearchSuggestionsResult {
 
 export interface SearchLocation {
   /** The visitor's auto-resolved city — only used to name the place in the "No deals" note
-   *  below, never to filter (that's `searchCity`'s job, or the radius with none set). */
+   *  below, never to filter (the visitor's point and `DEFAULT_RADIUS_KM` do that). */
   city: string | null;
-  /** The search bar's own explicit city/area override (item F4), independent of the visitor's
-   *  auto-resolved location: when set, deals/therapists are filtered by this city/state text,
-   *  widened to every city (nearest first, under a note) if it has none, exactly as before D40.
-   *  `null` (nothing explicitly picked) takes the D40 default instead: the visitor's point and
-   *  `DEFAULT_RADIUS_KM`, with the same inline "No deals within {km} km" note `ListingBody` uses
-   *  when nothing is within it. */
-  searchCity: string | null;
   state: string | null;
   coords: Coordinates | null;
 }
@@ -204,13 +197,8 @@ function categoryGroup(
 /**
  * Header search results: Deals, Therapists and Products from the public `/catalog/*` endpoints,
  * plus categories matched client-side. Deals and therapists are location-bound (PLANNING §4
- * Location, D40): with an explicit `searchCity` override (item F4, independent of the visitor's
- * auto-resolved location) they're filtered by that city/state text, widened to every city
- * (nearest first when there are coordinates) under a note when it has none; with no override
- * they're bound to `DEFAULT_RADIUS_KM` of the visitor's point instead, with the same inline
- * "No deals within {km} km of {place}" note `ListingBody` shows when nothing is within it —
- * either way "Show all" then carries no count, since the shown rows no longer match the plain
- * count. Below `MIN_QUERY_LENGTH` it returns the top categories without any request. A change of
+ * Location, D40): they're bound to `DEFAULT_RADIUS_KM` of the visitor's point, with the same
+ * inline "No deals within {km} km of {place}" note `ListingBody` shows when nothing is within it. Below `MIN_QUERY_LENGTH` it returns the top categories without any request. A change of
  * query or location re-runs the search; the fetch is debounced and a generation counter drops any
  * response that is no longer for the latest input.
  */
@@ -225,25 +213,16 @@ export function useSearchSuggestions(
   const generation = useRef(0);
   const locationRef = useRef(location);
   locationRef.current = location;
-  const { city, searchCity, state, coords } = location;
-  const locationKey = `${city}|${searchCity}|${state}|${coords?.latitude},${coords?.longitude}`;
+  const { city, state, coords } = location;
+  const locationKey = `${city}|${state}|${coords?.latitude},${coords?.longitude}`;
 
   const debouncedFetchRef = useRef(
     debounce((trimmed: string, gen: number) => {
-      const { city, searchCity, state, coords } = locationRef.current;
+      const { city, coords } = locationRef.current;
       const near = { latitude: coords?.latitude, longitude: coords?.longitude };
       const hasCoords = coords != null;
       const dealsNearby = async (): Promise<{ data?: CatalogDeal[]; meta?: { total?: number }; note?: string }> => {
         const base = { search: trimmed, pageSize: RESULTS_PER_GROUP, ...near };
-        if (searchCity) {
-          const local = await listCatalogDeals({ ...base, city: searchCity, state: state ?? undefined });
-          if ((local.data ?? []).length > 0) return local;
-          const wider = await listCatalogDeals(base);
-          return {
-            data: wider.data,
-            note: (wider.data ?? []).length > 0 ? fillTemplate(t.dealsElsewhere, { city: searchCity }) : undefined,
-          };
-        }
         const result = await listCatalogDeals({ ...base, radiusKm: hasCoords ? DEFAULT_RADIUS_KM : undefined });
         return {
           ...result,
@@ -259,9 +238,7 @@ export function useSearchSuggestions(
           search: trimmed,
           pageSize: RESULTS_PER_GROUP,
           ...near,
-          ...(searchCity
-            ? { city: searchCity, state: state ?? undefined }
-            : { radiusKm: hasCoords ? DEFAULT_RADIUS_KM : undefined }),
+          radiusKm: hasCoords ? DEFAULT_RADIUS_KM : undefined,
         }),
         listCatalogProducts({ search: trimmed, pageSize: RESULTS_PER_GROUP }),
       ]).then(([deals, therapists, products]) => {

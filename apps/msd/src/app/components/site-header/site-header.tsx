@@ -7,7 +7,6 @@ import { useCatalogShell } from '../../../catalog/catalog-shell';
 import { useVisitorLocation } from '../../../location/location-context';
 import { CategoryStrip } from './category-strip';
 import { CityChip } from './city-chip';
-import { SearchCitySelect } from './search-city-select';
 import { HeaderActions, MobileHeaderActions } from './header-actions';
 import { MobileNav } from '../mobile-nav/mobile-nav';
 import { SearchPanel, flattenSuggestions, type SearchPanelMode } from './search-suggestions';
@@ -37,27 +36,23 @@ export function SiteHeader() {
   const [listbox, setListbox] = useState<HTMLDivElement | null>(null);
 
   const { categories } = useCatalogShell();
-  const { city, state, coords, searchCity } = useVisitorLocation();
-  // The search bar's own city/area selector (item F4) overrides the visitor's auto-resolved
-  // city for search specifically, once they've explicitly picked one — everywhere search results
-  // are shown (this live dropdown and /explore) stay consistent with that one effective value.
-  const effectiveCity = searchCity ?? city;
+  const { label, city, state, coords } = useVisitorLocation();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<SearchPanelMode>('results');
-  const [cityDialogOpen, setCityDialogOpen] = useState(false);
   const [activeOptionId, setActiveOptionId] = useState<string | null>(null);
 
-  const { groups, loading, total } = useSearchSuggestions(query, categories, { city, searchCity, state, coords });
+  const { groups, loading, total } = useSearchSuggestions(query, categories, { city, state, coords });
   const flat = useMemo(() => flattenSuggestions(groups), [groups]);
   const searching = query.trim().length >= MIN_QUERY_LENGTH;
-  const locationLabel = effectiveCity ? fillTemplate(t.near, { city: effectiveCity }) : coords ? t.nearYou : null;
+  // The full Google address the visitor is at (or picked); the bare city only when no label resolved.
+  const place = label || city;
+  const locationLabel = place ? fillTemplate(t.near, { place }) : coords ? t.nearYou : null;
   const activeOption = open && activeOptionId ? document.getElementById(`${listboxId}-${activeOptionId}`) : null;
 
   const close = useCallback(() => {
     setOpen(false);
     setMode('results');
-    setCityDialogOpen(false);
   }, []);
   const focusField = () => fieldRef.current?.focus();
   const backToResults = () => {
@@ -66,7 +61,7 @@ export function SiteHeader() {
   };
 
   // Escape steps back from the location step first; an outside press closes the panel.
-  useDismiss(open && !cityDialogOpen, wrapRef, (reason) => {
+  useDismiss(open, wrapRef, (reason) => {
     if (reason === 'escape' && mode === 'location') backToResults();
     else close();
   });
@@ -94,7 +89,6 @@ export function SiteHeader() {
     close();
     const params = new URLSearchParams();
     if (value) params.set('q', value);
-    if (searchCity) params.set('city', searchCity);
     const qs = params.toString();
     navigate(qs ? `/explore?${qs}` : '/explore');
   };
@@ -139,7 +133,6 @@ export function SiteHeader() {
   // Tabbing out of the field and panel closes it; a null relatedTarget (pointer press on a
   // non-focusable spot) is left to useDismiss's pointerdown handler instead.
   const onBlur = (e: FocusEvent<HTMLDivElement>) => {
-    if (cityDialogOpen) return;
     const next = e.relatedTarget as Node | null;
     if (next && !e.currentTarget.contains(next)) close();
   };
@@ -187,7 +180,6 @@ export function SiteHeader() {
                 query={query}
                 mode={mode}
                 locationLabel={locationLabel}
-                cityFilter={<SearchCitySelect onOpenChange={setCityDialogOpen} />}
                 loading={loading}
                 groups={groups}
                 total={total}

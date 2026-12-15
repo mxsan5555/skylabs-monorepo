@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import '@skylabs-monorepo/shared-ui/carousel';
 import {
   getCatalogDealFacets,
@@ -79,35 +79,13 @@ export function Search() {
     : category
       ? kindOfCategoryType(category.type)
       : 'all';
-  const { coords, state: visitorState, searchCity, setSearchCity } = useVisitorLocation();
+  const { coords, state: visitorState, status: locationStatus } = useVisitorLocation();
   const hasCoords = coords?.latitude != null && coords?.longitude != null;
   const sort = kind === 'all' ? undefined : pickSort(params.sortParam, sortValuesFor(kind, hasCoords)) ?? defaultSortFor(kind, hasCoords);
 
-  // The search bar's own city/area selector (item F4): the URL's `?city=` is authoritative for
-  // this page (shareable, survives refresh); reconciled with the header's global search-city
-  // selector once on arrival (an incoming shared link wins; a fresh visit pins the visitor's
-  // current search city into the URL instead), then kept in sync afterward — changing the
-  // header's chip while already here updates these results too.
+  // Location is the visitor's selected place (point + radius, scoped to their state); a shared
+  // link's `?city=` still narrows to that city.
   const cityParam = params.city;
-  // Normalizes a nullish `searchCity` to `null` before comparing — defends against a context
-  // value that is `undefined` (not yet resolved, or simply absent from an incomplete test mock)
-  // ever being treated as "different from no city" and triggering a spurious URL rewrite.
-  const normalizedSearchCity = searchCity ?? null;
-  const reconciledFromUrl = useRef(false);
-  useEffect(() => {
-    if (reconciledFromUrl.current) return;
-    reconciledFromUrl.current = true;
-    if (cityParam && cityParam !== normalizedSearchCity) setSearchCity(cityParam);
-    else if (!cityParam && normalizedSearchCity) setParams({ city: normalizedSearchCity });
-    // One-time reconciliation only — intentionally ignores later changes to its own inputs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => {
-    if (reconciledFromUrl.current && normalizedSearchCity !== (cityParam ?? null)) {
-      setParams({ city: normalizedSearchCity ?? undefined });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [normalizedSearchCity]);
 
   // Filters every kind understands, then each kind's own.
   const shared = {
@@ -158,7 +136,8 @@ export function Search() {
       };
     },
     listKey,
-    { errorMessage: loadError },
+    // Deals and therapists are located, so wait for the visitor's place before the first fetch.
+    { enabled: kind === 'products' || locationStatus !== 'locating', errorMessage: loadError },
   );
 
   // Chip counts: one total per kind for the shared filters (one-row requests).

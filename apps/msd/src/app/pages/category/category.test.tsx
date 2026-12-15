@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { CatalogCategoryWithChildren } from '../../../api/catalog';
 import type { CatalogShellValue } from '../../../catalog/catalog-shell';
+import { OPEN_LOCATION_PICKER_EVENT } from '../../../location/location-picker';
 import content from '../../../content.json';
 import { Category } from './category';
 import { PrerenderDataProvider, categoryDataKey, type PrerenderPayload } from '../../../prerender-data/prerender-data';
@@ -600,24 +601,18 @@ describe('Category page layout', () => {
       expect(listCatalogDealsMock.mock.calls.at(-1)?.[0]?.radiusKm).toBe(20);
     });
 
-    it('shows the inline no-deals panel within the radius, then widens to 50 then 100 km (ST-57)', async () => {
+    it('shows one no-deals message with a Search another location button that opens the picker (ST-57)', async () => {
       stubMedia(true);
       visitor.value = { ...visitor.value, status: 'ready', city: 'Gorakhpur', coords: { latitude: 26.76, longitude: 83.37 } };
       renderAt('/category/massage');
-      const infoHeading = () => {
-        const el = document.querySelector('.listing-body__no-deals sky-info-card') as (HTMLElement & { heading?: string }) | null;
-        return el?.heading ?? el?.getAttribute('heading') ?? undefined;
-      };
-      await waitFor(() => expect(infoHeading()).toBe(fillTemplate(content.category.noDeals.withinRadius, { km: '20', place: 'Gorakhpur' })));
-      fireEvent.click(screen.getByText(content.category.noDeals.showWithin50));
-      await waitFor(() => expect(screen.getByTestId('location-bar').textContent).toBe('/category/massage?radius=50'));
-      await waitFor(() => expect(listCatalogDealsMock.mock.calls.at(-1)?.[0]?.radiusKm).toBe(50));
-      await waitFor(() => expect(infoHeading()).toBe(fillTemplate(content.category.noDeals.withinRadius, { km: '50', place: 'Gorakhpur' })));
-      expect(screen.queryByText(content.category.noDeals.showWithin50)).toBeNull();
-
-      fireEvent.click(screen.getByText(content.category.noDeals.showWithin100));
-      await waitFor(() => expect(screen.getByTestId('location-bar').textContent).toBe('/category/massage?radius=100'));
-      await waitFor(() => expect(infoHeading()).toBe(fillTemplate(content.category.noDeals.noneNear, { place: 'Gorakhpur' })));
+      const panelHeading = () => document.querySelector('.no-deals-panel .no-deals-panel__heading')?.textContent;
+      await waitFor(() => expect(panelHeading()).toBe(fillTemplate(content.category.noDeals.headingSection, { place: 'Gorakhpur' })));
+      expect(screen.queryByText(/within 50 km|within 100 km/i)).toBeNull();
+      const opened = vi.fn();
+      window.addEventListener(OPEN_LOCATION_PICKER_EVENT, opened);
+      fireEvent.click(screen.getByText(content.category.noDeals.searchAnother));
+      window.removeEventListener(OPEN_LOCATION_PICKER_EVENT, opened);
+      expect(opened).toHaveBeenCalledTimes(1);
     });
 
     it('treats ?sort=distance without coordinates as relevance', async () => {
