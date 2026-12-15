@@ -22,7 +22,7 @@ describe('sky-skeleton', () => {
   describe('defaults', () => {
     it('is a flat, still rectangle', async () => {
       const el = await create();
-      expect(el.variant).toBe('rect');
+      expect(el.variant).toBe('rectangle');
       expect(el.elevation).toBe(0);
       expect(el.animated).toBe(false);
       expect(bones(el)).toHaveLength(1);
@@ -51,8 +51,8 @@ describe('sky-skeleton', () => {
       expect(list[2].classList.contains('bone--last')).toBe(true);
     });
 
-    it('ignores lines for rect and circle', async () => {
-      expect(bones(await create({ variant: 'rect', lines: 4 }))).toHaveLength(1);
+    it('ignores lines for rectangle and circle', async () => {
+      expect(bones(await create({ variant: 'rectangle', lines: 4 }))).toHaveLength(1);
     });
   });
 

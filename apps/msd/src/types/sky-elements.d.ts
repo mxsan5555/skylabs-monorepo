@@ -66,7 +66,7 @@ declare module 'react' {
 
       // ── sky-skeleton ───────────────────────────────────────────────────────
       'sky-skeleton': SkyEl<{
-        variant?: 'text' | 'rect' | 'circle';
+        variant?: 'text' | 'rectangle' | 'circle';
         /** Any CSS length; a circle takes its height when unset. */
         width?: string;
         height?: string;

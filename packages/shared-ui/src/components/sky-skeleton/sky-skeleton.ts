@@ -20,7 +20,7 @@ import type { SkyShape } from '../m3-surface.js';
  * <sky-skeleton height="8rem" elevation="2" animated label="Loading deal"></sky-skeleton>
  */
 
-export type SkySkeletonVariant = 'text' | 'rect' | 'circle';
+export type SkySkeletonVariant = 'text' | 'rectangle' | 'circle';
 export type SkySkeletonElevation = 0 | 1 | 2 | 3;
 
 const MAX_LINES = 10;
@@ -56,7 +56,7 @@ export class SkySkeleton extends LitElement {
 
   constructor() {
     super();
-    this.variant = 'rect';
+    this.variant = 'rectangle';
     this.lines = 1;
     this.elevation = 0;
     this.animated = false;
