@@ -34,15 +34,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: {
-                                message: string;
-                            } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["MessageResult"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -54,12 +48,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -101,13 +91,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: components["schemas"]["TokenPairResponse"];
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["TokenPairResponse"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -119,12 +105,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -194,13 +176,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: components["schemas"]["TokenPairResponse"];
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["TokenPairResponse"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -248,12 +226,8 @@ export interface paths {
                                 accessToken: string;
                                 refreshToken: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -265,12 +239,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -312,15 +282,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: {
-                                message: string;
-                            } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["MessageResult"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -358,15 +322,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: {
-                                message: string;
-                            } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["MessageResult"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -408,13 +366,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: components["schemas"]["TokenPairResponse"];
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["TokenPairResponse"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -426,12 +380,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -473,15 +423,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: {
-                                message: string;
-                            } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["MessageResult"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -523,15 +467,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: {
-                                message: string;
-                            } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["MessageResult"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -543,12 +481,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -590,15 +524,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: {
-                                message: string;
-                            } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["MessageResult"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -634,13 +562,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -679,12 +603,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -712,13 +632,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -763,12 +679,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -799,13 +711,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -845,13 +753,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -899,13 +803,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -942,12 +842,8 @@ export interface paths {
                             data: {
                                 permissionIds: string[];
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -977,12 +873,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1020,12 +912,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1071,12 +959,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1114,12 +998,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1147,13 +1027,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1190,12 +1066,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1223,13 +1095,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1265,13 +1133,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1303,13 +1167,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1350,12 +1210,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1386,13 +1242,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1429,13 +1281,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1461,13 +1309,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1514,13 +1358,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1556,15 +1396,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: {
-                                message: string;
-                            } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["MessageResult"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1604,15 +1438,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: {
-                                message: string;
-                            } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data: components["schemas"]["MessageResult"] | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1651,12 +1479,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1697,12 +1521,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1745,12 +1565,8 @@ export interface paths {
                             data: {
                                 permissions: string[];
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1794,12 +1610,8 @@ export interface paths {
                                 grants: string[];
                                 revokes: string[];
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1832,12 +1644,8 @@ export interface paths {
                                 grants: string[];
                                 revokes: string[];
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1849,12 +1657,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1894,12 +1698,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1946,12 +1746,8 @@ export interface paths {
                             data: {
                                 previewToken: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -1963,12 +1759,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2005,12 +1797,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2038,13 +1826,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2089,12 +1873,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2125,13 +1905,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2164,12 +1940,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2197,13 +1969,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2248,12 +2016,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2284,13 +2048,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2323,12 +2083,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2356,13 +2112,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2407,12 +2159,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2443,13 +2191,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2482,12 +2226,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2515,13 +2255,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2566,12 +2302,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2602,13 +2334,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2641,12 +2369,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2674,13 +2398,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2725,12 +2445,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2761,13 +2477,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2800,12 +2512,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2833,13 +2541,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2884,12 +2588,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2920,13 +2620,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2959,12 +2655,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -2992,13 +2684,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3043,12 +2731,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3079,13 +2763,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3118,12 +2798,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3151,13 +2827,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3202,12 +2874,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3238,13 +2906,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3277,12 +2941,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3310,13 +2970,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3361,12 +3017,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3397,13 +3049,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3438,12 +3086,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3469,13 +3113,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3521,12 +3161,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3573,13 +3209,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3591,12 +3223,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3640,13 +3268,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3658,12 +3282,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3703,13 +3323,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3745,13 +3361,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3763,12 +3375,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3816,13 +3424,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3834,12 +3438,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3872,12 +3472,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3927,13 +3523,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3945,12 +3537,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -3983,12 +3571,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4028,13 +3612,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4046,12 +3626,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4101,13 +3677,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4119,12 +3691,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4164,13 +3732,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4206,13 +3770,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4224,12 +3784,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4241,12 +3797,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4282,13 +3834,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4300,12 +3848,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4337,13 +3881,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4376,12 +3916,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4419,13 +3955,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4437,12 +3969,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4474,13 +4002,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4513,12 +4037,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4542,13 +4062,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4593,12 +4109,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4634,12 +4146,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4667,13 +4175,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4718,12 +4222,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4754,13 +4254,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4793,12 +4289,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4826,13 +4318,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4877,12 +4365,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4913,13 +4397,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4952,12 +4432,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -4985,13 +4461,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5036,12 +4508,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5072,13 +4540,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5111,12 +4575,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5144,13 +4604,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5195,12 +4651,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5231,13 +4683,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5270,12 +4718,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5303,13 +4747,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5354,12 +4794,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5390,13 +4826,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5429,12 +4861,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5462,13 +4890,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5513,12 +4937,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5549,13 +4969,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5588,12 +5004,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5621,13 +5033,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5672,12 +5080,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5708,13 +5112,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5747,12 +5147,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5780,13 +5176,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5831,12 +5223,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5867,13 +5255,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5906,12 +5290,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5939,13 +5319,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -5990,12 +5366,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6026,13 +5398,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6065,12 +5433,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6098,13 +5462,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6149,12 +5509,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6185,13 +5541,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6224,12 +5576,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6257,13 +5605,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6308,12 +5652,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                             } | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6344,13 +5684,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            data?: unknown | null;
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6383,12 +5719,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6427,12 +5759,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: unknown[] | null;
-                            error: components["schemas"]["ErrorObject"];
-                            meta?: {
-                                total?: number;
-                                page?: number;
-                                pageSize?: number;
-                            };
+                            error: components["schemas"]["ErrorObject"] | null;
+                            meta?: components["schemas"]["ResponseMeta"];
                         };
                     };
                 };
@@ -6450,11 +5778,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        MessageResult: {
+            message: string;
+        };
         ErrorObject: {
             code: string;
             message: string;
             details?: unknown;
-        } | null;
+        };
+        ResponseMeta: {
+            total?: number;
+            page?: number;
+            pageSize?: number;
+        };
         OtpRequest: {
             /** @example driver@example.com */
             identifier: string;
@@ -6476,7 +5812,7 @@ export interface components {
                 phone: string | null;
                 roles: string[];
             };
-        } | null;
+        };
         OtpVerify: {
             identifier: string;
             otp: string;
