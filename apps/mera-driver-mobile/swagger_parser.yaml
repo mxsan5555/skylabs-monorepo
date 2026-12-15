@@ -1,0 +1,16 @@
+# Dart client for mera-driver-api, generated from the shared contract.
+# Regenerate with: npx nx run mera-driver-mobile:generate-api
+# Only the paths listed under include_paths are generated. Add a path here when a feature needs it.
+swagger_parser:
+  schema_path: ../../packages/api-contract/mera-driver/openapi.json
+  output_directory: lib/data/api
+  name: mera_driver_api
+  json_serializer: json_serializable
+  root_client: true
+  root_client_name: MeraDriverApi
+  export_file: true
+  put_in_folder: true
+  put_clients_in_folder: true
+  mark_files_as_generated: true
+  include_paths:
+    - "/auth/**"

@@ -43,7 +43,7 @@ lib/
 
 - Routing: `go_router`, configured in `lib/core/router.dart`.
 - State management: Riverpod (`flutter_riverpod`). It is not installed yet. Add it with `flutter pub add flutter_riverpod` before writing providers.
-- API: a Dart client generated from the API's OpenAPI file. Do not hand-write request code per endpoint.
+- API: a Dart client in `lib/data/api/` generated from `packages/api-contract/mera-driver/openapi.json` (swagger_parser, Dio, Retrofit, json_serializable). Never edit it by hand and never write request code per endpoint. Add a path to `include_paths` in `swagger_parser.yaml`, then run `npx nx run mera-driver-mobile:generate-api`. After editing generated inputs or pubspec, run `pub-get` first.
 - Reusable pieces go in `lib/shared/widgets`, not as private classes inside a screen file.
 - No hard-coded user-facing strings, colours or spacing in screens. Colours come from the theme, spacing and shape from shared tokens.
 

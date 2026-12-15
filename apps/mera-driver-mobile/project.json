@@ -29,8 +29,33 @@
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "dart format lib test",
+        "command": "dart format lib/core lib/features lib/main.dart test",
         "cwd": "apps/mera-driver-mobile"
+      }
+    },
+    "generate-api": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "parallel": false,
+        "cwd": "apps/mera-driver-mobile",
+        "commands": [
+          "dart run swagger_parser",
+          "dart run build_runner build --delete-conflicting-outputs"
+        ]
+      }
+    },
+    "check-api": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "parallel": false,
+        "cwd": "apps/mera-driver-mobile",
+        "commands": [
+          "dart run swagger_parser",
+          "dart run build_runner build --delete-conflicting-outputs",
+          "git diff --exit-code --stat -- lib/data/api"
+        ]
       }
     },
     "build": {
