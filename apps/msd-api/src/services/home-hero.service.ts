@@ -4,6 +4,7 @@ import { ApiError } from '../lib/http';
 import { Prisma } from '../generated/prisma-client';
 import { VISIBLE_DEAL_WHERE, VISIBLE_PRODUCT_WHERE, PUBLIC_DEAL_SELECT, PUBLIC_PRODUCT_SELECT } from './catalog.service';
 import { assertItemInState } from './state-catalog.service';
+import { distanceOf } from './deal-ranking';
 import type { HomeHeroSlideCreateSchema, HomeHeroSlideUpdateSchema } from '../schemas/home-hero.schema';
 
 type CreateInput = z.infer<typeof HomeHeroSlideCreateSchema>;
@@ -235,6 +236,37 @@ async function publicSlidesForState(state: string | null): Promise<PublicHomeHer
   );
 }
 
+export interface HeroNear {
+  latitude: number;
+  longitude: number;
+  radiusKm: number;
+}
+
+/**
+ * The hero for a visitor with a known point: the state slider's slides, then Global/Default's,
+ * keeping only deals whose branch is within `radiusKm` (the same Haversine `distanceOf` the deal
+ * listings use; a branch without coordinates is never "near"). Product slides are dropped: products
+ * carry no location of their own. No `MIN_ELIGIBLE_SLIDES` gate and no unfiltered fallback: nothing nearby → `slides: []`,
+ * and the storefront shows its "nothing here" panel instead of another city's deals.
+ */
+async function getLocatedHomeHero(state: string | null | undefined, near: HeroNear) {
+  const pools = state ? [await publicSlidesForState(state), await publicSlidesForState(null)] : [await publicSlidesForState(null)];
+  const seen = new Set<string>();
+  const slides: PublicHomeHeroSlide[] = [];
+  for (const slide of pools.flat()) {
+    const itemId = slide.type === 'deal' ? slide.deal.id : slide.product.id;
+    if (seen.has(itemId)) continue;
+    // A product has no place of its own (its vendor may be in another city), so it can't be shown
+    // as "near" the visitor.
+    if (slide.type !== 'deal') continue;
+    const km = distanceOf(slide.deal.branch, near.latitude, near.longitude);
+    if (km === null || km > near.radiusKm) continue;
+    seen.add(itemId);
+    slides.push(slide);
+  }
+  return { state: state ?? null, slides };
+}
+
 /**
  * Public Home page hero read. Eligibility and the `MIN_ELIGIBLE_SLIDES` gate are re-checked on
  * every request; a caller can never override them.
@@ -243,7 +275,8 @@ async function publicSlidesForState(state: string | null): Promise<PublicHomeHer
  * Otherwise → the Global/Default slider (`state: null`), if IT has 5+ eligible slides.
  * Otherwise → an empty list (the storefront shows its single-deal spotlight instead).
  */
-export async function getPublicHomeHero(state?: string | null) {
+export async function getPublicHomeHero(state?: string | null, near?: HeroNear) {
+  if (near) return getLocatedHomeHero(state, near);
   if (state) {
     const stateSlides = await publicSlidesForState(state);
     if (stateSlides.length >= MIN_ELIGIBLE_SLIDES) {

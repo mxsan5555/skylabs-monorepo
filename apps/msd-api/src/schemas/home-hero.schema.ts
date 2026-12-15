@@ -49,6 +49,16 @@ export const HomeHeroReorderSchema = z
   .strict()
   .openapi('HomeHeroReorder');
 
-export const PublicHomeHeroQuerySchema = z.object({
-  state: z.string().max(100).optional(),
-});
+/** `latitude` + `longitude` together (plus an optional `radiusKm`, default 20) keep only deals near
+ *  the visitor; one without the other is a validation error. */
+export const PublicHomeHeroQuerySchema = z
+  .object({
+    state: z.string().max(100).optional(),
+    latitude: z.coerce.number().min(-90).max(90).optional(),
+    longitude: z.coerce.number().min(-180).max(180).optional(),
+    radiusKm: z.coerce.number().positive().max(500).default(20),
+  })
+  .refine((q) => (q.latitude === undefined) === (q.longitude === undefined), {
+    message: 'Send latitude and longitude together',
+    path: ['latitude'],
+  });

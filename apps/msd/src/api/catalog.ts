@@ -316,8 +316,17 @@ export interface CatalogHomeHero {
   slides: CatalogHomeHeroSlide[];
 }
 
-export function getCatalogHomeHero(state?: string) {
-  return apiGet<CatalogHomeHero>(`/catalog/home-hero${state ? `?state=${encodeURIComponent(state)}` : ''}`, null);
+/** With `near`, only deals within `radiusKm` of the point come back (none → empty `slides`). */
+export function getCatalogHomeHero(state?: string, near?: { latitude: number; longitude: number; radiusKm: number }) {
+  const params = new URLSearchParams();
+  if (state) params.set('state', state);
+  if (near) {
+    params.set('latitude', String(near.latitude));
+    params.set('longitude', String(near.longitude));
+    params.set('radiusKm', String(near.radiusKm));
+  }
+  const qs = params.toString();
+  return apiGet<CatalogHomeHero>(`/catalog/home-hero${qs ? `?${qs}` : ''}`, null);
 }
 
 /** Public Home Tag Section rails — New / Deal / Hot Deal / Expire soon (docs/msd/PLANNING.md

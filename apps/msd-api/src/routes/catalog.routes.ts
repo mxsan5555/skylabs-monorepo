@@ -62,8 +62,9 @@ router.get('/promotions', async (_req, res, next) => {
 
 router.get('/home-hero', validateQuery(PublicHomeHeroQuerySchema), async (req, res, next) => {
   try {
-    const { state } = req.validatedQuery as ReturnType<typeof PublicHomeHeroQuerySchema.parse>;
-    sendData(res, await getPublicHomeHero(state));
+    const { state, latitude, longitude, radiusKm } = req.validatedQuery as ReturnType<typeof PublicHomeHeroQuerySchema.parse>;
+    const near = latitude !== undefined && longitude !== undefined ? { latitude, longitude, radiusKm } : undefined;
+    sendData(res, await getPublicHomeHero(state, near));
   } catch (err) {
     next(err);
   }

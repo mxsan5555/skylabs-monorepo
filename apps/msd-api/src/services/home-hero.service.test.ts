@@ -101,6 +101,45 @@ describe('getPublicHomeHero — publish gate + fallback', () => {
   });
 });
 
+/**
+ * Feature: Home Hero — location filter
+ * Scenario: a visitor with a known point only ever sees deals whose branch is within the radius;
+ * other cities' slides (state or Global/Default) are dropped, never used as a fallback.
+ */
+describe('getPublicHomeHero — near the visitor', () => {
+  const noida = { latitude: 28.58, longitude: 77.315, radiusKm: 20 };
+  const deal = (id: string, latitude: number | null, longitude: number | null) => ({ id, branch: { latitude, longitude } });
+  const slide = (id: string, d: ReturnType<typeof deal>) => ({ id: `s-${id}`, sortOrder: 0, deal: d, product: null });
+
+  it('keeps nearby deals and drops other cities and branches without coordinates', async () => {
+    prismaMock.homeHeroSlide.findMany
+      .mockResolvedValueOnce([slide('mumbai', deal('mumbai', 19.076, 72.8777)), slide('noida', deal('noida', 28.57, 77.32))])
+      .mockResolvedValueOnce([slide('nocoords', deal('nocoords', null, null))]);
+    const result = await getPublicHomeHero('Uttar Pradesh', noida);
+    expect(result.slides.map((s) => s.id)).toEqual(['s-noida']);
+  });
+
+  it('merges the state slider and Global/Default without duplicating an item, and ignores the 5-slide gate', async () => {
+    prismaMock.homeHeroSlide.findMany
+      .mockResolvedValueOnce([slide('a', deal('a', 28.58, 77.31))])
+      .mockResolvedValueOnce([slide('a', deal('a', 28.58, 77.31)), slide('b', deal('b', 28.6, 77.3))]);
+    const result = await getPublicHomeHero('Uttar Pradesh', noida);
+    expect(result.slides).toHaveLength(2);
+  });
+
+  it('returns no slides — not another city\'s — when nothing is within the radius', async () => {
+    prismaMock.homeHeroSlide.findMany.mockResolvedValue([slide('mumbai', deal('mumbai', 19.076, 72.8777))]);
+    const result = await getPublicHomeHero('Uttar Pradesh', noida);
+    expect(result.slides).toEqual([]);
+  });
+
+  it('drops product slides (products carry no location of their own)', async () => {
+    prismaMock.homeHeroSlide.findMany.mockResolvedValue([{ id: 'p0', sortOrder: 0, deal: null, product: { id: 'prod-1' } }]);
+    const result = await getPublicHomeHero(undefined, noida);
+    expect(result.slides).toEqual([]);
+  });
+});
+
 describe('countEligibleSlides', () => {
   it('counts only isActive slides whose deal currently satisfies VISIBLE_DEAL_WHERE', async () => {
     prismaMock.homeHeroSlide.findMany.mockResolvedValue(slideRows(3, 'x'));
