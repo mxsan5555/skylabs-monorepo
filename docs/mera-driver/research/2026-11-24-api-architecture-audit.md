@@ -15,7 +15,7 @@ claiming that every endpoint is fully documented or live-verified.**
 | Build | `npx.cmd nx build mera-driver-api` succeeded. Nx reused existing cached outputs for some dependencies. |
 | API structure | Express routers, service modules, Prisma, Zod request validation, JWT authentication, permission and ownership checks, a common error handler, and OpenAPI 3.1 are present. |
 | OpenAPI coverage | The current generated OpenAPI document has **147 operations across 94 paths**. A source scan found **175 explicit handlers** in mounted `*.routes.ts` modules, before counting app-level routes, generated master-list routes, and static upload serving. The spec does not describe the whole current API. |
-| Existing endpoint inventory | [`API.md`](API.md) says its tables were generated on 2026-10-17 and records 149 mounted routes / 147 documented. That is a historical snapshot; current source includes additional routes. |
+| Existing endpoint inventory | `API.md` (old doc, removed from the repo, see git history) says its tables were generated on 2026-10-17 and records 149 mounted routes / 147 documented. That is a historical snapshot; current source includes additional routes. |
 | Live behavior | Not verified against a running deployment, live database, payment provider, or SMS/email provider. Unit tests use mocked Prisma. |
 
 The test/build results show a healthy automated baseline, **not** that every business workflow
@@ -46,7 +46,7 @@ documented response/error contracts.
 
 ### Routing and modules
 
-- Express app is assembled in [`app.ts`](../../apps/mera-driver-api/src/app.ts); it mounts domain
+- Express app is assembled in [`app.ts`](../../../apps/mera-driver-api/src/app.ts); it mounts domain
   routers and registers not-found/error middleware last.
 - Route handlers commonly delegate business operations to services, which use Prisma for database
   access.
@@ -56,7 +56,7 @@ documented response/error contracts.
 
 ### Authentication and authorization
 
-- Bearer JWT authentication is handled by [`authenticate.ts`](../../apps/mera-driver-api/src/middleware/authenticate.ts).
+- Bearer JWT authentication is handled by [`authenticate.ts`](../../../apps/mera-driver-api/src/middleware/authenticate.ts).
 - Access tokens default to 15 minutes; the token payload is designed to avoid PII. Refresh-session
   handling is implemented separately.
 - Protected staff operations use `requirePermission(menuKey, action)`, which resolves permissions
@@ -68,7 +68,7 @@ documented response/error contracts.
 
 ### Validation and response envelope
 
-- Zod request schemas are applied by [`validate.ts`](../../apps/mera-driver-api/src/middleware/validate.ts)
+- Zod request schemas are applied by [`validate.ts`](../../../apps/mera-driver-api/src/middleware/validate.ts)
   to request bodies and query parameters where wired.
 - The common success envelope is:
 
@@ -96,7 +96,7 @@ documented response/error contracts.
 
 ### Error behavior
 
-The common handler in [`errorHandler.ts`](../../apps/mera-driver-api/src/middleware/errorHandler.ts)
+The common handler in [`errorHandler.ts`](../../../apps/mera-driver-api/src/middleware/errorHandler.ts)
 currently handles these cases:
 
 | Situation | Expected/current behavior |
@@ -123,7 +123,7 @@ assume the list above is an exhaustive per-endpoint contract.
 ## Current endpoint map
 
 This is a route-family map, not a replacement for a generated operation-by-operation inventory.
-The existing [`API.md`](API.md) contains method/path/guard tables for many older routes, but its
+The existing `API.md` (old doc, removed from the repo, see git history) contains method/path/guard tables for many older routes, but its
 generated date and route count are stale relative to current source.
 
 | Family | Representative methods and paths | Status / notes |
@@ -142,7 +142,7 @@ generated date and route count are stale relative to current source.
 
 ### Important current-source routes absent from the OpenAPI list
 
-The current [`workflow.routes.ts`](../../apps/mera-driver-api/src/routes/workflow.routes.ts) contains
+The current [`workflow.routes.ts`](../../../apps/mera-driver-api/src/routes/workflow.routes.ts) contains
 37 route handlers, including:
 
 - `GET /workflow/catalog`
@@ -228,7 +228,7 @@ including app-level routes and routers created by `makeMasterListRouter`.
 8. **Finish incomplete modules and E2E validation.** Implement real reports/account listing
    behavior where required, close the partner/support API scope, and test with a disposable real
    database plus provider/webhook contract tests.
-9. **Keep the endpoint inventory current.** Regenerate [`API.md`](API.md) from live router
+9. **Keep the endpoint inventory current.** Regenerate `API.md` (old doc, removed from the repo, see git history) from live router
    registrations and update it alongside route changes.
 
 ### Verdict
@@ -242,12 +242,12 @@ live integration checks and the gaps above addressed.
 
 ## Useful references
 
-- Existing endpoint tables and permission guards: [`API.md`](API.md).
-- Test commands and known failures: [`TESTING.md`](TESTING.md).
-- Scope, permissions and planned modules: [`PLANNING.md`](PLANNING.md).
-- Current architecture review and module gaps: [`ARCHITECTURE.md`](ARCHITECTURE.md).
-- API assembly: [`app.ts`](../../apps/mera-driver-api/src/app.ts).
-- OpenAPI schemas and generator: [`openapi.ts`](../../apps/mera-driver-api/src/openapi.ts).
+- Existing endpoint tables and permission guards: `API.md` (old doc, removed from the repo, see git history).
+- Test commands and known failures: `TESTING.md` (old doc, removed from the repo, see git history).
+- Scope, permissions and planned modules: `PLANNING.md` (old doc, removed from the repo, see git history).
+- Current architecture review and module gaps: `ARCHITECTURE.md` (old doc, removed from the repo, see git history).
+- API assembly: [`app.ts`](../../../apps/mera-driver-api/src/app.ts).
+- OpenAPI schemas and generator: [`openapi.ts`](../../../apps/mera-driver-api/src/openapi.ts).
 - Request validation and error handling:
-  [`validate.ts`](../../apps/mera-driver-api/src/middleware/validate.ts),
-  [`errorHandler.ts`](../../apps/mera-driver-api/src/middleware/errorHandler.ts).
+  [`validate.ts`](../../../apps/mera-driver-api/src/middleware/validate.ts),
+  [`errorHandler.ts`](../../../apps/mera-driver-api/src/middleware/errorHandler.ts).
