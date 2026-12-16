@@ -1,14 +1,12 @@
 # mera-driver deployment
 
-App-specific settings. Shared steps: `docs/DEPLOYMENT.md`.
+App-specific settings. Shared steps: `docs/DEPLOYMENT.md`. Hosting choices and free-tier notes: [system-design.md](./system-design.md).
 
-## 1. Vercel: `mera-driver` project
+## Vercel: `mera-driver` project
 
-No environment variables. The API base is compile-time: set
-`apps/mera-driver/src/environments/environment.prod.ts` to `https://<mera-driver-api-railway-domain>`
-(no `/api/v1`) and commit. Output folder: `dist/apps/mera-driver/browser`.
+No environment variables. The API base is compile-time: set `apps/mera-driver/src/environments/environment.prod.ts` to `https://<mera-driver-api-railway-domain>` (no `/api/v1`) and commit. Output folder: `dist/apps/mera-driver/browser`.
 
-## 2. Railway: `mera-driver-api` service
+## Railway: `mera-driver-api` service
 
 | Variable | Value | Secret |
 |---|---|:-:|
@@ -28,10 +26,8 @@ No environment variables. The API base is compile-time: set
 | `SMS_API_URL` / `SMS_SENDER` / `SMS_OTP_TEMPLATE` | SMS OTP provider, sender id, DLT template | |
 | `SMS_API_KEY` | SMS provider key | yes |
 
-No Razorpay or R2 variables yet. Uploaded driver documents are served from the API's `/uploads`
-folder today; move them to object storage before relying on Railway (its disk is wiped on
-redeploy).
+No Razorpay or R2 variables yet. Uploaded driver documents are served from the API's `/uploads` folder today. Move them to object storage (R2) before relying on Railway, because its disk is wiped on every redeploy.
 
-## 3. Status
+## Mobile (Flutter)
 
-The root `TASK.md` listed the mera-driver-api deploy as pending on 2026-10-17 (task X-04).
+Planned: Android builds from GitHub Actions on a `mobile-v*` tag, testers through Firebase App Distribution. See [system-design.md](./system-design.md) and the plan for `apps/mera-driver-mobile`.
