@@ -183,6 +183,7 @@ declare module 'react' {
         type?: 'text' | 'search' | 'email' | 'tel' | 'url' | 'number';
         autocomplete?: string;
         enterkeyhint?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
+        maxlength?: number;
         icon?: string;
         actionLabel?: string;
         /** Attribute form of `actionLabel`; survives server rendering / prerendering. */

@@ -76,6 +76,7 @@ export function renderTextField({
   placeholder,
   inputMode,
   readOnly,
+  sanitize,
   onInput,
 }: {
   label: string;
@@ -95,6 +96,8 @@ export function renderTextField({
   inputMode?: string;
   /** Shown but not editable (a sign-in phone number). */
   readOnly?: boolean;
+  /** Cleans what was typed (e.g. digits only) and writes it back, so a rejected key never shows. */
+  sanitize?: (value: string) => string;
   onInput: (value: string) => void;
 }) {
   return createElement('md-outlined-text-field', {
@@ -116,7 +119,12 @@ export function renderTextField({
       inputmode: inputMode,
       readonly: readOnly,
     }),
-    onInput: (e: DrivenChangeEvent) => onInput(e.currentTarget.value),
+    onInput: (e: DrivenChangeEvent) => {
+      const typed = e.currentTarget.value;
+      const next = sanitize ? sanitize(typed) : typed;
+      if (next !== typed) e.currentTarget.value = next;
+      onInput(next);
+    },
   });
 }
 

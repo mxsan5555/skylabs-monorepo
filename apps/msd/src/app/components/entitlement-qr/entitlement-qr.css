@@ -1,28 +1,36 @@
 /* D41 — per-unit redemption QR block on the Order Details page. M3 roles only. */
 .entitlement-qr {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  gap: 16px;
   padding: 12px;
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-corner-medium);
   background-color: var(--md-sys-color-surface-container);
 }
 
+/* The QR image carries its own quiet zone on a light ground, so it stays scannable in dark mode. */
 .entitlement-qr__image {
   flex: none;
   display: block;
-  inline-size: 80px;
-  block-size: 80px;
+  inline-size: 112px;
+  block-size: 112px;
   border-radius: var(--md-sys-shape-corner-small);
-  background-color: var(--md-sys-color-surface);
 }
 
 .entitlement-qr__body {
   flex: 1;
   min-inline-size: 0;
   display: grid;
-  gap: 6px;
+  gap: 8px;
+}
+
+/* Heading on the left, status badge at the end of the same row. */
+.entitlement-qr__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .entitlement-qr__heading {
@@ -30,16 +38,17 @@
   color: var(--md-sys-color-on-surface);
 }
 
+/* Labels and values line up in two columns across all three rows. */
 .entitlement-qr__facts {
   margin: 0;
   display: grid;
-  gap: 2px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
   color: var(--md-sys-color-on-surface-variant);
 }
 
 .entitlement-qr__facts div {
-  display: flex;
-  gap: 6px;
+  display: contents;
 }
 
 .entitlement-qr__facts dt {
@@ -48,10 +57,16 @@
 
 .entitlement-qr__facts dd {
   margin: 0;
+  color: var(--md-sys-color-on-surface);
 }
 
 @media (max-width: 480px) {
   .entitlement-qr {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  .entitlement-qr__image {
+    align-self: center;
   }
 }

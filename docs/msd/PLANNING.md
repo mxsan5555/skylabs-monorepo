@@ -1007,6 +1007,25 @@ document handling (P0-03, advisory). Files: one folder per owner (member, custom
 CTA banner, static content); identity documents only in a private bucket, opened with links that
 expire after 5 minutes (ARCHITECTURE.md §12.3).
 
+### 12.2 My account (customer) forms and navigation
+
+Rules: a required field that is wrong shows its own message under that field, in the checkout's
+words (`checkout.validation`). A save button stays enabled unless a
+save is running, so pressing it always gives feedback (field errors, or "No changes to save."). The
+pincode accepts digits only. The nav lists every real customer page (Dashboard, Profile, Orders,
+Wishlist, Cart, Support); pages that are not built have no route. There are no separate Payments or
+Invoices pages: each order page already shows its payment status and a Download Invoice button, so
+the old URLs redirect to Orders. No API or
+database change.
+
+### 12.1 MyTherapist chat
+
+Rules (guide: `MYTHERAPIST_CHAT.md`): an external AI service answers questions about MySpaDeal; msd
+only shows the window. Only signed-in users see it, on storefront pages only. The browser calls the
+chat service directly (no msd-api, no msd token). One saved session per user in `localStorage`;
+sign-out or a different user deletes it. Replies are never rendered as HTML. `debug` and `refresh`
+need an admin token and stay out of the browser (a future msd-api proxy, held).
+
 ## 13. Decisions
 
 ### 13.1 Owner decisions

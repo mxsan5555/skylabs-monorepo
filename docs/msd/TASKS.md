@@ -49,7 +49,8 @@ the open msd items of the root `TASK.md` (new IDs `ST-`, `CO-`, `CT-`, `SL-`, `M
 | 10 | Analytics | 0 | 3 | 0 |
 | 11 | Social media | 0 | 1 | 0 |
 | 12 | Platform, security and release | 15 | 71 | 21 |
-| | **Total** | **119** | **306** | **39** |
+| 13 | MyTherapist chat | 5 | 6 | 83 |
+| | **Total** | **124** | **312** | **40** |
 
 Pending before production (member release): P10-43 (DLT SMS templates), P10-44 (Railway env
 vars), P10-45 (status report sign-off and migration rehearsal), P6-07 (Railway cron service).
@@ -479,3 +480,20 @@ Removed 2026-10-24: ST-17 (therapist city filter is in ST-40; products are not l
 | [x] | X-14 | FE | Vendor flow audit fixes (apps/msd only): vendor order rows/detail show only the vendor's own item totals and drop email/subtotal/payment internals; vendor notifications open vendor pages; therapist Edit opens on first click; Products table survives a category-load failure; one noindex in the account layout; breadcrumbs on vendor order and scan pages; "Show all orders" hidden for vendors. Held: server-side order scoping, customer contact masking, vendor Reports page | M | X-13 | Vitest per TESTING.md §4.3; done 2026-12-15 |
 | [x] | X-15 | FE | Checkboxes (`selectable`) on vendor Products and Deals, same as the showcase demo (no bulk action) | S | X-14 | Vitest per TESTING.md §4.3; done 2026-12-15 |
 | [ ] | X-16 | BE+FE | Server-side sort on vendor Products, Orders, Customers and earnings statement (PLANNING §3.y), HELD for review | M | X-15 | Not started: awaiting review of PLANNING §3.y |
+| [x] | X-17 | FE | Wishlist page composes PageSection, SectionHead and CardGrid (one card per row on a phone, like the showcase); its own grid CSS (wishlist.css, forced 2 columns under 768px) removed; empty state uses StatusPanel; skeleton uses the CardGrid columns | S | X-15 | Vitest (wishlist, loading-skeleton); checked in the browser at 360 and 1366 px, 2026-12-15 |
+| [x] | X-18 | FE | Order detail redemption QR block: larger QR with its own quiet zone, status badge beside the heading, labels and values in two aligned columns, badges no longer stretch full width, and on phones the block spans the full card under the image (CSS and markup only, no API or data change) | S | X-17 | Vitest (entitlement-qr, order-item-card); layout checked in the browser at 1366 and 360 px, 2026-12-15 |
+| [x] | X-19 | FE | My account: per-field errors on the profile form (checkout wording), pincode digits only, Save never disabled for no changes, Settings placeholder and unused AccountProvider removed (PLANNING §12.2) | M | X-18 | Vitest per TESTING.md §4.14; profile form checked in the browser at 1366 px on /account/profile, 2026-12-15 (customer nav not seen: no customer login) |
+| [x] | X-20 | FE | My account: no separate Payments or Invoices pages (the order page already shows payment status and Download Invoice); both pages, their nav items, copy and list skeleton removed; /my-account/payments and /my-account/invoices redirect to /orders | S | X-19 | Vitest (my-account-layout, loading-skeleton); no API or database change |
+| [x] | X-21 | FE | Orders page on phones: receipt rows (order list, checkout and order-result summaries) put the price under the item details at 480px and below, so names and the business line are no longer squeezed beside it (CSS only; cart rows unchanged) | S | X-20 | Layout checked in the browser at 320, 360, 700, 860 and 1366 px, 2026-12-15 |
+| [x] | X-22 | FE | MyTherapist chat uses only shared-ui parts (md-fab, sky-card, sky-action-field, suggestion chips, text and icon buttons, circular progress, divider) instead of plain buttons, input and chips; sky-action-field gains an optional maxlength | M | CH-04 | Vitest (mytherapist-chat, sky-action-field); browser check pending a customer login |
+
+## 13. MyTherapist chat
+
+| Done | ID | Area | Task | Size | Depends | Done when |
+|---|---|---|---|---|---|---|
+| [x] | CH-01 | FE | API module `api/mytherapist.ts` (session, chat, history, delete) and `VITE_CHAT_API_URL` | S | - | Vitest per TESTING.md §4.13 |
+| [x] | CH-02 | FE | Hook `use-mytherapist-chat`: session save/restore per user, retry, new chat, sign-out cleanup | M | CH-01 | Vitest per TESTING.md §4.13 |
+| [x] | CH-03 | FE | Safe message text renderer (links, emails, bold) | S | - | Vitest per TESTING.md §4.13 |
+| [x] | CH-04 | FE | Chat window and launcher, mounted in `PublicLayout` for signed-in users; copy in `content.json` | M | CH-02, CH-03 | Vitest per TESTING.md §4.13 (done 2026-12-15); checked in the browser at 390 and 1366 px, 2026-12-15 |
+| [x] | CH-05 | DOC | `MYTHERAPIST_CHAT.md`, PLANNING §12.1, API §13, TESTING §4.13 | S | - | Files match the code |
+| [ ] | CH-06 | BE | `debug` and `refresh` proxy in msd-api behind `requirePermission` | S | - | HELD: not requested yet |

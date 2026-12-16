@@ -33,6 +33,10 @@ const s = content.profileSettings;
 const c = s.contact;
 const t = s.address;
 const fields = content.checkout.fields;
+const v = content.checkout.validation;
+
+type ContactErrors = { name?: string; email?: string };
+type AddressErrors = Partial<Record<keyof MyAddressInput, string>>;
 const EMPTY_ADDRESS: MyAddressInput = {
   address: '',
   state: '',
@@ -54,6 +58,8 @@ export function ProfileForm({ skeleton = false }: { skeleton?: boolean }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [addressError, setAddressError] = useState('');
+  const [contactErrors, setContactErrors] = useState<ContactErrors>({});
+  const [addressErrors, setAddressErrors] = useState<AddressErrors>({});
   const [addressSaving, setAddressSaving] = useState(false);
   const [addressDraft, setAddressDraft] =
     useState<MyAddressInput>(EMPTY_ADDRESS);
@@ -110,17 +116,16 @@ export function ProfileForm({ skeleton = false }: { skeleton?: boolean }) {
   ).some((key) => addressDraft[key].trim() !== originalAddress[key].trim());
   const requestProfileUpdate = () => {
     setError('');
-    const trimmedName = name.trim();
-    const trimmedEmail = email.trim();
-    if (!trimmedName) {
-      setError(s.nameRequired);
+    const errors: ContactErrors = {};
+    if (!name.trim()) errors.name = s.nameRequired;
+    if (email.trim() && !validateEmail(email)) errors.email = content.validation.email.invalid;
+    setContactErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+    if (!hasChanges) {
+      showSnackbar(s.noChanges, { variant: 'neutral' });
       return;
     }
-    if (trimmedEmail && !validateEmail(trimmedEmail)) {
-      setError(content.validation.email.invalid);
-      return;
-    }
-    if (!hasChanges || saving) return;
+    if (saving) return;
     dialogRef.current?.show();
   };
   const confirmProfileUpdate = async () => {
@@ -150,32 +155,38 @@ export function ProfileForm({ skeleton = false }: { skeleton?: boolean }) {
       setSaving(false);
     }
   };
-  const setAddress = (key: keyof MyAddressInput) => (next: string) =>
+  const setAddress = (key: keyof MyAddressInput) => (next: string) => {
     setAddressDraft((previous) => ({ ...previous, [key]: next }));
+    setAddressErrors((previous) => ({ ...previous, [key]: undefined }));
+  };
   /** A new state clears the city, which belonged to the old one. */
-  const chooseState = (next: string) =>
+  const chooseState = (next: string) => {
     setAddressDraft((previous) => ({
       ...previous,
       state: next,
       city: next === previous.state ? previous.city : '',
     }));
+    setAddressErrors((previous) => ({ ...previous, state: undefined, city: undefined }));
+  };
   const saveAddress = async () => {
-    if (!hasAddressChanges || addressSaving) return;
     const input = {
       address: addressDraft.address.trim(),
       state: addressDraft.state,
       city: addressDraft.city,
       pincode: addressDraft.pincode.trim(),
     };
-    if (
-      !input.address ||
-      !input.state ||
-      !input.city ||
-      !PINCODE.test(input.pincode)
-    ) {
-      setAddressError(t.incomplete);
+    const errors: AddressErrors = {};
+    if (!input.address) errors.address = v.emptyAddress;
+    if (!input.state) errors.state = v.emptyState;
+    if (!input.city) errors.city = v.emptyCity;
+    if (!PINCODE.test(input.pincode)) errors.pincode = v.invalidPincode;
+    setAddressErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+    if (!hasAddressChanges) {
+      showSnackbar(s.noChanges, { variant: 'neutral' });
       return;
     }
+    if (addressSaving) return;
     setAddressSaving(true);
     setAddressError('');
     try {
@@ -213,30 +224,35 @@ export function ProfileForm({ skeleton = false }: { skeleton?: boolean }) {
           )
         }
         actions={
-          <FilledButton
-            disabled={!hasChanges || saving}
-            onClick={requestProfileUpdate}
-          >
+          <FilledButton disabled={saving} onClick={requestProfileUpdate}>
             {saving ? c.saving : c.save}
           </FilledButton>
         }
       >
         <FormPanelSection>
           <div className="form-grid">
-            <FormField>
+            <FormField error={contactErrors.name}>
               {renderTextField({
                 label: c.name,
                 value: name,
                 required: true,
-                onInput: setName,
+                error: Boolean(contactErrors.name),
+                onInput: (next) => {
+                  setName(next);
+                  setContactErrors((previous) => ({ ...previous, name: undefined }));
+                },
               })}
             </FormField>
-            <FormField>
+            <FormField error={contactErrors.email}>
               {renderTextField({
                 label: c.email,
                 type: 'email',
                 value: email,
-                onInput: setEmail,
+                error: Boolean(contactErrors.email),
+                onInput: (next) => {
+                  setEmail(next);
+                  setContactErrors((previous) => ({ ...previous, email: undefined }));
+                },
               })}
             </FormField>
             <FormField>
@@ -285,7 +301,7 @@ export function ProfileForm({ skeleton = false }: { skeleton?: boolean }) {
         actions={createElement(
           'md-filled-button',
           {
-            ...(!hasAddressChanges || addressSaving ? { disabled: true } : {}),
+            ...(addressSaving ? { disabled: true } : {}),
             onClick: () => void saveAddress(),
           },
           addressSaving ? t.saving : t.save,
@@ -293,15 +309,16 @@ export function ProfileForm({ skeleton = false }: { skeleton?: boolean }) {
       >
         <FormPanelSection>
           <div className="form-grid">
-            <FormField wide>
+            <FormField wide error={addressErrors.address}>
               {renderTextField({
                 label: fields.address,
                 value: addressDraft.address,
                 required: true,
+                error: Boolean(addressErrors.address),
                 onInput: setAddress('address'),
               })}
             </FormField>
-            <FormField>
+            <FormField error={addressErrors.state}>
               {renderSelect({
                 label: fields.state,
                 value: addressDraft.state,
@@ -311,7 +328,7 @@ export function ProfileForm({ skeleton = false }: { skeleton?: boolean }) {
                 onChange: chooseState,
               })}
             </FormField>
-            <FormField>
+            <FormField error={addressErrors.city}>
               {renderSelect({
                 selectKey: addressDraft.state,
                 label: fields.city,
@@ -325,13 +342,15 @@ export function ProfileForm({ skeleton = false }: { skeleton?: boolean }) {
                 onChange: setAddress('city'),
               })}
             </FormField>
-            <FormField>
+            <FormField error={addressErrors.pincode}>
               {renderTextField({
                 label: fields.pincode,
                 value: addressDraft.pincode,
                 required: true,
+                error: Boolean(addressErrors.pincode),
                 maxLength: 6,
                 inputMode: 'numeric',
+                sanitize: (typed) => typed.replace(/\D/g, ''),
                 onInput: setAddress('pincode'),
               })}
             </FormField>

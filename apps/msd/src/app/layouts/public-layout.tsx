@@ -4,6 +4,7 @@ import { RouteFallback } from '../components/loading-skeleton/page-skeletons';
 import { SiteHeader } from '../components/site-header/site-header';
 import { MobileTabBar } from '../components/mobile-tab-bar/mobile-tab-bar';
 import { SiteFooter } from '../components/site-footer/site-footer';
+import { MyTherapistChat } from '../components/mytherapist-chat/mytherapist-chat';
 import { SiteJsonLd } from '../seo/site-json-ld';
 
 /**
@@ -22,6 +23,7 @@ export function PublicLayout() {
       </main>
       <SiteFooter />
       <MobileTabBar />
+      <MyTherapistChat />
     </div>
   );
 }

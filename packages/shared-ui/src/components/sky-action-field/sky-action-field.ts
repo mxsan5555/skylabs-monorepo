@@ -50,6 +50,7 @@ export class SkyActionField extends LitElement {
     type: { type: String },
     autocomplete: { type: String },
     enterkeyhint: { type: String },
+    maxLength: { type: Number, attribute: 'maxlength' },
     icon: { type: String },
     actionLabel: { type: String, attribute: 'action-label' },
     actionIcon: { type: String, attribute: 'action-icon' },
@@ -74,6 +75,8 @@ export class SkyActionField extends LitElement {
   declare type: 'text' | 'search' | 'email' | 'tel' | 'url' | 'number';
   declare autocomplete?: string;
   declare enterkeyhint?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
+  /** Longest text the input accepts (native `maxlength`); unset = no limit. */
+  declare maxLength?: number;
   declare icon?: string;
   declare actionLabel?: string;
   declare actionIcon?: string;
@@ -248,6 +251,7 @@ export class SkyActionField extends LitElement {
           aria-label=${this.label || nothing}
           autocomplete=${this.autocomplete ?? nothing}
           enterkeyhint=${this.enterkeyhint ?? nothing}
+          maxlength=${this.maxLength ?? nothing}
           ?required=${this.required}
           ?disabled=${this.disabled}
           role=${this.combobox ? 'combobox' : nothing}

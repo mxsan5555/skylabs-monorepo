@@ -125,6 +125,11 @@
   display: none;
 }
 
+/* A grid item stretches by default; keep the redemption badge pill-sized. */
+.order-item-card__extra > sky-badge {
+  justify-self: start;
+}
+
 .order-item-card__address-heading {
   margin: 0 0 4px;
   color: var(--md-sys-color-on-surface);
@@ -144,5 +149,24 @@
 
   .order-item-card__top {
     flex-direction: column;
+  }
+
+  /* The extra block (badge, QR, delivery) spans the full card under the image and title. */
+  .order-item-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .order-item-card__body {
+    display: contents;
+  }
+
+  .order-item-card__top {
+    grid-column: 2;
+  }
+
+  .order-item-card:not(:has(.order-item-card__media)) .order-item-card__top,
+  .order-item-card__extra {
+    grid-column: 1 / -1;
   }
 }

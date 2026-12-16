@@ -107,7 +107,7 @@ export function Home() {
       />
       <HomeTagSections renderDeal={(deal, section) => renderDeal(deal, section)} />
       <HowItWorks />
-      {catalog.therapistsStatus === 'loading' && <RailSectionSkeleton label={content.home.ui.messages.loading} card="therapist" />}
+      {/* {catalog.therapistsStatus === 'loading' && <RailSectionSkeleton label={content.home.ui.messages.loading} card="therapist" />}
       {catalog.therapistsStatus === 'ready' && catalog.therapists.length > 0 && (
         <PageSection tone="tint" aria-labelledby="therapists-heading">
           <CardRail
@@ -121,7 +121,7 @@ export function Home() {
             ))}
           </CardRail>
         </PageSection>
-      )}
+      )} */}
       <BannerSlot slot="HOME_AFTER_DEALS" />
       {catalog.productsStatus === 'loading' && <RailSectionSkeleton label={content.home.ui.messages.loading} card="product" />}
       {catalog.productsStatus === 'ready' && catalog.products.length > 0 && (

@@ -844,3 +844,8 @@ No API (GA4 in the browser).
 
 Security requirements and the hardening plan: `ARCHITECTURE.md` §12.2. Adding an endpoint:
 `docs/ARCHITECTURE.md` §3.4 (permission, seed, route, OpenAPI entry, tests for 401, 403 and 200).
+
+## 13. External services
+
+**MyTherapist chat** is not an msd-api route. msd calls `${VITE_CHAT_API_URL}/api/myspadeal` directly
+(`/session`, `/chat`, `/chat/{session_id}`); shapes in `MYTHERAPIST_CHAT.md` §2.

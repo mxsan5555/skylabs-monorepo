@@ -35,6 +35,7 @@ describe('sky-action-field', () => {
       name: 'email',
       autocomplete: 'email',
       enterkeyhint: 'send',
+      maxLength: 40,
       required: true,
     });
     const field = input(el);
@@ -44,7 +45,12 @@ describe('sky-action-field', () => {
     expect(field.name).toBe('email');
     expect(field.getAttribute('autocomplete')).toBe('email');
     expect(field.getAttribute('enterkeyhint')).toBe('send');
+    expect(field.maxLength).toBe(40);
     expect(field.required).toBe(true);
+  });
+
+  it('sets no maxlength unless one is given', async () => {
+    expect(input(await create()).hasAttribute('maxlength')).toBe(false);
   });
 
   it('renders a decorative leading icon only when icon is set', async () => {

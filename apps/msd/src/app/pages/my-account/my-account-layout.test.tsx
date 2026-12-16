@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
-import { MyAccountLayout } from './my-account-layout';
+import { MyAccountLayout, NAV_ITEMS } from './my-account-layout';
 
 const auth = vi.hoisted(() => ({ bootstrap: null as unknown }));
 
@@ -50,6 +50,17 @@ describe('MyAccountLayout role redirect', () => {
     auth.bootstrap = bootstrapWith('customer');
     renderAt('/my-dashboard');
     expect(screen.getByText('Customer dashboard')).toBeTruthy();
+  });
+
+  it('lists every real customer page in the nav', () => {
+    expect(NAV_ITEMS.map((item) => item.to)).toEqual([
+      '/my-dashboard',
+      '/my-account',
+      '/orders',
+      '/my-account/wishlist',
+      '/my-account/cart',
+      '/my-account/support',
+    ]);
   });
 
   it('keeps the customer layout for a customer who is also a member', () => {

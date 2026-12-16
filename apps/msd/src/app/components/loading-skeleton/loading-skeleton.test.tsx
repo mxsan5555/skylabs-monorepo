@@ -65,22 +65,20 @@ describe('loading skeleton presets', () => {
   it('draws exactly one wishlist skeleton per remembered saved item, of the same kind', () => {
     localStorage.setItem('msd.wishlistShape', 'dpd');
     const { container, unmount } = render(<WishlistGridSkeleton label="x" />);
-    const cards = Array.from(container.querySelectorAll('.wishlist-grid__item'));
+    const cards = Array.from(container.querySelectorAll('.card-grid__item'));
     expect(cards).toHaveLength(3);
     expect(cards.map((c) => !!c.querySelector('.skeleton-card__group'))).toEqual([false, true, false]);
     unmount();
     localStorage.removeItem('msd.wishlistShape');
-    expect(render(<WishlistGridSkeleton label="x" />).container.querySelectorAll('.wishlist-grid__item')).toHaveLength(0);
+    expect(render(<WishlistGridSkeleton label="x" />).container.querySelectorAll('.card-grid__item')).toHaveLength(0);
   });
 
   it.each([
-    ['/wishlist', '.wishlist-grid'],
-    ['/my-account/wishlist', '.wishlist-page--account'],
+    ['/wishlist', '.page-section .card-grid__list'],
+    ['/my-account/wishlist', '.card-grid__list'],
     ['/orders', '.summary-panel'],
     ['/orders/ord-1', '.split-layout .purchase-line'],
     ['/orders/ord-1/confirmation', '.split-layout .purchase-line'],
-    ['/my-account/payments', '.entity-list'],
-    ['/my-account/invoices', '.entity-list'],
     ['/blog/spa-tips', '.post__cover'],
     ['/my-account/profile', '.form-panel'],
     ['/showcase', '.showcase-shell'],

@@ -15,7 +15,6 @@ import {
 } from './loading-skeleton';
 import '../card-grid/card-grid.css';
 import '../split-layout/split-layout.css';
-import '../../pages/wishlist/wishlist.css';
 import '../../pages/vendor/vendor.css';
 import '../../pages/my-account/my-account.css';
 import '../../pages/blog-detail/blog-detail.css';
@@ -90,26 +89,6 @@ export function OrderResultPageSkeleton({ label }: { label: string }) {
   );
 }
 
-/** My account payments / invoices: the rows of the `entity-list` (name and details, status pill, link). */
-export function EntityListSkeleton({ label, count = 4 }: { label: string; count?: number }) {
-  return (
-    <ul className="entity-list" role="status" aria-busy="true">
-      <li className="sr-only">{label}</li>
-      {Array.from({ length: count }, (_, i) => (
-        <li key={i}>
-          <div className="entity-list__item">
-            <span className="role-list__name">
-              <sky-skeleton {...bone} variant="text" width="70%" height="1.25rem" />
-            </span>
-            <sky-skeleton {...bone} shape="full" width="5rem" height="1.5rem" />
-          </div>
-          <sky-skeleton {...bone} variant="text" width="6rem" height="1rem" />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** Blog article: category chip, title and byline, the 16 / 9 cover, the body, the tags. */
 export function BlogPostSkeleton({ label }: { label: string }) {
   return (
@@ -151,14 +130,14 @@ export function ListingHeadSkeleton({ label }: { label: string }) {
   );
 }
 
-/** Wishlist grid: the wishlist's own 4-column (3 in My account) grid, one skeleton per saved item
- *  of the last list this browser saw (deal or product, in order), so nothing extra is drawn. */
+/** Wishlist grid: the `CardGrid` columns, one skeleton per saved item of the last list this
+ *  browser saw (deal or product, in order), so nothing extra is drawn. */
 export function WishlistGridSkeleton({ label }: { label: string }) {
   return (
-    <ul className="wishlist-grid" role="status" aria-busy="true">
+    <ul className="card-grid__list loading-skeleton" role="status" aria-busy="true">
       <li className="sr-only">{label}</li>
       {readWishlistShape().map((card, i) => (
-        <li key={i} className="wishlist-grid__item">
+        <li key={i} className="card-grid__item">
           <CardSkeleton card={card} />
         </li>
       ))}
@@ -166,15 +145,15 @@ export function WishlistGridSkeleton({ label }: { label: string }) {
   );
 }
 
+/** The wishlist page: inside My account the layout gives the band, so only the standalone route adds one. */
 export function WishlistPageSkeleton({ label, account = false }: { label: string; account?: boolean }) {
-  return (
-    <div className={`wishlist-page${account ? ' wishlist-page--account' : ''}`}>
-      <div className="wishlist-page__inner">
-        <sky-skeleton {...bone} variant="text" width="12rem" height="2.25rem" />
-        <WishlistGridSkeleton label={label} />
-      </div>
-    </div>
+  const body = (
+    <>
+      <sky-skeleton {...bone} variant="text" width="12rem" height="2.25rem" />
+      <WishlistGridSkeleton label={label} />
+    </>
   );
+  return account ? body : <PageSection stack>{body}</PageSection>;
 }
 
 /** My orders: heading, the All / Cancelled chips, then one receipt per order. */
@@ -604,14 +583,6 @@ function routeSkeleton(pathname: string): ReactNode {
   }
   if (/^\/orders\/[^/]+\/confirmation$/.test(pathname)) return <OrderResultPageSkeleton label={content.orders.loading} />;
   if (/^\/orders\/[^/]+$/.test(pathname)) return <OrderDetailPageSkeleton label={content.orders.loading} />;
-  if (pathname === '/my-account/payments' || pathname === '/my-account/invoices') {
-    return (
-      <>
-        <HeadSkeleton />
-        <EntityListSkeleton label={t.loading} />
-      </>
-    );
-  }
   if (/^\/blog\/[^/]+$/.test(pathname) && !pathname.startsWith('/blog/category/')) return <BlogPostSkeleton label={t.loading} />;
   if (/\/cart$/.test(pathname)) return <CartPageSkeleton label={content.cart.loading} />;
   if (pathname.startsWith('/vendor/')) return <VendorPageSkeleton label={t.loading} />;

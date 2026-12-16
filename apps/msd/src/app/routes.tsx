@@ -108,7 +108,6 @@ const VendorPage = lazy(() => import('./pages/vendor/vendor'));
 const TherapistDetail = lazy(() => import('./pages/therapist-detail/therapist-detail'));
 const MyAccountLayout = lazy(() => import('./pages/my-account/my-account-layout').then((m) => ({ default: m.MyAccountLayout })));
 const MyAccountProfile = lazy(() => import('./pages/my-account/profile').then((m) => ({ default: m.MyAccountProfile })));
-const MyAccountPayments = lazy(() => import('./pages/my-account/payments').then((m) => ({ default: m.MyAccountPayments })));
 const CustomerDashboard = lazy(() => import('./pages/customer-dashboard/customer-dashboard'));
 const Support = lazy(() => import('./pages/support/support').then((m) => ({ default: m.Support })));
 
@@ -269,27 +268,10 @@ export function AppRoutes() {
             <Route path="/my-dashboard" element={<CustomerDashboard />} />
             <Route path="/my-account" element={<MyAccountProfile />} />
             <Route path="/my-account/profile" element={<MyAccountProfile />} />
-            <Route path="/my-account/payments" element={<MyAccountPayments />} />
+            {/* Payment status and the invoice live on each order page, so the old list URLs go to Orders. */}
+            <Route path="/my-account/payments" element={<Navigate to="/orders" replace />} />
+            <Route path="/my-account/invoices" element={<Navigate to="/orders" replace />} />
             <Route path="/my-account/support" element={<Support />} />
-            <Route
-              path="/my-account/invoices"
-              element={
-                <AdminPage
-                  title="Invoices"
-                  subtitle="Module coming soon."
-                />
-              }
-            />
-
-            <Route
-              path="/my-account/settings"
-              element={
-                <AdminPage
-                  title="Settings"
-                  subtitle="Module coming soon."
-                />
-              }
-            />
             <Route path="/orders" element={<Orders />} />
             <Route path="/my-account/cart" element={<Cart />} />
             <Route path="/my-account/wishlist" element={<Wishlist />} />

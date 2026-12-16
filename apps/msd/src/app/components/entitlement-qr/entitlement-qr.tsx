@@ -42,7 +42,7 @@ export function EntitlementQr({ voucherCode, orderNumber, purchasedAt, qrExpires
   useEffect(() => {
     if (status !== 'active') return;
     let cancelled = false;
-    toDataURL(voucherCode, { margin: 1, width: 160 })
+    toDataURL(voucherCode, { margin: 2, width: 224 })
       .then((url) => {
         if (!cancelled) setDataUrl(url);
       })
@@ -59,13 +59,16 @@ export function EntitlementQr({ voucherCode, orderNumber, purchasedAt, qrExpires
   return (
     <div className="entitlement-qr" aria-labelledby={`entitlement-qr-${voucherCode}`}>
       {status === 'active' && dataUrl && (
-        <img className="entitlement-qr__image" src={dataUrl} alt={fillTemplate(t.altText, { code: voucherCode })} width={120} height={120} />
+        <img className="entitlement-qr__image" src={dataUrl} alt={fillTemplate(t.altText, { code: voucherCode })} width={112} height={112} />
       )}
       <div className="entitlement-qr__body">
-        <h4 id={`entitlement-qr-${voucherCode}`} className="entitlement-qr__heading label-large">
-          {t.heading}
-        </h4>
-        <dl className="entitlement-qr__facts">
+        <div className="entitlement-qr__head">
+          <h4 id={`entitlement-qr-${voucherCode}`} className="entitlement-qr__heading label-large">
+            {t.heading}
+          </h4>
+          <sky-badge status={STATUS_TONE[status]}>{t.status[status]}</sky-badge>
+        </div>
+        <dl className="entitlement-qr__facts body-small">
           <div>
             <dt>{t.order}</dt>
             <dd>{orderNumber}</dd>
@@ -82,7 +85,6 @@ export function EntitlementQr({ voucherCode, orderNumber, purchasedAt, qrExpires
             </dd>
           </div>
         </dl>
-        <sky-badge status={STATUS_TONE[status]}>{t.status[status]}</sky-badge>
       </div>
     </div>
   );

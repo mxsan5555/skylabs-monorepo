@@ -784,6 +784,43 @@ IDOR suite across all 14 resources, mass-assignment suite (extra keys → 422), 
 Aadhaar or PAN, concurrency (double refund, double payout, parallel status changes), migration and
 rollback rehearsal (P11).
 
+### 4.13 MyTherapist chat
+
+Full guide: `MYTHERAPIST_CHAT.md`. Vitest: `api/mytherapist.test.ts`, `hooks/use-mytherapist-chat.test.tsx`,
+`mytherapist-chat/*.test.tsx`. The chat service is always mocked.
+
+- API: `startSession` returns the id; `sendMessage` posts `{session_id, message}` and returns `reply`;
+  `getMessages` maps `assistant` to bot; `deleteSession` calls DELETE; no `Authorization` header and no
+  credentials are sent; 429, 5xx, other 4xx, offline and a 30 s timeout map to distinct error codes.
+- Hook: first send creates a session then chats; the id is saved with the user id; reopening
+  restores history; an empty history clears a stale id; Retry replaces the error without a second
+  user bubble; New chat deletes the session and empties the list; a different user or sign-out
+  deletes the old session; nothing is cleared while auth is still loading; a send in flight is
+  aborted on New chat and on unmount.
+- Component: no output when signed out, while auth loads, or before hydration; launcher opens and
+  closes the window and Escape returns focus to it; the parts are shared-ui ones (md-fab launcher,
+  sky-card window, sky-action-field message box, suggestion chips, circular progress) with no plain
+  button or input; a submitted message is sent and the box clears; an empty submit is ignored; a
+  progress indicator shows while waiting; quick questions send and then disappear; error bubble
+  shows Retry.
+- Message text: https and http links become safe links; `javascript:` and `data:` stay text; trailing
+  punctuation stays outside the link; emails become `mailto:`; `**bold**` renders; no HTML injection.
+
+### 4.14 My account (customer)
+
+Vitest: `profile-form.test.tsx`, `my-account-layout.test.tsx`, `form-controls` and the route skeleton
+test.
+
+- Contact: an empty name shows the name error under the Name field (not only in the footer); a bad
+  email shows its error under Email; a valid change saves.
+- Address: Save with the form empty or partly filled shows one error under each empty field (address,
+  state, city, a 6-digit pincode) and does not call the API; typing in a field clears its error; the
+  pincode keeps digits only; an API refusal still shows in the footer.
+- Save is never disabled just because nothing changed: with no changes and a valid form it says
+  "No changes to save." and does not call the API.
+- Nav: the sidebar and dashboard cards list Dashboard, Profile, Orders, Wishlist, Cart and Support;
+  `/my-account/payments` and `/my-account/invoices` redirect to `/orders` (payment status and the invoice are on each order page); `/my-account/settings` no longer exists (no placeholder page).
+
 ## 5. Security checklist (before each release)
 
 - [ ] Public vs signed-in access matches `API.md` for every route.

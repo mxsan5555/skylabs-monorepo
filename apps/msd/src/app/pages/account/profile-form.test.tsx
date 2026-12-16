@@ -22,6 +22,8 @@ vi.mock('../../../api/orders', () => ({ listMyOrders: (...a: unknown[]) => listM
 
 const t = content.profileSettings.address;
 const fields = content.checkout.fields;
+const v = content.checkout.validation;
+const alerts = () => screen.queryAllByRole('alert').map((el) => el.textContent);
 
 const NEERAJ = {
   id: 'u1',
@@ -100,7 +102,8 @@ describe('ProfileForm delivery address', () => {
     await waitFor(() => expect(cities()).not.toContain('New Delhi'));
     // The old city is gone, so a save asks for one instead of sending Goa + New Delhi.
     fireEvent.click(saveButton());
-    expect((await screen.findByRole('alert')).textContent).toBe(t.incomplete);
+    await waitFor(() => expect(alerts()).toContain(v.emptyCity));
+    expect(saveMyAddressMock).not.toHaveBeenCalled();
     expect(saveMyAddressMock).not.toHaveBeenCalled();
   });
 
@@ -130,14 +133,34 @@ describe('ProfileForm delivery address', () => {
     expect(screen.queryByText(t.saved)).toBeNull();
   });
 
-  it('names the missing fields and does not call the API when the address is incomplete', async () => {
+  it('shows one error under each empty field and does not call the API when the address is incomplete', async () => {
     getMyProfileMock.mockResolvedValue({ data: { ...NEERAJ, address: null, state: null, city: null, pincode: null } });
     renderForm();
     await waitFor(() => expect(getMyProfileMock).toHaveBeenCalled());
     await waitFor(() => expect(textField(fields.address)).toBeTruthy());
-    type(textField(fields.address), 'Flat 2');
+    // Nothing typed yet: Save is still pressable and says what is missing.
     fireEvent.click(saveButton());
-    expect((await screen.findByRole('alert')).textContent).toBe(t.incomplete);
+    await waitFor(() => expect(alerts()).toEqual([v.emptyAddress, v.emptyState, v.emptyCity, v.invalidPincode]));
+    expect(saveMyAddressMock).not.toHaveBeenCalled();
+    // Typing in a field clears just its own error.
+    type(textField(fields.address), 'Flat 2');
+    await waitFor(() => expect(alerts()).toEqual([v.emptyState, v.emptyCity, v.invalidPincode]));
+  });
+
+  it('keeps digits only in the pincode', async () => {
+    renderForm();
+    await waitFor(() => expect(textField(fields.pincode).value).toBe('110063'));
+    const pincode = textField(fields.pincode);
+    type(pincode, '11a0-0 b11');
+    expect(pincode.value).toBe('110011');
+  });
+
+  it('says so, and does not call the API, when Save is pressed with nothing changed', async () => {
+    renderForm();
+    await waitFor(() => expect(textField(fields.pincode).value).toBe('110063'));
+    expect(saveButton().hasAttribute('disabled')).toBe(false);
+    fireEvent.click(saveButton());
+    expect(await screen.findByText(content.profileSettings.noChanges)).toBeTruthy();
     expect(saveMyAddressMock).not.toHaveBeenCalled();
   });
 
@@ -151,6 +174,24 @@ describe('ProfileForm delivery address', () => {
     expect(contact.contains(phone)).toBe(true);
     type(textField(content.profileSettings.contact.name), ' ');
     fireEvent.click(Array.from(contact.querySelectorAll('md-filled-button'))[0] as HTMLElement);
-    expect((await screen.findByRole('alert')).textContent).toBe(content.profileSettings.nameRequired);
+    // The error sits in the Name field's own block, not in the footer.
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(content.profileSettings.nameRequired);
+    expect(alert.parentElement?.contains(textField(content.profileSettings.contact.name))).toBe(true);
+    // Editing the name clears it.
+    type(textField(content.profileSettings.contact.name), 'Neeraj');
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('shows a bad email under the Email field', async () => {
+    renderForm();
+    await waitFor(() => expect(textField(content.profileSettings.contact.email).value).toBe('neeraj@test.com'));
+    const email = textField(content.profileSettings.contact.email);
+    type(email, 'not-an-email');
+    const contact = await screen.findByRole('region', { name: content.profileSettings.contact.heading });
+    fireEvent.click(Array.from(contact.querySelectorAll('md-filled-button'))[0] as HTMLElement);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(content.validation.email.invalid);
+    expect(alert.parentElement?.contains(email)).toBe(true);
   });
 });

@@ -3,7 +3,6 @@ import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { RouteFallback } from '../../components/loading-skeleton/page-skeletons';
 import { Divider, Icon } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
-import { AccountProvider } from '../../../account/account-context';
 import {
   isCustomerAccountUser,
   isDualRoleUser,
@@ -41,9 +40,7 @@ export const NAV_ITEMS: NavItem[] = [
 /**
  * Storefront "My Account" shell: a small nav (reusing the same `entity-list`/`.active` row
  * styling used for selectable lists elsewhere, not a new sidebar component) plus the routed
- * page content. Wraps its subtree in `AccountProvider` — the localStorage profile/address
- * store — the same way `AdminLayout` does, since the profile page here renders the shared
- * `ProfileForm` too. This is deliberately NOT `AdminLayout`: customers must never see the
+ * page content. This is deliberately NOT `AdminLayout`: customers must never see the
  * admin-console chrome, even mostly empty.
  */
 export function MyAccountLayout() {
@@ -71,7 +68,7 @@ export function MyAccountLayout() {
   }
 
   return (
-    <AccountProvider>
+    <>
       <div className="my-account-shell">
         <div className="my-account-shell__breadcrumb">
           <Breadcrumb
@@ -164,7 +161,7 @@ export function MyAccountLayout() {
         </div>
         {LogoutDialog}
       </div>
-    </AccountProvider>
+    </>
   );
 }
 

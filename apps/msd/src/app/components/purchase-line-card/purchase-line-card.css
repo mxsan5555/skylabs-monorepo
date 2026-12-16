@@ -171,4 +171,11 @@
     inline-size: 64px;
     block-size: 64px;
   }
+
+  /* Receipt rows: the price drops under the details (as on the order page) so the name and the
+     business keep the whole row instead of wrapping beside it. */
+  .purchase-lines--receipt .purchase-line__top {
+    flex-direction: column;
+    gap: 4px;
+  }
 }
