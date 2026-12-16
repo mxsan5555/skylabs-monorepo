@@ -46,7 +46,8 @@
       "@skylabs-monorepo/shared-auth/angular": [
         "packages/shared-auth/src/angular.ts"
       ],
-      "@skylabs-monorepo/shared-utils": ["packages/shared-utils/src/index.ts"]
+      "@skylabs-monorepo/shared-utils": ["packages/shared-utils/src/index.ts"],
+      "@skylabs-monorepo/api-contract": ["packages/api-contract/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
