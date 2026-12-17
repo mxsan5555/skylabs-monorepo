@@ -757,7 +757,11 @@
       "counter": "{n} of {count}"
     },
     "soldOut": "Sold out",
-    "call": "Call {phone}"
+    "call": "Call {phone}",
+    "shareLabel": "Share",
+    "seeAllPhotos": "See all {count} photos",
+    "copyAddress": "Copy address",
+    "addressCopied": "Address copied"
   },
   "dealDetail": {
     "loading": "Loading deal…",
@@ -866,7 +870,29 @@
       "allDeals": "See all deals from {name}",
       "call": "Call {phone}"
     },
-    "breadcrumbCity": "Deals in {city}"
+    "breadcrumbCity": "Deals in {city}",
+    "layout": {
+      "startingPrice": "Starting price",
+      "duration": "Duration",
+      "savings": "Savings",
+      "upTo": "Up to {percent}% off",
+      "durationRange": "{min} – {max} min",
+      "selectPackage": "Select package",
+      "inclusiveOfTaxes": "Inclusive of taxes",
+      "mostBooked": "Most booked",
+      "selectedPackage": "Selected package",
+      "off": "{percent}% off",
+      "addToCartPrice": "Add to cart · {price}",
+      "saveAmount": "Save {amount} on this package",
+      "redemptionAndHours": "Redemption & hours",
+      "hours": "Hours",
+      "validity": "Validity",
+      "booking": "Booking",
+      "cancellation": "Cancellation",
+      "quantity": "Quantity",
+      "save": "Save",
+      "saved": "Saved"
+    }
   },
   "therapistDetail": {
     "loading": "Loading therapist…",

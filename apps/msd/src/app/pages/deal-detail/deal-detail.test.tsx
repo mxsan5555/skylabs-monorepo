@@ -124,6 +124,105 @@ beforeEach(() => {
   m.deals.mockResolvedValue({ data: [] });
 });
 
+const L = t.layout;
+
+describe('DealDetail — redesigned layout', () => {
+  it('shows the facts from the real packages: cheapest price, duration and best saving', async () => {
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    await screen.findByRole('heading', { level: 1, name: 'Swedish massage' });
+    const facts = document.querySelector('.detail-page__facts-grid') as HTMLElement;
+    expect(within(facts).getByText(L.startingPrice)).toBeTruthy();
+    expect(within(facts).getByText('₹1,499')).toBeTruthy();
+    expect(within(facts).getByText('₹1,999')).toBeTruthy();
+    expect(within(facts).getByText('60 min')).toBeTruthy();
+    expect(within(facts).getByText(L.upTo.replace('{percent}', '25'))).toBeTruthy();
+  });
+
+  it('shows no rating and no Confirmation cell, and has no Buy Voucher button', async () => {
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    await screen.findByRole('heading', { level: 1, name: 'Swedish massage' });
+    expect(screen.queryByText(/★|rating/i)).toBeNull();
+    expect(screen.queryByText(/confirmation/i)).toBeNull();
+    expect(screen.queryByText(/buy voucher/i)).toBeNull();
+  });
+
+  it('heads the package cards with Select package and the taxes note', async () => {
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    expect(await screen.findByRole('heading', { level: 2, name: L.selectPackage })).toBeTruthy();
+    expect(screen.getByText(L.inclusiveOfTaxes)).toBeTruthy();
+  });
+
+  it('puts the static Most booked badge on the second package only', async () => {
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    const group = await screen.findByRole('group', { name: d.packageList });
+    const cards = within(group).getAllByRole('button');
+    expect(cards[0].textContent).not.toContain(L.mostBooked);
+    expect(cards[1].querySelector('sky-badge')?.textContent).toBe(L.mostBooked);
+  });
+
+  it('shows no Most booked badge when the deal has a single package', async () => {
+    m.deal.mockResolvedValue({ data: { ...DEAL, packages: [DEAL.packages[0]] } });
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    await screen.findByRole('heading', { level: 1, name: 'Swedish massage' });
+    expect(screen.queryByText(L.mostBooked)).toBeNull();
+  });
+
+  it('the sticky card follows the chosen package: name, price, saving, total on Add to cart', async () => {
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    const group = await screen.findByRole('group', { name: d.packageList });
+    fireEvent.click(within(group).getAllByRole('button')[1]);
+    const card = screen.getByRole('region', { name: 'Couple' });
+    expect(within(card).getByText(L.selectedPackage)).toBeTruthy();
+    expect(within(card).getByText(L.saveAmount.replace('{amount}', '₹700'))).toBeTruthy();
+    expect(within(card).getByText(L.addToCartPrice.replace('{price}', '₹2,800'))).toBeTruthy();
+    fireEvent.click(within(card).getByLabelText(d.increase));
+    expect(within(card).getByText(L.addToCartPrice.replace('{price}', '₹5,600'))).toBeTruthy();
+  });
+
+  it('shows the mosaic with a See all photos button that opens the full-screen view', async () => {
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    const seeAll = await screen.findByRole('button', { name: d.seeAllPhotos.replace('{count}', '2') });
+    fireEvent.click(seeAll);
+    const dialog = document.querySelector('dialog.detail-page__lightbox') as HTMLDialogElement;
+    expect(dialog.hasAttribute('open')).toBe(true);
+  });
+
+  it('keeps Highlights beside Redemption & hours, with hours folded into ranges and the booking, validity and cancellation terms', async () => {
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    const info = await screen.findByRole('region', { name: L.redemptionAndHours });
+    expect(within(info).getByRole('list', { name: t.highlights })).toBeTruthy();
+    expect(within(info).getByText('Mon · 10:00 AM – 08:00 PM')).toBeTruthy();
+    expect(within(info).getByText('Tue – Sun · Closed')).toBeTruthy();
+    expect(within(info).getByText(t.redeem.validFor.replace('{days}', '90'))).toBeTruthy();
+    expect(within(info).getByText(t.cancellation.FREE_48H)).toBeTruthy();
+  });
+
+  it('has Get directions and a Copy address button in the location card', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    const card = (await screen.findByRole('region', { name: d.location })) as HTMLElement;
+    expect(within(card).getByText(d.getDirections)).toBeTruthy();
+    fireEvent.click(within(card).getByText(d.copyAddress));
+    expect(writeText).toHaveBeenCalledWith('Kothrud — Karve Road, Near the park, Pune');
+  });
+
+  it('keeps Save and Share in the top row, and the vendor link', async () => {
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    expect(await screen.findByText(L.save)).toBeTruthy();
+    expect(screen.getByLabelText(d.share)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Zen Spa' }).getAttribute('href')).toBe('/vendor/zen-spa');
+  });
+
+  it('drops a fact cell instead of showing a made-up value when the data is missing', async () => {
+    m.deal.mockResolvedValue({ data: { ...DEAL, packages: [{ ...DEAL.packages[0], discountPercent: null, originalPrice: null }], discountPercent: null } });
+    renderAt('/deal/swedish-massage-zen-spa-pune');
+    await screen.findByRole('heading', { level: 1, name: 'Swedish massage' });
+    const facts = document.querySelector('.detail-page__facts-grid') as HTMLElement;
+    expect(within(facts).queryByText(L.savings)).toBeNull();
+  });
+});
+
 describe('DealDetail', () => {
   it('opens by slug and shows the h1, tagline, highlights, member, city and the §2.7 sections', async () => {
     renderAt('/deal/swedish-massage-zen-spa-pune');
@@ -167,13 +266,16 @@ describe('DealDetail', () => {
 
   it('shows the branch name, address, address line 2 and city', async () => {
     renderAt('/deal/swedish-massage-zen-spa-pune');
-    expect(await screen.findByText('Kothrud — Karve Road, Near the park, Pune')).toBeTruthy();
+    const card = (await screen.findByRole('region', { name: d.location })) as HTMLElement;
+    expect(within(card).getByText('Kothrud')).toBeTruthy();
+    expect(within(card).getByText('Karve Road, Near the park, Pune')).toBeTruthy();
   });
 
   it('does not repeat the city when the address already ends with it', async () => {
     m.deal.mockResolvedValue({ data: { ...DEAL, branch: { ...DEAL.branch, address: 'Karve Road, Pune', addressLine2: null } } });
     renderAt('/deal/swedish-massage-zen-spa-pune');
-    expect(await screen.findByText('Kothrud — Karve Road, Pune')).toBeTruthy();
+    const card = (await screen.findByRole('region', { name: d.location })) as HTMLElement;
+    expect(within(card).getByText('Karve Road, Pune')).toBeTruthy();
   });
 
   it('shows a compact map of the branch with one plain marker (ST-26)', async () => {
@@ -194,7 +296,7 @@ describe('DealDetail', () => {
     m.deal.mockResolvedValue({ data: { ...DEAL, isSoldOut: true, stockLeft: 0 } });
     renderAt('/deal/swedish-massage-zen-spa-pune');
     expect(await screen.findByText(d.soldOut)).toBeTruthy();
-    expect(screen.queryByText(d.addToCart)).toBeNull();
+    expect(screen.queryByText(/^Add to cart/)).toBeNull();
   });
 
   it('uses each image\'s own description, falling back to the title, and opens the full-screen view', async () => {

@@ -302,6 +302,16 @@ A member who opens another member's deal, branch, package or therapist gets 404.
 
 **Storefront deal page** (`/deal/:slug`)
 
+> Layout redesigned 2026-12-10 (the order below is the data each part shows; on screen it is: breadcrumb row
+> with Save and Share, photo mosaic, then two columns. Left: title card with facts (starting price,
+> duration, best saving), "Select package" cards, Highlights beside Redemption & hours, What you get and
+> Fine print accordions. Right, sticky: Selected package card (quantity, Add to cart · total), location
+> card (map, name, address, Get directions, Copy address). Therapists, About, FAQs, More deals and the
+> banner follow). No rating and no "Confirmation" cell: there is no data for them. No Buy Now button:
+> Add to cart is the only purchase action. The "Most booked" badge is **static** (second package, only
+> when there are 2+); make it real once per-package booking counts exist. Prices are shown as tax
+> inclusive ("Inclusive of taxes").
+
 1. Breadcrumb: Home › Deals in {City} › {Category} › {Title} (BreadcrumbList JSON-LD).
 2. Gallery: large image with the tag and discount, a thumbnail strip on desktop, swipe with dots
    on phones, video as the last slide; a click opens a full-screen view with arrow keys, Escape

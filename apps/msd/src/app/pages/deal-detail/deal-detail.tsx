@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Icon, OutlinedButton, OutlinedIconButton } from '@skylabs-monorepo/shared-ui/react';
+import { Icon, OutlinedButton } from '@skylabs-monorepo/shared-ui/react';
 import '@skylabs-monorepo/shared-ui/carousel';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { addCartItem } from '../../../api/cart';
@@ -18,7 +18,8 @@ import { CardRail } from '../../components/card-rail/card-rail';
 import { Breadcrumb } from '../../components/breadcrumb';
 import { PageSection } from '../../components/page-section/page-section';
 import { DurationPackageSelector } from '../../components/duration-package-selector';
-import { BranchPanels, DetailGallery, DetailNotFound, DetailPrice, DetailPurchase, discountPercent } from '../../components/detail-page/detail-page';
+import { BranchPanels, DetailGallery, DetailNotFound, ShareButton, discountPercent } from '../../components/detail-page/detail-page';
+import { DealBuyCard, DealFactsGrid, DealInfoCard } from './deal-layout';
 import { BannerSlot } from '../../components/banner-slot/banner-slot';
 import { Seo } from '../../seo/seo';
 import { absoluteUrl } from '../../seo/site-url';
@@ -29,11 +30,15 @@ import { resolveDealMedia } from '../../../utils/media';
 import content from '../../../content.json';
 const t = content.dealDetail;
 const d = content.detailPage;
+const L = t.layout;
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const ENDS_IN_DAYS = 7;
 const LOW_STOCK = 10;
 const COUNTDOWN_TICK_MS = 60_000;
+/** Static for now: the position of the package that carries the "Most booked" badge. Replace with a
+ *  real per-package booking count when the API provides one. */
+const MOST_BOOKED_INDEX = 1;
 const TITLE_MAX = 60;
 const META_MAX = 155;
 function endsInLabel(endDate: string | null, now: number): string | null {
@@ -247,6 +252,7 @@ export function DealDetail() {
       setActionError(err instanceof ApiRequestError ? err.message : t.errors.addToCart);
     }
   };
+  const mostBookedId = deal.packages.length > 1 ? (deal.packages[MOST_BOOKED_INDEX]?.id ?? null) : null;
   const notes = [
     deal.boughtCount != null && { icon: 'local_fire_department', text: fillTemplate(t.availability.bought, { count: String(deal.boughtCount) }) },
     endsIn && { icon: 'schedule', text: endsIn },
@@ -270,89 +276,54 @@ export function DealDetail() {
         jsonLd={dealJsonLd(deal, media.images, crumbs)}
       />
       <PageSection stack aria-labelledby="detail-title">
-        <Breadcrumb items={crumbs} />
-        <div className="detail-page__grid">
-          <DetailGallery images={media.images} alts={alts} video={media.video} alt={deal.title} discountPct={discountPct ?? 0}
-          //  tag={deal.tag} 
-           />
-          <div className="detail-page__buy">
-            <div className="detail-page__chips">
-              {chipCategory && <sky-badge variant="secondary" size="small">{chipCategory.name}</sky-badge>}
-              {deal.vendor?.businessName &&
-                (deal.vendor.slug ? (
-                  <Link to={`/vendor/${deal.vendor.slug}`}>
-                    <sky-badge variant="primary" size="small">{deal.vendor.businessName}</sky-badge>
-                  </Link>
-                ) : (
-                  <sky-badge variant="primary" size="small">{deal.vendor.businessName}</sky-badge>
-                ))}
-              {city && <sky-badge variant="secondary" size="small">{city}</sky-badge>}
-            </div>
-            <h1 id="detail-title" className="detail-page__title headline-medium">{deal.title}</h1>
-            {deal.tagline && <p className="detail-page__tagline body-large">{deal.tagline}</p>}
-            {deal.highlights.length > 0 && (
-              <ul className="detail-page__highlights body-medium" aria-label={t.highlights}>
-                {deal.highlights.map((h) => (
-                  <li key={h}>
-                    <Icon aria-hidden="true">check_circle</Icon>
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <DetailPrice price={salePrice} originalPrice={originalPrice} discountPct={discountPct ?? 0} />
-            <DurationPackageSelector selection={purchaseSelection} />
-            <DetailPurchase
-              unitPrice={salePrice}
-              quantity={quantity}
-              onQuantityChange={(q) => setQuantity(maxQuantity ? Math.min(q, maxQuantity) : q)}
-              onAdd={() => void handleAddToCart()}
-              addDisabled={!!purchaseSelection.missingSelection}
-              maxQuantity={maxQuantity}
-              soldOut={deal.isSoldOut}
-              error={actionError}
-              actions={
-                <OutlinedIconButton
-                  aria-label={saved ? t.wishlist.remove : t.wishlist.save}
-                  aria-pressed={saved}
-                  disabled={wishlistPending(deal.id)}
-                  onClick={() => { if (requireSignIn()) void toggleWishlist(deal.id); }}
-                >
-                  <Icon aria-hidden="true">{saved ? 'favorite' : 'favorite_border'}</Icon>
-                </OutlinedIconButton>
-              }
-              notes={
-                notes.length > 0 ? (
-                  <ul className="detail-page__notes body-small">
-                    {notes.map((n) => (
-                      <li key={n.text}><Icon aria-hidden="true">{n.icon}</Icon>{n.text}</li>
-                    ))}
-                  </ul>
-                ) : undefined
-              }
-            />
+        <div className="detail-page__topbar">
+          <Breadcrumb items={crumbs} />
+          <div className="detail-page__topbar-actions">
+            <OutlinedButton
+              type="button"
+              aria-pressed={saved}
+              disabled={wishlistPending(deal.id)}
+              onClick={() => { if (requireSignIn()) void toggleWishlist(deal.id); }}
+            >
+              <Icon slot="icon" aria-hidden="true">{saved ? 'favorite' : 'favorite_border'}</Icon>
+              {saved ? L.saved : L.save}
+            </OutlinedButton>
+            <ShareButton labelled />
           </div>
         </div>
-      </PageSection>
-      <PageSection tone="tint" aria-labelledby="detail-details-heading">
-        <div className="detail-page__grid">
-          <div className="detail-page__content">
-            <h2 id="detail-details-heading" className="detail-page__heading title-large">{d.details}</h2>
+        <DetailGallery layout="mosaic" images={media.images} alts={alts} video={media.video} alt={deal.title} discountPct={discountPct ?? 0} />
+        <div className="detail-page__deal-grid">
+          <div className="detail-page__deal-main">
+            <section className="detail-page__card detail-page__card--title" aria-labelledby="detail-title">
+              <div className="detail-page__chips">
+                {chipCategory && <sky-badge variant="secondary" size="small">{chipCategory.name}</sky-badge>}
+                {deal.vendor?.businessName && (
+                  <span className="body-medium detail-page__muted">
+                    {deal.vendor.slug ? <Link to={`/vendor/${deal.vendor.slug}`}>{deal.vendor.businessName}</Link> : deal.vendor.businessName}
+                    {city && ` · ${city}`}
+                  </span>
+                )}
+              </div>
+              <h1 id="detail-title" className="detail-page__title headline-medium">{deal.title}</h1>
+              {deal.tagline && <p className="detail-page__tagline body-large">{deal.tagline}</p>}
+              <DealFactsGrid deal={deal} />
+            </section>
+            {deal.packages.length > 0 && (
+              <section className="detail-page__card detail-page__card--packages" aria-labelledby="detail-packages-heading">
+                <div className="detail-page__card-head">
+                  <h2 id="detail-packages-heading" className="title-large detail-page__heading">{L.selectPackage}</h2>
+                  <span className="body-small detail-page__muted">{L.inclusiveOfTaxes}</span>
+                </div>
+                <DurationPackageSelector variant="cards" selection={purchaseSelection} featuredId={mostBookedId} featuredLabel={L.mostBooked} />
+              </section>
+            )}
+            <DealInfoCard deal={deal} validity={validity} />
             <sky-accordion>
               {deal.description && (
                 <sky-accordion-item header={t.sections.whatYouGet} level={3} open>
                   <p className="detail-page__text body-large">{deal.description}</p>
                 </sky-accordion-item>
               )}
-              <sky-accordion-item header={t.sections.howToRedeem} level={3}>
-                <p className="detail-page__text body-medium">{deal.bookingRequired ? t.redeem.bookingRequired : t.redeem.walkIn}</p>
-                {deal.bookingInstructions && <p className="detail-page__text body-medium">{deal.bookingInstructions}</p>}
-                {validity && <p className="detail-page__text body-medium">{validity}</p>}
-              </sky-accordion-item>
-              <sky-accordion-item header={t.sections.cancellation} level={3}>
-                <p className="detail-page__text body-medium">{t.cancellation[deal.cancellationPolicy] ?? t.cancellation.FREE_24H}</p>
-                {deal.cancellationNote && <p className="detail-page__text body-medium">{deal.cancellationNote}</p>}
-              </sky-accordion-item>
               <sky-accordion-item header={t.sections.finePrint} level={3}>
                 {deal.eligibility.length > 0 && (
                   <>
@@ -369,7 +340,31 @@ export function DealDetail() {
               </sky-accordion-item>
             </sky-accordion>
           </div>
-          {deal.branch && <BranchPanels branch={deal.branch} vendorSlug={deal.vendor?.slug} showMap />}
+          <div className="detail-page__deal-side">
+            <DealBuyCard
+              pkg={activePackage}
+              unitPrice={salePrice}
+              originalPrice={originalPrice}
+              discountPct={discountPct ?? 0}
+              quantity={quantity}
+              maxQuantity={maxQuantity}
+              onQuantityChange={(q) => setQuantity(maxQuantity ? Math.min(q, maxQuantity) : q)}
+              onAdd={() => void handleAddToCart()}
+              addDisabled={!!purchaseSelection.missingSelection}
+              soldOut={deal.isSoldOut}
+              error={actionError}
+              notes={
+                notes.length > 0 ? (
+                  <ul className="detail-page__notes body-small">
+                    {notes.map((n) => (
+                      <li key={n.text}><Icon aria-hidden="true">{n.icon}</Icon>{n.text}</li>
+                    ))}
+                  </ul>
+                ) : undefined
+              }
+            />
+            {deal.branch && <BranchPanels branch={deal.branch} vendorSlug={deal.vendor?.slug} showMap layout="card" showHours={false} copyAddress />}
+          </div>
         </div>
       </PageSection>
       {deal.therapists.length > 0 && (

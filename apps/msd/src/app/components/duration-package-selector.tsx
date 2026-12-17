@@ -1,3 +1,4 @@
+import { Icon } from '@skylabs-monorepo/shared-ui/react';
 import { fillTemplate, formatINR } from '../../utils/format';
 import content from '../../content.json';
 import './duration-package-selector.css';
@@ -15,6 +16,7 @@ export interface DurationPackage {
   name?: string | null;
   persons?: number;
   inclusions?: string[];
+  discountPercent?: number | null;
 }
 
 /** What `useDealPurchaseSelection` and `useTherapistPurchaseSelection` both return. */
@@ -29,10 +31,79 @@ export interface PackageSelection<P extends DurationPackage = DurationPackage> {
  * add-to-cart dialogs, the vendor page), driven by a purchase-selection hook. Presentational only:
  * the caller owns the data and the cart call. With no packages it renders `emptyText`, if given.
  */
-export function DurationPackageSelector({ selection, emptyText }: { selection: PackageSelection; emptyText?: string }) {
+export function DurationPackageSelector({
+  selection,
+  emptyText,
+  variant = 'list',
+  featuredId,
+  featuredLabel,
+}: {
+  selection: PackageSelection;
+  emptyText?: string;
+  /** `cards`: roomy cards with the discount and a two-column inclusions list; the page supplies
+   *  the heading (deal page). The default `list` is the compact rows used everywhere else. */
+  variant?: 'list' | 'cards';
+  /** `cards` only: the package that carries the `featuredLabel` badge. */
+  featuredId?: string | null;
+  featuredLabel?: string;
+}) {
   const { packages, activePackage, selectPackage } = selection;
 
   if (packages.length === 0) return emptyText ? <p className="empty-state">{emptyText}</p> : null;
+
+  if (variant === 'cards') {
+    return (
+      <div className="dps dps--cards" role="group" aria-label={t.packageList}>
+        {packages.map((pkg) => {
+          const isSel = activePackage?.id === pkg.id;
+          const minutes = fillTemplate(t.packageOption, { minutes: String(pkg.durationMinutes) });
+          const people = pkg.persons && pkg.persons > 1 ? fillTemplate(p.forPeople, { count: String(pkg.persons) }) : '';
+          const name = pkg.name?.trim();
+          const price = Number(pkg.sellingPrice);
+          const original = pkg.originalPrice != null ? Number(pkg.originalPrice) : null;
+          const off = pkg.discountPercent ?? (original != null && original > price ? Math.round(((original - price) / original) * 100) : 0);
+          return (
+            <button
+              key={pkg.id}
+              type="button"
+              className={`dps__card${isSel ? ' dps__card--selected' : ''}`}
+              onClick={() => selectPackage(pkg.id)}
+              aria-pressed={isSel}
+            >
+              <span className="dps__card-head">
+                <span className="dps__card-text">
+                  <span className="dps__card-meta label-medium">
+                    {[name ? minutes : '', people].filter(Boolean).join(' · ')}
+                    {featuredLabel && featuredId === pkg.id && <sky-badge variant="primary" size="small">{featuredLabel}</sky-badge>}
+                  </span>
+                  <span className="dps__card-title title-medium">{name || minutes}</span>
+                </span>
+                <span className="dps__card-price">
+                  <strong className="title-large">{formatINR(price)}</strong>
+                  {original != null && original > price && (
+                    <span className="dps__card-was body-small">
+                      <s aria-label={fillTemplate(t.originalPrice, { price: formatINR(original) })}>{formatINR(original)}</s>
+                      {off > 0 && <span className="dps__card-off">-{off}%</span>}
+                    </span>
+                  )}
+                </span>
+              </span>
+              {pkg.inclusions && pkg.inclusions.length > 0 && (
+                <ul className="dps__card-inclusions body-small" aria-label={p.includes}>
+                  {pkg.inclusions.map((item) => (
+                    <li key={item}>
+                      <Icon aria-hidden="true">check</Icon>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className="dps">

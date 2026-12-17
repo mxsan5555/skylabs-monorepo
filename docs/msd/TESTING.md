@@ -1421,3 +1421,6 @@ Seen failing and not touched by this work: `token-transport.test.ts`, `orders.ro
 - `rbac-users-directory.routes.test.ts`: `/rbac/users/summary` counts, visibility `where`, permission.
 - `users.test.tsx`, `user-list.test.tsx`: summary row, toolbar, Clear filters, no-results text, table without its own search.
 - Not yet written: banner tests in `vendor.test.tsx`.
+
+### Deal page redesign (2026-12-10)
+`deal-detail.test.tsx` ("redesigned layout"): facts from real packages, no rating / Confirmation / Buy Voucher, Select package + taxes note, static Most booked on the second package only, sticky card follows the chosen package and quantity, mosaic + See all opens the full-screen view, Highlights beside Redemption & hours with hours folded into ranges, Get directions + Copy address, Save/Share/vendor link, missing data drops a cell. `utils/opening-hours.test.ts`: grouping of hours. Checked in a real browser at 1440, 820 and 390 px: no horizontal overflow.
