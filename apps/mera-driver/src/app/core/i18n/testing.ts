@@ -23,5 +23,5 @@ export function provideTestTransloco() {
 
 /** A Transloco miss returns the key itself, so any `area.key.name` left in the DOM is a missing key. */
 export function findRawKeys(text: string): string[] {
-  return text.match(/\b(?:common|header|footer)\.[a-zA-Z]+(?:\.[a-zA-Z]+)*/g) ?? [];
+  return text.match(/\b(?:common|header|footer|pages)\.[a-zA-Z]+(?:\.[a-zA-Z]+)*/g) ?? [];
 }

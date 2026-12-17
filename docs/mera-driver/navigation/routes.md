@@ -3,7 +3,7 @@ page: Route registry
 slug: routes
 app: mera-driver (Angular 21) + Flutter app (go_router) + mera-driver-api
 status: Draft
-version: 0.4.0
+version: 0.4.1
 updated: 2026-12-16
 ---
 
@@ -37,7 +37,7 @@ Sources in code: web `apps/mera-driver/src/app/app.routes.ts`, mobile `apps/mera
 
 ## 2. Web routes
 
-Status: **Live** exists in `app.routes.ts`. **New** to build. **Rename** exists under another path. **Planned** is covered by a spec but not built.
+Status: **Live** exists in `app.routes.ts`. **Placeholder** is routed to the coming-soon page (`pages/coming-soon`, `noindex`) until the real page is built: `/services`, `/support`, `/support/customers`, `/support/drivers`, `/app`, `/terms`, `/privacy`, `/accessibility`. **New** to build. **Rename** exists under another path. **Planned** is covered by a spec but not built.
 
 ### 2.1 Public (`PublicLayout`, header and footer)
 
@@ -46,7 +46,7 @@ Status: **Live** exists in `app.routes.ts`. **New** to build. **Rename** exists 
 | `/` | Home | yes | logo | | Splash then `/main` | Live |
 | `/services` | mera-driver services | yes | Services | Customers | Services tab | New |
 | `/services/:serviceSlug` | One trip type | yes | | | Services tab, detail | New |
-| `/states` | States we serve | yes | | Customers | | Rename of `/cities` |
+| `/states` | States we serve | yes | | Customers | | Live (renamed from `/cities`, which redirects) |
 | `/states/:stateSlug` | One state | yes | | | | New |
 | `/become-driver` | Become a driver | yes | Become a driver | Drivers | Account tab | Live |
 | `/app` | Get the app (store buttons, QR) | yes | App icon | Get the app column | | New |
@@ -285,6 +285,7 @@ Redirects live in `vercel.json` for static cases and in the Angular route table 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.1 | 2026-12-16 | `/states` live, `/cities` redirects, placeholder pages for the new public routes. |
 | 0.4.0 | 2026-12-16 | English-only pages (blog, press, terms, privacy). |
 | 0.3.0 | 2026-12-16 | Language codes and launch order. |
 | 0.2.0 | 2026-12-16 | Added `/app` and the language rules. |

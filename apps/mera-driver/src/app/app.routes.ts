@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
 import { PublicLayout } from './layouts/public-layout/public-layout';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { AdminLayout } from './layouts/admin-layout/admin-layout';
@@ -9,6 +9,16 @@ import { authGuard, permissionGuard } from '@skylabs-monorepo/shared-auth/angula
 import { driverPortalGuard } from './core/auth/driver-portal.guard';
 import { customerPortalGuard } from './core/auth/customer-portal.guard';
 import { adminAreaGuard } from './core/auth/admin-area.guard';
+
+/**
+ * A registered public page that is not built yet (docs/mera-driver/navigation/routes.md).
+ * `titleKey` and optional `bodyKey` / `actions` are copy keys. Replace the entry with the real page.
+ */
+const comingSoon = (path: string, titleKey: string, data: Record<string, unknown> = {}): Route => ({
+  path,
+  data: { titleKey, ...data },
+  loadComponent: () => import('./pages/coming-soon/coming-soon').then((m) => m.ComingSoon),
+});
 
 /**
  * Route table.
@@ -595,10 +605,25 @@ export const appRoutes: Routes = [
         loadComponent: () => import('./pages/pricing/pricing').then((m) => m.PublicPricing),
       },
       {
-        path: 'cities',
-        title: 'Cities We Serve · mera-driver',
+        path: 'states',
+        title: 'States We Serve · mera-driver',
         loadComponent: () => import('./pages/cities/cities').then((m) => m.Cities),
       },
+      { path: 'cities', pathMatch: 'full', redirectTo: 'states' },
+      comingSoon('services', 'pages.services.title'),
+      comingSoon('support', 'pages.support.title', {
+        bodyKey: 'pages.support.body',
+        actions: [
+          { key: 'pages.supportCustomers.title', to: '/support/customers' },
+          { key: 'pages.supportDrivers.title', to: '/support/drivers' },
+        ],
+      }),
+      comingSoon('support/customers', 'pages.supportCustomers.title'),
+      comingSoon('support/drivers', 'pages.supportDrivers.title'),
+      comingSoon('app', 'pages.app.title'),
+      comingSoon('terms', 'pages.terms.title'),
+      comingSoon('privacy', 'pages.privacy.title'),
+      comingSoon('accessibility', 'pages.accessibility.title'),
       {
         path: 'gift',
         title: 'Gift a Ride · mera-driver',

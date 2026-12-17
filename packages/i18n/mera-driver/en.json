@@ -86,5 +86,36 @@
       "linkedin": "mera-driver on LinkedIn",
       "whatsapp": "Chat with mera-driver on WhatsApp"
     }
+  },
+  "pages": {
+    "comingSoon": {
+      "body": "We are building this page. Please check back soon.",
+      "home": "Back to home"
+    },
+    "services": {
+      "title": "mera-driver services"
+    },
+    "support": {
+      "title": "Support",
+      "body": "Choose who you are and we will point you to the right help."
+    },
+    "supportCustomers": {
+      "title": "Customer support"
+    },
+    "supportDrivers": {
+      "title": "Driver support"
+    },
+    "app": {
+      "title": "Get the app"
+    },
+    "terms": {
+      "title": "Terms"
+    },
+    "privacy": {
+      "title": "Privacy"
+    },
+    "accessibility": {
+      "title": "Accessibility"
+    }
   }
 }

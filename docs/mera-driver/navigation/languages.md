@@ -3,7 +3,7 @@ page: Languages and copy
 slug: languages
 app: mera-driver (Angular 21) + Flutter app + mera-driver-api
 status: Draft
-version: 0.2.1
+version: 0.2.2
 updated: 2026-12-16
 routes_source: docs/mera-driver/navigation/routes.md
 ---
@@ -26,6 +26,8 @@ Header and footer behaviour: [header.md](./header.md), [footer.md](./footer.md).
 | 5 | Malayalam | `ml` | Malayalam | `/ml/services` |
 
 English is the source. A language appears in the switcher once its file passes the release check in section 9.
+
+State: `hi.json` and `mr.json` exist with every key of `en.json` (drafts, not yet reviewed), so `enabled` is still `false` for both in `core/i18n/languages.ts`. A spec (`copy-files.spec.ts`) fails when a language file misses a key, has an empty value or drops a `{{variable}}`.
 
 ## 2. Files
 
@@ -179,6 +181,7 @@ Each step is one commit and deletes the page JSON it replaces. A test per page c
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2.2 | 2026-12-16 | Hindi and Marathi drafts added (disabled until reviewed). Key parity spec. |
 | 0.2.1 | 2026-12-16 | Steps 1 and 2 implemented. Language list lives in `core/i18n/languages.ts` with an `enabled` flag per language. |
 | 0.2.0 | 2026-12-16 | Blog, press, terms, privacy, staff console and user reviews are English only. |
 | 0.1.0 | 2026-12-16 | First draft. Languages en, hi, mr, te, ta, ml. One JSON file per language, Transloco on web, ARB on mobile. |
