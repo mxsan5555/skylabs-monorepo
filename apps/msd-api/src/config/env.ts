@@ -132,6 +132,12 @@ export const env = {
 
   googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
+  /** Comma list of Android / iOS OAuth client IDs whose ID tokens `POST /auth/google/mobile`
+   *  accepts (the web `GOOGLE_CLIENT_ID` is always accepted too). */
+  googleMobileClientIds: (process.env.GOOGLE_MOBILE_CLIENT_IDS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
   /** Shown to a suspended member so they know how to get their account back. */
   supportEmail: process.env.SUPPORT_EMAIL ?? '',
   supportPhone: process.env.SUPPORT_PHONE ?? '',

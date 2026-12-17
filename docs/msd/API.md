@@ -76,6 +76,7 @@ Closing the gap and a CI coverage check are P9-05 and P9-06.
 | GET | `/api/v1/auth/google` | public |
 | GET | `/api/v1/auth/google/callback` | public |
 | GET | `/api/v1/auth/google/failure` | public |
+| POST | `/api/v1/auth/google/mobile` | public; body `{ idToken }` (native apps), returns `{ accessToken, refreshToken, user }` in the body, no cookies |
 | POST | `/api/v1/auth/logout` | signed in (own records, or checked in the handler) |
 | POST | `/api/v1/auth/logout-all` | signed in (own records, or checked in the handler) |
 | POST | `/api/v1/auth/otp/request` | public |
@@ -83,6 +84,12 @@ Closing the gap and a CI coverage check are P9-05 and P9-06.
 | POST | `/api/v1/auth/refresh` | public |
 | GET | `/api/v1/dashboard/stats` | `dashboard:view` |
 | GET | `/api/v1/health` | public |
+
+`POST /auth/refresh` and `POST /auth/logout` also accept `{ refreshToken }` in the body for native
+apps (no CSRF header needed); refresh then returns the rotated `refreshToken` in the body too.
+`POST /auth/google/mobile` accepts only `{ idToken }` (422 otherwise), is limited to 30 requests per
+10 minutes per IP, returns 401 for an invalid or expired token or an unverified email, 403 for
+Super Admin or a disabled account, and 503 when no Google client id is configured.
 
 `POST /auth/otp/request` accepts only `{ identifier, purpose? }`; `POST /auth/otp/verify` accepts
 only `{ identifier, otp }`. Unknown keys (including a client-supplied role) are rejected. OTP

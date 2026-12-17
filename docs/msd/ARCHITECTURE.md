@@ -416,6 +416,16 @@ refresh/CSRF cookies, then redirects to the SPA. The SPA obtains its access toke
 existing refresh/bootstrap flow; OAuth tokens are never put in redirect URLs. The Google callback
 redirect destination is restricted to `PUBLIC_SITE_URL` when it exactly matches a `CORS_ORIGIN`.
 
+Native apps cannot use cookies or a browser redirect, so they sign in with Google on the device and
+post the ID token to `POST /auth/google/mobile`. The API verifies the token itself
+(`lib/google-id-token.ts`: RS256 only, Google's published keys, issuer, audience from
+`GOOGLE_MOBILE_CLIENT_IDS` plus the web client id, expiry, verified email) and then runs the same
+`loginWithGoogle` as the web, so role, status and Super Admin rules are identical. Tokens come back
+in the JSON body (`Cache-Control: no-store`) and the app keeps them in secure storage. For these
+clients `POST /auth/refresh` and `POST /auth/logout` accept `{ refreshToken }` in the body and skip
+the CSRF check, because a body token is not an ambient credential; the cookie path is unchanged and
+still needs the CSRF header. The web `/auth/google/callback` flow stays as it is.
+
 ### 12.3 File storage (decided 2026-10-17)
 
 Two Cloudflare R2 buckets per environment, one folder per owner. Layout in

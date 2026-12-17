@@ -74,6 +74,17 @@ export const otpDummyIdentifierVerifyRateLimiter = rateLimit({
   handler: (_req, res) => sendError(res, 'RATE_LIMITED', 'Too many incorrect OTP attempts for this account, please try again later'),
 });
 
+/** `POST /auth/google/mobile`: a Google-signed token is already proof of identity, so this only
+ *  caps abuse (token guessing, JWKS fetch amplification) per IP. */
+export const googleMobileLoginRateLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `google-mobile:${ipKeyGenerator(req.ip ?? '')}`,
+  handler: (_req, res) => sendError(res, 'RATE_LIMITED', 'Too many sign-in attempts, please try again later'),
+});
+
 /** `GET /geo/*` (PLANNING.md §4 Location, D40, ST-53) — public, so keyed on IP alone (no
  *  identifier to key on); every Google-backed route shares one per-IP budget. */
 export const geoRateLimiter = rateLimit({

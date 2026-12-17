@@ -20,6 +20,11 @@ vi.mock('../providers/sms/connectExpress.provider', () => ({
 }));
 vi.mock('../providers/email/smtp.provider', () => ({ sendOtpEmail: sendOtpEmailMock }));
 
+// Google's JWKS is not reachable from tests: the ID-token check itself is covered in
+// lib/google-id-token.test.ts, here only the route around it.
+const { verifyGoogleIdTokenMock } = vi.hoisted(() => ({ verifyGoogleIdTokenMock: vi.fn() }));
+vi.mock('../lib/google-id-token', () => ({ verifyGoogleIdToken: verifyGoogleIdTokenMock }));
+
 import app from '../app';
 import { prisma } from '../lib/prisma';
 import { env } from '../config/env';
@@ -296,6 +301,106 @@ describe('POST /api/v1/auth/logout', () => {
       .post('/api/v1/auth/logout')
       .set('Cookie', ['msd_refresh_token=refresh-value', 'msd_csrf_token=csrf-value'])
       .set('X-CSRF-Token', 'other-value');
+    expect(res.status).toBe(403);
+  });
+});
+
+describe('POST /api/v1/auth/google/mobile', () => {
+  const ID_TOKEN = 'a-google-id-token-that-is-long-enough';
+
+  it('returns both tokens in the body, sets no cookie and creates a customer', async () => {
+    verifyGoogleIdTokenMock.mockResolvedValue({ googleId: 'google-sub-1', email: 'ada@example.com', name: 'Ada' });
+    const customerRole = { id: 'role-customer', key: 'customer', name: 'Customer' };
+    prismaMock.user.findUnique.mockResolvedValue(null);
+    prismaMock.user.create.mockResolvedValue({ id: USER_ID, name: 'Ada', email: 'ada@example.com', phone: null } as never);
+    prismaMock.role.findUnique.mockResolvedValue(customerRole as never);
+    prismaMock.userRole.create.mockResolvedValue({} as never);
+    prismaMock.userRole.findMany.mockResolvedValue([{ role: customerRole }] as never);
+    prismaMock.refreshSession.create.mockResolvedValue({} as never);
+    prismaMock.loginHistory.create.mockResolvedValue({} as never);
+
+    const res = await request(app).post('/api/v1/auth/google/mobile').send({ idToken: ID_TOKEN });
+
+    expect(res.status).toBe(200);
+    expect(verifyGoogleIdTokenMock).toHaveBeenCalledWith(ID_TOKEN);
+    expect(res.body.data.accessToken).toEqual(expect.any(String));
+    expect(res.body.data.refreshToken).toEqual(expect.any(String));
+    expect(res.body.data.user).toMatchObject({ id: USER_ID, email: 'ada@example.com', roles: ['customer'] });
+    expect(res.headers['set-cookie']).toBeUndefined();
+    expect(res.headers['cache-control']).toContain('no-store');
+  });
+
+  it('returns 401 when the Google token is not valid and creates nothing', async () => {
+    const { ApiError } = await import('../lib/http');
+    verifyGoogleIdTokenMock.mockRejectedValue(new ApiError('UNAUTHORIZED', 'Invalid Google sign-in.'));
+    const res = await request(app).post('/api/v1/auth/google/mobile').send({ idToken: ID_TOKEN });
+    expect(res.status).toBe(401);
+    expect(prismaMock.user.create).not.toHaveBeenCalled();
+    expect(prismaMock.refreshSession.create).not.toHaveBeenCalled();
+  });
+
+  it('refuses Super Admin, who must use OTP', async () => {
+    verifyGoogleIdTokenMock.mockResolvedValue({ googleId: 'g', email: 'sa@example.com', name: 'SA' });
+    prismaMock.user.findUnique.mockResolvedValue({ id: 'sa', status: 'active', deletedAt: null, name: 'SA', email: 'sa@example.com' } as never);
+    prismaMock.userRole.findMany.mockResolvedValue([{ role: { key: 'super_admin' } }] as never);
+    prismaMock.loginHistory.create.mockResolvedValue({} as never);
+    const res = await request(app).post('/api/v1/auth/google/mobile').send({ idToken: ID_TOKEN });
+    expect(res.status).toBe(403);
+    expect(prismaMock.refreshSession.create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a missing idToken', {}],
+    ['a too-short idToken', { idToken: 'short' }],
+    ['an unknown key', { idToken: ID_TOKEN, role: 'super_admin' }],
+  ])('returns 422 for %s', async (_label, body) => {
+    const res = await request(app).post('/api/v1/auth/google/mobile').send(body);
+    expect(res.status).toBe(422);
+    expect(verifyGoogleIdTokenMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('native app refresh token in the body', () => {
+  it('refresh does not need a CSRF header for a body token (it reaches the session lookup and fails there)', async () => {
+    prismaMock.refreshSession.findFirst.mockResolvedValue(null);
+    prismaMock.refreshSession.findMany.mockResolvedValue([]);
+    const res = await request(app)
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: 'a-refresh-token-that-is-long-enough' });
+    expect(res.status).toBe(401);
+  });
+
+  it('logout revokes a body token without a CSRF header', async () => {
+    const refreshToken = 'refresh-value';
+    const now = new Date();
+    prismaMock.refreshSession.findMany.mockResolvedValue([
+      {
+        id: 'session-2',
+        userId: USER_ID,
+        hashedToken: await bcrypt.hash(refreshToken, 10),
+        lookupHash: null,
+        deviceInfo: null,
+        ip: null,
+        userAgent: null,
+        expiresAt: new Date(now.getTime() + 60_000),
+        revokedAt: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+    prismaMock.refreshSession.update.mockResolvedValue({} as never);
+    const res = await request(app).post('/api/v1/auth/logout').send({ refreshToken });
+    expect(res.status).toBe(200);
+    expect(prismaMock.refreshSession.update).toHaveBeenCalledWith({
+      where: { id: 'session-2' },
+      data: { revokedAt: expect.any(Date) },
+    });
+  });
+
+  it('still requires the CSRF header when only the cookie is present', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', ['msd_refresh_token=refresh-value', 'msd_csrf_token=csrf-value']);
     expect(res.status).toBe(403);
   });
 });

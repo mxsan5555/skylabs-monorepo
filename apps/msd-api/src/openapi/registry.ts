@@ -5,6 +5,9 @@ import {
   OtpVerifySchema,
   CsrfTokenResponseSchema,
   AuthTokensResponseSchema,
+  GoogleMobileLoginSchema,
+  MobileAuthTokensResponseSchema,
+  RefreshTokenBodySchema,
 } from '../schemas/auth.schema';
 import {
   RoleUpdateSchema,
@@ -183,6 +186,25 @@ export function buildOpenApiDocument() {
   });
 
   registry.registerPath({
+    method: 'post',
+    path: '/auth/google/mobile',
+    summary: 'Native app Google sign-in: verify a Google ID token and return tokens in the body (no cookies)',
+    tags: ['Auth'],
+    request: { body: { content: { 'application/json': { schema: GoogleMobileLoginSchema } } } },
+    responses: {
+      200: {
+        description: 'Authenticated; the refresh token is in the body for secure storage on the device',
+        content: { 'application/json': { schema: successEnvelope(MobileAuthTokensResponseSchema) } },
+      },
+      401: errorResponse,
+      403: errorResponse,
+      422: errorResponse,
+      429: errorResponse,
+      503: errorResponse,
+    },
+  });
+
+  registry.registerPath({
     method: 'get',
     path: '/auth/csrf',
     summary: 'Get a CSRF token for cookie-authenticated auth requests',
@@ -198,13 +220,18 @@ export function buildOpenApiDocument() {
   registry.registerPath({
     method: 'post',
     path: '/auth/refresh',
-    summary: 'Rotate the HttpOnly refresh cookie and issue a new access token',
+    summary: 'Rotate the refresh token and issue a new access token. Web: HttpOnly cookie + CSRF header. Native app: refresh token in the body, and the rotated one comes back in the body',
     tags: ['Auth'],
     security: cookieAuth,
+    request: { body: { required: false, content: { 'application/json': { schema: RefreshTokenBodySchema } } } },
     responses: {
       200: {
         description: 'Rotated',
-        content: { 'application/json': { schema: successEnvelope(z.object({ accessToken: z.string() })) } },
+        content: {
+          'application/json': {
+            schema: successEnvelope(z.object({ accessToken: z.string(), refreshToken: z.string().optional() })),
+          },
+        },
       },
       401: errorResponse,
       403: errorResponse,

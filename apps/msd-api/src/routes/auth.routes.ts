@@ -7,10 +7,17 @@ import {
   otpDummyVerifyRateLimiter,
   otpIdentifierRateLimiter,
   otpRequestRateLimiter,
+  googleMobileLoginRateLimiter,
 } from '../middleware/rateLimiter';
-import { OtpRequestSchema, OtpVerifySchema } from '../schemas/auth.schema';
+import {
+  GoogleMobileLoginSchema,
+  OtpRequestSchema,
+  OtpVerifySchema,
+  RefreshTokenBodySchema,
+} from '../schemas/auth.schema';
 import { requestOtp, verifyOtp } from '../services/otp.service';
-import { loginWithIdentifier } from '../services/auth.service';
+import { loginWithGoogle, loginWithIdentifier } from '../services/auth.service';
+import { verifyGoogleIdToken } from '../lib/google-id-token';
 import { normalizeIdentifier } from '../lib/normalizeIdentifier';
 import { rotateRefreshToken, revokeRefreshToken, revokeAllRefreshTokens } from '../services/token.service';
 import { signAccessToken } from '../lib/jwt';
@@ -121,6 +128,20 @@ router.get('/google/callback', (req, res, next) => {
   (passport.authenticate('google', { session: false }, complete) as RequestHandler)(req, res, next);
 });
 
+/** Native apps have no cookies or browser redirect: they sign in with Google on the device and
+ *  post the ID token. Tokens come back in the JSON body, and the app keeps them in secure storage. */
+router.post('/google/mobile', googleMobileLoginRateLimiter, validateBody(GoogleMobileLoginSchema), async (req, res, next) => {
+  try {
+    const { idToken } = req.body as { idToken: string };
+    const identity = await verifyGoogleIdToken(idToken);
+    const result = await loginWithGoogle(identity.googleId, identity.email, identity.name, requestMeta(req));
+    res.setHeader('Cache-Control', 'no-store');
+    sendData(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/google/failure', (_req, res) => {
   clearGoogleCookies(res);
   res.redirect(303, googleFrontendRedirect('/sign-in?error=google'));
@@ -131,15 +152,23 @@ router.get('/csrf', (req, res) => {
   sendData(res, { csrfToken: ensureCsrfCookie(req, res) });
 });
 
+/** A native client sends its refresh token in the body. It is not an ambient credential like a
+ *  cookie, so the CSRF check does not apply to it. Anything else falls back to the cookie. */
+function readBodyRefreshToken(req: import('express').Request): string | undefined {
+  const parsed = RefreshTokenBodySchema.safeParse(req.body);
+  return parsed.success ? parsed.data.refreshToken : undefined;
+}
+
 router.post('/refresh', async (req, res, next) => {
   try {
-    const refreshToken = readRefreshCookie(req);
+    const bodyToken = readBodyRefreshToken(req);
+    const refreshToken = bodyToken ?? readRefreshCookie(req);
     if (!refreshToken) {
       clearAuthCookies(res);
       sendError(res, 'UNAUTHORIZED', 'No refresh session');
       return;
     }
-    if (!requireCsrfHeader(req)) {
+    if (!bodyToken && !requireCsrfHeader(req)) {
       sendError(res, 'FORBIDDEN', 'Missing or invalid CSRF token');
       return;
     }
@@ -152,6 +181,11 @@ router.post('/refresh', async (req, res, next) => {
       throw err;
     }
     const accessToken = signAccessToken({ sub: rotated.userId, roles: rotated.roles, app: 'msd' });
+    if (bodyToken) {
+      res.setHeader('Cache-Control', 'no-store');
+      sendData(res, { accessToken, refreshToken: rotated.token });
+      return;
+    }
     setAuthCookies(res, rotated.token, readCsrfCookie(req));
     sendData(res, { accessToken });
   } catch (err) {
@@ -162,8 +196,9 @@ router.post('/refresh', async (req, res, next) => {
 
 router.post('/logout', async (req, res, next) => {
   try {
-    const refreshToken = readRefreshCookie(req);
-    if (refreshToken && !requireCsrfHeader(req)) {
+    const bodyToken = readBodyRefreshToken(req);
+    const refreshToken = bodyToken ?? readRefreshCookie(req);
+    if (refreshToken && !bodyToken && !requireCsrfHeader(req)) {
       sendError(res, 'FORBIDDEN', 'Missing or invalid CSRF token');
       return;
     }

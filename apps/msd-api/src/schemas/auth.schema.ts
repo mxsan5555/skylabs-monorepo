@@ -39,6 +39,25 @@ export const AuthTokensResponseSchema = z
   })
   .openapi('AuthTokensResponse');
 
+export const GoogleMobileLoginSchema = z
+  .object({ idToken: z.string().min(20).max(4096) })
+  .strict()
+  .openapi('GoogleMobileLogin');
+
+/** Optional body for native clients, which have no cookies: the refresh token travels here. */
+export const RefreshTokenBodySchema = z
+  .object({ refreshToken: z.string().min(1).max(512) })
+  .strict()
+  .openapi('RefreshTokenBody');
+
+export const MobileAuthTokensResponseSchema = z
+  .object({
+    accessToken: z.string(),
+    refreshToken: z.string(),
+    user: AuthUserSchema,
+  })
+  .openapi('MobileAuthTokensResponse');
+
 export const CsrfTokenResponseSchema = z
   .object({ csrfToken: z.string() })
   .openapi('CsrfTokenResponse');
