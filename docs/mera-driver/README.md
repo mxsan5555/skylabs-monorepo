@@ -10,6 +10,9 @@ History of the specs before they moved here: the archived `command-script` repo 
 |---|---|
 | The 11 roles and their permissions | [roles.md](./roles.md) |
 | Stack, free tiers, swappable services, scale plan | [system-design.md](./system-design.md) |
+| Every URL for web and mobile, SEO rules, dynamic routes | [navigation/routes.md](./navigation/routes.md) |
+| Header menu and footer links | [navigation/header.md](./navigation/header.md), [navigation/footer.md](./navigation/footer.md) |
+| Languages, copy files and translation workflow | [navigation/languages.md](./navigation/languages.md) |
 | Every amount, rate and limit (Super Admin edits) | [pricing-config](./pricing-config/pricing-config.md) |
 | How to write a page or feature spec | `/page` and `/feature` commands (`.claude/commands`), templates in `.claude/templates` |
 | How the spec work was run and who does what | [TEAM-GUIDE.md](./TEAM-GUIDE.md) |

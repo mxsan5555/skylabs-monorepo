@@ -27,6 +27,11 @@
           {
             "glob": "**/*",
             "input": "apps/mera-driver/public"
+          },
+          {
+            "glob": "*.json",
+            "input": "packages/i18n/mera-driver",
+            "output": "/i18n"
           }
         ],
         "styles": [

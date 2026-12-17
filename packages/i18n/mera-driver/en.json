@@ -1,0 +1,90 @@
+{
+  "common": {
+    "brand": "mera-driver",
+    "cta": {
+      "signIn": "Sign in",
+      "signOut": "Log out",
+      "getApp": "Get the app"
+    },
+    "a11y": {
+      "skipToContent": "Skip to main content"
+    }
+  },
+  "header": {
+    "logoLabel": "mera-driver, home",
+    "primaryNav": "Primary",
+    "mobileNav": "Mobile",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "nav": {
+      "book": "Book a driver",
+      "services": "Services",
+      "drive": "Become a driver",
+      "support": "Support"
+    },
+    "account": {
+      "menu": "My account",
+      "dashboard": "Dashboard",
+      "bookings": "My bookings",
+      "portal": "Driver portal",
+      "profile": "My profile"
+    },
+    "app": {
+      "title": "Get the mera-driver app",
+      "body": "One app for customers and drivers.",
+      "comingSoon": "Coming soon",
+      "learnMore": "Learn more"
+    }
+  },
+  "footer": {
+    "customers": {
+      "heading": "For customers",
+      "book": "Book a driver",
+      "bookings": "My bookings",
+      "services": "mera-driver services",
+      "states": "States we serve",
+      "safety": "Rider safety",
+      "support": "Customer support"
+    },
+    "drivers": {
+      "heading": "For drivers",
+      "become": "Become a driver",
+      "portal": "Driver portal",
+      "jobs": "Driving jobs",
+      "earnings": "Earnings",
+      "safety": "Driver safety",
+      "support": "Driver support"
+    },
+    "company": {
+      "heading": "Company",
+      "about": "About us",
+      "careers": "Careers",
+      "blog": "Blog",
+      "contact": "Contact us"
+    },
+    "app": {
+      "heading": "Get the app",
+      "playStore": "Get it on Google Play",
+      "appStore": "Download on the App Store",
+      "comingSoon": "Coming soon",
+      "learnMore": "Learn more"
+    },
+    "language": {
+      "label": "Language"
+    },
+    "legal": {
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "accessibility": "Accessibility",
+      "copyright": "© {{year}} mera-driver. All rights reserved."
+    },
+    "social": {
+      "label": "Social media",
+      "facebook": "mera-driver on Facebook",
+      "instagram": "mera-driver on Instagram",
+      "linkedin": "mera-driver on LinkedIn",
+      "whatsapp": "Chat with mera-driver on WhatsApp"
+    }
+  }
+}
