@@ -35,8 +35,8 @@ Everything starts at [`docs/README.md`](docs/README.md):
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): monorepo layout, shared packages, dynamic RBAC
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): Vercel, Railway, Neon, R2, branch flow, first-time setup
-- [`docs/msd/README.md`](docs/msd/README.md) and [`docs/mera-driver/README.md`](docs/mera-driver/README.md):
-  per-app status, planning, architecture, database, API, tasks, testing, deployment
+- [`docs/msd/README.md`](docs/msd/README.md): msd status, planning, architecture, database, API, tasks, testing, deployment
+- [`docs/mera-driver/README.md`](docs/mera-driver/README.md): mera-driver specs per feature, roles, pricing config, system design, research, decisions
 - [`CLAUDE.md`](CLAUDE.md): conventions for Claude Code and the AI dev team
 
 ## Deployment in one paragraph
