@@ -1,13 +1,14 @@
+import { googleMapsApiKey } from './maps-key.generated';
+
 /**
- * Development environment. mera-driver-api is mounted at its root — no `/api/v1`
- * prefix (unlike msd-api) — so every RBAC/auth call is `${apiUrl}/rbac/...` etc.
+ * Development environment. mera-driver-api is mounted at its root, with no `/api/v1`
+ * prefix (unlike msd-api), so every RBAC/auth call is `${apiUrl}/rbac/...` etc.
  */
 export const environment = {
   production: false,
   apiUrl: 'http://localhost:3334',
-  // Browser-restricted Google Maps JS API key (Maps JavaScript API, Places, Directions,
-  // Geocoding must be enabled) — reused from the previously-unused `.env` value for local
-  // dev. Google Maps keys are designed to be client-visible; protect via HTTP-referrer
-  // restriction in the Cloud Console, not secrecy. Production must set its own key below.
-  googleMapsApiKey: 'AIzaSyCc0KQ40uWG_mnZOcmqYw324z9MXCjm28c',
+  // Browser Google Maps key (Maps JavaScript API, Places, Geocoding). It comes from
+  // GOOGLE_MAPS_BROWSER_KEY via scripts/write-env.mjs, never from git. A browser key is public
+  // by design, so restrict it by HTTP referrer and by API in Google Cloud.
+  googleMapsApiKey,
 };

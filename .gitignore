@@ -72,3 +72,11 @@ vitest.config.*.timestamp*
 __screenshots__/
 
 .superpowers/
+
+# Ad-hoc verification output and scratch files (never committed)
+apps/mera-driver-api/verification/
+.scratch/
+.diag-scratch.js
+
+# Generated from GOOGLE_MAPS_BROWSER_KEY by apps/mera-driver/scripts/write-env.mjs (never committed)
+apps/mera-driver/src/environments/maps-key.generated.ts
