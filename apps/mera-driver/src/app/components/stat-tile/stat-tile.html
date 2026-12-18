@@ -1,0 +1,20 @@
+<ng-template #body>
+  <span class="dashboard-stat__icon"><md-icon aria-hidden="true">{{ icon() }}</md-icon></span>
+  <span class="dashboard-stat__text">
+    <span class="dashboard-stat__value title-large">{{ value() }}</span>
+    <span class="dashboard-stat__label body-medium">{{ label() }}</span>
+    @if (detail()) {
+      <span class="dashboard-stat__detail body-small">{{ detail() }}</span>
+    }
+  </span>
+</ng-template>
+@if (destination(); as target) {
+  <a class="dashboard-stat" [routerLink]="target">
+    <ng-container [ngTemplateOutlet]="body" />
+    <span class="dashboard-stat__go"><md-icon aria-hidden="true">arrow_forward</md-icon></span>
+  </a>
+} @else {
+  <div class="dashboard-stat">
+    <ng-container [ngTemplateOutlet]="body" />
+  </div>
+}

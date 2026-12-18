@@ -1,19 +1,52 @@
 <md-admin-page title="Dashboard" [subtitle]="userName() ? 'Welcome back, ' + userName() + '.' : 'Your account activity.'">
   <md-outlined-button page-actions (click)="refresh()" [disabled]="loading()">Refresh</md-outlined-button>
-  @if(loading()) {<div class="flex items-center gap-3 py-6" role="status"><md-circular-progress indeterminate></md-circular-progress>Loading your dashboard?</div>}
-  @else if(error()) {<div role="alert" class="py-6"><p>{{error()}}</p><md-outlined-button page-actions (click)="refresh()">Retry</md-outlined-button></div>}
+  @if(loading()) {<div class="flex items-center gap-3 py-6" role="status"><md-circular-progress indeterminate></md-circular-progress>Loading your dashboard…</div>}
+  @else if(error()) {<div role="alert" class="py-6"><p>{{error()}}</p><md-outlined-button (click)="refresh()">Retry</md-outlined-button></div>}
   @else if(summary(); as data) {
-    <p class="text-sm py-2">{{data.role}}</p>
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 " [class.lg:grid-cols-3]="data.cards.length > 4" [class.lg:grid-cols-4]="data.cards.length <= 4">
-      @for(card of data.cards;track card.key) {<a [routerLink]="destination(card.path)" class="block no-underline text-inherit"><sky-card><h3 class="text-sm font-semibold">{{card.title}}</h3><p class="text-2xl font-bold">{{value(card)}}</p><p class="text-xs">{{card.hint}}</p></sky-card></a>}
+    <div class="dashboard-page">
+      <p class="dashboard-role body-medium">{{data.role}}</p>
+      @if(data.cards.length) {
+        <ul class="dashboard-stats">
+          @for(card of data.cards;track card.key) {<li><md-stat-tile [icon]="icon(card.key)" [value]="value(card)" [label]="card.title" [detail]="detail(card.hint)" [to]="card.path" /></li>}
+        </ul>
+      }
+      <div class="dashboard-pair">
+        <section class="dashboard-group" aria-labelledby="dash-attention">
+          <h2 id="dash-attention" class="title-medium">Needs Attention</h2>
+          @if(data.attention.length) {
+            <ul class="dashboard-links">
+              @for(item of data.attention;track item.path) {
+                <li><a [routerLink]="destination(item.path)"><md-icon aria-hidden="true">notifications_active</md-icon><span class="dashboard-links__text body-medium">{{item.label}}</span><md-icon aria-hidden="true" class="dashboard-links__go">arrow_forward</md-icon></a></li>
+              }
+            </ul>
+          } @else {
+            <p class="body-medium">{{data.cards.length ? 'No pending work in the available summaries.' : 'No operational summary is available for your role.'}}</p>
+          }
+        </section>
+        @if(data.actions.length) {
+          <section class="dashboard-group" aria-labelledby="dash-actions">
+            <h2 id="dash-actions" class="title-medium">Quick Actions</h2>
+            <ul class="dashboard-links">
+              @for(action of data.actions;track action.path) {
+                <li><a [routerLink]="destination(action.path)"><md-icon aria-hidden="true">bolt</md-icon><span class="dashboard-links__text body-medium">{{action.label}}</span><md-icon aria-hidden="true" class="dashboard-links__go">arrow_forward</md-icon></a></li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+      <section class="dashboard-group" aria-labelledby="dash-records">
+        <h2 id="dash-records" class="title-medium">Recent Records / Assigned Work</h2>
+        @if(data.records.length) {
+          <ul class="dashboard-links">
+            @for(record of data.records;track record.path) {
+              <li><a [routerLink]="destination(record.path)"><span class="dashboard-links__text"><span class="body-medium">{{record.label}}</span><span class="dashboard-links__detail body-small">{{record.detail}}</span></span><md-icon aria-hidden="true" class="dashboard-links__go">arrow_forward</md-icon></a></li>
+            }
+          </ul>
+        } @else {
+          <p class="body-medium">No recent records available.</p>
+        }
+      </section>
+      @for(gap of data.gaps;track gap){<p class="body-small dashboard-role">{{gap}}</p>}
     </div>
-    <sky-card class="block my-4"><h2 class="text-lg font-semibold">Needs Attention</h2>
-      @if(data.attention.length) {<ul class="space-y-2">@for(item of data.attention;track item.path){<li><a class="underline" [routerLink]="destination(item.path)">{{item.label}}</a></li>}</ul>}
-      @else {<p>{{data.cards.length ? 'No pending work in the available summaries.' : 'No operational summary is available for your role.'}}</p>}
-    </sky-card>
-    <div class="flex flex-wrap gap-3 my-4">@for(action of data.actions;track action.path){<a class="underline p-3 rounded-lg border" [routerLink]="destination(action.path)">{{action.label}}</a>}</div>
-    @if(data.records.length) {<sky-card class="block my-4"><h2 class="text-lg font-semibold">Recent Records / Assigned Work</h2><ul class="divide-y">@for(record of data.records;track record.path){<li class="py-3"><a class="underline font-medium" [routerLink]="destination(record.path)">{{record.label}}</a><p class="text-sm">{{record.detail}}</p></li>}</ul></sky-card>}
-    @else {<p class="py-4">No recent records available.</p>}
-    @for(gap of data.gaps;track gap){<p class="text-sm py-2">{{gap}}</p>}
   }
 </md-admin-page>
