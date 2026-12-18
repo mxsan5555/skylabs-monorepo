@@ -1,6 +1,6 @@
 import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
-import { getCart, subscribeCartUpdated } from '../api/cart';
+import { cartItemTotal, getCart, subscribeCartUpdated } from '../api/cart';
 
 const CartCountContext = createContext(0);
 
@@ -17,10 +17,15 @@ export function CartCountProvider({ children }: { children: ReactNode }) {
       return;
     }
     let cancelled = false;
-    const load = () => {
+    const load = (known?: number) => {
+      // A mutator that already knows the new total passes it, so there is no second GET /cart.
+      if (typeof known === 'number') {
+        setCount(known);
+        return;
+      }
       getCart(token)
         .then(({ data }) => {
-          if (!cancelled) setCount(data.items.reduce((sum, item) => sum + item.quantity, 0));
+          if (!cancelled) setCount(cartItemTotal(data));
         })
         .catch(() => {
           if (!cancelled) setCount(0);

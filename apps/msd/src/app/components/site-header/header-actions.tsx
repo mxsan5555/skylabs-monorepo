@@ -55,9 +55,12 @@ export function HeaderActions() {
 
   return (
     <div className="header-actions">
-      <Link to={t.becomeMemberTo} className="header-actions__member label-large">
-        {t.becomeMember}
-      </Link>
+      {/* Before sign-in only; once signed in the option lives in My Account. */}
+      {!isAuthenticated && (
+        <Link to={t.becomeMemberTo} className="header-actions__member label-large">
+          {t.becomeMember}
+        </Link>
+      )}
       <CountedAction href="/wishlist" icon="favorite_border" label={t.wishlist} count={itemCount} />
       <CountedAction href="/cart" icon="shopping_bag" label={t.cart} count={cartCount} />
       {isAuthenticated ? (

@@ -3,14 +3,14 @@ import { join } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import content from '../../../content.json';
 import { HeaderActions } from './header-actions';
 
-const auth = vi.hoisted(() => ({ bootstrap: null as { roles: { key: string }[] } | null }));
+const auth = vi.hoisted(() => ({ isAuthenticated: true, bootstrap: null as { roles: { key: string }[] } | null }));
 
 vi.mock('@skylabs-monorepo/shared-auth/react', () => ({
-  useAuth: () => ({ isAuthenticated: true, token: 't', bootstrap: auth.bootstrap, signOut: vi.fn() }),
+  useAuth: () => ({ isAuthenticated: auth.isAuthenticated, token: 't', bootstrap: auth.bootstrap, signOut: vi.fn() }),
 }));
 vi.mock('../../../wishlist/wishlist-context', () => ({
   useWishlist: () => ({
@@ -51,7 +51,17 @@ describe('HeaderActions hydration', () => {
 
 /** ST-01: "Become a Vendor" opens the public vendor sign-up page. */
 describe('HeaderActions Become a Vendor link', () => {
-  it('opens /become-vendor', () => {
+  afterEach(() => {
+    auth.isAuthenticated = true;
+  });
+
+  it('is hidden once signed in, because it lives in My Account', () => {
+    render(ui);
+    expect(screen.queryByRole('link', { name: content.header.becomeMember })).toBeNull();
+  });
+
+  it('opens /become-vendor before sign-in', () => {
+    auth.isAuthenticated = false;
     render(
       <MemoryRouter initialEntries={['/']}>
         <HeaderActions />

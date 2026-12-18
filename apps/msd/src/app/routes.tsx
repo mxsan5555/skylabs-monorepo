@@ -62,6 +62,7 @@ const CategoryManagement = lazy(() => import('./pages/account/masters/categories
 const PopularTagManagement = lazy(() => import('./pages/account/masters/popular-tags').then((m) => ({ default: m.PopularTagManagement })));
 const PopularTreatmentManagement = lazy(() => import('./pages/account/masters/popular-treatments').then((m) => ({ default: m.PopularTreatmentManagement })));
 const PromotionManagement = lazy(() => import('./pages/account/masters/promotions').then((m) => ({ default: m.PromotionManagement })));
+const PromotionFormPage = lazy(() => import('./pages/account/masters/promotion-form-page').then((m) => ({ default: m.PromotionFormPage })));
 const HomeHeroManagement = lazy(() => import('./pages/account/masters/home-hero').then((m) => ({ default: m.HomeHeroManagement })));
 const HomeHeroBuilder = lazy(() => import('./pages/account/masters/home-hero-builder').then((m) => ({ default: m.HomeHeroBuilder })));
 const HomeTagSectionsManagement = lazy(() => import('./pages/account/masters/home-tag-sections').then((m) => ({ default: m.HomeTagSectionsManagement })));
@@ -896,6 +897,22 @@ export function AppRoutes() {
             element={
               <RequirePermission menuKey="masters.promotions">
                 <PromotionManagement />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/account/masters/promotions/new"
+            element={
+              <RequirePermission menuKey="masters.promotions" action="create">
+                <PromotionFormPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/account/masters/promotions/:id/edit"
+            element={
+              <RequirePermission menuKey="masters.promotions" action="edit">
+                <PromotionFormPage />
               </RequirePermission>
             }
           />

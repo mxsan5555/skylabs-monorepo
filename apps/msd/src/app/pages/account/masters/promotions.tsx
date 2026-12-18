@@ -1,46 +1,25 @@
 import { createElement, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type RefObject } from 'react';
-import type { MdDialog } from '@material/web/dialog/dialog.js';
-import type { MdFilledButton } from '@material/web/button/filled-button.js';
-import {
-  Dialog,
-  FilledButton,
-  OutlinedButton,
-  OutlinedTextField,
-  OutlinedSelect,
-  SelectOption,
-  TextButton,
-  Icon,
-} from '@skylabs-monorepo/shared-ui/react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { OutlinedButton, Icon } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import {
-  BANNER_BUTTON_ROLES,
-  BANNER_COLOR_ROLES,
   BANNER_SLOTS,
   PROMOTION_ROUTE_ALLOW_LIST,
-  createPromotion,
   deletePromotion,
   listPromotions,
   setPromotionStatus,
-  updatePromotion,
   type BannerColorRole,
   type BannerSlot,
   type Promotion,
   type PromotionInput,
 } from '../../../../api/rbac/promotions';
-import { listCategories, type Category } from '../../../../api/rbac/categories';
-import type { StateItem } from '../../../../api/rbac/home-hero';
+import { GLOBAL_STATE_SENTINEL } from '../../../../api/rbac/home-hero';
 import { ApiRequestError } from '../../../../api/rbac/client';
-import { MediaUploader } from '../../../components/media-uploader';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
-import { CtaBannerCard } from '../../../components/banner-slot/banner-slot';
-import { extractFieldErrors } from '../../../../utils/field-errors';
-import { showSnackbar } from '../../../../snackbar/snackbar';
-import { skipIfUnchanged } from '../../../../utils/dirty';
-import { StateItemPicker } from './state-item-picker';
 import { GLOBAL_LABEL, StatePicker, useBranchStates, type ChosenState } from './state-picker';
 
-type PromotionFieldKey =
+export type PromotionFieldKey =
   | 'title'
   | 'description'
   | 'buttonLabel'
@@ -59,6 +38,8 @@ interface TableParams {
   pageSize: number;
   search: string;
 }
+
+const FORM_PATH = '/account/masters/promotions';
 
 const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10, search: '' };
 
@@ -93,6 +74,8 @@ function windowLabel(promotion: Promotion): string {
 export interface BannerForm {
   title: string;
   description: string;
+  /** Off (the default for a new banner) = no button: no label, colour or destination. */
+  showButton: boolean;
   buttonLabel: string;
   backgroundRole: BannerColorRole;
   buttonRole: BannerColorRole;
@@ -115,6 +98,7 @@ export function formFromPromotion(promotion?: Promotion): BannerForm {
   return {
     title: promotion?.title ?? '',
     description: promotion?.description ?? '',
+    showButton: Boolean(promotion?.buttonLabel),
     buttonLabel: promotion?.buttonLabel ?? '',
     backgroundRole: promotion?.backgroundRole ?? 'PRIMARY',
     buttonRole: promotion?.buttonRole ?? 'PRIMARY',
@@ -132,18 +116,20 @@ export function formFromPromotion(promotion?: Promotion): BannerForm {
 
 /** Form → API body. Only the chosen destination's field is sent; the others are cleared. */
 export function buildBannerInput(form: BannerForm, state: string | null): PromotionInput {
-  const destinationType =
-    form.destinationKind === 'ITEM' ? (form.item?.type === 'product' ? 'PRODUCT' : 'DEAL') : form.destinationKind;
+  // Without a button the destination is unused, so it is reset to a harmless page.
+  const destinationType = !form.showButton
+    ? 'ROUTE'
+    : form.destinationKind === 'ITEM' ? (form.item?.type === 'product' ? 'PRODUCT' : 'DEAL') : form.destinationKind;
   return {
     title: form.title.trim(),
     description: form.description.trim() || null,
-    buttonLabel: form.buttonLabel.trim(),
+    buttonLabel: form.showButton ? form.buttonLabel.trim() : null,
     state,
     backgroundRole: form.backgroundRole,
     buttonRole: form.buttonRole,
     placements: form.placements,
     destinationType,
-    destinationRoute: destinationType === 'ROUTE' ? form.destinationRoute : null,
+    destinationRoute: destinationType === 'ROUTE' ? (form.showButton ? form.destinationRoute : PROMOTION_ROUTE_ALLOW_LIST[0]) : null,
     categoryId: destinationType === 'CATEGORY' ? form.categoryId || null : null,
     dealId: destinationType === 'DEAL' ? form.item?.id ?? null : null,
     productId: destinationType === 'PRODUCT' ? form.item?.id ?? null : null,
@@ -161,22 +147,24 @@ export function buildBannerInput(form: BannerForm, state: string | null): Promot
 export function PromotionManagement() {
   const { token, can } = useAuth();
   const { confirm, ConfirmDialog } = useConfirmDialog();
+  const navigate = useNavigate();
   const canCreate = can('masters.promotions', 'create');
   const canEdit = can('masters.promotions', 'edit');
   const canDelete = can('masters.promotions', 'delete');
 
   const states = useBranchStates();
-  const [selectedState, setSelectedState] = useState<ChosenState>(undefined);
+  // The form pages come back with ?state=, so the list reopens on the state you were editing.
+  const [search] = useSearchParams();
+  const [selectedState, setSelectedState] = useState<ChosenState>(() => {
+    const raw = search.get('state');
+    return raw === null ? undefined : raw === GLOBAL_STATE_SENTINEL ? null : raw;
+  });
   const [promotions, setPromotions] = useState<Promotion[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [params, setParams] = useState<TableParams>(DEFAULT_PARAMS);
   const [error, setError] = useState('');
 
-  const [editingPromotion, setEditingPromotion] = useState<Promotion | null>(null);
-  const addDialogRef = useRef<MdDialog>(null);
-  const editDialogRef = useRef<MdDialog>(null);
   const tableRef = useRef<HTMLElement>(null);
 
   const stateChosen = selectedState !== undefined;
@@ -205,26 +193,6 @@ export function PromotionManagement() {
   useEffect(() => {
     load();
   }, [load]);
-
-  useEffect(() => {
-    listCategories(token, { scope: 'top', pageSize: 100 })
-      .then(({ data }) => setCategories(data))
-      .catch(() => setCategories([]));
-  }, [token]);
-
-  const save = async (input: PromotionInput, existing?: Promotion) => {
-    if (existing) {
-      const { data } = await updatePromotion(token, existing.id, input);
-      setPromotions((prev) => prev.map((p) => (p.id === data.id ? data : p)));
-      showSnackbar('Saved.', { variant: 'success' });
-      return data;
-    }
-    const { data } = await createPromotion(token, input);
-    setPromotions((prev) => [...prev, data]);
-    setTotal((t) => t + 1);
-    showSnackbar('Saved. Add the banner image below.', { variant: 'success' });
-    return data;
-  };
 
   const toggleStatus = async (promotion: Promotion) => {
     setError('');
@@ -286,8 +254,7 @@ export function PromotionManagement() {
       const promotion = promotions[detail.rowIndex];
       if (!promotion) return;
       if (detail.action === 'edit') {
-        setEditingPromotion(promotion);
-        editDialogRef.current?.show();
+        navigate(`${FORM_PATH}/${promotion.id}/edit`);
       } else if (detail.action === 'toggle-status') {
         toggleStatus(promotion);
       } else if (detail.action === 'delete') {
@@ -317,7 +284,7 @@ export function PromotionManagement() {
         </div>
         <div className="page-head__actions">
           {canCreate && stateChosen && (
-            <OutlinedButton onClick={() => addDialogRef.current?.show()}>
+            <OutlinedButton onClick={() => navigate(`${FORM_PATH}/new?state=${encodeURIComponent(selectedState ?? GLOBAL_STATE_SENTINEL)}`)}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               Add banner
             </OutlinedButton>
@@ -357,36 +324,13 @@ export function PromotionManagement() {
         </>
       )}
 
-      {canCreate && stateChosen && (
-        <BannerFormDialog
-          key={`add-${selectedState ?? 'global'}`}
-          dialogRef={addDialogRef}
-          token={token}
-          state={selectedState}
-          categories={categories}
-          onSave={(input) => save(input)}
-        />
-      )}
-
-      {canEdit && stateChosen && (
-        <BannerFormDialog
-          key={editingPromotion?.id ?? 'edit-empty'}
-          dialogRef={editDialogRef}
-          promotion={editingPromotion ?? undefined}
-          token={token}
-          state={selectedState}
-          categories={categories}
-          onSave={(input) => save(input, editingPromotion ?? undefined)}
-          onClose={() => setEditingPromotion(null)}
-        />
-      )}
       {ConfirmDialog}
     </div>
   );
 }
 
 /** A radio group of M3 colour roles, raw md-radio elements so the choice is a real radio group. */
-function RolePicker({
+export function RolePicker({
   legend,
   name,
   roles,
@@ -416,266 +360,6 @@ function RolePicker({
         </label>
       ))}
     </fieldset>
-  );
-}
-
-function BannerFormDialog({
-  dialogRef,
-  promotion,
-  token,
-  state,
-  categories,
-  onSave,
-  onClose,
-}: {
-  dialogRef: RefObject<MdDialog | null>;
-  promotion?: Promotion;
-  token: string | null;
-  state: string | null;
-  categories: Category[];
-  onSave: (input: PromotionInput) => Promise<Promotion | void>;
-  onClose?: () => void;
-}) {
-  const [form, setForm] = useState<BannerForm>(() => formFromPromotion(promotion));
-  const [error, setError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<PromotionFieldKey, string>> | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const submittingRef = useRef(false);
-  const saveButtonRef = useRef<MdFilledButton>(null);
-  const [savedPromotion, setSavedPromotion] = useState<Promotion | undefined>(promotion);
-
-  const set = <K extends keyof BannerForm>(key: K, value: BannerForm[K]) => setForm((f) => ({ ...f, [key]: value }));
-  const toggleSlot = (slot: BannerSlot, on: boolean) =>
-    set('placements', on ? [...new Set([...form.placements, slot])] : form.placements.filter((s) => s !== slot));
-
-  const submit = async () => {
-    if (submittingRef.current) return;
-    if (!form.title.trim() || !form.buttonLabel.trim()) {
-      setError('Headline and button label are required.');
-      return;
-    }
-    if (form.placements.length === 0) {
-      setError('Choose at least one place for this banner.');
-      return;
-    }
-    if (form.destinationKind === 'ITEM' && !form.item) {
-      setError('Choose the deal or product the button opens.');
-      return;
-    }
-    const input = buildBannerInput(form, state);
-    // Editing with nothing changed: no API call and no "Saved." message — just close.
-    if (promotion && skipIfUnchanged(input, buildBannerInput(formFromPromotion(promotion), state))) {
-      dialogRef.current?.close();
-      return;
-    }
-    submittingRef.current = true;
-    if (saveButtonRef.current) saveButtonRef.current.disabled = true;
-    setSubmitting(true);
-    setError('');
-    setFieldErrors(null);
-    try {
-      const result = await onSave(input);
-      if (!promotion && result) {
-        setSavedPromotion(result);
-      } else {
-        dialogRef.current?.close();
-      }
-    } catch (err) {
-      const fields = extractFieldErrors<PromotionFieldKey>(err);
-      if (fields) {
-        setFieldErrors(fields);
-        setError('Fix the highlighted fields and try again.');
-      } else {
-        setError(err instanceof ApiRequestError ? err.message : 'Could not save banner.');
-      }
-    } finally {
-      submittingRef.current = false;
-      if (saveButtonRef.current) saveButtonRef.current.disabled = false;
-      setSubmitting(false);
-    }
-  };
-
-  const previewImage = savedPromotion?.mediaImages?.[0]?.storageKey ?? null;
-
-  return (
-    <Dialog ref={dialogRef} onClose={onClose}>
-      <div slot="headline">
-        {promotion ? 'Edit banner' : 'Add banner'} — {state ?? GLOBAL_LABEL}
-      </div>
-      <div slot="content" className="form-grid">
-        <CtaBannerCard
-          banner={{
-            id: 'preview',
-            title: form.title || 'Headline',
-            description: form.description || null,
-            buttonLabel: form.buttonLabel || 'Button',
-            backgroundRole: form.backgroundRole,
-            buttonRole: form.buttonRole,
-            href: '#',
-            image: previewImage,
-          }}
-        />
-
-        <OutlinedTextField
-          label="Headline"
-          required
-          maxLength={120}
-          value={form.title}
-          onInput={(e: Event) => set('title', (e.target as HTMLInputElement).value)}
-          error={Boolean(fieldErrors?.title)}
-          error-text={fieldErrors?.title}
-        />
-        <OutlinedTextField
-          label="Subheadline"
-          maxLength={300}
-          value={form.description}
-          onInput={(e: Event) => set('description', (e.target as HTMLInputElement).value)}
-          error={Boolean(fieldErrors?.description)}
-          error-text={fieldErrors?.description}
-        />
-        <OutlinedTextField
-          label="Button label"
-          required
-          maxLength={40}
-          value={form.buttonLabel}
-          onInput={(e: Event) => set('buttonLabel', (e.target as HTMLInputElement).value)}
-          error={Boolean(fieldErrors?.buttonLabel)}
-          error-text={fieldErrors?.buttonLabel}
-        />
-
-        <RolePicker
-          legend="Background colour"
-          name="backgroundRole"
-          roles={BANNER_COLOR_ROLES}
-          value={form.backgroundRole}
-          onChange={(role) => set('backgroundRole', role)}
-        />
-        <RolePicker
-          legend="Button colour"
-          name="buttonRole"
-          roles={BANNER_BUTTON_ROLES}
-          value={form.buttonRole}
-          onChange={(role) => set('buttonRole', role)}
-        />
-
-        <fieldset className="form-grid">
-          <legend className="label-large">Show on</legend>
-          {BANNER_SLOTS.map((slot) => (
-            <label key={slot.value}>
-              {createElement('md-checkbox', {
-                checked: form.placements.includes(slot.value),
-                onChange: (e: ChangeEvent<HTMLElement & { checked: boolean }>) => toggleSlot(slot.value, e.currentTarget.checked),
-              })}
-              <span className="body-medium">{slot.label}</span>
-            </label>
-          ))}
-          {fieldErrors?.placements && <p className="error-state" role="alert">{fieldErrors.placements}</p>}
-        </fieldset>
-
-        <OutlinedSelect
-          label="Button opens"
-          value={form.destinationKind}
-          onChange={(e: Event) => set('destinationKind', (e.target as HTMLSelectElement).value as BannerForm['destinationKind'])}
-        >
-          <SelectOption value="ROUTE"><div slot="headline">A page</div></SelectOption>
-          <SelectOption value="CATEGORY"><div slot="headline">A category</div></SelectOption>
-          <SelectOption value="ITEM"><div slot="headline">A deal or product in {state ?? 'any state'}</div></SelectOption>
-        </OutlinedSelect>
-
-        {form.destinationKind === 'ROUTE' && (
-          <OutlinedSelect
-            label="Page"
-            value={form.destinationRoute}
-            onChange={(e: Event) => set('destinationRoute', (e.target as HTMLSelectElement).value)}
-            error={Boolean(fieldErrors?.destinationRoute)}
-          >
-            {PROMOTION_ROUTE_ALLOW_LIST.map((route) => (
-              <SelectOption key={route} value={route}>
-                <div slot="headline">{route}</div>
-              </SelectOption>
-            ))}
-          </OutlinedSelect>
-        )}
-
-        {form.destinationKind === 'CATEGORY' && (
-          <OutlinedSelect
-            label="Category"
-            value={form.categoryId}
-            onChange={(e: Event) => set('categoryId', (e.target as HTMLSelectElement).value)}
-            error={Boolean(fieldErrors?.categoryId)}
-          >
-            <SelectOption value=""><div slot="headline">Select a category</div></SelectOption>
-            {categories.map((c) => (
-              <SelectOption key={c.id} value={c.id}>
-                <div slot="headline">{c.name}</div>
-              </SelectOption>
-            ))}
-          </OutlinedSelect>
-        )}
-
-        {form.destinationKind === 'ITEM' && (
-          <>
-            {form.item && (
-              <p className="field-hint">
-                Opens: {form.item.type === 'deal' ? 'Deal' : 'Product'} “{form.item.title}”
-              </p>
-            )}
-            <StateItemPicker
-              token={token}
-              base="/promotions"
-              state={state}
-              pickLabel="Select"
-              pickedLabel="Selected"
-              excludeIds={form.item ? [form.item.id] : []}
-              onPick={(item: StateItem) => set('item', { type: item.type, id: item.id, title: item.title })}
-            />
-            {(fieldErrors?.dealId || fieldErrors?.productId) && (
-              <p className="error-state" role="alert">{fieldErrors?.dealId ?? fieldErrors?.productId}</p>
-            )}
-          </>
-        )}
-
-        <OutlinedTextField
-          label="Sort order"
-          type="number"
-          min="0"
-          value={String(form.sortOrder)}
-          onInput={(e: Event) => set('sortOrder', Number((e.target as HTMLInputElement).value) || 0)}
-          error={Boolean(fieldErrors?.sortOrder)}
-        />
-        <OutlinedTextField
-          label="Start date (optional)"
-          type="date"
-          value={form.startDate}
-          onInput={(e: Event) => set('startDate', (e.target as HTMLInputElement).value)}
-          error={Boolean(fieldErrors?.startDate)}
-        />
-        <OutlinedTextField
-          label="End date (optional)"
-          type="date"
-          value={form.endDate}
-          onInput={(e: Event) => set('endDate', (e.target as HTMLInputElement).value)}
-          error={Boolean(fieldErrors?.endDate)}
-          error-text={fieldErrors?.endDate}
-        />
-
-        <p className="field-hint">One image per banner. Save the banner first, then add its image.</p>
-        <MediaUploader
-          entityType="promotion"
-          entityId={savedPromotion?.id ?? null}
-          existingImages={savedPromotion?.mediaImages ?? []}
-          existingVideo={null}
-          hideVideo
-          token={token}
-        />
-
-        {error && <p className="error-state" role="alert">{error}</p>}
-      </div>
-      <div slot="actions">
-        <TextButton onClick={() => dialogRef.current?.close()}>Cancel</TextButton>
-        <FilledButton ref={saveButtonRef} onClick={submit} disabled={submitting}>{submitting ? 'Saving…' : 'Save'}</FilledButton>
-      </div>
-    </Dialog>
   );
 }
 

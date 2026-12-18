@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
-import { isDualRoleUser, setExperienceMode } from '../../../auth/role-routing';
+import { canApplyAsVendor, isDualRoleUser, setExperienceMode } from '../../../auth/role-routing';
 import { showSnackbar } from '../../../snackbar/snackbar';
 import { useLogoutConfirm } from '../../components/logout-confirm';
-import { NAV_ITEMS } from '../my-account/my-account-layout';
+import { NAV_ITEMS, VENDOR_APPLY_ITEM } from '../my-account/my-account-layout';
 import { getCustomerDashboardSummary, type CustomerDashboardSummary } from '../../../api/customer-dashboard';
 import { listMyOrders, type Order } from '../../../api/orders';
 import { ApiRequestError } from '../../../api/rbac/client';
@@ -81,7 +81,7 @@ export function CustomerDashboard() {
       </ul>
       <nav className="dashboard-nav" aria-label={account.navLabel}>
         <ul className="dashboard-stats">
-          {NAV_ITEMS.filter((item) => item.to !== t.path).map((item) => (
+          {[...NAV_ITEMS, ...(bootstrap && canApplyAsVendor(bootstrap) ? [VENDOR_APPLY_ITEM] : [])].filter((item) => item.to !== t.path).map((item) => (
             <li key={item.to}>
               <StatTile icon={item.icon} label={item.label} to={item.to} />
             </li>

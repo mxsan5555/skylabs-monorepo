@@ -4,6 +4,7 @@ import { RouteFallback } from '../../components/loading-skeleton/page-skeletons'
 import { Divider, Icon } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import {
+  canApplyAsVendor,
   isCustomerAccountUser,
   isDualRoleUser,
   setExperienceMode,
@@ -37,6 +38,13 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/my-account/support', label: t.nav.support, icon: 'support' },
 ];
 
+/** The existing public vendor page, shown only to customers who are not vendors yet (`canApplyAsVendor`). */
+export const VENDOR_APPLY_ITEM: NavItem = {
+  to: content.becomeMember.path,
+  label: t.nav.becomeVendor,
+  icon: 'storefront',
+};
+
 /**
  * Storefront "My Account" shell: a small nav (reusing the same `entity-list`/`.active` row
  * styling used for selectable lists elsewhere, not a new sidebar component) plus the routed
@@ -47,6 +55,7 @@ export function MyAccountLayout() {
   const { bootstrap, signOut } = useAuth();
   const location = useLocation();
 
+  const navItems = bootstrap && canApplyAsVendor(bootstrap) ? [...NAV_ITEMS, VENDOR_APPLY_ITEM] : NAV_ITEMS;
   // The breadcrumb names the page from the nav item that matches the path.
   const currentPage =
     NAV_ITEMS.find((item) => item.to === location.pathname)?.label ??
@@ -92,7 +101,7 @@ export function MyAccountLayout() {
             <Divider />
 
             {/* Navigation */}
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
