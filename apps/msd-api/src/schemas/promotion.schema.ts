@@ -35,7 +35,8 @@ export const PromotionListQuerySchema = PaginationQuerySchema.extend({
 const bannerFields = {
   title: z.string().trim().min(1).max(120),
   description: z.string().trim().max(300).optional().nullable(),
-  buttonLabel: z.string().trim().min(1).max(40),
+  /** Empty or null = a banner without a button. */
+  buttonLabel: z.string().trim().max(40).nullable().transform((v) => v || null),
   state: z.string().trim().min(1).max(100).optional().nullable(),
   backgroundRole: z.enum(BANNER_COLOR_ROLES),
   buttonRole: z.enum(BANNER_BUTTON_ROLES),

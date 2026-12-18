@@ -1,0 +1,38 @@
+/* CTA banner add / edit page: the form beside a preview that stays in view. The cards, field grid and
+   footer are the shared .panel, .form-grid and .form-actions. Tokens only. */
+.promo-form__panes {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+/* The preview comes first in the markup, so on a phone it sits above the form. */
+@media (min-width: 1024px) {
+  .promo-form__panes {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  }
+
+  .promo-form__preview {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    inset-block-start: 16px;
+  }
+
+  .promo-form__sections {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+.promo-form__preview {
+  min-inline-size: 0;
+  /* Inherited into the banner preview: a long unbroken word wraps inside it. */
+  overflow-wrap: anywhere;
+}
+
+.promo-form__sections {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+}

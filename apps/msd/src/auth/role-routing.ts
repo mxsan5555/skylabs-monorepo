@@ -48,6 +48,11 @@ export function isCustomerAccountUser(bootstrap: BootstrapResponse): boolean {
   return isCustomerUser(bootstrap) && !isStaffUser(bootstrap);
 }
 
+/** A signed-in customer who is not yet a vendor: sees "Become a vendor" in their account. */
+export function canApplyAsVendor(bootstrap: BootstrapResponse): boolean {
+  return isCustomerAccountUser(bootstrap) && !isMemberUser(bootstrap);
+}
+
 /** True only for the "holds both, needs to choose" case — never true for staff. */
 export function isDualRoleUser(bootstrap: BootstrapResponse): boolean {
   return !isStaffUser(bootstrap) && isCustomerUser(bootstrap) && isMemberUser(bootstrap);

@@ -1230,7 +1230,8 @@
       "orders": "Orders",
       "wishlist": "Wishlist",
       "cart": "Cart",
-      "support": "Support"
+      "support": "Support",
+      "becomeVendor": "Become a vendor"
     },
     "switchToMember": "Switch to vendor dashboard",
     "logout": "Logout",

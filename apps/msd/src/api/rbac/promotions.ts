@@ -75,7 +75,8 @@ export interface Promotion {
 export interface PromotionInput {
   title: string;
   description?: string | null;
-  buttonLabel: string;
+  /** null = a banner without a button. */
+  buttonLabel: string | null;
   state: string | null;
   backgroundRole: BannerColorRole;
   buttonRole: BannerColorRole;

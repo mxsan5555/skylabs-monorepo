@@ -97,7 +97,7 @@ export function getCart(token: string | null) {
  * page itself) can tell others — chiefly the header's cart-count badge — to refetch, without a
  * new global store. Every mutator below notifies on success.
  */
-type CartListener = () => void;
+type CartListener = (count?: number) => void;
 const listeners = new Set<CartListener>();
 
 export function subscribeCartUpdated(listener: CartListener): () => void {
@@ -108,9 +108,12 @@ export function subscribeCartUpdated(listener: CartListener): () => void {
 /** Exported (unlike a private helper) so `api/orders.ts#checkout` can notify too — checkout
  *  clears the cart server-side, and without this the header badge would stay stale until some
  *  unrelated cart mutation happened to refetch it. */
-export function notifyCartUpdated() {
-  listeners.forEach((listener) => listener());
+export function notifyCartUpdated(count?: number) {
+  listeners.forEach((listener) => listener(count));
 }
+
+/** Total quantity across a cart's lines (the header badge number). */
+export const cartItemTotal = (cart: Cart) => cart.items.reduce((sum, item) => sum + item.quantity, 0);
 
 export type AddCartItemInput =
   | { dealId: string; dealPackageId: string; quantity?: number }
@@ -122,28 +125,28 @@ export type AddCartItemInput =
  *  special-casing per purchase kind (see msd-api's CartAddItemSchema doc comment). */
 export function addCartItem(token: string | null, input: AddCartItemInput) {
   return apiPost<Cart>('/cart/items', token, { quantity: 1, ...input }).then((res) => {
-    notifyCartUpdated();
+    notifyCartUpdated(cartItemTotal(res.data));
     return res;
   });
 }
 
 export function updateCartItemQuantity(token: string | null, itemId: string, quantity: number) {
   return apiPatch<Cart>(`/cart/items/${itemId}`, token, { quantity }).then((res) => {
-    notifyCartUpdated();
+    notifyCartUpdated(cartItemTotal(res.data));
     return res;
   });
 }
 
 export function removeCartItem(token: string | null, itemId: string) {
   return apiDelete<Cart>(`/cart/items/${itemId}`, token).then((res) => {
-    notifyCartUpdated();
+    notifyCartUpdated(cartItemTotal(res.data));
     return res;
   });
 }
 
 export function clearCart(token: string | null) {
   return apiDelete<Cart>('/cart', token).then((res) => {
-    notifyCartUpdated();
+    notifyCartUpdated(cartItemTotal(res.data));
     return res;
   });
 }

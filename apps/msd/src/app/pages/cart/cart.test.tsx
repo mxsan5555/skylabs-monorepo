@@ -158,6 +158,30 @@ describe('Cart', () => {
     await waitFor(() => expect(m.updateCartItemQuantity).toHaveBeenCalledWith('test-token', 'ci2', 3));
   });
 
+  it('shows each +/- click at once and sends only the last quantity in one request', async () => {
+    m.updateCartItemQuantity.mockResolvedValue(cartOf({ ...PRODUCT, quantity: 5 }));
+    await renderCart();
+    const group = screen.getByRole('group', { name: `${content.cart.quantityLabel} Daily Hair Care Shampoo` });
+    const plus = () => group.querySelector(`[aria-label="${content.cart.increaseQuantity}"]`) as HTMLElement;
+    fireEvent.click(plus());
+    fireEvent.click(plus());
+    fireEvent.click(plus());
+    expect(group.querySelector('output')?.textContent).toBe('5');
+    expect(m.updateCartItemQuantity).not.toHaveBeenCalled();
+    await waitFor(() => expect(m.updateCartItemQuantity).toHaveBeenCalledTimes(1));
+    expect(m.updateCartItemQuantity).toHaveBeenCalledWith('test-token', 'ci2', 5);
+  });
+
+  it('puts the old quantity back and says so when the update fails', async () => {
+    m.updateCartItemQuantity.mockRejectedValue(new Error('boom'));
+    await renderCart();
+    const group = screen.getByRole('group', { name: `${content.cart.quantityLabel} Daily Hair Care Shampoo` });
+    fireEvent.click(group.querySelector(`[aria-label="${content.cart.increaseQuantity}"]`) as HTMLElement);
+    expect(group.querySelector('output')?.textContent).toBe('3');
+    await waitFor(() => expect(group.querySelector('output')?.textContent).toBe('2'));
+    expect((await screen.findByRole('alert')).textContent).toBe(content.cart.error.updateQuantity);
+  });
+
   it('shows the empty state with its copy and a way back to the deals', async () => {
     m.getCart.mockResolvedValue(cartOf());
     render(
