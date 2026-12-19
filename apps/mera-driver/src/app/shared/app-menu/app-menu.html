@@ -1,0 +1,32 @@
+<button
+  type="button"
+  class="md-icon-btn"
+  aria-controls="app-panel"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="'common.cta.getApp' | transloco"
+  [attr.title]="'common.cta.getApp' | transloco"
+  (click)="open.set(!open())"
+>
+  <md-icon aria-hidden="true">download</md-icon>
+</button>
+@if (open()) {
+  <div id="app-panel" class="md-popover app-menu" role="group" [attr.aria-label]="'header.app.title' | transloco">
+    <p class="app-menu__title">{{ 'header.app.title' | transloco }}</p>
+    <p class="app-menu__body">{{ 'header.app.body' | transloco }}</p>
+    @for (s of stores; track s.key) {
+      @if (s.href) {
+        <a class="app-menu__store" [href]="s.href" rel="noopener">
+          <md-icon aria-hidden="true">{{ s.icon }}</md-icon>
+          <span>{{ 'footer.app.' + s.key | transloco }}</span>
+        </a>
+      } @else {
+        <span class="app-menu__store app-menu__store--soon" aria-disabled="true">
+          <md-icon aria-hidden="true">{{ s.icon }}</md-icon>
+          <span>{{ 'footer.app.' + s.key | transloco }}</span>
+          <small>{{ 'header.app.comingSoon' | transloco }}</small>
+        </span>
+      }
+    }
+    <a class="app-menu__more" routerLink="/app" (click)="open.set(false)">{{ 'header.app.learnMore' | transloco }}</a>
+  </div>
+}

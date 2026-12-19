@@ -1,0 +1,53 @@
+/* Shared by the header and footer popover buttons (language menu, app panel). */
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+.md-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 20px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  --md-icon-size: 22px;
+}
+
+.md-icon-btn:hover {
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.md-icon-btn:focus-visible,
+.md-popover button:focus-visible,
+.md-popover a:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.md-popover {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 1050;
+  min-width: 200px;
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+  border-radius: 14px;
+  background-color: var(--md-sys-color-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--md-sys-color-shadow) 18%, transparent);
+}
+
+:host(.is-up) .md-popover {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
