@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { FilledButton, FilledTonalIconButton, Icon, Menu, MenuItem } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { useWishlist } from '../../../wishlist/wishlist-context';
@@ -55,12 +55,6 @@ export function HeaderActions() {
 
   return (
     <div className="header-actions">
-      {/* Before sign-in only; once signed in the option lives in My Account. */}
-      {!isAuthenticated && (
-        <Link to={t.becomeMemberTo} className="header-actions__member label-large">
-          {t.becomeMember}
-        </Link>
-      )}
       <CountedAction href="/wishlist" icon="favorite_border" label={t.wishlist} count={itemCount} />
       <CountedAction href="/cart" icon="shopping_bag" label={t.cart} count={cartCount} />
       {isAuthenticated ? (

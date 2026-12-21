@@ -165,7 +165,7 @@ describe('ContactUsPage', () => {
 
     fireEvent.click(saveButton());
 
-    expect(await screen.findByText('Must be a valid email.')).toBeTruthy();
+    await waitFor(() => expect(document.querySelector('[error-text="Must be a valid email."]')).not.toBeNull());
     expect(await screen.findByText('Fix the highlighted fields and try again.')).toBeTruthy();
   });
 

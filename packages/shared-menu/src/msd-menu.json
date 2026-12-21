@@ -352,7 +352,7 @@
           },
           {
             "id": "cms-terms",
-            "title": "Terms & Conditions",
+            "title": "Legal Pages",
             "route": "/account/cms/legal-pages",
             "permissionKey": "cms.website-pages",
             "parent": "cms-static-pages",

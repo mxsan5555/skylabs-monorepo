@@ -3,6 +3,7 @@ import type { MdDialog } from '@material/web/dialog/dialog.js';
 import { OutlinedButton, Icon } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
+import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import {
   deleteBlogCategory,
   listBlogCategories,
@@ -45,6 +46,7 @@ function excerpt(text: string, maxLength = 80): string {
  */
 export function BlogCategoriesList() {
   const { token, can } = useAuth();
+  useSetBreadcrumbs([{ label: 'CMS' }, { label: 'Blog' }, { label: 'Category' }]);
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const canCreate = can('cms.blog-category', 'create');
   const canEdit = can('cms.blog-category', 'edit');
@@ -60,6 +62,12 @@ export function BlogCategoriesList() {
   const addDialogRef = useRef<MdDialog>(null);
   const editDialogRef = useRef<MdDialog>(null);
   const tableRef = useRef<HTMLElement>(null);
+
+  // Open the keyed Edit dialog only after React commits (and remounts it for) the selected row;
+  // calling show() in the click handler hit the element that was about to be replaced.
+  useEffect(() => {
+    if (editingCategory) editDialogRef.current?.show();
+  }, [editingCategory]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -165,7 +173,6 @@ export function BlogCategoriesList() {
       if (!category) return;
       if (detail.action === 'edit') {
         setEditingCategory(category);
-        editDialogRef.current?.show();
       } else if (detail.action === 'toggle-status') {
         toggleStatus(category);
       } else if (detail.action === 'delete') {

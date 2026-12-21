@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import type { MdDialog } from '@material/web/dialog/dialog.js';
+import { useNavigate } from 'react-router-dom';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
-import { listWebsitePages, updateWebsitePage, type WebsitePage, type WebsitePageInput } from '../../../../api/rbac/website-pages';
+import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
+import { listWebsitePages, type WebsitePage } from '../../../../api/rbac/website-pages';
 import { ApiRequestError } from '../../../../api/rbac/client';
-import { showSnackbar } from '../../../../snackbar/snackbar';
-import { skipIfUnchanged } from '../../../../utils/dirty';
 import { formatDate } from '../../../../blog/blog';
-import { LegalPageFormDialog } from './legal-page-form-dialog';
 
 const COLUMNS = JSON.stringify([
   { key: 'Title', label: 'Title' },
@@ -33,6 +31,8 @@ const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10, search: '' };
  */
 export function LegalPagesList() {
   const { token, can } = useAuth();
+  useSetBreadcrumbs([{ label: 'CMS' }, { label: 'Static' }, { label: 'Legal Pages' }]);
+  const navigate = useNavigate();
   const canEdit = can('cms.website-pages', 'edit');
 
   const [pages, setPages] = useState<WebsitePage[]>([]);
@@ -41,8 +41,6 @@ export function LegalPagesList() {
   const [params, setParams] = useState<TableParams>(DEFAULT_PARAMS);
   const [error, setError] = useState('');
 
-  const [editingPage, setEditingPage] = useState<WebsitePage | null>(null);
-  const editDialogRef = useRef<MdDialog>(null);
   const tableRef = useRef<HTMLElement>(null);
 
   const load = useCallback(async () => {
@@ -66,15 +64,6 @@ export function LegalPagesList() {
   useEffect(() => {
     load();
   }, [load]);
-
-  const save = async (input: WebsitePageInput, existing: WebsitePage) => {
-    // Nothing edited: no API call and no "Legal page updated." message; the dialog just closes.
-    if (skipIfUnchanged(input, existing, Object.keys(input))) return existing;
-    const { data } = await updateWebsitePage(token, existing.id, input);
-    setPages((prev) => prev.map((p) => (p.id === data.id ? data : p)));
-    showSnackbar('Legal page updated.', { variant: 'success' });
-    return data;
-  };
 
   const rows = useMemo(
     () =>
@@ -104,8 +93,7 @@ export function LegalPagesList() {
       const page = pages[detail.rowIndex];
       if (!page) return;
       if (detail.action === 'edit') {
-        setEditingPage(page);
-        editDialogRef.current?.show();
+        navigate(`/account/cms/legal-pages/${page.id}/edit`);
       }
     };
 
@@ -145,15 +133,6 @@ export function LegalPagesList() {
         actions={actions}
       />
 
-      {canEdit && editingPage && (
-        <LegalPageFormDialog
-          key={editingPage.id}
-          dialogRef={editDialogRef}
-          page={editingPage}
-          onSave={(input) => save(input, editingPage)}
-          onClose={() => setEditingPage(null)}
-        />
-      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type { MdDialog } from '@material/web/dialog/dialog.js';
 import { OutlinedButton, Icon } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
+import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import {
   deleteSocialMediaLink,
   listSocialMediaLinks,
@@ -41,6 +42,7 @@ const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10, search: '' };
  */
 export function SocialMediaList() {
   const { token, can } = useAuth();
+  useSetBreadcrumbs([{ label: 'CMS' }, { label: 'Social Media' }]);
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const canCreate = can('cms.social-media', 'create');
   const canEdit = can('cms.social-media', 'edit');
@@ -56,6 +58,12 @@ export function SocialMediaList() {
   const addDialogRef = useRef<MdDialog>(null);
   const editDialogRef = useRef<MdDialog>(null);
   const tableRef = useRef<HTMLElement>(null);
+
+  // Open the keyed Edit dialog only after React commits (and remounts it for) the selected row;
+  // calling show() in the click handler hit the element that was about to be replaced.
+  useEffect(() => {
+    if (editingLink) editDialogRef.current?.show();
+  }, [editingLink]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -161,7 +169,6 @@ export function SocialMediaList() {
       if (!link) return;
       if (detail.action === 'edit') {
         setEditingLink(link);
-        editDialogRef.current?.show();
       } else if (detail.action === 'toggle-status') {
         toggleStatus(link);
       } else if (detail.action === 'delete') {

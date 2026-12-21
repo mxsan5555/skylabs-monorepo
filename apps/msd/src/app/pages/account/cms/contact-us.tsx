@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FilledButton, Icon, OutlinedButton, OutlinedTextField } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
+import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import { getContactUs, updateContactUs, type ContactUsContent, type ContactUsInput, type SocialLink, } from '../../../../api/rbac/site-content';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
@@ -39,7 +40,7 @@ function SocialLinksEditor({
 
   return (
     <fieldset className="block-editor">
-      <legend>Social links</legend>
+      <legend className="sr-only">Social links</legend>
       {links.length === 0 && <p className="empty-state">No social links yet.</p>}
       {links.map((link, i) => (
         <div className="block-editor__row" key={i}>
@@ -103,6 +104,7 @@ function toPayload(form: ContactUsInput): ContactUsInput {
  */
 export function ContactUsPage() {
   const { token, can } = useAuth();
+  useSetBreadcrumbs([{ label: 'CMS' }, { label: 'Static' }, { label: 'Contact Us' }]);
   const canEdit = can('cms.contact-us', 'edit');
   const validation = content.validation;
   const [loaded, setLoaded] = useState<ContactUsContent | null>(null);
@@ -198,7 +200,7 @@ export function ContactUsPage() {
   }
 
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-form">
       <title>Contact Us · MSD</title>
       <meta name="robots" content="noindex" />
       <header className="page-head">
@@ -211,70 +213,79 @@ export function ContactUsPage() {
 
       {error && <p className="error-state" role="alert">{error}</p>}
 
-      <div className="form-grid">
+      <section className="panel form-grid form-grid--two" aria-labelledby="contact-details">
+        <h2 id="contact-details" className="form-grid__full">Contact details</h2>
         <OutlinedTextField
+          label="Phone"
+          type="tel"
+          required
+          value={form.phone ?? ''}
+          disabled={!canEdit}
+          onInput={(e: Event) => setForm((f) => ({ ...f, phone: (e.target as HTMLInputElement).value }))}
+          error={Boolean(fieldErrors?.phone)}
+          error-text={fieldErrors?.phone}
+        />
+        <OutlinedTextField
+          label="Email"
+          type="email"
+          required
+          value={form.email ?? ''}
+          disabled={!canEdit}
+          onInput={(e: Event) => setForm((f) => ({ ...f, email: (e.target as HTMLInputElement).value }))}
+          error={Boolean(fieldErrors?.email)}
+          error-text={fieldErrors?.email}
+        />
+        <OutlinedTextField
+          className="form-grid__full"
           label="Address"
           type="textarea"
           rows={3}
           value={form.address ?? ''}
           disabled={!canEdit}
           onInput={(e: Event) => setForm((f) => ({ ...f, address: (e.target as HTMLTextAreaElement).value }))}
+          error={Boolean(fieldErrors?.address)}
+          error-text={fieldErrors?.address}
         />
-        {fieldErrors?.address && <p className="error-state" role="alert">{fieldErrors.address}</p>}
-
         <OutlinedTextField
-          label="Phone"
-          type="tel"
-          value={form.phone ?? ''}
-          disabled={!canEdit}
-          onInput={(e: Event) => setForm((f) => ({ ...f, phone: (e.target as HTMLInputElement).value }))}
-        />
-        {fieldErrors?.phone && <p className="error-state" role="alert">{fieldErrors.phone}</p>}
-
-        <OutlinedTextField
-          label="Email"
-          type="email"
-          value={form.email ?? ''}
-          disabled={!canEdit}
-          onInput={(e: Event) => setForm((f) => ({ ...f, email: (e.target as HTMLInputElement).value }))}
-        />
-        {fieldErrors?.email && <p className="error-state" role="alert">{fieldErrors.email}</p>}
-
-        <OutlinedTextField
+          className="form-grid__full"
           label="Map embed URL"
           value={form.mapEmbedUrl ?? ''}
           disabled={!canEdit}
           onInput={(e: Event) => setForm((f) => ({ ...f, mapEmbedUrl: (e.target as HTMLInputElement).value }))}
+          error={Boolean(fieldErrors?.mapEmbedUrl)}
+          error-text={fieldErrors?.mapEmbedUrl}
         />
-        {fieldErrors?.mapEmbedUrl && <p className="error-state" role="alert">{fieldErrors.mapEmbedUrl}</p>}
-
+      </section>
+      <section className="panel form-grid form-grid--two" aria-labelledby="contact-social">
+        <h2 id="contact-social" className="form-grid__full">Social links</h2>
         <SocialLinksEditor
           links={form.socialLinks ?? []}
           onChange={(socialLinks) => setForm((f) => ({ ...f, socialLinks }))}
           disabled={!canEdit}
         />
         {fieldErrors?.socialLinks && <p className="error-state" role="alert">{fieldErrors.socialLinks}</p>}
-
-        <fieldset className="form-grid">
-          <legend>SEO (optional)</legend>
-          <OutlinedTextField
-            label="Meta title"
-            value={form.metaTitle ?? ''}
-            disabled={!canEdit}
-            onInput={(e: Event) => setForm((f) => ({ ...f, metaTitle: (e.target as HTMLInputElement).value }))}
-          />
-          {fieldErrors?.metaTitle && <p className="error-state" role="alert">{fieldErrors.metaTitle}</p>}
-          <OutlinedTextField
-            label="Meta description"
-            type="textarea"
-            rows={2}
-            value={form.metaDescription ?? ''}
-            disabled={!canEdit}
-            onInput={(e: Event) => setForm((f) => ({ ...f, metaDescription: (e.target as HTMLTextAreaElement).value }))}
-          />
-          {fieldErrors?.metaDescription && <p className="error-state" role="alert">{fieldErrors.metaDescription}</p>}
-        </fieldset>
-      </div>
+      </section>
+      <section className="panel form-grid form-grid--two" aria-labelledby="contact-seo">
+        <h2 id="contact-seo" className="form-grid__full">SEO (optional)</h2>
+        <OutlinedTextField
+          label="Meta title"
+          value={form.metaTitle ?? ''}
+          disabled={!canEdit}
+          onInput={(e: Event) => setForm((f) => ({ ...f, metaTitle: (e.target as HTMLInputElement).value }))}
+          error={Boolean(fieldErrors?.metaTitle)}
+          error-text={fieldErrors?.metaTitle}
+        />
+        <OutlinedTextField
+          label="Meta description"
+          type="textarea"
+          rows={2}
+          value={form.metaDescription ?? ''}
+          disabled={!canEdit}
+          onInput={(e: Event) => setForm((f) => ({ ...f, metaDescription: (e.target as HTMLTextAreaElement).value }))}
+          error={Boolean(fieldErrors?.metaDescription)}
+          error-text={fieldErrors?.metaDescription}
+        />
+      </section>
 
       {canEdit && (
         <div className="form-actions">

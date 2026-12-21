@@ -15,7 +15,7 @@ const tc = content.blog.category;
 export const blogCategoryHref = (slug: string) => `/blog/category/${slug}`;
 type Filters = {
   search: string;
-  sort: BlogSort;
+  sort: BlogSort; 
   categories: string[];
   reading: ReadingBucket;
   authors: string[];

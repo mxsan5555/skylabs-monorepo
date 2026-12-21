@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { MdDialog } from '@material/web/dialog/dialog.js';
 import type { MdFilledButton } from '@material/web/button/filled-button.js';
 import { Dialog, FilledButton, Icon, OutlinedButton, OutlinedTextField, TextButton } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
+import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import {
   getHowItWorksContent,
   updateHowItWorksContent,
@@ -23,6 +24,14 @@ import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { extractHowItWorksStepFieldErrors, extractSiteContentFieldErrors, type HowItWorksStepFieldKey } from './field-errors';
 
 type ContentFieldKey = keyof HowItWorksContentInput;
+
+const STEP_COLUMNS = JSON.stringify([
+  { key: 'Title', label: 'Title' },
+  { key: 'Step', label: 'Step' },
+  { key: 'Description', label: 'Description' },
+  { key: 'Icon', label: 'Icon' },
+  { key: 'Status', label: 'Status', type: 'status', statusMap: { Active: 'success', Inactive: 'error' } },
+]);
 
 const EMPTY_CONTENT_FORM: HowItWorksContentInput = { heroTitle: '', heroSubtitle: '', metaTitle: '', metaDescription: '' };
 
@@ -140,6 +149,7 @@ function StepFormDialog({
  */
 export function HowItWorksPage() {
   const { token, can } = useAuth();
+  useSetBreadcrumbs([{ label: 'CMS' }, { label: 'Static' }, { label: 'How It Works' }]);
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const canEdit = can('cms.how-it-works', 'edit');
   const canCreate = can('cms.how-it-works', 'create');
@@ -157,8 +167,15 @@ export function HowItWorksPage() {
   const [stepsLoading, setStepsLoading] = useState(true);
   const [stepsError, setStepsError] = useState('');
   const [editingStep, setEditingStep] = useState<HowItWorksStep | null>(null);
+  const stepsTableRef = useRef<HTMLElement>(null);
   const addStepDialogRef = useRef<MdDialog>(null);
   const editStepDialogRef = useRef<MdDialog>(null);
+
+  // Open the keyed Edit dialog only after React commits (and remounts it for) the selected row;
+  // calling show() in the click handler hit the element that was about to be replaced.
+  useEffect(() => {
+    if (editingStep) editStepDialogRef.current?.show();
+  }, [editingStep]);
 
   const loadContent = useCallback(async () => {
     setContentLoading(true);
@@ -278,6 +295,52 @@ export function HowItWorksPage() {
     }
   };
 
+  const stepRows = useMemo(
+    () =>
+      JSON.stringify(
+        steps.map((step, i) => ({
+          Step: i + 1,
+          Title: step.title,
+          Description: step.description,
+          Icon: step.icon ?? '—',
+          Status: step.isActive ? 'Active' : 'Inactive',
+        })),
+      ),
+    [steps],
+  );
+
+  const stepActions = useMemo(
+    () =>
+      JSON.stringify([
+        ...(canEdit
+          ? [
+              { icon: 'arrow_upward', label: 'Move earlier', event: 'move-up' },
+              { icon: 'arrow_downward', label: 'Move later', event: 'move-down' },
+              { icon: 'edit', label: 'Edit', event: 'edit' },
+            ]
+          : []),
+        ...(canDelete ? [{ icon: 'delete', label: 'Delete', event: 'delete', variant: 'danger' }] : []),
+      ]),
+    [canEdit, canDelete],
+  );
+
+  useEffect(() => {
+    const el = stepsTableRef.current;
+    if (!el) return;
+    const onRowAction = (e: Event) => {
+      const detail = (e as CustomEvent<{ action: string; rowIndex: number }>).detail;
+      const step = steps[detail.rowIndex];
+      if (!step) return;
+      if (detail.action === 'move-up') moveStep(detail.rowIndex, -1);
+      else if (detail.action === 'move-down') moveStep(detail.rowIndex, 1);
+      else if (detail.action === 'edit') setEditingStep(step);
+      else if (detail.action === 'delete') removeStep(step);
+    };
+    el.addEventListener('sky-dt-row-action', onRowAction);
+    return () => el.removeEventListener('sky-dt-row-action', onRowAction);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [steps]);
+
   if (contentLoading) {
     return (
       <div className="admin-page">
@@ -300,60 +363,59 @@ export function HowItWorksPage() {
         </div>
       </header>
 
-      <section aria-labelledby="how-it-works-intro">
-        <h2 id="how-it-works-intro">Intro</h2>
-        {contentError && <p className="error-state" role="alert">{contentError}</p>}
-
-        <div className="form-grid">
-          <OutlinedTextField
-            label="Hero title"
-            value={contentForm.heroTitle ?? ''}
-            disabled={!canEdit}
-            onInput={(e: Event) => setContentForm((f) => ({ ...f, heroTitle: (e.target as HTMLInputElement).value }))}
-          />
-          {contentFieldErrors?.heroTitle && <p className="error-state" role="alert">{contentFieldErrors.heroTitle}</p>}
-
-          <OutlinedTextField
-            label="Hero subtitle"
-            value={contentForm.heroSubtitle ?? ''}
-            disabled={!canEdit}
-            onInput={(e: Event) => setContentForm((f) => ({ ...f, heroSubtitle: (e.target as HTMLInputElement).value }))}
-          />
-          {contentFieldErrors?.heroSubtitle && <p className="error-state" role="alert">{contentFieldErrors.heroSubtitle}</p>}
-
-          <fieldset className="form-grid">
-            <legend>SEO (optional)</legend>
-            <OutlinedTextField
-              label="Meta title"
-              value={contentForm.metaTitle ?? ''}
-              disabled={!canEdit}
-              onInput={(e: Event) => setContentForm((f) => ({ ...f, metaTitle: (e.target as HTMLInputElement).value }))}
-            />
-            {contentFieldErrors?.metaTitle && <p className="error-state" role="alert">{contentFieldErrors.metaTitle}</p>}
-            <OutlinedTextField
-              label="Meta description"
-              type="textarea"
-              rows={2}
-              value={contentForm.metaDescription ?? ''}
-              disabled={!canEdit}
-              onInput={(e: Event) => setContentForm((f) => ({ ...f, metaDescription: (e.target as HTMLTextAreaElement).value }))}
-            />
-            {contentFieldErrors?.metaDescription && <p className="error-state" role="alert">{contentFieldErrors.metaDescription}</p>}
-          </fieldset>
-        </div>
-
-        {canEdit && (
-          <div className="form-actions">
-            <FilledButton onClick={submitContent} disabled={savingContent}>
-              <Icon slot="icon" aria-hidden="true">save</Icon>
-              {savingContent ? 'Saving…' : 'Save intro'}
-            </FilledButton>
-          </div>
-        )}
+      {contentError && <p className="error-state" role="alert">{contentError}</p>}
+      <section className="panel form-grid form-grid--two" aria-labelledby="how-it-works-intro">
+        <h2 id="how-it-works-intro" className="form-grid__full">Intro</h2>
+        <OutlinedTextField
+          label="Hero title"
+          value={contentForm.heroTitle ?? ''}
+          disabled={!canEdit}
+          onInput={(e: Event) => setContentForm((f) => ({ ...f, heroTitle: (e.target as HTMLInputElement).value }))}
+          error={Boolean(contentFieldErrors?.heroTitle)}
+          error-text={contentFieldErrors?.heroTitle}
+        />
+        <OutlinedTextField
+          label="Hero subtitle"
+          value={contentForm.heroSubtitle ?? ''}
+          disabled={!canEdit}
+          onInput={(e: Event) => setContentForm((f) => ({ ...f, heroSubtitle: (e.target as HTMLInputElement).value }))}
+          error={Boolean(contentFieldErrors?.heroSubtitle)}
+          error-text={contentFieldErrors?.heroSubtitle}
+        />
+      </section>
+      <section className="panel form-grid form-grid--two" aria-labelledby="how-it-works-intro-seo">
+        <h2 id="how-it-works-intro-seo" className="form-grid__full">SEO (optional)</h2>
+        <OutlinedTextField
+          label="Meta title"
+          value={contentForm.metaTitle ?? ''}
+          disabled={!canEdit}
+          onInput={(e: Event) => setContentForm((f) => ({ ...f, metaTitle: (e.target as HTMLInputElement).value }))}
+          error={Boolean(contentFieldErrors?.metaTitle)}
+          error-text={contentFieldErrors?.metaTitle}
+        />
+        <OutlinedTextField
+          label="Meta description"
+          type="textarea"
+          rows={2}
+          value={contentForm.metaDescription ?? ''}
+          disabled={!canEdit}
+          onInput={(e: Event) => setContentForm((f) => ({ ...f, metaDescription: (e.target as HTMLTextAreaElement).value }))}
+          error={Boolean(contentFieldErrors?.metaDescription)}
+          error-text={contentFieldErrors?.metaDescription}
+        />
       </section>
 
+      {canEdit && (
+        <div className="form-actions">
+          <FilledButton onClick={submitContent} disabled={savingContent}>
+            <Icon slot="icon" aria-hidden="true">save</Icon>
+            {savingContent ? 'Saving…' : 'Save intro'}
+          </FilledButton>
+        </div>
+      )}
+
       <section aria-labelledby="how-it-works-steps">
-        <header className="page-head">
+        <header className="page-head page-head--section">
           <h2 id="how-it-works-steps">Steps</h2>
           {canCreate && (
             <OutlinedButton onClick={() => addStepDialogRef.current?.show()}>
@@ -364,55 +426,17 @@ export function HowItWorksPage() {
         </header>
 
         {stepsError && <p className="error-state" role="alert">{stepsError}</p>}
-        {stepsLoading && <p className="loading-state">Loading steps…</p>}
-        {!stepsLoading && steps.length === 0 && <p className="empty-state">No steps yet.</p>}
-
-        {!stepsLoading && steps.length > 0 && (
-          <ul className="block-editor">
-            {steps.map((step, i) => (
-              <li className="block-editor__row" key={step.id}>
-                <div className="block-editor__row-head">
-                  {step.icon && <Icon aria-hidden="true">{step.icon}</Icon>}
-                  <div>
-                    <strong>{step.title}</strong>
-                    <p>{step.description}</p>
-                    <p className="field-hint">{step.isActive ? 'Active' : 'Inactive'}</p>
-                  </div>
-                  <div className="block-editor__row-actions">
-                    {canEdit && (
-                      <>
-                        <OutlinedButton onClick={() => moveStep(i, -1)} disabled={i === 0} aria-label={`Move ${step.title} earlier`}>
-                          <Icon slot="icon" aria-hidden="true">arrow_upward</Icon>
-                        </OutlinedButton>
-                        <OutlinedButton
-                          onClick={() => moveStep(i, 1)}
-                          disabled={i === steps.length - 1}
-                          aria-label={`Move ${step.title} later`}
-                        >
-                          <Icon slot="icon" aria-hidden="true">arrow_downward</Icon>
-                        </OutlinedButton>
-                        <OutlinedButton
-                          onClick={() => {
-                            setEditingStep(step);
-                            editStepDialogRef.current?.show();
-                          }}
-                          aria-label={`Edit ${step.title}`}
-                        >
-                          <Icon slot="icon" aria-hidden="true">edit</Icon>
-                        </OutlinedButton>
-                      </>
-                    )}
-                    {canDelete && (
-                      <OutlinedButton onClick={() => removeStep(step)} aria-label={`Delete ${step.title}`}>
-                        <Icon slot="icon" aria-hidden="true">delete</Icon>
-                      </OutlinedButton>
-                    )}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <sky-data-table no-skeleton
+          ref={stepsTableRef as RefObject<HTMLElement>}
+          caption="Steps"
+          columns={STEP_COLUMNS}
+          rows={stepRows}
+          total={steps.length}
+          page={1}
+          page-size={100}
+          loading={stepsLoading}
+          actions={stepActions}
+        />
       </section>
 
       {canCreate && <StepFormDialog dialogRef={addStepDialogRef} onSave={(input) => saveStep(input)} />}

@@ -15,6 +15,11 @@
   margin: 0;
 }
 
+/* The shared .field-hint pulls itself up 8px; here that put the "Images" label under the legend. */
+.media-uploader__section > .field-hint:first-child {
+  margin-top: 0;
+}
+
 .media-uploader__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 160px));

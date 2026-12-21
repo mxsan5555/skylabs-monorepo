@@ -3,6 +3,7 @@ import type { MdDialog } from '@material/web/dialog/dialog.js';
 import { OutlinedButton, Icon } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
+import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import {
   deleteFaq,
   listFaqs,
@@ -47,6 +48,7 @@ function excerpt(text: string, maxLength = 80): string {
  */
 export function FaqList() {
   const { token, can } = useAuth();
+  useSetBreadcrumbs([{ label: 'CMS' }, { label: 'Static' }, { label: 'FAQ' }]);
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const canCreate = can('cms.faq', 'create');
   const canEdit = can('cms.faq', 'edit');
@@ -62,6 +64,12 @@ export function FaqList() {
   const addDialogRef = useRef<MdDialog>(null);
   const editDialogRef = useRef<MdDialog>(null);
   const tableRef = useRef<HTMLElement>(null);
+
+  // Open the keyed Edit dialog only after React commits (and remounts it for) the selected row;
+  // calling show() in the click handler hit the element that was about to be replaced.
+  useEffect(() => {
+    if (editingFaq) editDialogRef.current?.show();
+  }, [editingFaq]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -166,7 +174,6 @@ export function FaqList() {
       if (!faq) return;
       if (detail.action === 'edit') {
         setEditingFaq(faq);
-        editDialogRef.current?.show();
       } else if (detail.action === 'toggle-status') {
         toggleStatus(faq);
       } else if (detail.action === 'delete') {

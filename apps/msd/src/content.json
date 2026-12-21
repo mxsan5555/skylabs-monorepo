@@ -127,8 +127,6 @@
     "searchAction": "Search",
     "countLabel": "{label}, {count} items",
     "countLabelOne": "{label}, 1 item",
-    "becomeMember": "Become a Vendor",
-    "becomeMemberTo": "/become-vendor",
     "allCategories": "All categories",
     "categoriesNavLabel": "Categories",
     "accountMenuLabel": "Account menu",
@@ -1231,7 +1229,7 @@
       "wishlist": "Wishlist",
       "cart": "Cart",
       "support": "Support",
-      "becomeVendor": "Become a vendor"
+      "becomeVendor": "Partner with us"
     },
     "switchToMember": "Switch to vendor dashboard",
     "logout": "Logout",
@@ -2171,9 +2169,9 @@
   },
   "becomeMember": {
     "path": "/become-vendor",
-    "title": "Become a vendor",
-    "breadcrumb": "Become a vendor",
-    "metaTitle": "Become a vendor · MSD",
+    "title": "Partner with us",
+    "breadcrumb": "Partner with us",
+    "metaTitle": "Partner with us · MSD",
     "description": "List your spa, salon or wellness business on MySpaDeal. Tell us about your business and our partner team follows up to complete onboarding.",
     "asideHeading": "Talk to our partner team",
     "asideText": "Vendor accounts are set up by our team. Reach us directly and we will help you get listed.",

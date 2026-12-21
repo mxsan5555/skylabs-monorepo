@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Tabs, PrimaryTab, OutlinedSelect, SelectOption, FilledButton } from '@skylabs-monorepo/shared-ui/react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
+import { Tabs, PrimaryTab, OutlinedSelect, OutlinedTextField, SelectOption, FilledButton, OutlinedButton } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import {
   getOverallSummary,
@@ -23,6 +24,7 @@ import {
 import { listVendors, listAllBranches, type Vendor, type Branch } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { formatINR } from '../../../../utils/format';
+import { CardGrid } from '../../../components/card-grid/card-grid';
 
 type ReportTab = 'overview' | 'vendors' | 'branches' | 'monthly' | 'top-items';
 
@@ -49,17 +51,147 @@ interface AllReportData {
   paymentMethods: PaymentMethodRow[];
 }
 
-/** Simple CSS-width bar next to a revenue figure — no chart library installed for this (see the
- *  request's own "do not install a new chart library unnecessarily"), just a styled div sized by
- *  percentage of the max value in its own list. */
-function BarViz({ value, max }: { value: number; max: number }) {
-  const pct = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
+/** One column of a report table: `value` is the text shown, `sort` the raw value to sort by when
+ *  that differs (₹ figures sort as numbers, never as text). */
+export interface ReportColumn<T> {
+  key: string;
+  label: string;
+  value: (row: T) => string | number;
+  sort?: (row: T) => string | number;
+}
+
+interface TableState {
+  page: number;
+  pageSize: number;
+  sortKey: string;
+  sortDir: 'asc' | 'desc' | '';
+}
+
+/** Revenue as a share of the largest revenue in the same list (what the old bar showed). */
+export function withShare<T extends { revenue: string | number }>(rows: T[]): (T & { share: string })[] {
+  const max = Math.max(...rows.map((r) => Number(r.revenue)), 1);
+  return rows.map((r) => ({ ...r, share: `${Math.round((Number(r.revenue) / max) * 100)}%` }));
+}
+
+const money = (v: string | number) => formatINR(Number(v));
+
+/**
+ * `sky-data-table` for an already-loaded report. The table only emits `sky-dt-params-change` for
+ * sort / page / page-size, so this sorts and slices the rows itself (the lists are small and
+ * unfiltered by the table). Order stays as the API returned it until a header is clicked.
+ */
+export function ReportTable<T>({ caption, columns, rows }: { caption: string; columns: ReportColumn<T>[]; rows: T[] }) {
+  const tableRef = useRef<HTMLElement>(null);
+  const [state, setState] = useState<TableState>({ page: 1, pageSize: 10, sortKey: '', sortDir: '' });
+
+  // New data (filters applied) starts again from the first page.
+  useEffect(() => {
+    setState((s) => ({ ...s, page: 1 }));
+  }, [rows]);
+
+  useEffect(() => {
+    const el = tableRef.current;
+    if (!el) return;
+    const onParams = (e: Event) => {
+      const d = (e as CustomEvent<SkyDataTableParamsDetail>).detail;
+      setState({ page: d.page, pageSize: d.pageSize, sortKey: d.sortKey, sortDir: d.sortDir });
+    };
+    el.addEventListener('sky-dt-params-change', onParams);
+    return () => el.removeEventListener('sky-dt-params-change', onParams);
+  }, []);
+
+  const columnsJson = useMemo(() => JSON.stringify(columns.map(({ key, label }) => ({ key, label, sortable: true }))), [columns]);
+
+  const sorted = useMemo(() => {
+    const col = columns.find((c) => c.key === state.sortKey);
+    if (!col || !state.sortDir) return rows;
+    const get = col.sort ?? col.value;
+    const dir = state.sortDir === 'asc' ? 1 : -1;
+    return [...rows].sort((x, y) => {
+      const a = get(x);
+      const b = get(y);
+      return (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b))) * dir;
+    });
+  }, [rows, columns, state.sortKey, state.sortDir]);
+
+  const rowsJson = useMemo(() => {
+    const start = (state.page - 1) * state.pageSize;
+    return JSON.stringify(
+      sorted.slice(start, start + state.pageSize).map((row) => Object.fromEntries(columns.map((c) => [c.key, c.value(row)]))),
+    );
+  }, [sorted, columns, state.page, state.pageSize]);
+
   return (
-    <div className="bar-viz">
-      <div className="bar-viz__fill" style={{ width: `${pct}%` }} />
-    </div>
+    <sky-data-table
+      no-skeleton
+      exportable
+      ref={tableRef as RefObject<HTMLElement>}
+      caption={caption}
+      columns={columnsJson}
+      rows={rowsJson}
+      total={rows.length}
+      page={state.page}
+      page-size={state.pageSize}
+    />
   );
 }
+
+const PAYMENT_COLUMNS: ReportColumn<PaymentMethodRow>[] = [
+  { key: 'method', label: 'Method', value: (r) => r.provider },
+  { key: 'orders', label: 'Orders', value: (r) => r.orders },
+  { key: 'revenue', label: 'Revenue', value: (r) => money(r.revenue), sort: (r) => Number(r.revenue) },
+  { key: 'successful', label: 'Successful', value: (r) => r.successful },
+  { key: 'pending', label: 'Pending', value: (r) => r.pending },
+  { key: 'failed', label: 'Failed', value: (r) => r.failed },
+];
+
+const VENDOR_COLUMNS: ReportColumn<VendorReportRow>[] = [
+  { key: 'vendor', label: 'Vendor', value: (r) => r.vendorName },
+  { key: 'orders', label: 'Orders', value: (r) => r.orders },
+  { key: 'revenue', label: 'Revenue', value: (r) => money(r.revenue), sort: (r) => Number(r.revenue) },
+  { key: 'paid', label: 'Paid', value: (r) => money(r.paid), sort: (r) => Number(r.paid) },
+  { key: 'pending', label: 'Pending', value: (r) => money(r.pending), sort: (r) => Number(r.pending) },
+  { key: 'cancelled', label: 'Cancelled', value: (r) => r.cancelled },
+];
+
+const TOP_VENDOR_COLUMNS: ReportColumn<VendorReportRow & { share: string }>[] = [
+  { key: 'vendor', label: 'Vendor', value: (r) => r.vendorName },
+  { key: 'orders', label: 'Orders', value: (r) => r.orders },
+  { key: 'revenue', label: 'Revenue', value: (r) => money(r.revenue), sort: (r) => Number(r.revenue) },
+  { key: 'share', label: 'Share', value: (r) => r.share, sort: (r) => Number(r.revenue) },
+];
+
+const BRANCH_COLUMNS: ReportColumn<BranchReportRow>[] = [
+  { key: 'vendor', label: 'Vendor', value: (r) => r.vendorName },
+  { key: 'branch', label: 'Branch', value: (r) => r.branchName },
+  { key: 'orders', label: 'Orders', value: (r) => r.orders },
+  { key: 'revenue', label: 'Revenue', value: (r) => money(r.revenue), sort: (r) => Number(r.revenue) },
+  { key: 'services', label: 'Services', value: (r) => r.services },
+  { key: 'products', label: 'Products', value: (r) => r.products },
+];
+
+const MONTH_COLUMNS: ReportColumn<MonthReportRow & { share: string }>[] = [
+  { key: 'month', label: 'Month', value: (r) => r.month },
+  { key: 'orders', label: 'Orders', value: (r) => r.orders },
+  { key: 'revenue', label: 'Revenue', value: (r) => money(r.revenue), sort: (r) => Number(r.revenue) },
+  { key: 'share', label: 'Share', value: (r) => r.share, sort: (r) => Number(r.revenue) },
+  { key: 'services', label: 'Services', value: (r) => r.services },
+  { key: 'products', label: 'Products', value: (r) => r.products },
+];
+
+const TOP_PRODUCT_COLUMNS: ReportColumn<TopItemRow>[] = [
+  { key: 'product', label: 'Product', value: (r) => r.itemName },
+  { key: 'vendor', label: 'Vendor', value: (r) => r.vendorName },
+  { key: 'quantity', label: 'Quantity Sold', value: (r) => r.quantitySold },
+  { key: 'revenue', label: 'Revenue', value: (r) => money(r.revenue), sort: (r) => Number(r.revenue) },
+];
+
+const TOP_SERVICE_COLUMNS: ReportColumn<TopItemRow>[] = [
+  { key: 'service', label: 'Deal / Service', value: (r) => r.itemName },
+  { key: 'vendor', label: 'Vendor', value: (r) => r.vendorName },
+  { key: 'orders', label: 'Orders', value: (r) => r.quantitySold },
+  { key: 'revenue', label: 'Revenue', value: (r) => money(r.revenue), sort: (r) => Number(r.revenue) },
+];
 
 /**
  * Superadmin Reports dashboard — replaces the old `AdminPage title="Reports" subtitle="Module
@@ -67,8 +199,8 @@ function BarViz({ value, max }: { value: number; max: number }) {
  * DB aggregation, see that file's own doc comment) — nothing is computed client-side from a full
  * order list. Filters (date range, vendor, branch, order/payment status) apply to every report
  * section at once; reuses the same `Tabs`/`PrimaryTab` pattern already established for
- * `vendor-profile-tabs.tsx` and the Vendor detail page, and the same `.stat-card`/`.widget-grid`
- * CSS the admin Dashboard already uses — no new design system.
+ * `vendor-profile-tabs.tsx` and the Vendor detail page; the figures are `sky-tile-card`s and every
+ * list is a `sky-data-table` (`ReportTable`), like the rest of the admin — no new design system.
  */
 export function Reports() {
   const { token } = useAuth();
@@ -161,17 +293,11 @@ export function Reports() {
         </div>
       </header>
 
-      <div className="panel" style={{ marginBottom: 20 }}>
+      <div className="panel">
         <h2>Filters</h2>
         <div className="form-grid">
-          <div>
-            <label className="field-hint" htmlFor="reports-date-from">From</label>
-            <input id="reports-date-from" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
-          </div>
-          <div>
-            <label className="field-hint" htmlFor="reports-date-to">To</label>
-            <input id="reports-date-to" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
-          </div>
+          <OutlinedTextField label="From" type="date" value={dateFrom} onInput={(e: Event) => setDateFrom((e.target as HTMLInputElement).value)} />
+          <OutlinedTextField label="To" type="date" value={dateTo} onInput={(e: Event) => setDateTo((e.target as HTMLInputElement).value)} />
           <OutlinedSelect label="Vendor" value={vendorId} onChange={(e: Event) => setVendorId((e.target as HTMLSelectElement).value)}>
             <SelectOption value=""><div slot="headline">All vendors</div></SelectOption>
             {vendors.map((v) => (
@@ -198,7 +324,7 @@ export function Reports() {
           </OutlinedSelect>
           <div className="form-actions">
             <FilledButton onClick={applyFilters}>Apply Filters</FilledButton>
-            <FilledButton onClick={clearFilters}>Clear</FilledButton>
+            <OutlinedButton onClick={clearFilters}>Clear</OutlinedButton>
           </div>
         </div>
       </div>
@@ -233,307 +359,84 @@ export function Reports() {
   );
 }
 
+/** One report: a titled panel holding its table (or its empty message). `plain` skips the table
+ *  scroll wrapper for non-table content such as stat tiles. */
+function ReportPanel({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section className="panel" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+const tile = (icon: string, headline: string, text: string) => (
+  <sky-tile-card color="surface-high" icon={icon} icon-style="surface" headline={headline} text={text} />
+);
+
 function OverviewSection({ data }: { data: AllReportData }) {
   const { summary, serviceVsProduct, paymentMethods } = data;
   return (
-    <>
-      <div className="widget-grid">
-        <article className="stat-card">
-          <h2 className="stat-card__title">Total Orders</h2>
-          <p className="stat-card__value">{summary.totalOrders.toLocaleString('en-IN')}</p>
-        </article>
-        <article className="stat-card">
-          <h2 className="stat-card__title">Total Revenue</h2>
-          <p className="stat-card__value">{formatINR(Number(summary.totalRevenue))}</p>
-        </article>
-        <article className="stat-card">
-          <h2 className="stat-card__title">Paid Revenue</h2>
-          <p className="stat-card__value">{formatINR(Number(summary.paidRevenue))}</p>
-        </article>
-        <article className="stat-card">
-          <h2 className="stat-card__title">Pending Amount</h2>
-          <p className="stat-card__value">{formatINR(Number(summary.pendingAmount))}</p>
-        </article>
-        <article className="stat-card">
-          <h2 className="stat-card__title">Completed Orders</h2>
-          <p className="stat-card__value">{summary.completedOrders.toLocaleString('en-IN')}</p>
-        </article>
-        <article className="stat-card">
-          <h2 className="stat-card__title">Cancelled Orders</h2>
-          <p className="stat-card__value">{summary.cancelledOrders.toLocaleString('en-IN')}</p>
-        </article>
-        <article className="stat-card">
-          <h2 className="stat-card__title">Products Sold</h2>
-          <p className="stat-card__value">{summary.totalProductsSold.toLocaleString('en-IN')}</p>
-        </article>
-        <article className="stat-card">
-          <h2 className="stat-card__title">Services Booked</h2>
-          <p className="stat-card__value">{summary.totalServicesBooked.toLocaleString('en-IN')}</p>
-        </article>
-      </div>
+    <div className="reports-tab">
+      <CardGrid layout="compact">
+        {tile('receipt_long', summary.totalOrders.toLocaleString('en-IN'), 'Total Orders')}
+        {tile('payments', money(summary.totalRevenue), 'Total Revenue')}
+        {tile('task_alt', money(summary.paidRevenue), 'Paid Revenue')}
+        {tile('pending_actions', money(summary.pendingAmount), 'Pending Amount')}
+        {tile('check_circle', summary.completedOrders.toLocaleString('en-IN'), 'Completed Orders')}
+        {tile('cancel', summary.cancelledOrders.toLocaleString('en-IN'), 'Cancelled Orders')}
+        {tile('inventory_2', summary.totalProductsSold.toLocaleString('en-IN'), 'Products Sold')}
+        {tile('spa', summary.totalServicesBooked.toLocaleString('en-IN'), 'Services Booked')}
+      </CardGrid>
 
-      <h3 className="section-title">Service vs Product</h3>
-      <div className="widget-grid">
-        <article className="stat-card">
-          <h2 className="stat-card__title">Services Sold</h2>
-          <p className="stat-card__value">{serviceVsProduct.servicesSold.toLocaleString('en-IN')}</p>
-        </article>
-        <article className="stat-card">
-          <h2 className="stat-card__title">Service Revenue</h2>
-          <p className="stat-card__value">{formatINR(Number(serviceVsProduct.serviceRevenue))}</p>
-        </article>
-        <article className="stat-card">
-          <h2 className="stat-card__title">Products Sold</h2>
-          <p className="stat-card__value">{serviceVsProduct.productsSold.toLocaleString('en-IN')}</p>
-        </article>
-        <article className="stat-card">
-          <h2 className="stat-card__title">Product Revenue</h2>
-          <p className="stat-card__value">{formatINR(Number(serviceVsProduct.productRevenue))}</p>
-        </article>
-      </div>
+      <ReportPanel title="Service vs Product">
+        <CardGrid layout="compact">
+          {tile('spa', serviceVsProduct.servicesSold.toLocaleString('en-IN'), 'Services Sold')}
+          {tile('payments', money(serviceVsProduct.serviceRevenue), 'Service Revenue')}
+          {tile('inventory_2', serviceVsProduct.productsSold.toLocaleString('en-IN'), 'Products Sold')}
+          {tile('payments', money(serviceVsProduct.productRevenue), 'Product Revenue')}
+        </CardGrid>
+      </ReportPanel>
 
-      <h3 className="section-title">Payment Methods</h3>
-      {paymentMethods.length === 0 ? (
-        <p className="empty-state">No payments yet.</p>
-      ) : (
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Method</th>
-                <th scope="col">Orders</th>
-                <th scope="col">Revenue</th>
-                <th scope="col">Successful</th>
-                <th scope="col">Pending</th>
-                <th scope="col">Failed</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paymentMethods.map((row) => (
-                <tr key={row.provider}>
-                  <td>{row.provider}</td>
-                  <td>{row.orders}</td>
-                  <td>{formatINR(Number(row.revenue))}</td>
-                  <td>{row.successful}</td>
-                  <td>{row.pending}</td>
-                  <td>{row.failed}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </>
+      <ReportTable caption="Payment Methods" columns={PAYMENT_COLUMNS} rows={paymentMethods} />
+    </div>
   );
 }
 
 function VendorsSection({ data }: { data: AllReportData }) {
+  const topVendors = useMemo(() => withShare(data.topVendors), [data.topVendors]);
   return (
-    <>
-      <h3 className="section-title">Vendor-wise Revenue</h3>
-      {data.vendorWise.length === 0 ? (
-        <p className="empty-state">No orders match these filters.</p>
-      ) : (
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Vendor</th>
-                <th scope="col">Orders</th>
-                <th scope="col">Revenue</th>
-                <th scope="col">Paid</th>
-                <th scope="col">Pending</th>
-                <th scope="col">Cancelled</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.vendorWise.map((row) => (
-                <tr key={row.vendorId}>
-                  <td>{row.vendorName}</td>
-                  <td>{row.orders}</td>
-                  <td>{formatINR(Number(row.revenue))}</td>
-                  <td>{formatINR(Number(row.paid))}</td>
-                  <td>{formatINR(Number(row.pending))}</td>
-                  <td>{row.cancelled}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <h3 className="section-title">Top Vendors by Revenue</h3>
-      {data.topVendors.length === 0 ? (
-        <p className="empty-state">No data yet.</p>
-      ) : (
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Vendor</th>
-                <th scope="col">Orders</th>
-                <th scope="col">Revenue</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.topVendors.map((row) => {
-                const max = Math.max(...data.topVendors.map((r) => Number(r.revenue)), 1);
-                return (
-                  <tr key={row.vendorId}>
-                    <td>{row.vendorName}</td>
-                    <td>{row.orders}</td>
-                    <td>
-                      {formatINR(Number(row.revenue))}
-                      <BarViz value={Number(row.revenue)} max={max} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </>
+    <div className="reports-tab">
+      <ReportTable caption="Vendor-wise Revenue" columns={VENDOR_COLUMNS} rows={data.vendorWise} />
+      <ReportTable caption="Top Vendors by Revenue" columns={TOP_VENDOR_COLUMNS} rows={topVendors} />
+    </div>
   );
 }
 
 function BranchesSection({ data }: { data: AllReportData }) {
   return (
-    <>
-      <h3 className="section-title">Branch-wise Report</h3>
-      {data.branchWise.length === 0 ? (
-        <p className="empty-state">No orders match these filters.</p>
-      ) : (
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Vendor</th>
-                <th scope="col">Branch</th>
-                <th scope="col">Orders</th>
-                <th scope="col">Revenue</th>
-                <th scope="col">Services</th>
-                <th scope="col">Products</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.branchWise.map((row) => (
-                <tr key={row.branchId}>
-                  <td>{row.vendorName}</td>
-                  <td>{row.branchName}</td>
-                  <td>{row.orders}</td>
-                  <td>{formatINR(Number(row.revenue))}</td>
-                  <td>{row.services}</td>
-                  <td>{row.products}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </>
+    <div className="reports-tab">
+      <ReportTable caption="Branch-wise Report" columns={BRANCH_COLUMNS} rows={data.branchWise} />
+    </div>
   );
 }
 
 function MonthlySection({ data }: { data: AllReportData }) {
-  const max = Math.max(...data.monthWise.map((r) => Number(r.revenue)), 1);
+  const months = useMemo(() => withShare(data.monthWise), [data.monthWise]);
   return (
-    <>
-      <h3 className="section-title">Month-wise Report</h3>
-      {data.monthWise.length === 0 ? (
-        <p className="empty-state">No orders match these filters.</p>
-      ) : (
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col">Orders</th>
-                <th scope="col">Revenue</th>
-                <th scope="col">Services</th>
-                <th scope="col">Products</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.monthWise.map((row) => (
-                <tr key={row.month}>
-                  <td>{row.month}</td>
-                  <td>{row.orders}</td>
-                  <td>
-                    {formatINR(Number(row.revenue))}
-                    <BarViz value={Number(row.revenue)} max={max} />
-                  </td>
-                  <td>{row.services}</td>
-                  <td>{row.products}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </>
+    <div className="reports-tab">
+      <ReportTable caption="Month-wise Report" columns={MONTH_COLUMNS} rows={months} />
+    </div>
   );
 }
 
 function TopItemsSection({ data }: { data: AllReportData }) {
   return (
-    <>
-      <h3 className="section-title">Top Products</h3>
-      {data.topProducts.length === 0 ? (
-        <p className="empty-state">No product sales match these filters.</p>
-      ) : (
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Product</th>
-                <th scope="col">Vendor</th>
-                <th scope="col">Quantity Sold</th>
-                <th scope="col">Revenue</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.topProducts.map((row) => (
-                <tr key={row.itemId}>
-                  <td>{row.itemName}</td>
-                  <td>{row.vendorName}</td>
-                  <td>{row.quantitySold}</td>
-                  <td>{formatINR(Number(row.revenue))}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <h3 className="section-title">Top Services / Deals</h3>
-      {data.topServices.length === 0 ? (
-        <p className="empty-state">No service orders match these filters.</p>
-      ) : (
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Deal / Service</th>
-                <th scope="col">Vendor</th>
-                <th scope="col">Orders</th>
-                <th scope="col">Revenue</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.topServices.map((row) => (
-                <tr key={row.itemId}>
-                  <td>{row.itemName}</td>
-                  <td>{row.vendorName}</td>
-                  <td>{row.quantitySold}</td>
-                  <td>{formatINR(Number(row.revenue))}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </>
+    <div className="reports-tab">
+      <ReportTable caption="Top Products" columns={TOP_PRODUCT_COLUMNS} rows={data.topProducts} />
+      <ReportTable caption="Top Services / Deals" columns={TOP_SERVICE_COLUMNS} rows={data.topServices} />
+    </div>
   );
 }
 

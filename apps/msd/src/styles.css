@@ -258,6 +258,17 @@ input[type='checkbox'] {
   color: var(--md-sys-color-on-surface-variant);
 }
 
+/* A section heading with its action beside it (Steps, Job listings): vertically centred, tighter gap. */
+.page-head--section {
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.page-head--section h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
 .page-head__actions {
   display: flex;
   gap: 8px;
@@ -707,20 +718,6 @@ button.dashboard-stat:focus-visible {
   color: var(--md-sys-color-on-error-container);
 }
 
-.bar-viz {
-  margin-top: 4px;
-  height: 6px;
-  border-radius: 3px;
-  background-color: var(--md-sys-color-surface-container-highest);
-  overflow: hidden;
-}
-
-.bar-viz__fill {
-  height: 100%;
-  border-radius: 3px;
-  background-color: var(--md-sys-color-primary);
-}
-
 .data-table-wrap {
   overflow-x: auto;
 }
@@ -745,6 +742,13 @@ button.dashboard-stat:focus-visible {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+}
+
+/* The report sections of one tab, evenly spaced. */
+.reports-tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
 }
 
 .data-table__actions {
@@ -850,6 +854,27 @@ button.dashboard-stat:focus-visible {
 .form-grid--stack {
   grid-template-columns: minmax(0, 1fr);
   max-inline-size: 640px;
+}
+
+/* Add / edit pages: two short fields per row, long ones take a whole row with .form-grid__full;
+   one column below 1024px (the open sidebar leaves a tablet too little room for two). */
+.form-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1023px) {
+  .form-grid--two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form-grid--two>h2.form-grid__full {
+  margin-block-end: 8px;
+}
+
+/* Page frame of an add / edit page: fills the content area up to a readable maximum. */
+.admin-form {
+  max-inline-size: 1280px;
 }
 
 .form-grid>.section-title,

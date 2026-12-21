@@ -1,28 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import type { MdDialog } from '@material/web/dialog/dialog.js';
+import { useNavigate } from 'react-router-dom';
 import { FilledButton, Icon, OutlinedButton, OutlinedTextField } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
+import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import {
   getCareersContent,
   updateCareersContent,
   listCareersJobs,
-  createCareersJob,
-  updateCareersJob,
   setCareersJobStatus,
   deleteCareersJob,
   type CareersPageContent,
   type CareersPageContentInput,
   type CareersJobListing,
-  type CareersJobListingInput,
-  type CareersJobStatus,
 } from '../../../../api/rbac/careers';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
 import { skipIfUnchanged } from '../../../../utils/dirty';
 import { extractSiteContentFieldErrors } from './field-errors';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
-import { CareersJobFormDialog } from './careers-job-form-dialog';
 
 type ContentFieldKey = keyof CareersPageContentInput;
 
@@ -47,12 +43,14 @@ const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10, search: '' };
 /**
  * Careers admin page — an intro (hero) singleton form (same GET/PATCH shape as
  * `about-us.tsx`/`how-it-works.tsx`) plus a full-CRUD `<sky-data-table>` of job listings below it,
- * mirroring `blog-list.tsx`'s exact table + add/edit-dialog + `window.confirm` delete +
+ * mirroring `blog-list.tsx`'s exact table + add/edit-page + confirm-dialog delete +
  * publish/unpublish row-action pattern. Every action is gated on the single `cms.careers` menu
  * key (view/create/edit/delete).
  */
 export function CareersPage() {
   const { token, can } = useAuth();
+  useSetBreadcrumbs([{ label: 'CMS' }, { label: 'Static' }, { label: 'Careers' }]);
+  const navigate = useNavigate();
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const canEditContent = can('cms.careers', 'edit');
   const canCreate = can('cms.careers', 'create');
@@ -131,9 +129,6 @@ export function CareersPage() {
   const [params, setParams] = useState<TableParams>(DEFAULT_PARAMS);
   const [jobsError, setJobsError] = useState('');
 
-  const [editingJob, setEditingJob] = useState<CareersJobListing | null>(null);
-  const addDialogRef = useRef<MdDialog>(null);
-  const editDialogRef = useRef<MdDialog>(null);
   const tableRef = useRef<HTMLElement>(null);
 
   const loadJobs = useCallback(async () => {
@@ -157,27 +152,6 @@ export function CareersPage() {
   useEffect(() => {
     loadJobs();
   }, [loadJobs]);
-
-  const saveJob = async (input: CareersJobListingInput, status: CareersJobStatus, existing?: CareersJobListing) => {
-    let data: CareersJobListing;
-    if (existing) {
-      // Nothing edited (fields and status): no API call and no "Job listing updated." message.
-      if (existing.status === status && skipIfUnchanged(input, existing, Object.keys(input))) return existing;
-      ({ data } = await updateCareersJob(token, existing.id, input));
-    } else {
-      ({ data } = await createCareersJob(token, input));
-    }
-    // `status` isn't part of the create/update payload (see careers-job-form-dialog.tsx's own doc
-    // comment) — only call the separate status route when the form's selection actually differs
-    // from what the main save just returned.
-    if (data.status !== status) {
-      ({ data } = await setCareersJobStatus(token, data.id, status));
-    }
-    setJobs((prev) => (existing ? prev.map((j) => (j.id === data.id ? data : j)) : [...prev, data]));
-    if (!existing) setTotal((t) => t + 1);
-    showSnackbar(existing ? 'Job listing updated.' : 'Job listing created.', { variant: 'success' });
-    return data;
-  };
 
   const toggleStatus = async (job: CareersJobListing) => {
     setJobsError('');
@@ -245,8 +219,7 @@ export function CareersPage() {
       const job = jobs[detail.rowIndex];
       if (!job) return;
       if (detail.action === 'edit') {
-        setEditingJob(job);
-        editDialogRef.current?.show();
+        navigate(`/account/cms/careers/${job.id}/edit`);
       } else if (detail.action === 'toggle-status') {
         toggleStatus(job);
       } else if (detail.action === 'delete') {
@@ -285,64 +258,63 @@ export function CareersPage() {
         </div>
       </header>
 
-      <section aria-labelledby="careers-intro">
-        <h2 id="careers-intro">Intro</h2>
-        {contentError && <p className="error-state" role="alert">{contentError}</p>}
-
-        <div className="form-grid">
-          <OutlinedTextField
-            label="Hero title"
-            value={contentForm.heroTitle ?? ''}
-            disabled={!canEditContent}
-            onInput={(e: Event) => setContentForm((f) => ({ ...f, heroTitle: (e.target as HTMLInputElement).value }))}
-          />
-          {contentFieldErrors?.heroTitle && <p className="error-state" role="alert">{contentFieldErrors.heroTitle}</p>}
-
-          <OutlinedTextField
-            label="Hero subtitle"
-            value={contentForm.heroSubtitle ?? ''}
-            disabled={!canEditContent}
-            onInput={(e: Event) => setContentForm((f) => ({ ...f, heroSubtitle: (e.target as HTMLInputElement).value }))}
-          />
-          {contentFieldErrors?.heroSubtitle && <p className="error-state" role="alert">{contentFieldErrors.heroSubtitle}</p>}
-
-          <fieldset className="form-grid">
-            <legend>SEO (optional)</legend>
-            <OutlinedTextField
-              label="Meta title"
-              value={contentForm.metaTitle ?? ''}
-              disabled={!canEditContent}
-              onInput={(e: Event) => setContentForm((f) => ({ ...f, metaTitle: (e.target as HTMLInputElement).value }))}
-            />
-            {contentFieldErrors?.metaTitle && <p className="error-state" role="alert">{contentFieldErrors.metaTitle}</p>}
-            <OutlinedTextField
-              label="Meta description"
-              type="textarea"
-              rows={2}
-              value={contentForm.metaDescription ?? ''}
-              disabled={!canEditContent}
-              onInput={(e: Event) => setContentForm((f) => ({ ...f, metaDescription: (e.target as HTMLTextAreaElement).value }))}
-            />
-            {contentFieldErrors?.metaDescription && <p className="error-state" role="alert">{contentFieldErrors.metaDescription}</p>}
-          </fieldset>
-        </div>
-
-        {canEditContent && (
-          <div className="form-actions">
-            <FilledButton onClick={submitContent} disabled={savingContent}>
-              <Icon slot="icon" aria-hidden="true">save</Icon>
-              {savingContent ? 'Saving…' : 'Save intro'}
-            </FilledButton>
-          </div>
-        )}
+      {contentError && <p className="error-state" role="alert">{contentError}</p>}
+      <section className="panel form-grid form-grid--two" aria-labelledby="careers-intro">
+        <h2 id="careers-intro" className="form-grid__full">Intro</h2>
+        <OutlinedTextField
+          label="Hero title"
+          value={contentForm.heroTitle ?? ''}
+          disabled={!canEditContent}
+          onInput={(e: Event) => setContentForm((f) => ({ ...f, heroTitle: (e.target as HTMLInputElement).value }))}
+          error={Boolean(contentFieldErrors?.heroTitle)}
+          error-text={contentFieldErrors?.heroTitle}
+        />
+        <OutlinedTextField
+          label="Hero subtitle"
+          value={contentForm.heroSubtitle ?? ''}
+          disabled={!canEditContent}
+          onInput={(e: Event) => setContentForm((f) => ({ ...f, heroSubtitle: (e.target as HTMLInputElement).value }))}
+          error={Boolean(contentFieldErrors?.heroSubtitle)}
+          error-text={contentFieldErrors?.heroSubtitle}
+        />
+      </section>
+      <section className="panel form-grid form-grid--two" aria-labelledby="careers-intro-seo">
+        <h2 id="careers-intro-seo" className="form-grid__full">SEO (optional)</h2>
+        <OutlinedTextField
+          label="Meta title"
+          value={contentForm.metaTitle ?? ''}
+          disabled={!canEditContent}
+          onInput={(e: Event) => setContentForm((f) => ({ ...f, metaTitle: (e.target as HTMLInputElement).value }))}
+          error={Boolean(contentFieldErrors?.metaTitle)}
+          error-text={contentFieldErrors?.metaTitle}
+        />
+        <OutlinedTextField
+          label="Meta description"
+          type="textarea"
+          rows={2}
+          value={contentForm.metaDescription ?? ''}
+          disabled={!canEditContent}
+          onInput={(e: Event) => setContentForm((f) => ({ ...f, metaDescription: (e.target as HTMLTextAreaElement).value }))}
+          error={Boolean(contentFieldErrors?.metaDescription)}
+          error-text={contentFieldErrors?.metaDescription}
+        />
       </section>
 
+      {canEditContent && (
+        <div className="form-actions">
+          <FilledButton onClick={submitContent} disabled={savingContent}>
+            <Icon slot="icon" aria-hidden="true">save</Icon>
+            {savingContent ? 'Saving…' : 'Save intro'}
+          </FilledButton>
+        </div>
+      )}
+
       <section aria-labelledby="careers-jobs">
-        <header className="page-head">
+        <header className="page-head page-head--section">
           <h2 id="careers-jobs">Job listings</h2>
           <div className="page-head__actions">
             {canCreate && (
-              <OutlinedButton onClick={() => addDialogRef.current?.show()}>
+              <OutlinedButton onClick={() => navigate('/account/cms/careers/new')}>
                 <Icon slot="icon" aria-hidden="true">add</Icon>
                 New job listing
               </OutlinedButton>
@@ -367,17 +339,6 @@ export function CareersPage() {
         />
       </section>
 
-      {canCreate && <CareersJobFormDialog dialogRef={addDialogRef} onSave={(input, status) => saveJob(input, status)} />}
-
-      {canEdit && editingJob && (
-        <CareersJobFormDialog
-          key={editingJob.id}
-          dialogRef={editDialogRef}
-          job={editingJob}
-          onSave={(input, status) => saveJob(input, status, editingJob)}
-          onClose={() => setEditingJob(null)}
-        />
-      )}
       {ConfirmDialog}
     </div>
   );

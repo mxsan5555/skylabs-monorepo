@@ -7,6 +7,12 @@ import { BlogList } from './blog-list';
 
 let grantedPermissions: Set<string>;
 
+const navigateMock = vi.fn();
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+  return { ...actual, useNavigate: () => navigateMock };
+});
+
 vi.mock('@skylabs-monorepo/shared-auth/react', () => ({
   useAuth: () => ({
     token: 'test-token',
@@ -19,10 +25,6 @@ const createBlogPostMock = vi.fn();
 const updateBlogPostMock = vi.fn();
 const setBlogPostStatusMock = vi.fn();
 const deleteBlogPostMock = vi.fn();
-// BlogList fetches the category picker options once on mount (see its own `useEffect`) — mocked
-// to an empty resolved list so this file's tests don't need real category fixtures.
-const listBlogCategoriesMock = vi.fn();
-
 vi.mock('../../../../api/rbac/blog-posts', async () => {
   const actual = await vi.importActual<typeof import('../../../../api/rbac/blog-posts')>('../../../../api/rbac/blog-posts');
   return {
@@ -39,29 +41,6 @@ vi.mock('../../../../api/rbac/blog-posts', async () => {
     updateBlogPost: (...args: unknown[]) => updateBlogPostMock(...args),
     setBlogPostStatus: (...args: unknown[]) => setBlogPostStatusMock(...args),
     deleteBlogPost: (...args: unknown[]) => deleteBlogPostMock(...args),
-  };
-});
-
-vi.mock('../../../../api/rbac/blog-categories', async () => {
-  const actual = await vi.importActual<typeof import('../../../../api/rbac/blog-categories')>('../../../../api/rbac/blog-categories');
-  return {
-    ...actual,
-    listBlogCategories: (...args: unknown[]) => listBlogCategoriesMock(...args),
-  };
-});
-
-// BlogFormDialog (mounted for both Add + Edit regardless of open state) renders MediaUploader,
-// which hits the media API on its own — mocked the same way media-uploader.test.tsx does.
-vi.mock('../../../../api/media', async () => {
-  const actual = await vi.importActual<typeof import('../../../../api/media')>('../../../../api/media');
-  return {
-    ...actual,
-    uploadImage: vi.fn(),
-    deleteImage: vi.fn(),
-    reorderImages: vi.fn(),
-    setPrimaryImage: vi.fn(),
-    uploadVideo: vi.fn(),
-    deleteVideo: vi.fn(),
   };
 });
 
@@ -86,6 +65,7 @@ const POST: BlogPost = {
 };
 
 describe.each(['pages', 'articles'] as const)('BlogList %s', (scope) => {
+const baseRoute = scope === 'articles' ? '/account/cms/blog/articles' : '/account/cms/blog';
 function renderList() {
   return render(
     <>
@@ -139,19 +119,10 @@ async function dispatchRowActionUntil(action: string, assert: () => void, rowInd
   });
 }
 
-// Text fields cannot be driven under jsdom, so tests that submit an unedited form switch the
-// "nothing changed" guard off here; the tests about the guard itself turn it on.
-const guard = vi.hoisted(() => ({ on: false }));
-vi.mock('../../../../utils/dirty', async (orig) =>
-  (await import('../../../../utils/dirty-test-support')).withGuardToggle(await orig(), guard),
-);
-
 beforeEach(() => {
   vi.clearAllMocks();
-  guard.on = false;
   grantedPermissions = new Set([`cms.blog.${scope}:create`, `cms.blog.${scope}:edit`, `cms.blog.${scope}:delete`]);
   listBlogPostsMock.mockResolvedValue({ data: [POST], meta: { total: 1 } });
-  listBlogCategoriesMock.mockResolvedValue({ data: [{ id: 'cat-1', name: 'Wellness', slug: 'wellness', description: '', isActive: true, sortOrder: 0, createdAt: '', updatedAt: '' }] });
 });
 
 afterEach(() => {
@@ -181,11 +152,10 @@ describe('BlogList', () => {
     expect(table().getAttribute('rows')).toContain('Deep Tissue Massage Benefits');
   });
 
-  it('fetches the category picker options via listBlogCategories() on mount and renders the row\'s category name (from the post\'s category relation, not a hardcoded slug)', async () => {
+  it("renders the row's category name from the post's category relation, not a hardcoded slug", async () => {
     renderList();
     await waitForTableLoaded(1);
 
-    expect(listBlogCategoriesMock).toHaveBeenCalledWith('test-token', { pageSize: 100 });
     expect(table().getAttribute('rows')).toContain('Wellness');
   });
 
@@ -197,47 +167,19 @@ describe('BlogList', () => {
     const rows = JSON.parse(table().getAttribute('rows') ?? '[]') as { Category: string }[];
     expect(rows[0].Category).toBe('—');
   });
-  it('saving an edited post with nothing changed makes no API call and shows no "updated" message', async () => {
-    guard.on = true;
+  it('"New" opens the add page for the scope instead of a dialog', async () => {
     renderList();
     await waitForTableLoaded(1);
-
-    await dispatchRowActionUntil('edit', () => {
-      const dialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit blog post'));
-      if (!dialog) throw new Error('Edit dialog not yet showing the pre-filled post');
-    });
-    const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit blog post'))!;
-    fireEvent.click(editDialog.querySelector('md-filled-button') as HTMLElement);
-
-    expect(await screen.findByText('No changes to save.')).toBeTruthy();
-    expect(updateBlogPostMock).not.toHaveBeenCalled();
-    expect(screen.queryByText('Blog post updated.')).toBeNull();
+    fireEvent.click(screen.getByText(scope === 'articles' ? 'New article' : 'New page'));
+    expect(navigateMock).toHaveBeenCalledWith(`${baseRoute}/new`);
   });
 
-
-  it('edit opens the dialog pre-filled — Save resubmits the row\'s own fields via updateBlogPost', async () => {
-    updateBlogPostMock.mockResolvedValue({ data: { ...POST, title: 'Deep Tissue Massage Benefits' } });
+  it('the edit row action opens the edit page for that row', async () => {
     renderList();
     await waitForTableLoaded(1);
-
-    // The Edit dialog's key changes from 'edit-empty' to the post id once editingPost is set,
-    // remounting BlogFormDialog with `post={editingPost}` — its headline flips from "New blog
-    // post" to "Edit blog post" once that happens. Dispatch is retried (see
-    // `dispatchRowActionUntil`'s doc comment) since the row-action listener may not yet be
-    // subscribed with the loaded post the first time this poll runs.
     await dispatchRowActionUntil('edit', () => {
-      const dialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit blog post'));
-      if (!dialog) throw new Error('Edit dialog not yet showing the pre-filled post');
+      expect(navigateMock).toHaveBeenCalledWith(`${baseRoute}/${POST.id}/edit`);
     });
-    const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit blog post'))!;
-    const editSaveButton = editDialog.querySelector('md-filled-button') as HTMLElement;
-    fireEvent.click(editSaveButton);
-
-    await waitFor(() => expect(updateBlogPostMock).toHaveBeenCalledOnce());
-    const [token, id, payload] = updateBlogPostMock.mock.calls[0];
-    expect(token).toBe('test-token');
-    expect(id).toBe(POST.id);
-    expect(payload).toEqual(expect.objectContaining({ title: POST.title, slug: POST.slug, author: POST.author }));
   });
 
   it('the publish/unpublish row action calls setBlogPostStatus with the flipped status', async () => {

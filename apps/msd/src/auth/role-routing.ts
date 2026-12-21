@@ -48,7 +48,7 @@ export function isCustomerAccountUser(bootstrap: BootstrapResponse): boolean {
   return isCustomerUser(bootstrap) && !isStaffUser(bootstrap);
 }
 
-/** A signed-in customer who is not yet a vendor: sees "Become a vendor" in their account. */
+/** A signed-in customer who is not yet a vendor: sees "Partner with us" in their account. */
 export function canApplyAsVendor(bootstrap: BootstrapResponse): boolean {
   return isCustomerAccountUser(bootstrap) && !isMemberUser(bootstrap);
 }

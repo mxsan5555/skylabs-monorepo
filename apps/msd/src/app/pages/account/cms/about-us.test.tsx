@@ -180,7 +180,7 @@ describe('AboutUsPage', () => {
 
     fireEvent.click(saveButton());
 
-    expect(await screen.findByText('Hero title is too long.')).toBeTruthy();
+    await waitFor(() => expect(document.querySelector('[error-text="Hero title is too long."]')).not.toBeNull());
     expect(await screen.findByText('Fix the highlighted fields and try again.')).toBeTruthy();
   });
 

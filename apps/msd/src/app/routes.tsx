@@ -59,6 +59,7 @@ const VendorTherapists = lazy(() => import('./pages/account/vendors/vendor-thera
 const VendorDeals = lazy(() => import('./pages/account/vendors/vendor-deals').then((m) => ({ default: m.VendorDeals })));
 const VendorProducts = lazy(() => import('./pages/account/vendors/vendor-products').then((m) => ({ default: m.VendorProducts })));
 const CategoryManagement = lazy(() => import('./pages/account/masters/categories').then((m) => ({ default: m.CategoryManagement })));
+const CategoryFormPage = lazy(() => import('./pages/account/masters/category-form-page').then((m) => ({ default: m.CategoryFormPage })));
 const PopularTagManagement = lazy(() => import('./pages/account/masters/popular-tags').then((m) => ({ default: m.PopularTagManagement })));
 const PopularTreatmentManagement = lazy(() => import('./pages/account/masters/popular-treatments').then((m) => ({ default: m.PopularTreatmentManagement })));
 const PromotionManagement = lazy(() => import('./pages/account/masters/promotions').then((m) => ({ default: m.PromotionManagement })));
@@ -69,6 +70,7 @@ const HomeTagSectionsManagement = lazy(() => import('./pages/account/masters/hom
 const HomeTagSectionsStatePage = lazy(() => import('./pages/account/masters/home-tag-sections-state').then((m) => ({ default: m.HomeTagSectionsStatePage })));
 const HomeTagSectionsBuilder = lazy(() => import('./pages/account/masters/home-tag-sections-builder').then((m) => ({ default: m.HomeTagSectionsBuilder })));
 const BlogList = lazy(() => import('./pages/account/cms/blog-list').then((m) => ({ default: m.BlogList })));
+const BlogFormPage = lazy(() => import('./pages/account/cms/blog-form-page').then((m) => ({ default: m.BlogFormPage })));
 const BlogDetailAdmin = lazy(() => import('./pages/account/cms/blog-detail-admin').then((m) => ({ default: m.BlogDetailAdmin })));
 const BlogCategoriesList = lazy(() => import('./pages/account/cms/blog-categories-list').then((m) => ({ default: m.BlogCategoriesList })));
 const AboutUsPage = lazy(() => import('./pages/account/cms/about-us').then((m) => ({ default: m.AboutUsPage })));
@@ -76,7 +78,9 @@ const ContactUsPage = lazy(() => import('./pages/account/cms/contact-us').then((
 const FaqList = lazy(() => import('./pages/account/cms/faq-list').then((m) => ({ default: m.FaqList })));
 const HowItWorksPage = lazy(() => import('./pages/account/cms/how-it-works').then((m) => ({ default: m.HowItWorksPage })));
 const CareersPage = lazy(() => import('./pages/account/cms/careers').then((m) => ({ default: m.CareersPage })));
+const CareersJobFormPage = lazy(() => import('./pages/account/cms/careers-job-form-page').then((m) => ({ default: m.CareersJobFormPage })));
 const LegalPagesList = lazy(() => import('./pages/account/cms/legal-pages-list').then((m) => ({ default: m.LegalPagesList })));
+const LegalPageFormPage = lazy(() => import('./pages/account/cms/legal-page-form-page').then((m) => ({ default: m.LegalPageFormPage })));
 const SocialMediaList = lazy(() => import('./pages/account/cms/social-media-list').then((m) => ({ default: m.SocialMediaList })));
 const ProductManagement = lazy(() => import('./pages/account/products/products').then((m) => ({ default: m.ProductManagement })));
 const OrderManagement = lazy(() => import('./pages/account/orders/orders').then((m) => ({ default: m.OrderManagement })));
@@ -858,12 +862,44 @@ export function AppRoutes() {
               </RequirePermission>
             }
           />
+          <Route
+            path="/account/masters/categories/new"
+            element={
+              <RequirePermission menuKey="masters.categories" action="create">
+                <CategoryFormPage scope="top" />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/account/masters/categories/:id/edit"
+            element={
+              <RequirePermission menuKey="masters.categories" action="edit">
+                <CategoryFormPage scope="top" />
+              </RequirePermission>
+            }
+          />
 
           <Route
             path="/account/masters/sub-categories"
             element={
               <RequirePermission menuKey="masters.sub-categories">
                 <CategoryManagement scope="sub" />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/account/masters/sub-categories/new"
+            element={
+              <RequirePermission menuKey="masters.categories" action="create">
+                <CategoryFormPage scope="sub" />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/account/masters/sub-categories/:id/edit"
+            element={
+              <RequirePermission menuKey="masters.categories" action="edit">
+                <CategoryFormPage scope="sub" />
               </RequirePermission>
             }
           />
@@ -965,10 +1001,42 @@ export function AppRoutes() {
             }
           />
           <Route
+            path="/account/cms/blog/new"
+            element={
+              <RequirePermission menuKey="cms.blog.pages" action="create">
+                <BlogFormPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/account/cms/blog/:id/edit"
+            element={
+              <RequirePermission menuKey="cms.blog.pages" action="edit">
+                <BlogFormPage />
+              </RequirePermission>
+            }
+          />
+          <Route
             path="/account/cms/blog/articles"
             element={
               <RequirePermission menuKey="cms.blog.articles">
                 <BlogList scope="articles" />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/account/cms/blog/articles/new"
+            element={
+              <RequirePermission menuKey="cms.blog.articles" action="create">
+                <BlogFormPage scope="articles" />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/account/cms/blog/articles/:id/edit"
+            element={
+              <RequirePermission menuKey="cms.blog.articles" action="edit">
+                <BlogFormPage scope="articles" />
               </RequirePermission>
             }
           />
@@ -1037,10 +1105,34 @@ export function AppRoutes() {
             }
           />
           <Route
+            path="/account/cms/careers/new"
+            element={
+              <RequirePermission menuKey="cms.careers" action="create">
+                <CareersJobFormPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/account/cms/careers/:id/edit"
+            element={
+              <RequirePermission menuKey="cms.careers" action="edit">
+                <CareersJobFormPage />
+              </RequirePermission>
+            }
+          />
+          <Route
             path="/account/cms/legal-pages"
             element={
               <RequirePermission menuKey="cms.website-pages">
                 <LegalPagesList />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/account/cms/legal-pages/:id/edit"
+            element={
+              <RequirePermission menuKey="cms.website-pages" action="edit">
+                <LegalPageFormPage />
               </RequirePermission>
             }
           />

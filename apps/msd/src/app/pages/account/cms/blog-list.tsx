@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import type { MdDialog } from '@material/web/dialog/dialog.js';
 import { useNavigate } from 'react-router-dom';
 import { OutlinedButton, Icon } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
+import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import * as blogPostsApi from '../../../../api/rbac/blog-posts';
-import type { BlogPost, BlogPostInput } from '../../../../api/rbac/blog-posts';
-import { listBlogCategories, type BlogCategory } from '../../../../api/rbac/blog-categories';
+import type { BlogPost } from '../../../../api/rbac/blog-posts';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
 import { formatDate } from '../../../../blog/blog';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
-import { BlogFormDialog } from './blog-form-dialog';
 
 const COLUMNS = JSON.stringify([
   { key: 'Title', label: 'Title' },
@@ -32,7 +30,7 @@ const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10, search: '' };
 
 /**
  * Blog Posts admin list — mirrors `categories.tsx`'s exact `<sky-data-table>` +
- * add/edit-dialog + `window.confirm` delete pattern, gated throughout on the `cms.blog.pages`
+ * add/edit-page + confirm-dialog delete pattern, gated throughout on the `cms.blog.pages`
  * menu key (view/create/edit/delete actions) — split out from the old shared `cms.blog` key so
  * this "Pages" row toggles independently of the (currently unimplemented) "Articles" row in the
  * Role Permission Matrix; see blog-posts.routes.ts's own doc comment. Uses `showSnackbar()` for
@@ -40,6 +38,7 @@ const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10, search: '' };
  */
 export function BlogList({ scope = 'pages' }: { scope?: 'pages' | 'articles' }) {
   const { token, can } = useAuth();
+  useSetBreadcrumbs([{ label: 'CMS' }, { label: 'Blog' }, { label: scope === 'articles' ? 'Articles' : 'Pages' }]);
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const navigate = useNavigate();
   const baseRoute = scope === 'articles' ? '/account/cms/blog/articles' : '/account/cms/blog';
@@ -56,29 +55,7 @@ export function BlogList({ scope = 'pages' }: { scope?: 'pages' | 'articles' }) 
   const [params, setParams] = useState<TableParams>(DEFAULT_PARAMS);
   const [error, setError] = useState('');
 
-  // Loaded once for the category picker in the add/edit dialogs (and this list's own Category
-  // column display) — a blog post's `categoryId` is now a real FK, not a free-text slug (see
-  // `api/rbac/blog-posts.ts`'s own doc comment).
-  const [categories, setCategories] = useState<BlogCategory[]>([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
-
-  useEffect(() => {
-    setCategoriesLoading(true);
-    listBlogCategories(token, { pageSize: 100 })
-      .then(({ data }) => setCategories(data))
-      .catch(() => setCategories([]))
-      .finally(() => setCategoriesLoading(false));
-  }, [token]);
-
-  const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
-  const addDialogRef = useRef<MdDialog>(null);
-  const editDialogRef = useRef<MdDialog>(null);
   const tableRef = useRef<HTMLElement>(null);
-
-  // Open the keyed dialog only after React commits its selected article.
-  useEffect(() => {
-    if (editingPost) editDialogRef.current?.show();
-  }, [editingPost]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -104,18 +81,6 @@ export function BlogList({ scope = 'pages' }: { scope?: 'pages' | 'articles' }) 
   useEffect(() => {
     load();
   }, [load]);
-
-  const save = async (input: BlogPostInput, existing?: BlogPost) => {
-    if (existing) {
-      const { data } = await blogApi.updateBlogPost(token, existing.id, input);
-      setPosts((prev) => prev.map((p) => (p.id === data.id ? data : p)));
-      return data;
-    }
-    const { data } = await blogApi.createBlogPost(token, input);
-    setPosts((prev) => [...prev, data]);
-    setTotal((t) => t + 1);
-    return data;
-  };
 
   const toggleStatus = useCallback(async (post: BlogPost) => {
     setError('');
@@ -187,7 +152,7 @@ export function BlogList({ scope = 'pages' }: { scope?: 'pages' | 'articles' }) 
       if (detail.action === 'view') {
         navigate(`${baseRoute}/${post.id}`);
       } else if (detail.action === 'edit') {
-        setEditingPost(post);
+        navigate(`${baseRoute}/${post.id}/edit`);
       } else if (detail.action === 'toggle-status') {
         toggleStatus(post);
       } else if (detail.action === 'delete') {
@@ -214,7 +179,7 @@ export function BlogList({ scope = 'pages' }: { scope?: 'pages' | 'articles' }) 
         </div>
         <div className="page-head__actions">
           {canCreate && (
-            <OutlinedButton onClick={() => addDialogRef.current?.show()}>
+            <OutlinedButton onClick={() => navigate(`${baseRoute}/new`)}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               {scope === 'articles' ? 'New article' : 'New page'}
             </OutlinedButton>
@@ -238,30 +203,6 @@ export function BlogList({ scope = 'pages' }: { scope?: 'pages' | 'articles' }) 
         actions={actions}
       />
 
-      {canCreate && (
-        <BlogFormDialog
-          dialogRef={addDialogRef}
-          token={token}
-          scope={scope}
-          categories={categories}
-          categoriesLoading={categoriesLoading}
-          onSave={(input) => save(input)}
-        />
-      )}
-
-      {canEdit && (
-        <BlogFormDialog
-          key={editingPost?.id ?? 'edit-empty'}
-          dialogRef={editDialogRef}
-          post={editingPost ?? undefined}
-          token={token}
-          scope={scope}
-          categories={categories}
-          categoriesLoading={categoriesLoading}
-          onSave={(input) => save(input, editingPost ?? undefined)}
-          onClose={() => setEditingPost(null)}
-        />
-      )}
       {ConfirmDialog}
     </div>
   );

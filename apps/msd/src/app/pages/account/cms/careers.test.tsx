@@ -1,4 +1,5 @@
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SnackbarHost } from '../../../../snackbar/snackbar';
 import { ApiRequestError } from '../../../../api/rbac/client';
@@ -6,6 +7,12 @@ import type { CareersJobListing, CareersPageContent } from '../../../../api/rbac
 import { CareersPage } from './careers';
 
 let grantedPermissions: Set<string>;
+
+const navigateMock = vi.fn();
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+  return { ...actual, useNavigate: () => navigateMock };
+});
 
 vi.mock('@skylabs-monorepo/shared-auth/react', () => ({
   useAuth: () => ({
@@ -66,7 +73,9 @@ const JOB: CareersJobListing = {
 function renderPage() {
   return render(
     <>
-      <CareersPage />
+      <MemoryRouter>
+        <CareersPage />
+      </MemoryRouter>
       <SnackbarHost />
     </>,
   );
@@ -177,23 +186,6 @@ describe('CareersPage', () => {
     expect(screen.queryByText('Careers content saved.')).toBeNull();
   });
 
-  it('saving a job listing with nothing edited makes no API call and shows no "Job listing updated."', async () => {
-    guard.on = true;
-    renderPage();
-    await waitForTableLoaded(1);
-
-    await dispatchRowActionUntil('edit', () => {
-      const dialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit job listing'));
-      if (!dialog) throw new Error('Edit dialog not yet showing');
-    });
-    const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit job listing'))!;
-    fireEvent.click(Array.from(editDialog.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save')) as HTMLElement);
-
-    expect(await screen.findByText('No changes to save.')).toBeTruthy();
-    expect(updateCareersJobMock).not.toHaveBeenCalled();
-    expect(screen.queryByText('Job listing updated.')).toBeNull();
-  });
-
   it('Save intro calls updateCareersContent and shows a success snackbar', async () => {
     updateCareersContentMock.mockResolvedValue({ data: CONTENT });
     renderPage();
@@ -217,49 +209,22 @@ describe('CareersPage', () => {
 
     fireEvent.click(saveIntroButton());
 
-    expect(await screen.findByText('Too long.')).toBeTruthy();
+    await waitFor(() => expect(document.querySelector('[error-text="Too long."]')).not.toBeNull());
   });
 
-  it('"New job listing" opens the create dialog, which rejects an empty submit client-side without calling createCareersJob', async () => {
+  it('"New job listing" opens the add page', async () => {
     renderPage();
     await waitForTableLoaded(1);
-
-    const newJobButton = Array.from(document.querySelectorAll('md-outlined-button')).find((el) => el.textContent?.includes('New job listing'));
-    if (!newJobButton) throw new Error('New job listing button not found');
-    fireEvent.click(newJobButton);
-    const addDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('New job listing'))!;
-    const saveBtn = Array.from(addDialog.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save')) as HTMLElement;
-    fireEvent.click(saveBtn);
-
-    await waitFor(() =>
-      expect(
-        screen.getByText('Job title, department, location, employment type, description, responsibilities, and requirements are required.'),
-      ).toBeTruthy(),
-    );
-    expect(createCareersJobMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('New job listing'));
+    expect(navigateMock).toHaveBeenCalledWith('/account/cms/careers/new');
   });
 
-  it('edit opens the dialog pre-filled — Save resubmits via updateCareersJob (status unchanged, no extra status call)', async () => {
-    updateCareersJobMock.mockResolvedValue({ data: { ...JOB, jobTitle: 'Massage Therapist (Updated)' } });
+  it('the edit row action opens the edit page for that row', async () => {
     renderPage();
     await waitForTableLoaded(1);
-
     await dispatchRowActionUntil('edit', () => {
-      const dialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit job listing'));
-      if (!dialog) throw new Error('Edit dialog not yet showing');
+      expect(navigateMock).toHaveBeenCalledWith(`/account/cms/careers/${JOB.id}/edit`);
     });
-    const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit job listing'))!;
-    const saveBtn = Array.from(editDialog.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save')) as HTMLElement;
-    fireEvent.click(saveBtn);
-
-    await waitFor(() => expect(updateCareersJobMock).toHaveBeenCalledOnce());
-    const [token, id, payload] = updateCareersJobMock.mock.calls[0];
-    expect(token).toBe('test-token');
-    expect(id).toBe(JOB.id);
-    expect(payload).toEqual(expect.objectContaining({ jobTitle: JOB.jobTitle, department: JOB.department }));
-    // The dialog's own status select is pre-seeded from `job.status` ('DRAFT'), unchanged by this
-    // submit, so `saveJob` must never fire the separate status route on top of the main update.
-    expect(setCareersJobStatusMock).not.toHaveBeenCalled();
   });
 
   it('the publish/unpublish row action calls setCareersJobStatus with the flipped status', async () => {

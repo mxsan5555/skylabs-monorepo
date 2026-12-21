@@ -62,6 +62,10 @@ export function listCategories(
   return apiGet<Category[]>(`/categories${toQuery(opts)}`, token);
 }
 
+export function getCategory(token: string | null, id: string) {
+  return apiGet<Category>(`/categories/${id}`, token);
+}
+
 export function createCategory(token: string | null, input: CategoryInput) {
   return apiPost<Category>('/categories', token, input);
 }

@@ -49,35 +49,21 @@ describe('HeaderActions hydration', () => {
   });
 });
 
-/** ST-01: "Become a Vendor" opens the public vendor sign-up page. */
-describe('HeaderActions Become a Vendor link', () => {
+/** The vendor sign-up entry lives in My Account (and the footer), never in the header. */
+describe('HeaderActions vendor link', () => {
   afterEach(() => {
     auth.isAuthenticated = true;
   });
 
-  it('is hidden once signed in, because it lives in My Account', () => {
-    render(ui);
-    expect(screen.queryByRole('link', { name: content.header.becomeMember })).toBeNull();
+  it.each([true, false])('is not in the header (signed in: %s)', (signedIn) => {
+    auth.isAuthenticated = signedIn;
+    const { container } = render(ui);
+    expect(container.querySelector('a[href="/become-vendor"]')).toBeNull();
   });
 
-  it('opens /become-vendor before sign-in', () => {
-    auth.isAuthenticated = false;
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <HeaderActions />
-        <Routes>
-          <Route path="*" element={<CurrentPath />} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    fireEvent.click(screen.getByRole('link', { name: content.header.becomeMember }));
-    expect(screen.getByTestId('path').textContent).toBe('/become-vendor');
-  });
-
-  it('points at a route the app serves with the vendor sign-up page', () => {
+  it('still routes /become-vendor to the vendor sign-up page', () => {
     const routes = readFileSync(join(__dirname, '../../routes.tsx'), 'utf8');
-    expect(content.header.becomeMemberTo).toBe('/become-vendor');
-    expect(routes).toContain(`<Route path="${content.header.becomeMemberTo}" element={<BecomeVendor />} />`);
+    expect(routes).toContain('<Route path="/become-vendor" element={<BecomeVendor />} />');
   });
 });
 

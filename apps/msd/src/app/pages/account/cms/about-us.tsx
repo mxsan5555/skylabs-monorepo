@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FilledButton, Icon, OutlinedTextField } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
+import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import { getAboutUs, updateAboutUs, type AboutUsContent, type AboutUsInput } from '../../../../api/rbac/site-content';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { MediaUploader } from '../../../components/media-uploader';
@@ -51,6 +52,7 @@ function toPayload(form: AboutUsInput): AboutUsInput {
  */
 export function AboutUsPage() {
   const { token, can } = useAuth();
+  useSetBreadcrumbs([{ label: 'CMS' }, { label: 'Static' }, { label: 'About Us' }]);
   const canEdit = can('cms.about-us', 'edit');
 
   const [aboutUs, setAboutUs] = useState<AboutUsContent | null>(null);
@@ -119,7 +121,7 @@ export function AboutUsPage() {
   }
 
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-form">
       <title>About Us · MSD</title>
       <meta name="robots" content="noindex" />
       <header className="page-head">
@@ -132,56 +134,64 @@ export function AboutUsPage() {
 
       {error && <p className="error-state" role="alert">{error}</p>}
 
-      <div className="form-grid">
+      <section className="panel form-grid form-grid--two" aria-labelledby="about-hero">
+        <h2 id="about-hero" className="form-grid__full">Hero</h2>
         <OutlinedTextField
           label="Hero title"
           value={form.heroTitle ?? ''}
           disabled={!canEdit}
           onInput={(e: Event) => setForm((f) => ({ ...f, heroTitle: (e.target as HTMLInputElement).value }))}
+          error={Boolean(fieldErrors?.heroTitle)}
+          error-text={fieldErrors?.heroTitle}
         />
-        {fieldErrors?.heroTitle && <p className="error-state" role="alert">{fieldErrors.heroTitle}</p>}
-
         <OutlinedTextField
           label="Hero subtitle"
           value={form.heroSubtitle ?? ''}
           disabled={!canEdit}
           onInput={(e: Event) => setForm((f) => ({ ...f, heroSubtitle: (e.target as HTMLInputElement).value }))}
+          error={Boolean(fieldErrors?.heroSubtitle)}
+          error-text={fieldErrors?.heroSubtitle}
         />
-        {fieldErrors?.heroSubtitle && <p className="error-state" role="alert">{fieldErrors.heroSubtitle}</p>}
-
         <OutlinedTextField
+          className="form-grid__full"
           label="Mission statement"
           type="textarea"
           rows={4}
           value={form.missionStatement ?? ''}
           disabled={!canEdit}
           onInput={(e: Event) => setForm((f) => ({ ...f, missionStatement: (e.target as HTMLTextAreaElement).value }))}
+          error={Boolean(fieldErrors?.missionStatement)}
+          error-text={fieldErrors?.missionStatement}
         />
-        {fieldErrors?.missionStatement && <p className="error-state" role="alert">{fieldErrors.missionStatement}</p>}
-
+      </section>
+      <section className="panel form-grid form-grid--two" aria-labelledby="about-body">
+        <h2 id="about-body" className="form-grid__full">Content</h2>
         <BlogBlockEditor blocks={form.body ?? []} onChange={(body) => setForm((f) => ({ ...f, body }))} />
         {fieldErrors?.body && <p className="error-state" role="alert">{fieldErrors.body}</p>}
-
-        <fieldset className="form-grid">
-          <legend>SEO (optional)</legend>
-          <OutlinedTextField
-            label="Meta title"
-            value={form.metaTitle ?? ''}
-            disabled={!canEdit}
-            onInput={(e: Event) => setForm((f) => ({ ...f, metaTitle: (e.target as HTMLInputElement).value }))}
-          />
-          {fieldErrors?.metaTitle && <p className="error-state" role="alert">{fieldErrors.metaTitle}</p>}
-          <OutlinedTextField
-            label="Meta description"
-            type="textarea"
-            rows={2}
-            value={form.metaDescription ?? ''}
-            disabled={!canEdit}
-            onInput={(e: Event) => setForm((f) => ({ ...f, metaDescription: (e.target as HTMLTextAreaElement).value }))}
-          />
-          {fieldErrors?.metaDescription && <p className="error-state" role="alert">{fieldErrors.metaDescription}</p>}
-        </fieldset>
-
+      </section>
+      <section className="panel form-grid form-grid--two" aria-labelledby="about-seo">
+        <h2 id="about-seo" className="form-grid__full">SEO (optional)</h2>
+        <OutlinedTextField
+          label="Meta title"
+          value={form.metaTitle ?? ''}
+          disabled={!canEdit}
+          onInput={(e: Event) => setForm((f) => ({ ...f, metaTitle: (e.target as HTMLInputElement).value }))}
+          error={Boolean(fieldErrors?.metaTitle)}
+          error-text={fieldErrors?.metaTitle}
+        />
+        <OutlinedTextField
+          label="Meta description"
+          type="textarea"
+          rows={2}
+          value={form.metaDescription ?? ''}
+          disabled={!canEdit}
+          onInput={(e: Event) => setForm((f) => ({ ...f, metaDescription: (e.target as HTMLTextAreaElement).value }))}
+          error={Boolean(fieldErrors?.metaDescription)}
+          error-text={fieldErrors?.metaDescription}
+        />
+      </section>
+      <section className="panel form-grid form-grid--two" aria-labelledby="about-images">
+        <h2 id="about-images" className="form-grid__full">Images</h2>
         <MediaUploader
           entityType="about-us"
           entityId={aboutUs?.id ?? null}
@@ -190,7 +200,7 @@ export function AboutUsPage() {
           hideVideo
           token={token}
         />
-      </div>
+      </section>
 
       {canEdit && (
         <div className="form-actions">

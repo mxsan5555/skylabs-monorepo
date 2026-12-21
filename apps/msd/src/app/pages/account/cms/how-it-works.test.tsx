@@ -77,6 +77,26 @@ function renderPage() {
   );
 }
 
+/** The steps table is the page's only `sky-data-table`; its rows are a JSON attribute. */
+function stepsTable(): HTMLElement {
+  const el = document.querySelector('sky-data-table');
+  if (!el) throw new Error('steps table not found');
+  return el as HTMLElement;
+}
+
+async function stepsLoaded(...titles: string[]): Promise<void> {
+  await waitFor(() => {
+    const rows = stepsTable().getAttribute('rows') ?? '';
+    for (const title of titles) expect(rows).toContain(title);
+  });
+}
+
+/** Fires a row action of the steps table (after the listener effect has re-subscribed). */
+async function stepAction(action: string, rowIndex: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  fireEvent(stepsTable(), new CustomEvent('sky-dt-row-action', { detail: { action, row: {}, rowIndex } }));
+}
+
 function saveIntroButton(): HTMLElement {
   const btn = Array.from(document.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save intro'));
   if (!btn) throw new Error('Save intro button not found');
@@ -109,7 +129,7 @@ beforeEach(() => {
  * Then: each action calls its matching API function with the expected payload
  *
  * Edge cases:
- * - no steps yet renders "No steps yet." instead of an empty list
+ * - no steps yet renders an empty steps table
  * - a load failure for either the intro or the steps renders its own error message
  * - a caller with no `cms.how-it-works` permissions sees no Save/Add/reorder/delete affordances
  */
@@ -122,17 +142,17 @@ describe('HowItWorksPage', () => {
     // resolved, so waiting on it also proves the intro load completed. Field *values* aren't
     // asserted directly (`@lit/react`-wrapped Material text fields don't reflect live value in a
     // way `getByDisplayValue` can see under jsdom — same documented gap as settings.test.tsx).
-    expect(await screen.findByText('Choose a Deal')).toBeTruthy();
-    expect(screen.getByText('Book a Slot')).toBeTruthy();
+    await stepsLoaded('Choose a Deal', 'Book a Slot');
     expect(getHowItWorksContentMock).toHaveBeenCalledWith('test-token');
     expect(screen.getByText(/Last saved/)).toBeTruthy();
   });
 
-  it('renders "No steps yet." when there are no steps (empty state)', async () => {
+  it('renders an empty steps table when there are no steps (empty state)', async () => {
     listHowItWorksStepsMock.mockResolvedValue({ data: [] });
     renderPage();
 
-    expect(await screen.findByText('No steps yet.')).toBeTruthy();
+    await waitFor(() => expect(stepsTable().getAttribute('total')).toBe('0'));
+    expect(stepsTable().getAttribute('rows')).toBe('[]');
   });
 
   it('shows an error message when loading the intro content fails (error state)', async () => {
@@ -153,7 +173,7 @@ describe('HowItWorksPage', () => {
   it('Save intro with nothing edited makes no API call and shows no success message', async () => {
     guard.on = true;
     renderPage();
-    await screen.findByText('Choose a Deal');
+    await stepsLoaded('Choose a Deal');
 
     fireEvent.click(saveIntroButton());
 
@@ -165,9 +185,9 @@ describe('HowItWorksPage', () => {
   it('saving a step with nothing edited makes no API call and shows no "Step updated."', async () => {
     guard.on = true;
     renderPage();
-    await screen.findByText('Choose a Deal');
+    await stepsLoaded('Choose a Deal');
 
-    fireEvent.click(screen.getByLabelText('Edit Choose a Deal'));
+    await stepAction('edit', 0);
     const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit step'))!;
     fireEvent.click(Array.from(editDialog.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save')) as HTMLElement);
 
@@ -179,7 +199,7 @@ describe('HowItWorksPage', () => {
   it('Save intro calls updateHowItWorksContent and shows a success snackbar', async () => {
     updateHowItWorksContentMock.mockResolvedValue({ data: CONTENT });
     renderPage();
-    await screen.findByText('Choose a Deal');
+    await stepsLoaded('Choose a Deal');
 
     fireEvent.click(saveIntroButton());
 
@@ -195,16 +215,16 @@ describe('HowItWorksPage', () => {
       new ApiRequestError('VALIDATION_ERROR', 'Invalid request body', 422, { fieldErrors: { heroTitle: ['Too long.'] } }),
     );
     renderPage();
-    await screen.findByText('Choose a Deal');
+    await stepsLoaded('Choose a Deal');
 
     fireEvent.click(saveIntroButton());
 
-    expect(await screen.findByText('Too long.')).toBeTruthy();
+    await waitFor(() => expect(document.querySelector('[error-text="Too long."]')).not.toBeNull());
   });
 
   it('Add step opens the create dialog; a blank submit is rejected client-side without calling createHowItWorksStep', async () => {
     renderPage();
-    await screen.findByText('Choose a Deal');
+    await stepsLoaded('Choose a Deal');
 
     fireEvent.click(screen.getByText('Add step'));
     const addDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('New step'))!;
@@ -218,9 +238,9 @@ describe('HowItWorksPage', () => {
   it('Edit opens the dialog pre-filled — Save resubmits the step via updateHowItWorksStep', async () => {
     updateHowItWorksStepMock.mockResolvedValue({ data: { ...STEP_1, title: 'Choose a Deal (Updated)' } });
     renderPage();
-    await screen.findByText('Choose a Deal');
+    await stepsLoaded('Choose a Deal');
 
-    fireEvent.click(screen.getByLabelText('Edit Choose a Deal'));
+    await stepAction('edit', 0);
     const editDialog = Array.from(document.querySelectorAll('md-dialog')).find((d) => d.textContent?.includes('Edit step'))!;
     const saveBtn = Array.from(editDialog.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save')) as HTMLElement;
     fireEvent.click(saveBtn);
@@ -235,9 +255,9 @@ describe('HowItWorksPage', () => {
   it('moving a step earlier/later calls reorderHowItWorksSteps with the swapped id order', async () => {
     reorderHowItWorksStepsMock.mockResolvedValue({ data: { reordered: true } });
     renderPage();
-    await screen.findByText('Book a Slot');
+    await stepsLoaded('Book a Slot');
 
-    fireEvent.click(screen.getByLabelText('Move Book a Slot earlier'));
+    await stepAction('move-up', 1);
 
     await waitFor(() => expect(reorderHowItWorksStepsMock).toHaveBeenCalledWith('test-token', [STEP_2.id, STEP_1.id]));
   });
@@ -245,9 +265,9 @@ describe('HowItWorksPage', () => {
   it('a failed reorder reverts the local order and shows an error', async () => {
     reorderHowItWorksStepsMock.mockRejectedValue(new Error('network down'));
     renderPage();
-    await screen.findByText('Book a Slot');
+    await stepsLoaded('Book a Slot');
 
-    fireEvent.click(screen.getByLabelText('Move Book a Slot earlier'));
+    await stepAction('move-up', 1);
 
     // Renders twice by design — once as the inline `error-state` paragraph, once as the snackbar
     // (see `moveStep`'s catch block: both `setStepsError(msg)` and `showSnackbar(msg, ...)`
@@ -258,9 +278,9 @@ describe('HowItWorksPage', () => {
   it('delete confirms via the themed dialog, then calls deleteHowItWorksStep only when confirmed', async () => {
     deleteHowItWorksStepMock.mockResolvedValue({ data: null });
     renderPage();
-    await screen.findByText('Choose a Deal');
+    await stepsLoaded('Choose a Deal');
 
-    fireEvent.click(screen.getByLabelText('Delete Choose a Deal'));
+    await stepAction('delete', 0);
 
     const message = await screen.findByText(`Delete "${STEP_1.title}"? This cannot be undone.`);
     const confirmDialog = message.closest('md-dialog')!;
@@ -272,9 +292,9 @@ describe('HowItWorksPage', () => {
 
   it('delete does NOT call deleteHowItWorksStep when the confirm dialog is cancelled', async () => {
     renderPage();
-    await screen.findByText('Choose a Deal');
+    await stepsLoaded('Choose a Deal');
 
-    fireEvent.click(screen.getByLabelText('Delete Choose a Deal'));
+    await stepAction('delete', 0);
 
     const message = await screen.findByText(`Delete "${STEP_1.title}"? This cannot be undone.`);
     const confirmDialog = message.closest('md-dialog')!;
@@ -287,12 +307,10 @@ describe('HowItWorksPage', () => {
   it('hides Save intro, Add step, reorder, edit, and delete affordances when the caller has no cms.how-it-works permissions', async () => {
     grantedPermissions = new Set(); // view-only
     renderPage();
-    await screen.findByText('Choose a Deal');
+    await stepsLoaded('Choose a Deal');
 
     expect(screen.queryByText('Save intro')).toBeNull();
     expect(screen.queryByText('Add step')).toBeNull();
-    expect(screen.queryByLabelText('Move Choose a Deal later')).toBeNull();
-    expect(screen.queryByLabelText('Edit Choose a Deal')).toBeNull();
-    expect(screen.queryByLabelText('Delete Choose a Deal')).toBeNull();
+    expect(JSON.parse(stepsTable().getAttribute('actions') ?? '[]')).toEqual([]);
   });
 });
