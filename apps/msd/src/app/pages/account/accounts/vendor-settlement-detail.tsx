@@ -1,4 +1,4 @@
-import { type ChangeEvent, createElement, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { MdDialog } from '@material/web/dialog/dialog.js';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -24,6 +24,7 @@ import { getVendor, type Vendor } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
 import { skipIfUnchanged } from '../../../../utils/dirty';
+import { formatINR } from '../../../../utils/format';
 import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 
 const ENTITLEMENT_STATUS_LABEL: Record<string, string> = {
@@ -44,6 +45,46 @@ const SETTLEMENT_STATUS_LABEL: Record<string, string> = {
   FAILED: 'Failed',
   VOID: 'Void',
 };
+
+const FULFILMENT_KIND_LABEL: Record<string, string> = {
+  SERVICE_SESSION: 'Service',
+  PRODUCT_PICKUP: 'Product pickup',
+  PRODUCT_SHIPPED: 'Product shipped',
+};
+
+const PAYOUT_STATUS_LABEL: Record<string, string> = { PAID: 'Paid', PROCESSING: 'Processing', FAILED: 'Failed', VOID: 'Void' };
+
+/** Status chips: `type: 'status'` columns map the cell text to a tone. */
+const SETTLEMENT_TONES = { 'Pending fulfilment': 'neutral', 'On hold': 'warning', 'Disputed — blocked': 'error', Processing: 'info', Paid: 'success', Failed: 'error', Void: 'neutral' };
+const ENTITLEMENT_TONES = { 'Not started': 'neutral', Started: 'info', 'OTP requested': 'info', Completed: 'success', Cancelled: 'error', Refunded: 'warning' };
+
+const STATEMENT_COLUMNS = JSON.stringify([
+  { key: 'Voucher', label: 'Voucher' },
+  { key: 'Item', label: 'Item' },
+  { key: 'Fulfilment', label: 'Fulfilment' },
+  { key: 'Status', label: 'Status', type: 'status', statusMap: ENTITLEMENT_TONES },
+  { key: 'Gross', label: 'Gross' },
+  { key: 'Commission', label: 'Commission' },
+  { key: 'Vendor share', label: 'Vendor share' },
+  { key: 'Settlement', label: 'Settlement', type: 'status', statusMap: SETTLEMENT_TONES },
+]);
+const ELIGIBLE_COLUMNS = JSON.stringify([
+  { key: 'Voucher', label: 'Voucher' },
+  { key: 'Item', label: 'Item' },
+  { key: 'Hold until', label: 'Hold until' },
+  { key: 'Payable', label: 'Payable' },
+]);
+const PAYOUT_COLUMNS = JSON.stringify([
+  { key: 'Date', label: 'Date' },
+  { key: 'Amount', label: 'Amount' },
+  { key: 'Items', label: 'Items' },
+  { key: 'Reference', label: 'Reference' },
+  { key: 'Status', label: 'Status', type: 'status', statusMap: { Paid: 'success', Processing: 'info', Failed: 'error', Void: 'neutral' } },
+]);
+const AUDIT_COLUMNS = JSON.stringify([
+  { key: 'Action', label: 'Action' },
+  { key: 'When', label: 'When' },
+]);
 
 function payable(e: PurchaseEntitlement): number {
   return e.adjustments.reduce((sum, a) => sum + Number(a.amount), Number(e.memberShareAmount));
@@ -84,7 +125,7 @@ export function VendorSettlementDetailPage() {
         setVendor(v);
         setLoadError('');
       } catch (err) {
-        if (!silent) setLoadError(err instanceof ApiRequestError ? err.message : 'Could not load this member’s settlement.');
+        if (!silent) setLoadError(err instanceof ApiRequestError ? err.message : 'Could not load this vendor’s settlement.');
       } finally {
         if (!silent) setLoading(false);
       }
@@ -96,7 +137,7 @@ export function VendorSettlementDetailPage() {
     load();
   }, [load]);
 
-  const name = vendor?.businessName ?? detail?.vendor.businessName ?? 'Member';
+  const name = vendor?.businessName ?? detail?.vendor.businessName ?? 'Vendor';
   useSetBreadcrumbs([
     { label: 'Accounts' },
     { label: 'Vendor Settlements', to: '/account/accounts/vendor-settlements' },
@@ -154,18 +195,20 @@ export function VendorSettlementDetailPage() {
   const [payoutError, setPayoutError] = useState('');
   const [payoutSaving, setPayoutSaving] = useState(false);
 
-  const toggleSelected = (id: string, checked: boolean) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (checked) next.add(id);
-      else next.delete(id);
-      return next;
-    });
-  };
-
-  const toggleSelectAll = (checked: boolean) => {
-    setSelected(checked ? new Set((detail?.eligibleItems ?? []).map((e) => e.id)) : new Set());
-  };
+  // `sky-data-table` keeps its own ticks by row position, so it is remounted (new key) after a
+  // payout instead of trying to clear them from here.
+  const eligibleTableRef = useRef<HTMLElement>(null);
+  const [eligibleTableKey, setEligibleTableKey] = useState(0);
+  useEffect(() => {
+    const el = eligibleTableRef.current;
+    if (!el) return;
+    const onSelect = (e: Event) => {
+      const rows = (e as CustomEvent<{ selected: Record<string, unknown>[] }>).detail.selected;
+      setSelected(new Set(rows.map((r) => String(r['Voucher Id']))));
+    };
+    el.addEventListener('sky-dt-row-select', onSelect);
+    return () => el.removeEventListener('sky-dt-row-select', onSelect);
+  }, [detail, eligibleTableKey]);
 
   const openPayoutDialog = () => {
     if (selected.size === 0) return;
@@ -191,6 +234,7 @@ export function VendorSettlementDetailPage() {
       payoutDialogRef.current?.close();
       showSnackbar('Payout recorded.', { variant: 'success' });
       setSelected(new Set());
+      setEligibleTableKey((k) => k + 1);
       await load(true);
     } catch (err) {
       setPayoutError(err instanceof ApiRequestError ? err.message : 'Could not record this payout.');
@@ -207,7 +251,7 @@ export function VendorSettlementDetailPage() {
   if (loading) {
     return (
       <div className="admin-page admin-page--wide">
-        <p className="loading-state">Loading member settlement…</p>
+        <p className="loading-state">Loading vendor settlement…</p>
       </div>
     );
   }
@@ -224,7 +268,7 @@ export function VendorSettlementDetailPage() {
 
   return (
     <div className="admin-page admin-page--wide">
-      <title>{`${name} · Member Settlement · MSD`}</title>
+      <title>{`${name} · Vendor Settlement · MSD`}</title>
       <header className="page-head">
         <div>
           <h1>{name}</h1>
@@ -280,38 +324,27 @@ export function VendorSettlementDetailPage() {
       <section aria-labelledby="statement-title">
         <h2 id="statement-title" className="section-title">Order-wise statement ({detail.statement.length})</h2>
         {detail.statement.length === 0 ? (
-          <p className="empty-state">No vouchers yet for this member.</p>
+          <p className="empty-state">No vouchers yet for this vendor.</p>
         ) : (
-          <div className="data-table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Voucher</th>
-                  <th scope="col">Item</th>
-                  <th scope="col">Fulfilment</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Gross</th>
-                  <th scope="col">Commission</th>
-                  <th scope="col">Member share</th>
-                  <th scope="col">Settlement</th>
-                </tr>
-              </thead>
-              <tbody>
-                {detail.statement.map((row) => (
-                  <tr key={row.id}>
-                    <td>{row.voucherCode}</td>
-                    <td>{row.orderItem?.itemName ?? '—'}</td>
-                    <td>{ENTITLEMENT_STATUS_LABEL[row.entitlementStatus] ?? row.entitlementStatus}</td>
-                    <td>{row.fulfilmentKind.replace(/_/g, ' ')}</td>
-                    <td>₹{row.grossAmount}</td>
-                    <td>₹{row.commissionAmount}</td>
-                    <td>₹{payable(row).toFixed(2)}</td>
-                    <td>{SETTLEMENT_STATUS_LABEL[row.settlementStatus] ?? row.settlementStatus}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <sky-data-table no-skeleton
+            caption="Order-wise statement"
+            columns={STATEMENT_COLUMNS}
+            rows={JSON.stringify(
+              detail.statement.map((row) => ({
+                Voucher: row.voucherCode,
+                Item: row.orderItem?.itemName ?? '—',
+                Fulfilment: FULFILMENT_KIND_LABEL[row.fulfilmentKind] ?? row.fulfilmentKind,
+                Status: ENTITLEMENT_STATUS_LABEL[row.entitlementStatus] ?? row.entitlementStatus,
+                Gross: formatINR(Number(row.grossAmount)),
+                Commission: formatINR(Number(row.commissionAmount)),
+                'Vendor share': formatINR(payable(row)),
+                Settlement: SETTLEMENT_STATUS_LABEL[row.settlementStatus] ?? row.settlementStatus,
+              })),
+            )}
+            total={detail.statement.length}
+            page={1}
+            page-size={Math.max(10, detail.statement.length)}
+          />
         )}
       </section>
 
@@ -321,42 +354,25 @@ export function VendorSettlementDetailPage() {
           <p className="empty-state">Nothing is eligible for payout right now.</p>
         ) : (
           <>
-            <div className="data-table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th scope="col">
-                      {createElement('md-checkbox', {
-                        checked: selected.size === detail.eligibleItems.length,
-                        onChange: (e: ChangeEvent<HTMLElement & { checked: boolean }>) => toggleSelectAll(e.currentTarget.checked),
-                        'aria-label': 'Select all eligible items',
-                      })}
-                    </th>
-                    <th scope="col">Voucher</th>
-                    <th scope="col">Item</th>
-                    <th scope="col">Hold until</th>
-                    <th scope="col">Payable</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {detail.eligibleItems.map((row) => (
-                    <tr key={row.id}>
-                      <td>
-                        {createElement('md-checkbox', {
-                          checked: selected.has(row.id),
-                          onChange: (e: ChangeEvent<HTMLElement & { checked: boolean }>) => toggleSelected(row.id, e.currentTarget.checked),
-                          'aria-label': `Select voucher ${row.voucherCode}`,
-                        })}
-                      </td>
-                      <td>{row.voucherCode}</td>
-                      <td>{row.orderItem?.itemName ?? '—'}</td>
-                      <td>{row.holdUntil ? new Date(row.holdUntil).toLocaleString() : '—'}</td>
-                      <td>₹{payable(row).toFixed(2)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <sky-data-table no-skeleton
+              key={eligibleTableKey}
+              ref={eligibleTableRef as RefObject<HTMLElement>}
+              caption="Ready for payout"
+              columns={ELIGIBLE_COLUMNS}
+              rows={JSON.stringify(
+                detail.eligibleItems.map((row) => ({
+                  Voucher: row.voucherCode,
+                  Item: row.orderItem?.itemName ?? '—',
+                  'Hold until': row.holdUntil ? new Date(row.holdUntil).toLocaleString() : '—',
+                  Payable: formatINR(payable(row)),
+                  'Voucher Id': row.id,
+                })),
+              )}
+              total={detail.eligibleItems.length}
+              page={1}
+              page-size={Math.max(10, detail.eligibleItems.length)}
+              selectable
+            />
             {canRecordPayout ? (
               <p className="field-hint">
                 {selected.size} selected · ₹{selectedTotal.toFixed(2)} total{' '}
@@ -376,30 +392,22 @@ export function VendorSettlementDetailPage() {
         {detail.payoutHistory.length === 0 ? (
           <p className="empty-state">No payouts recorded yet.</p>
         ) : (
-          <div className="data-table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Amount</th>
-                  <th scope="col">Items</th>
-                  <th scope="col">Reference</th>
-                  <th scope="col">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {detail.payoutHistory.map((p) => (
-                  <tr key={p.id}>
-                    <td>{p.transferDate ? new Date(p.transferDate).toLocaleDateString() : new Date(p.createdAt).toLocaleDateString()}</td>
-                    <td>₹{p.amount}</td>
-                    <td>{p.items.length}</td>
-                    <td>{p.reference ?? '—'}</td>
-                    <td>{p.status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <sky-data-table no-skeleton
+            caption="Payout history"
+            columns={PAYOUT_COLUMNS}
+            rows={JSON.stringify(
+              detail.payoutHistory.map((p) => ({
+                Date: new Date(p.transferDate ?? p.createdAt).toLocaleDateString(),
+                Amount: formatINR(Number(p.amount)),
+                Items: p.items.length,
+                Reference: p.reference ?? '—',
+                Status: PAYOUT_STATUS_LABEL[p.status] ?? p.status,
+              })),
+            )}
+            total={detail.payoutHistory.length}
+            page={1}
+            page-size={Math.max(10, detail.payoutHistory.length)}
+          />
         )}
       </section>
 
@@ -408,15 +416,14 @@ export function VendorSettlementDetailPage() {
         {detail.auditTrail.length === 0 ? (
           <p className="empty-state">No payout audit entries yet.</p>
         ) : (
-          <List aria-label="Audit trail">
-            {detail.auditTrail.map((entry) => (
-              <ListItem key={entry.id}>
-                <Icon slot="start" aria-hidden="true">history</Icon>
-                <div slot="headline">{entry.action}</div>
-                <div slot="supporting-text">{new Date(entry.createdAt).toLocaleString()}</div>
-              </ListItem>
-            ))}
-          </List>
+          <sky-data-table no-skeleton
+            caption="Audit trail"
+            columns={AUDIT_COLUMNS}
+            rows={JSON.stringify(detail.auditTrail.map((entry) => ({ Action: entry.action, When: new Date(entry.createdAt).toLocaleString() })))}
+            total={detail.auditTrail.length}
+            page={1}
+            page-size={Math.max(10, detail.auditTrail.length)}
+          />
         )}
       </section>
 

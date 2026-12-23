@@ -32,7 +32,7 @@ const financeSettingsFixture = {
   productReturnHoldHours: 168,
 };
 
-const FUTURE_QR_EXPIRY = new Date('2026-12-21T10:00:00.000Z');
+const FUTURE_QR_EXPIRY = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
 const PAST_QR_EXPIRY = new Date('2026-11-01T10:00:00.000Z');
 
 function entitlementFixture(overrides: Record<string, unknown> = {}) {
@@ -585,6 +585,7 @@ describe('recordDeliveryEvidence', () => {
 describe('listFulfilmentHistory', () => {
   const row = (overrides: Record<string, unknown> = {}) => ({
     id: ENTITLEMENT_ID,
+    voucherCode: 'MSD-DL-256A',
     fulfilmentKind: 'SERVICE_SESSION',
     entitlementStatus: 'COMPLETED',
     serviceStartedAt: new Date('2026-12-01T10:00:00.000Z'),
@@ -615,7 +616,7 @@ describe('listFulfilmentHistory', () => {
       }),
     );
     expect(total).toBe(1);
-    expect(items[0]).toMatchObject({ kind: 'DEAL', itemName: 'Thai Massage', orderId: ORDER_ID, customerName: 'Priya' });
+    expect(items[0]).toMatchObject({ kind: 'DEAL', itemName: 'Thai Massage', orderId: ORDER_ID, customerName: 'Priya', voucherCode: 'MSD-DL-256A' });
     expect(items[0].scannedAt).toBeInstanceOf(Date);
   });
 

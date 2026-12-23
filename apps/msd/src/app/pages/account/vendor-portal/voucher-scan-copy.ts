@@ -6,12 +6,12 @@ import type { VoucherScanResult } from '../../../../api/rbac/vouchers';
  * except `VALID`) — shared between the Scan QR page's inline error and the Voucher Fulfilment
  * page's direct-URL error card, so the same result never reads differently in the two places.
  */
-export function scanResultCopy(result: Exclude<VoucherScanResult, 'VALID'>, entitlement: { completedAt: string | null; qrExpiresAt: string | null }): string {
+export function scanResultCopy(result: Exclude<VoucherScanResult, 'VALID'>, entitlement: { completedAt: string | null; qrExpiresAt: string | null } | null): string {
   switch (result) {
     case 'ALREADY_USED':
-      return entitlement.completedAt ? `Already used on ${formatLongDate(entitlement.completedAt)}` : 'Already used';
+      return entitlement?.completedAt ? `Already used on ${formatLongDate(entitlement.completedAt)}` : 'Already used';
     case 'EXPIRED':
-      return entitlement.qrExpiresAt ? `Expired on ${formatLongDate(entitlement.qrExpiresAt)}` : 'Expired';
+      return entitlement?.qrExpiresAt ? `Expired on ${formatLongDate(entitlement.qrExpiresAt)}` : 'Expired';
     case 'WRONG_MEMBER_BRANCH':
       return 'This voucher is for another spa';
     case 'PAYMENT_NOT_COMPLETE':

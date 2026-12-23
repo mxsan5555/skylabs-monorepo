@@ -198,7 +198,7 @@ describe('OrderManagement — reworked row mapping', () => {
     await waitForTableLoaded(1);
     const [row] = tableRows();
     expect(row.Purchase).toBe('Swedish Massage +1 more item');
-    expect(row['Purchase Detail']).toBe('Mixed Order · 2 members');
+    expect(row['Purchase Detail']).toBe('Mixed Order · 2 vendors');
   });
 
   it('falls back to "Unknown customer"-style display and "—" phone when customer data is blank', async () => {
@@ -321,14 +321,14 @@ describe('OrderManagement — URL-persisted table params', () => {
 
 /**
  * Feature: `OrderManagement scope="member"` — the Member Orders page's "Order History" tab
- * Scenario: the Member/vendor picker filter ("Search members" + "Member" select) must be
+ * Scenario: the Member/vendor picker filter ("Search vendors" + "Member" select) must be
  * completely absent for `scope="member"` (a member has no business seeing a global member
  * filter on their own order list), while everything else — pagination, search, status filter,
  * the three summary cards — still renders and functions identically to `scope="admin"`.
  *
  * Given: a member caller rendering `<OrderManagement scope="member" />`
  * When: the page loads
- * Then: no "Search members"/"Member" controls render, but the table, summary cards, and status
+ * Then: no "Search vendors"/"Member" controls render, but the table, summary cards, and status
  *       filter still do
  *
  * Edge cases:
@@ -350,7 +350,7 @@ function filterRowSelectCount(): number {
 }
 
 describe('OrderManagement — scope="member" hides the admin-only member picker', () => {
-  it('renders no "Search members"/"Member" controls, and never calls listVendors, under scope="member"', async () => {
+  it('renders no "Search vendors"/"Member" controls, and never calls listVendors, under scope="member"', async () => {
     listOrdersMock.mockResolvedValue({ data: [BASE_ORDER], meta: { total: 1 } });
     render(
       <MemoryRouter initialEntries={['/account/vendor-orders']}>
@@ -359,7 +359,7 @@ describe('OrderManagement — scope="member" hides the admin-only member picker'
     );
     await waitForTableLoaded(1);
 
-    // The whole filter row is admin-only: "Payment Status", "Search members" and "Member" are gone.
+    // The whole filter row is admin-only: "Payment Status", "Search vendors" and "Member" are gone.
     expect(filterRowTextFieldCount()).toBe(0);
     expect(filterRowSelectCount()).toBe(0);
     expect(listVendorsMock).not.toHaveBeenCalled();
@@ -423,7 +423,7 @@ describe('OrderManagement — scope="member" hides the admin-only member picker'
     listOrdersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
     renderPage();
     await waitForTableLoaded(0);
-    expect(filterRowTextFieldCount()).toBe(1); // "Search members"
+    expect(filterRowTextFieldCount()).toBe(1); // "Search vendors"
     expect(filterRowSelectCount()).toBe(2); // "Payment Status" + "Member"
   });
 });
@@ -459,11 +459,11 @@ describe('OrderManagement — member filter from the address', () => {
     renderPage('/account/orders?vendorId=vendor-1');
     await waitForTableLoaded(1);
     expect(listOrdersMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ vendorId: 'vendor-1' }));
-    expect(screen.getByText("Showing one member's orders.")).toBeTruthy();
+    expect(screen.getByText("Showing one vendor's orders.")).toBeTruthy();
 
     fireEvent.click(screen.getByRole('link', { name: 'Show all orders' }));
     await waitFor(() => expect(listOrdersMock).toHaveBeenLastCalledWith(expect.anything(), expect.not.objectContaining({ vendorId: 'vendor-1' })));
-    expect(screen.queryByText("Showing one member's orders.")).toBeNull();
+    expect(screen.queryByText("Showing one vendor's orders.")).toBeNull();
   });
 
   it('sends no vendorId and shows no filter note without the parameter', async () => {
@@ -471,7 +471,7 @@ describe('OrderManagement — member filter from the address', () => {
     renderPage();
     await waitForTableLoaded(1);
     expect(listOrdersMock).toHaveBeenCalledWith(expect.anything(), expect.not.objectContaining({ vendorId: expect.anything() }));
-    expect(screen.queryByText("Showing one member's orders.")).toBeNull();
+    expect(screen.queryByText("Showing one vendor's orders.")).toBeNull();
   });
 });
 

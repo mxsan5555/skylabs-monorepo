@@ -112,6 +112,8 @@ describe('POST /api/v1/vouchers/verify — member/branch isolation reaches the r
 
     expect(res.status).toBe(200);
     expect(res.body.data.result).toBe('WRONG_MEMBER_BRANCH');
+    // Another vendor's customer, order and payment details must never be returned.
+    expect(res.body.data.entitlement).toBeNull();
   });
 
   it('404s outright for an unknown voucher code — never confirms non-existence as a result value', async () => {

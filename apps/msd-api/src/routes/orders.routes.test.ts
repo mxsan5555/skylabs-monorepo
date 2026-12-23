@@ -112,6 +112,11 @@ beforeEach(() => {
 });
 
 describe('GET /api/v1/orders/me — item images', () => {
+  // The bare key is only returned when no public media URL is configured; don't inherit the local .env.
+  beforeEach(() => {
+    env.r2PublicUrl = '';
+  });
+
   it('returns the primary Deal image on each matching order item', async () => {
     prismaMock.order.findMany.mockResolvedValue([{
       ...orderFixture,

@@ -30,7 +30,7 @@ const ALLOWED_NEXT: Record<OrderStatus, OrderStatus[]> = {
 const orderColumns = (scope: 'admin' | 'member') => JSON.stringify([
   { key: 'Order', label: 'Order', secondaryKey: 'Order Date', width: '150px' },
   { key: 'Customer', label: 'Customer', secondaryKey: 'Customer Phone' },
-  { key: 'Purchase', label: 'Purchase / Member', secondaryKey: 'Purchase Detail' },
+  { key: 'Purchase', label: 'Purchase / Vendor', secondaryKey: 'Purchase Detail' },
   { key: 'Amount', label: 'Amount' },
   {
     key: 'Payment Status',
@@ -491,7 +491,7 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
 
       {scope === 'admin' && vendorIdParam && (
         <p className="field-hint">
-          Showing one member's orders.{' '}
+          Showing one vendor's orders.{' '}
           <Link className="text-link" to="/account/orders">
             Show all orders
           </Link>
@@ -507,7 +507,7 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
           <sky-tile-card color="tertiary" icon="hourglass_top" icon-style="surface" headline={String(counts?.pendingPayment ?? '—')} text="Awaiting Payment" />
         </CardGrid>
         <p className="field-hint">
-          {scopedByFilter ? 'Totals within your current member/search filters.' : 'Totals across every order.'} Order/Payment status
+          {scopedByFilter ? 'Totals within your current vendor/search filters.' : 'Totals across every order.'} Order/Payment status
           filters never change these three numbers — they stay a stable count of what else you've filtered to.
         </p>
 
@@ -527,16 +527,16 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
         </OutlinedSelect>
 
         <OutlinedTextField
-          label="Search members"
+          label="Search vendors"
           value={vendorSearch}
           onInput={(e: Event) => setVendorSearch((e.target as HTMLInputElement).value)}
         />
         <OutlinedSelect
-          label="Member"
+          label="Vendor"
           value={params.vendorId}
           onChange={(e: Event) => updateFilter('vendorId', (e.target as HTMLSelectElement).value)}
         >
-          <SelectOption value=""><div slot="headline">All members</div></SelectOption>
+          <SelectOption value=""><div slot="headline">All vendors</div></SelectOption>
           {vendorOptions.map((v) => (
             <SelectOption key={v.id} value={v.id}><div slot="headline">{v.businessName ?? v.id}</div></SelectOption>
           ))}

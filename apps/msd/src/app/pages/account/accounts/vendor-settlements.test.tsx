@@ -66,7 +66,7 @@ beforeEach(() => {
 });
 
 /**
- * Feature: Member Settlements — regression test for the "View" row action bug
+ * Feature: Vendor Settlements — regression test for the "View" row action bug
  * Scenario: the previous implementation gave the "View" action the magic `__view_detail__`
  * event string, which `sky-data-table` intercepts NATIVELY to open its own generic key/value
  * drawer and NEVER dispatches as a `sky-dt-row-action` custom event at all — so the row-action
@@ -106,9 +106,9 @@ describe('VendorSettlementsPage — "View" row action actually navigates (regres
 
 /**
  * Feature: Accounts Overview's "Review Payouts" deep link -> `?status=ready` round-trip
- * Scenario: the Member Settlements list reads an initial `?status=ready` from the URL on mount
+ * Scenario: the Vendor Settlements list reads an initial `?status=ready` from the URL on mount
  * and keeps it there (never silently dropped on the next page/search change) until the admin
- * explicitly clears it via "Show all members".
+ * explicitly clears it via "Show all vendors".
  */
 describe('VendorSettlementsPage — ?status=ready round-trip', () => {
   it('passes status: "ready" to listMemberSettlements and shows the "ready only" banner when the URL carries ?status=ready', async () => {
@@ -117,7 +117,7 @@ describe('VendorSettlementsPage — ?status=ready round-trip', () => {
 
     await waitFor(() => expect(listMemberSettlementsMock).toHaveBeenCalled(), LONG);
     expect(listMemberSettlementsMock).toHaveBeenCalledWith('test-token', expect.objectContaining({ status: 'ready' }));
-    expect(await findByText(/Showing only members ready for payout/, {}, LONG)).toBeTruthy();
+    expect(await findByText(/Showing only vendors ready for payout/, {}, LONG)).toBeTruthy();
   });
 
   it('never passes status at all when the URL has no ?status=ready', async () => {
@@ -128,12 +128,12 @@ describe('VendorSettlementsPage — ?status=ready round-trip', () => {
     expect(call.status).toBeUndefined();
   });
 
-  it('"Show all members" clears the ready filter and re-fetches without it', async () => {
+  it('"Show all vendors" clears the ready filter and re-fetches without it', async () => {
     listMemberSettlementsMock.mockResolvedValue({ data: [ROW], meta: { total: 1 } });
     const { findByText } = renderAt('/account/accounts/vendor-settlements?status=ready');
     await waitFor(() => expect(listMemberSettlementsMock).toHaveBeenCalled(), LONG);
 
-    const clearButton = await findByText('Show all members', {}, LONG);
+    const clearButton = await findByText('Show all vendors', {}, LONG);
     fireEvent.click(clearButton);
 
     await waitFor(() => {
@@ -144,7 +144,7 @@ describe('VendorSettlementsPage — ?status=ready round-trip', () => {
 });
 
 /**
- * Feature: Member Settlements — masked bank reference column + search/pagination round-trip
+ * Feature: Vendor Settlements — masked bank reference column + search/pagination round-trip
  */
 describe('VendorSettlementsPage — list rendering + URL-persisted search/pagination', () => {
   it('renders the masked bank reference, never the full account number', async () => {

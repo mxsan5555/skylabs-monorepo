@@ -672,7 +672,7 @@ export function RoleManagement() {
       <section className="panel" aria-label="Permission matrix">
         <h2 className="section-title">Permission Matrix</h2>
 
-        <p className="field-hint">
+        <p className="field-hint field-hint--stacked">
           Select a checkbox to grant an action and clear it to remove that
           action. V = View, C = Create, E = Edit, D = Delete. Own records
           means the user can access only their own records. Changes are

@@ -45,7 +45,12 @@ const PAGE = {
   },
 } as const;
 
-const ACTIONS = JSON.stringify([{ icon: 'visibility', label: 'View order', event: 'view-order' }]);
+const VIEW_ORDER = { icon: 'visibility', label: 'View order', event: 'view-order' };
+/** A scanned service can be re-checked on its Verify Voucher page; a product has no QR to verify. */
+const ACTIONS = {
+  services: JSON.stringify([{ icon: 'verified', label: 'Verify voucher', event: 'verify-voucher' }, VIEW_ORDER]),
+  products: JSON.stringify([VIEW_ORDER]),
+};
 
 function toRow(row: FulfilmentHistoryRow): Record<string, string> {
   return {
@@ -59,6 +64,7 @@ function toRow(row: FulfilmentHistoryRow): Record<string, string> {
     Delivered: dateText(row.completedAt),
     Status: outcome(row),
     __orderId: row.orderId,
+    __voucherCode: row.voucherCode,
   };
 }
 
@@ -119,8 +125,12 @@ export function FulfilmentHistoryPage() {
     const onAction = (e: Event) => {
       const d = (e as CustomEvent<{ action: string; row: Record<string, unknown> }>).detail;
       const orderId = d.row['__orderId'];
+      const code = d.row['__voucherCode'];
+      const state = { backTo: `${location.pathname}${location.search}` };
       if (d.action === 'view-order' && typeof orderId === 'string') {
-        navigate(`/account/vendor-orders/${orderId}`, { state: { backTo: `${location.pathname}${location.search}` } });
+        navigate(`/account/vendor-orders/${orderId}`, { state });
+      } else if (d.action === 'verify-voucher' && typeof code === 'string') {
+        navigate(`/account/vendor-orders/verify/${encodeURIComponent(code)}`, { state });
       }
     };
     el.addEventListener('sky-dt-params-change', onParams);
@@ -174,7 +184,7 @@ export function FulfilmentHistoryPage() {
         loading={loading}
         searchable
         search-placeholder={config.placeholder}
-        actions={ACTIONS}
+        actions={ACTIONS[type!]}
       />
       {!loading && !error && rows.length === 0 && (
         <p className="empty-state">{params.search ? 'Nothing matches your search.' : `No ${type === 'services' ? 'scanned services' : 'delivered products'} yet.`}</p>

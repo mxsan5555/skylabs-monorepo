@@ -1,16 +1,16 @@
 import './vendor-portal.css';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FilledButton, Icon, OutlinedButton } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
-import { verifyVoucher, startService, finishService, type VoucherVerifyResponse } from '../../../../api/rbac/vouchers';
+import { verifyVoucher, startService, finishService, type VoucherVerifyResponse, type VoucherVerifyEntitlement } from '../../../../api/rbac/vouchers';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
 import { formatLongDate } from '../../../../utils/format';
 import { StepIndicator } from '../../../components/step-indicator/step-indicator';
 import { scanResultCopy } from './voucher-scan-copy';
 
-type Entitlement = VoucherVerifyResponse['entitlement'];
+type Entitlement = VoucherVerifyEntitlement;
 type StatusTone = 'success' | 'info' | 'warning' | 'error' | 'neutral';
 
 const STATUS_LABEL: Record<Entitlement['entitlementStatus'], { label: string; tone: StatusTone }> = {
@@ -104,6 +104,9 @@ export function VoucherFulfilmentPage() {
   const { code = '' } = useParams<{ code: string }>();
   const { token } = useAuth();
   const navigate = useNavigate();
+  // Opened from a history list: Back returns there (same-app paths only), not to the Orders page.
+  const fromState = (useLocation().state as { backTo?: unknown } | null)?.backTo;
+  const backTo = typeof fromState === 'string' && fromState.startsWith('/account/') ? fromState : null;
 
   const [verify, setVerify] = useState<VoucherVerifyResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -177,9 +180,9 @@ export function VoucherFulfilmentPage() {
           <h1>Verify Voucher</h1>
           <p>Check a customer&apos;s voucher, then start and finish their service from here.</p>
         </div>
-        <OutlinedButton onClick={() => navigate('/account/vendor-orders')}>
+        <OutlinedButton onClick={() => navigate(backTo ?? '/account/vendor-orders')}>
           <Icon slot="icon" aria-hidden="true">arrow_back</Icon>
-          Back to Orders
+          {backTo ? 'Back to history' : 'Back to Orders'}
         </OutlinedButton>
       </header>
       {children}

@@ -99,6 +99,16 @@ transform doesn't type-check, which is why these don't block `msd-api:test`.
 
 ### 4.1 Admin and staff
 
+- **Refresh-token rotation and grace retry** (`services/token.service.integration.test.ts`, 17 cases,
+  real Postgres, opt-in): `TOKEN_IT_DATABASE_URL=<local db url> npx vitest run
+  apps/msd-api/src/services/token.service.integration.test.ts --config apps/msd-api/vite.config.ts`.
+  Never aim it at a shared or production database; it creates `zz-audit-token-it-*` users and deletes
+  them in `afterAll`. It covers the grace window and its boundary, one grace use per token, replay
+  after the client advanced, attacker-first then legitimate retry, concurrent grace retries and
+  concurrent rotations (never two live children), logout, admin revoke, blocked account, expired
+  token, grace off, legacy rows and the database index. Proved to catch the bug by removing the
+  `graceUsedAt: null` guard (3 cases failed), then restoring it (2026-12-23).
+
 - OTP provider tests: dummy mode uses backend environment values for Admin, Member, Sales,
   Marketing and Support; each rejects other roles' OTPs and never calls SMS. Customers can use
   their registered phone with fixed OTP `111111`. Super Admin uses only its

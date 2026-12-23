@@ -43,7 +43,7 @@ beforeEach(() => {
  */
 describe('ineligibleReason', () => {
   it('reuses the Home Hero deal checks for every tag', () => {
-    expect(ineligibleReason('NEW', { ...okDeal, vendor: { status: 'SUSPENDED' } })).toBe('Member is suspended');
+    expect(ineligibleReason('NEW', { ...okDeal, vendor: { status: 'SUSPENDED' } })).toBe('Vendor is suspended');
     expect(ineligibleReason('NEW', { ...okDeal, branch: { isActive: false } })).toBe('Branch paused');
     expect(ineligibleReason('NEW', { ...okDeal, status: 'DRAFT' })).toBe('Deal is draft');
     expect(ineligibleReason('NEW', { ...okDeal, approvalStatus: 'PENDING' })).toBe('Deal is pending');

@@ -74,7 +74,7 @@ export function CustomerPaymentsPage() {
   const tableRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    listVendors(token, { pageSize: 200 }).then(({ data }) => setVendors(data)).catch(() => setVendors([]));
+    listVendors(token, { pageSize: 100 }).then(({ data }) => setVendors(data)).catch(() => setVendors([]));
   }, [token]);
 
   const load = useCallback(async () => {

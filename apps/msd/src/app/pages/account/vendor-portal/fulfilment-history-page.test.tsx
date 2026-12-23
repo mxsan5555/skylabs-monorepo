@@ -29,6 +29,7 @@ vi.mock('react-router-dom', async () => {
 
 const SERVICE_ROW = {
   id: 'e1',
+  voucherCode: 'MSD-DL-256A',
   itemName: 'Thai Massage',
   kind: 'DEAL',
   fulfilmentKind: 'SERVICE_SESSION',
@@ -110,6 +111,25 @@ describe('FulfilmentHistoryPage', () => {
 
     fireEvent(table(), new CustomEvent('sky-dt-row-action', { detail: { action: 'view-order', row: tableRows()[0] } }));
     expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders/order-1', { state: { backTo: '/account/vendor-orders/history/services' } });
+  });
+
+  it('a scanned service can be verified: its row opens the Verify Voucher page and remembers the way back', async () => {
+    listHistoryMock.mockResolvedValue({ data: [SERVICE_ROW], meta: { total: 1 } });
+    renderAt('/account/vendor-orders/history/services');
+    await waitFor(() => expect(tableRows()).toHaveLength(1), LONG);
+
+    const actions = JSON.parse(String(attr('actions'))) as { label: string; event: string }[];
+    expect(actions.map((a) => a.event)).toEqual(['verify-voucher', 'view-order']);
+    fireEvent(table(), new CustomEvent('sky-dt-row-action', { detail: { action: 'verify-voucher', row: tableRows()[0] } }));
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders/verify/MSD-DL-256A', { state: { backTo: '/account/vendor-orders/history/services' } });
+  });
+
+  it('a delivered product has no Verify voucher action (no QR), only View order', async () => {
+    listHistoryMock.mockResolvedValue({ data: [{ ...PRODUCT_ROW, voucherCode: 'MSD-PR-1' }], meta: { total: 1 } });
+    renderAt('/account/vendor-orders/history/products');
+    await waitFor(() => expect(tableRows()).toHaveLength(1), LONG);
+    const actions = JSON.parse(String(attr('actions'))) as { event: string }[];
+    expect(actions.map((a) => a.event)).toEqual(['view-order']);
   });
 
   it('shows an empty state, an error, and a not-found for an unknown type', async () => {

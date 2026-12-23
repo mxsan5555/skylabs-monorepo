@@ -1088,7 +1088,7 @@
     "payLabel": "Pay {amount}",
     "openingPayment": "Opening payment…",
     "payingTo": "You're paying {amount} to {member}.",
-    "payingAcross": "You're paying {amount} across {count} members in one payment.",
+    "payingAcross": "You're paying {amount} across {count} vendors in one payment.",
     "unavailableHeading": "Checkout unavailable",
     "summaryNote": "Prices are checked again before you pay. Your details stay private.",
     "backLabel": "Back",

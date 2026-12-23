@@ -280,7 +280,7 @@ export function TherapistFormPage({ token }: TherapistFormPageProps) {
         )}
         {errors.branchId && <p className="error-state" role="alert">{errors.branchId}</p>}
         {!branchesLoading && !isEdit && branches.length === 0 && (
-          <p className="empty-state">This member has no branch yet. Add a branch first.</p>
+          <p className="empty-state">This vendor has no branch yet. Add a branch first.</p>
         )}
 
         {renderTextField({ label: 'Therapist Type / Service Name', required: true, value: form.therapistType, onInput: (value) => set('therapistType', value) })}

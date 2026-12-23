@@ -73,7 +73,7 @@ export function RefundsDisputesPage() {
   const [vendors, setVendors] = useState<Vendor[]>([]);
 
   useEffect(() => {
-    listVendors(token, { pageSize: 200 }).then(({ data }) => setVendors(data)).catch(() => setVendors([]));
+    listVendors(token, { pageSize: 100 }).then(({ data }) => setVendors(data)).catch(() => setVendors([]));
   }, [token]);
   const vendorName = (id: string) => vendors.find((v) => v.id === id)?.businessName ?? id;
 
@@ -225,7 +225,7 @@ export function RefundsDisputesPage() {
             <thead>
               <tr>
                 <th scope="col">Voucher</th>
-                <th scope="col">Member</th>
+                <th scope="col">Vendor</th>
                 <th scope="col">Customer</th>
                 <th scope="col">Reason</th>
                 <th scope="col">Amount</th>

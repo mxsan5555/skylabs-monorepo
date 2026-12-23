@@ -71,9 +71,9 @@ function entitlementFixture(overrides: Record<string, unknown> = {}) {
 const valid = (overrides: Record<string, unknown> = {}) => ({ data: { result: 'VALID', entitlement: entitlementFixture(overrides) } });
 const started = () => valid({ entitlementStatus: 'STARTED', serviceStartedAt: '2026-11-20T09:00:00.000Z' });
 
-function renderAt(code = CODE) {
+function renderAt(code = CODE, state?: unknown) {
   return render(
-    <MemoryRouter initialEntries={[`/account/vendor-orders/verify/${code}`]}>
+    <MemoryRouter initialEntries={[{ pathname: `/account/vendor-orders/verify/${code}`, state }]}>
       <Routes>
         <Route path="/account/vendor-orders/verify/:code" element={<VoucherFulfilmentPage />} />
       </Routes>
@@ -93,6 +93,21 @@ describe('VoucherFulfilmentPage — page chrome', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Verify Voucher' }, LONG)).toBeTruthy();
     expect(screen.getByText(/check a customer's voucher/i)).toBeTruthy();
+    clickButton('md-outlined-button', 'Back to Orders');
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders');
+  });
+
+  it('opened from a history list, Back returns to that list; a foreign or missing path falls back to Orders', async () => {
+    verifyVoucherMock.mockResolvedValue(valid());
+    const first = renderAt(CODE, { backTo: '/account/vendor-orders/history/services?x=1' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Verify Voucher' }, LONG)).toBeTruthy();
+    clickButton('md-outlined-button', 'Back to history');
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders/history/services?x=1');
+    first.unmount();
+
+    navigateMock.mockClear();
+    renderAt(CODE, { backTo: 'https://evil.example/' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Verify Voucher' }, LONG)).toBeTruthy();
     clickButton('md-outlined-button', 'Back to Orders');
     expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders');
   });

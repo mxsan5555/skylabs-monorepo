@@ -110,8 +110,8 @@ export async function sendAdminStatusNotice(notice: AdminStatusNotice): Promise<
     },
     select: { name: true, email: true },
   });
-  const who = notice.businessName?.trim() || 'A member';
-  const subject = `Member status changed: ${who} is now ${STATUS_LABEL[notice.to] ?? notice.to}`;
+  const who = notice.businessName?.trim() || 'A vendor';
+  const subject = `Vendor status changed: ${who} is now ${STATUS_LABEL[notice.to] ?? notice.to}`;
   const text =
     `${who} moved from ${STATUS_LABEL[notice.from] ?? notice.from} to ${STATUS_LABEL[notice.to] ?? notice.to}. ` +
     `Reason: ${notice.reason?.trim() || 'not recorded'}.`;

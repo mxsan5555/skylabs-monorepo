@@ -928,6 +928,12 @@ button.dashboard-stat:focus-visible {
   color: var(--md-sys-color-on-surface-variant);
 }
 
+/* Help text that stacks in a row (permission matrix): the -8px pull above is for a hint under one input. */
+.field-hint.field-hint--stacked {
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
 .opening-hours-editor__row {
   display: flex;
   align-items: center;

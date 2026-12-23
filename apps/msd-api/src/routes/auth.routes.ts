@@ -143,14 +143,8 @@ router.post('/refresh', async (req, res, next) => {
       sendError(res, 'FORBIDDEN', 'Missing or invalid CSRF token');
       return;
     }
-    const rotated = await rotateRefreshToken(refreshToken, requestMeta(req));
-    try {
-      await assertRefreshedUserMayContinue(rotated.userId);
-    } catch (err) {
-      // The session we just rotated to is for a now-blocked account — don't leave it live.
-      await revokeAllRefreshTokens(rotated.userId);
-      throw err;
-    }
+    // The guard runs before any successor session exists; a blocked account has every session revoked.
+    const rotated = await rotateRefreshToken(refreshToken, requestMeta(req), assertRefreshedUserMayContinue);
     const accessToken = signAccessToken({ sub: rotated.userId, roles: rotated.roles, app: 'msd' });
     setAuthCookies(res, rotated.token, readCsrfCookie(req));
     sendData(res, { accessToken });
@@ -177,7 +171,7 @@ router.post('/logout', async (req, res, next) => {
 
 router.post('/logout-all', authenticate, async (req, res, next) => {
   try {
-    await revokeAllRefreshTokens(req.user!.sub);
+    await revokeAllRefreshTokens(req.user!.sub, undefined, 'LOGOUT');
     clearAuthCookies(res);
     sendData(res, { message: 'All sessions revoked' });
   } catch (err) {

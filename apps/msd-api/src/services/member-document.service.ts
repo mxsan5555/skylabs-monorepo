@@ -17,7 +17,7 @@ import type { MediaFile } from './media.service';
 
 export const REQUIRED_DOCUMENT_TYPES: readonly DocumentTypeKey[] = ['AADHAAR', 'PAN', 'GST'];
 const PROVIDED_STATUSES = ['SUBMITTED', 'APPROVED'];
-const NUMBER_IN_USE_MESSAGE = 'This document number already belongs to another member.';
+const NUMBER_IN_USE_MESSAGE = 'This document number already belongs to another vendor.';
 
 export interface DocumentsSummary {
   complete: boolean;

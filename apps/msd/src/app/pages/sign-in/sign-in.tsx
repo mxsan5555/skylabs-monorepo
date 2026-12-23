@@ -120,7 +120,7 @@ export function SignIn() {
       </div>
 
       <div className="auth-card">
-        <h2>{auth.heading}</h2>
+        <h1>{auth.heading}</h1>
         <p>{auth.description}</p>
 
         <Tabs

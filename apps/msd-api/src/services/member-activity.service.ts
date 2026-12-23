@@ -96,7 +96,7 @@ export async function getMemberActivity(memberId: string): Promise<ActivityItem[
     items.push({
       kind: 'document',
       at: d.createdAt,
-      summary: `${d.documentType} document uploaded${d.uploadedOnBehalf ? ' by staff for the member' : ''}`,
+      summary: `${d.documentType} document uploaded${d.uploadedOnBehalf ? ' by staff for the vendor' : ''}`,
       detail: null,
       documentType: d.documentType,
       event: 'uploaded',

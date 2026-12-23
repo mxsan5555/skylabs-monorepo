@@ -73,13 +73,13 @@ const lower = (value: string) => value.toLowerCase().replace(/_/g, ' ');
 /** Why customers cannot see a slide's item right now, in the console's words; null when they can. */
 export function ineligibleReason({ deal, product }: EligibilityFields): string | null {
   if (deal) {
-    if (deal.vendor.status !== 'ACTIVE') return `Member is ${lower(deal.vendor.status)}`;
+    if (deal.vendor.status !== 'ACTIVE') return `Vendor is ${lower(deal.vendor.status)}`;
     if (!deal.branch.isActive) return 'Branch paused';
     if (deal.status !== 'ACTIVE') return `Deal is ${lower(deal.status)}`;
     return null;
   }
   if (!product) return 'Item removed';
-  if (product.vendor.status !== 'ACTIVE') return `Member is ${lower(product.vendor.status)}`;
+  if (product.vendor.status !== 'ACTIVE') return `Vendor is ${lower(product.vendor.status)}`;
   if (!product.isActive) return 'Product is paused';
   return null;
 }

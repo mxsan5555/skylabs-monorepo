@@ -277,16 +277,16 @@ describe('POST /api/v1/auth/logout', () => {
         updatedAt: now,
       },
     ]);
-    prismaMock.refreshSession.update.mockResolvedValue({} as never);
+    prismaMock.refreshSession.updateMany.mockResolvedValue({ count: 1 } as never);
     const res = await request(app)
       .post('/api/v1/auth/logout')
       .set('Cookie', [`msd_refresh_token=${refreshToken}`, 'msd_csrf_token=csrf-value'])
       .set('X-CSRF-Token', 'csrf-value');
     expect(res.status).toBe(200);
     expect(res.body.data.message).toBe('Logged out');
-    expect(prismaMock.refreshSession.update).toHaveBeenCalledWith({
-      where: { id: 'session-1' },
-      data: { revokedAt: expect.any(Date) },
+    expect(prismaMock.refreshSession.updateMany).toHaveBeenCalledWith({
+      where: { id: 'session-1', revokedAt: null },
+      data: { revokedAt: expect.any(Date), revokedReason: 'LOGOUT' },
     });
     expect(String(res.headers['set-cookie'])).toContain('Max-Age=0');
   });

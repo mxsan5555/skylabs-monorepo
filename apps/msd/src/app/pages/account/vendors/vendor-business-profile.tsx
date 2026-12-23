@@ -57,7 +57,7 @@ export function VendorBusinessProfile() {
       ) : (
         notFound && (
           <p className="error-state" role="alert">
-            Your member profile was not found. Please contact support.
+            Your vendor profile was not found. Please contact support.
           </p>
         )
       )}

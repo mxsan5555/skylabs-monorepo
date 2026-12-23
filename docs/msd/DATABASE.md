@@ -42,7 +42,7 @@ PostgreSQL database `msd`, schema `apps/msd-api/prisma/schema.prisma` (68 models
 | DashboardWidget | 7 | roles -> RoleDashboardWidget[] | index(module) |
 | RoleDashboardWidget | 4 | role -> Role; widget -> DashboardWidget | unique(PK roleId, widgetId); index(roleId); index(widgetId) |
 | OtpChallenge | 9 | - | index(identifier, purpose); index(expiresAt) |
-| RefreshSession | 10 | user -> User | index(userId); index(expiresAt) |
+| RefreshSession | 14 | user -> User; rotatedFrom -> RefreshSession; rotatedTo -> RefreshSession[] | index(userId); index(expiresAt); index(rotatedFromId); partial unique "RefreshSession_one_live_child" (rotatedFromId WHERE revokedAt IS NULL, SQL only) |
 | AuditLog | 11 | actor -> User | index(actorUserId); index(targetType, targetId) |
 | Notification | 13 | recipient -> User | index(recipientUserId); index(recipientUserId, isRead); index(entityType, entityId) |
 | LoginHistory | 8 | user -> User | index(userId) |
@@ -103,7 +103,12 @@ credential are not written to any model. This change makes no schema or migratio
   audited.
 - `RefreshSession` stores only the refresh-token hash plus user, creation, expiry and revocation
   metadata. Rotation carries the original `createdAt` forward to enforce the 90-day absolute
-  lifetime; no schema migration is required.
+  lifetime. Migration `20261223120000_refresh_token_grace` (additive, all nullable) adds
+  `revokedReason` (`RefreshRevokeReason`: ROTATED, LOGOUT, ADMIN_REVOKE, REPLAY_DETECTED,
+  REPLAY_GRACE, ACCOUNT_BLOCKED), `rotatedFromId`, `rotatedAt` and `graceUsedAt`, plus the partial
+  unique index that allows one live child per session. `migrate dev` will want to drop that index:
+  keep it. Apply with `migrate deploy`. Rows revoked before the migration have a null reason and
+  never get a grace retry.
 
 ## 2. Members
 

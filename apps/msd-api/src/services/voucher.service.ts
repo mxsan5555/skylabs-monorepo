@@ -109,6 +109,10 @@ export async function verifyVoucher(callerUserId: string, code: string) {
   const vendor = await getVendorByOwnerUserId(callerUserId);
   const result = classifyVoucher(entitlement, vendor);
 
+  // Ownership is classified first so a vendor never learns another vendor's customer, order or
+  // payment details: a voucher that is not theirs resolves to the bare result, no entitlement.
+  if (result === 'WRONG_MEMBER_BRANCH') return { result, entitlement: null };
+
   // Same "payable = memberShareAmount + Σadjustments" formula already used everywhere else this
   // is computed (e.g. settlement.service.ts's own aggregates) — never a second, divergent one.
   const memberShareAmount = entitlement.adjustments
@@ -406,6 +410,8 @@ export async function listPendingFulfilment(callerUserId: string) {
 
 export interface FulfilmentHistoryRow {
   id: string;
+  /** The vendor's own voucher code, so a history row can open its Verify Voucher page. */
+  voucherCode: string;
   itemName: string;
   kind: 'DEAL' | 'THERAPIST' | 'PRODUCT';
   fulfilmentKind: 'SERVICE_SESSION' | 'PRODUCT_PICKUP' | 'PRODUCT_SHIPPED';
@@ -451,6 +457,7 @@ export async function listFulfilmentHistory(
       take: opts.pageSize,
       select: {
         id: true,
+        voucherCode: true,
         fulfilmentKind: true,
         entitlementStatus: true,
         serviceStartedAt: true,
@@ -465,6 +472,7 @@ export async function listFulfilmentHistory(
 
   const items: FulfilmentHistoryRow[] = rows.map((e) => ({
     id: e.id,
+    voucherCode: e.voucherCode,
     itemName: e.orderItem.itemName,
     kind: e.fulfilmentKind !== 'SERVICE_SESSION' ? 'PRODUCT' : e.orderItem.therapistId ? 'THERAPIST' : 'DEAL',
     fulfilmentKind: e.fulfilmentKind,

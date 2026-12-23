@@ -52,7 +52,7 @@ const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10, search: '' };
  *  `customers.tsx`'s own doc comment: this list unmounts while a member's detail page is open,
  *  so the browser's own Back button is what restores it). An initial `?status=ready` (the
  *  Accounts Overview "Review Payouts" deep link) is read once on mount and kept in the URL the
- *  same way — toggled off via the "Show all members" button below, never silently dropped on
+ *  same way — toggled off via the "Show all vendors" button below, never silently dropped on
  *  the next page/search change. */
 export function VendorSettlementsPage() {
   const { token } = useAuth();
@@ -115,7 +115,7 @@ export function VendorSettlementsPage() {
       setRows(data);
       setTotal(meta?.total ?? data.length);
     } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : 'Could not load member settlements.');
+      setError(err instanceof ApiRequestError ? err.message : 'Could not load vendor settlements.');
     } finally {
       setLoading(false);
     }
@@ -149,18 +149,18 @@ export function VendorSettlementsPage() {
 
   return (
     <div className="admin-page admin-page--wide">
-      <title>Member Settlements · MSD</title>
+      <title>Vendor Settlements · MSD</title>
       <meta name="robots" content="noindex" />
       <header className="page-head">
         <div>
-          <h1>Member Settlements</h1>
-          <p>Each member's pending, on-hold, ready-for-payout, and paid balances.</p>
+          <h1>Vendor Settlements</h1>
+          <p>Each vendor's pending, on-hold, ready-for-payout, and paid balances.</p>
         </div>
       </header>
 
       {readyOnly && (
         <p className="field-hint" role="status">
-          Showing only members ready for payout. <TextButton onClick={clearReadyFilter}>Show all members</TextButton>
+          Showing only vendors ready for payout. <TextButton onClick={clearReadyFilter}>Show all vendors</TextButton>
         </p>
       )}
 
@@ -168,7 +168,7 @@ export function VendorSettlementsPage() {
 
       <sky-data-table no-skeleton
         ref={tableRef as RefObject<HTMLElement>}
-        caption="Member Settlements"
+        caption="Vendor Settlements"
         columns={COLUMNS}
         rows={tableRows}
         total={total}
@@ -176,7 +176,7 @@ export function VendorSettlementsPage() {
         page-size={params.pageSize}
         loading={loading}
         searchable
-        search-placeholder="Search by member name…"
+        search-placeholder="Search by vendor name…"
         actions={ACTIONS}
       />
     </div>

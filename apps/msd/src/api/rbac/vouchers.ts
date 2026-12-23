@@ -19,9 +19,12 @@ export type VoucherScanResult =
   | 'NEEDS_REVIEW'
   | 'NOT_QR_ELIGIBLE';
 
-export interface VoucherVerifyResponse {
-  result: VoucherScanResult;
-  entitlement: {
+/** `WRONG_MEMBER_BRANCH` carries no entitlement: the API never shows another vendor's voucher details. */
+export type VoucherVerifyResponse =
+  | { result: 'WRONG_MEMBER_BRANCH'; entitlement: null }
+  | { result: Exclude<VoucherScanResult, 'WRONG_MEMBER_BRANCH'>; entitlement: VoucherVerifyEntitlement };
+
+export interface VoucherVerifyEntitlement {
     voucherCode: string;
     itemName: string;
     fulfilmentKind: FulfilmentKind;
@@ -49,7 +52,6 @@ export interface VoucherVerifyResponse {
     completedAt: string | null;
     /** Set once "Start service" is tapped — drives the "Service in progress, started &lt;time&gt;" copy. */
     serviceStartedAt: string | null;
-  };
 }
 
 /** Minimal entitlement shape every mutating voucher action (`start`/`finish-service`/`pick-up`/
@@ -129,6 +131,7 @@ export type FulfilmentHistoryType = 'services' | 'products';
 /** One voucher behind the Service Scanned / Product Delivered tiles. */
 export interface FulfilmentHistoryRow {
   id: string;
+  voucherCode: string;
   itemName: string;
   kind: 'DEAL' | 'THERAPIST' | 'PRODUCT';
   fulfilmentKind: FulfilmentKind;

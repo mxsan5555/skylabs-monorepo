@@ -185,7 +185,7 @@ export function Otp() {
       </div>
 
       <div className="auth-card">
-        <h2>{otpContent.enterCode}</h2>
+        <h1>{otpContent.enterCode}</h1>
         <p>{otpContent.description}</p>
 
         <OutlinedTextField

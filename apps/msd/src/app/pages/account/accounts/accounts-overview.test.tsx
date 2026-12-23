@@ -188,14 +188,14 @@ describe('AccountsOverviewPage — zero state', () => {
 });
 
 /**
- * Feature: Accounts Overview — "Members ready for payout" preview table (sub-component)
+ * Feature: Accounts Overview — "Vendors ready for payout" preview table (sub-component)
  */
-describe('AccountsOverviewPage — Members ready for payout preview', () => {
+describe('AccountsOverviewPage — Vendors ready for payout preview', () => {
   it('shows an empty-state message when no member is ready for payout', async () => {
     getAccountsOverviewMock.mockResolvedValue({ data: POPULATED_OVERVIEW });
     listMemberSettlementsMock.mockResolvedValue({ data: [] });
     renderPage();
-    expect(await screen.findByText('No member is currently ready for payout.', {}, LONG)).toBeTruthy();
+    expect(await screen.findByText('No vendor is currently ready for payout.', {}, LONG)).toBeTruthy();
   });
 
   it('shows an error state with Retry when the preview table fails to load', async () => {

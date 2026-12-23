@@ -57,6 +57,9 @@ export const env = {
    *  from "now" (see token.service.ts#rotateRefreshToken calling issueRefreshSession again),
    *  so a user active at least once every 60 days never has to re-enter an OTP. */
   jwtRefreshTtlDays: optionalInt('JWT_REFRESH_TTL_DAYS', 60),
+  /** How long after a refresh the just-used token may be presented ONCE more (a refresh whose response
+   *  never reached the browser). 0 turns it off; capped at 60. See token.service.ts. */
+  refreshGraceSeconds: Math.min(60, Math.max(0, optionalInt('REFRESH_GRACE_SECONDS', 15))),
 
   otpExpiryMinutes: optionalInt('OTP_EXPIRY_MINUTES', 10),
   otpMaxAttempts: optionalInt('OTP_MAX_ATTEMPTS', 5),

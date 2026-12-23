@@ -9,6 +9,11 @@ data: `DATABASE.md`; endpoints: `API.md`; work: `TASKS.md`.
 - **Product:** a marketplace where members (spas, salons, therapists) list deals, therapists and
   products by branch, and customers find, buy and book them. One admin console under
   `/account/*` serves every staff persona; what each sees comes from their permissions.
+- **Terminology (approved 2026-12-23):** users read **Vendor** everywhere: UI, emails, SMS,
+  notifications, document titles and error messages. **Member** stays only as an internal
+  identifier (Prisma `Member` models, the `member` role key, `members.*` permission keys, the
+  `/members` API paths, audit action names); it is never shown to a user. The SMS wording must
+  match the DLT-registered templates in `SMS-TEMPLATES.md` byte for byte.
 - **Stack:** React 19 + Vite storefront and console (`apps/msd`, green M3 theme), Express +
   Prisma + PostgreSQL API (`apps/msd-api`), shared M3 components (`packages/shared-ui`).
 - **Principles:** WCAG 2.2 AA and SEO are baseline, not extras; no fabricated data (no ratings
@@ -475,7 +480,11 @@ A member who opens another member's deal, branch, package or therapist gets 404.
        all) shows its plain-language message inline and the camera keeps scanning — one check in
        flight at a time, never a duplicate request for the same decode.
     3–5. **Voucher Fulfilment** (`/account/vendor-orders/verify/:code`) — re-runs the full check
-       on every mount, so typing this URL directly behaves identically to a fresh scan. Renders
+       on every mount, so typing this URL directly behaves identically to a fresh scan. It is also the
+       way to re-check a past scan: each row of the Services scanned history
+       (`/account/vendor-orders/history/services`) has a **Verify voucher** action that opens this
+       page (Back then returns to the list); a delivered product has no QR, so its history row only
+       offers View order. Renders
        purely from `{result, entitlementStatus}`: `ACTIVE` → "Valid voucher" + one "Start service"
        button; `STARTED` or legacy `OTP_REQUESTED` → "Service in progress" + one "Service done"
        button; `ALREADY_USED` (⇔ `COMPLETED`) → the finished/payout-eligible screen with "Scan

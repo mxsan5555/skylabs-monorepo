@@ -406,7 +406,8 @@ downloads for documents; malware scan decision; gitleaks and `npm audit` in CI.
 
 **Token transport (implemented).** Access tokens are short-lived (15 minutes) and stored by the
 existing `shared-auth` token store in app-keyed `localStorage`; API calls send them as bearer
-tokens. Refresh tokens stay in an `HttpOnly` cookie and rotate through `/auth/refresh`; a
+tokens. Refresh tokens stay in an `HttpOnly` cookie and rotate through `/auth/refresh` (one-time use,
+with a single 15-second grace retry, see "Refresh-token rotation" below); a
 separate CSRF cookie/header pair protects refresh and logout. Cookies are host-only, `Secure` in
 production, and use `SameSite=None` in production for the separately hosted Vercel frontend and
 Railway API (`SameSite=Lax` locally). `AuthContext` refreshes before access-token expiry, so the
@@ -446,3 +447,7 @@ Two Cloudflare R2 buckets per environment, one folder per owner. Layout in
 - **Local development** uses its own two R2 buckets (`msd-media-dev`, `msd-private-dev`) with the
   same layout, not the local disk: the same code path runs everywhere, and the free tier (10 GB)
   covers it. Never point local development at the production buckets.
+
+### Refresh-token rotation (2026-12-23)
+
+`rotateRefreshToken` claims the presented session with one conditional `UPDATE` (`revokedAt` null → set, reason ROTATED) and issues exactly one successor in the same transaction. A refresh can finish on the server while its response never reaches the browser (reload, navigation, dropped connection); the browser then retries with the old cookie. A token rotated at most `REFRESH_GRACE_SECONDS` (default 15, 0 = off, max 60) ago may therefore be presented **once** more: the retry is claimed by a conditional `UPDATE` on `graceUsedAt` (one winner, ever), the unused successor is revoked as `REPLAY_GRACE`, and one new successor is issued. The partial unique index "RefreshSession_one_live_child" makes a forked chain impossible in the database. Everything else that presents a revoked token is replay and revokes every session of the user: a second grace use, a token older than the window, one whose successor was already used, a REPLAY_GRACE orphan, and anything revoked by logout, an admin, a block or before `revokedReason` existed. An account blocked during the retry has its sessions revoked as ACCOUNT_BLOCKED before any successor is issued. Residual risk: an attacker already holding the old cookie who uses it first inside the window obtains one 15-minute access token; the legitimate retry is then refused and every session is revoked, forcing a new sign-in.

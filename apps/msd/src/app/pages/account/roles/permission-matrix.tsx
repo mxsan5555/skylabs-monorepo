@@ -97,13 +97,13 @@ export function PermissionMatrix({
 
   return (
     <div>
-      <p className="field-hint">
+      <p className="field-hint field-hint--stacked">
         Editing permissions for <strong>{roleName}</strong>. Select a checkbox
         to grant an action or clear it to remove the action. Changes are saved
         when you click Save permissions.
       </p>
 
-      <p className="field-hint">
+      <p className="field-hint field-hint--stacked">
         <strong>Own</strong> restricts an action to the user's own records.
         <strong> All</strong> applies it to every record. A highlighted cell
         has an unsaved change.

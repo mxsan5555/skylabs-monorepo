@@ -144,6 +144,7 @@
   background-color: var(--md-sys-color-surface-container);
 }
 
+.auth-card h1,
 .auth-card h2 {
   margin: 0;
   font-size: var(--md-sys-typescale-title-large-size);

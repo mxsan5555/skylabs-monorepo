@@ -49,7 +49,7 @@ type EligibilityFields = {
  * the explicit 2026-10-28 decision. No arbitrary "N days until expiry" window.
  */
 export function ineligibleReason(tag: HomeTagSectionTag, fields: EligibilityFields): string | null {
-  if (fields.vendor.status !== 'ACTIVE') return `Member is ${lower(fields.vendor.status)}`;
+  if (fields.vendor.status !== 'ACTIVE') return `Vendor is ${lower(fields.vendor.status)}`;
   if (!fields.branch.isActive) return 'Branch paused';
   if (fields.status !== 'ACTIVE') return `Deal is ${lower(fields.status)}`;
   if (fields.approvalStatus !== 'APPROVED') return `Deal is ${lower(fields.approvalStatus)}`;

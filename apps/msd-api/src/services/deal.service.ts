@@ -378,7 +378,7 @@ const MISSING_LABELS: Record<string, string> = {
   image: 'add at least one image',
   package: 'add an active package',
   branch: 'activate the branch',
-  member: 'the member must be active',
+  member: 'the vendor must be active',
 };
 
 export async function setDealStatus(vendorId: string, branchId: string, dealId: string, status: Exclude<DealStatus, 'EXPIRED'>) {
