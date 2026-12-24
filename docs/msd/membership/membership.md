@@ -3,8 +3,8 @@ page: Membership
 slug: membership
 app: msd (React 19 + Vite) + msd-api (Express, Prisma, PostgreSQL)
 status: Draft
-version: 1.3.0
-updated: 2026-12-17
+version: 1.7.0
+updated: 2026-12-24
 roles_source: docs/msd/PLANNING.md §1.1 (msd roles are fixed there)
 ---
 
@@ -80,15 +80,15 @@ Role definitions: `docs/msd/PLANNING.md` §1.1. Only page-specific rules here. P
 
 | # | Feature | Spec | Release | Status |
 |---|---|---|---|---|
-| 1 | Plan catalog and compare (Diamond, Gold, Silver; Coupon and Session) | [plan-catalog](./plan-catalog/plan-catalog.md) | First | Not started |
+| 1 | Plan catalog and compare (Diamond, Gold, Silver; Coupon and Session) | [plan-catalog](./plan-catalog/plan-catalog.md) | First | Specified |
 | 2 | Membership purchase: choose plan, apply, order, Razorpay, verify, order CONFIRMED | [membership-purchase](./membership-purchase/membership-purchase.md) | First | Specified |
 | 3 | My Membership: coupons and sessions, status, history | [my-membership](./my-membership/my-membership.md) | First | Specified |
 | 4 | Vendor onboarding: introduction, apply, Admin approval | [vendor-onboarding](./vendor-onboarding/vendor-onboarding.md) | First | Not started |
 | 5 | Vendor plan offers: which deals and services are offered under membership | [vendor-plan-offers](./vendor-plan-offers/vendor-plan-offers.md) | First | Not started |
 | 6 | Eligible vendors and branches finder | [eligible-vendors](./eligible-vendors/eligible-vendors.md) | First | Not started |
-| 7 | QR redeem: scan, checks, RESERVED and service starts, vendor marks finished | [qr-redeem](./qr-redeem/qr-redeem.md) | First | Not started |
-| 8 | Vendor earnings on hold and settlement per redemption | [vendor-earnings](./vendor-earnings/vendor-earnings.md) | First | Not started |
-| 9 | Expiry: daily job, check at redeem time, reminders, breakage report | [membership-expiry](./membership-expiry/membership-expiry.md) | First | Not started |
+| 7 | QR redeem: scan, checks, RESERVED and service starts, vendor marks finished | [qr-redeem](./qr-redeem/qr-redeem.md) | First | Specified |
+| 8 | Vendor earnings on hold and settlement per redemption | [vendor-earnings](./vendor-earnings/vendor-earnings.md) | First | Specified |
+| 9 | Expiry: daily job, check at redeem time, reminders, breakage report | [membership-expiry](./membership-expiry/membership-expiry.md) | First | Specified |
 | 10 | Admin plan management and policies | [admin-plan-management](./admin-plan-management/admin-plan-management.md) | Second | Not started |
 | 11 | Admin dashboard, memberships and redemptions lists | [admin-membership-overview](./admin-membership-overview/admin-membership-overview.md) | Second | Not started |
 | 12 | Cancellation and refund | [membership-cancel-refund](./membership-cancel-refund/membership-cancel-refund.md) | Second | Not started |
@@ -334,6 +334,10 @@ Claude recommendations (not requirements until accepted):
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-12-16 | First spec from /page guided questions. 12 features (1 to 9 first release), direct Buy now, one row per unit, short-lived QR, 11 open questions |
+| 1.7.0 | 2026-12-24 | Feature membership-expiry specified: daily idempotent batched job, same expiry function at redeem, one reminder 7 days before expiry, breakage recorded and reported to Admin only, RESERVED handling and report format left open |
+| 1.6.0 | 2026-12-24 | Feature vendor-earnings specified: on hold to payable lifecycle, vendor-only earnings screen, one payable notice, existing payout flow and `requireSuperAdmin` unchanged (gap kept open), separate adjustment rows |
+| 1.5.0 | 2026-12-24 | Feature qr-redeem specified: approved vendor owner only, opaque QR, atomic lock, idempotent verify and finish, no customer notification, earning recorded on hold |
+| 1.4.0 | 2026-12-24 | Feature plan-catalog specified: one model at a time with a switch in the URL, default model from `membership-config`, Buy now stays for holders of an active plan |
 | 1.3.0 | 2026-12-17 | Feature my-membership specified: customer-only screens, Active and Expired tabs, QR fields on `MembershipUnit`, only the latest QR valid, no export in the first release |
 | 1.2.0 | 2026-12-17 | Feature membership-purchase specified: every purchase is a new membership, validity starts at payment confirmation, no membership row before verified payment |
 | 1.1.0 | 2026-12-17 | Answered questions 9 and 10, and parts of 2, 6 and 7: use at any vendor offering the service, no customer OTP (scan starts the service, vendor marks finished), reminder 7 days before expiry (config), refund for unused units if a vendor is suspended. Question 1 marked TBD |
