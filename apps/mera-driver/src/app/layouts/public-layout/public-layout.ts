@@ -13,7 +13,7 @@ import { Footer } from '../../shared/footer/footer';
   imports: [RouterOutlet, Header, Footer],
   template: `<div class="app-shell">
     <md-header></md-header>
-    <main class="app-main"><router-outlet></router-outlet></main>
+    <main id="main-content" tabindex="-1" class="app-main"><router-outlet></router-outlet></main>
     <md-footer></md-footer>
   </div>`,
 })
