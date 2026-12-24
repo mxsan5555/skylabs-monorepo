@@ -14,6 +14,7 @@ History of the specs before they moved here: the archived `command-script` repo 
 | Header menu and footer links | [navigation/header.md](./navigation/header.md), [navigation/footer.md](./navigation/footer.md) |
 | Languages, copy files and translation workflow | [navigation/languages.md](./navigation/languages.md) |
 | Every amount, rate and limit (Super Admin edits) | [pricing-config](./pricing-config/pricing-config.md) |
+| Mobile screen briefs and Stitch prompts (M3, Flutter) | [screens/README.md](./screens/README.md) |
 | How to write a page or feature spec | `/page` and `/feature` commands (`.claude/commands`), templates in `.claude/templates` |
 | How the spec work was run and who does what | [TEAM-GUIDE.md](./TEAM-GUIDE.md) |
 | Env vars for Vercel and Railway | [deployment.md](./deployment.md) |
