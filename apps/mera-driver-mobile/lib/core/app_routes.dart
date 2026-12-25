@@ -1,0 +1,37 @@
+abstract final class AppRoutes {
+  static const signIn = '/';
+  static const verifyCode = '/verify';
+  static const customerHome = '/customer';
+  static const myBookings = '/customer/bookings';
+  static const driverHome = '/driver';
+  static const onboardingDetails = '/driver/onboarding/details';
+  static const onboardingDocuments = '/driver/onboarding/documents';
+  static const onboardingPreferences = '/driver/onboarding/preferences';
+  static const onboardingSubmit = '/driver/onboarding/submit';
+  static const kycStatus = '/driver/onboarding/status';
+  static const driverRequest = '/driver/request';
+  static const activeTrip = '/driver/trip';
+  static const jobDetail = '/driver/job';
+  static const driverTrips = '/driver/trips';
+  static const driverEarnings = '/driver/earnings';
+  static const driverAccount = '/driver/account';
+  static const driverSupport = '/driver/support';
+  static const searchFilters = '/customer/search';
+  static const searchResults = '/customer/drivers';
+  static const driverProfile = '/customer/driver';
+  static const bookingRequest = '/customer/book';
+  static const requestWaiting = '/customer/book/waiting';
+  static const requestDeclined = '/customer/book/declined';
+  static const bookingConfirmed = '/customer/book/confirmed';
+  static const customerTrip = '/customer/trip';
+  static const tripComplete = '/customer/trip/complete';
+  static const rateDriver = '/customer/trip/rate';
+  static const cancelBooking = '/customer/book/cancel';
+  static const bookingDetail = '/customer/bookings/detail';
+  static const notifications = '/customer/notifications';
+  static const paymentHistory = '/customer/payments';
+  static const customerAccount = '/customer/account';
+  static const customerSupport = '/customer/support';
+  static const designGallery = '/screens';
+  static const showcase = '/showcase';
+}

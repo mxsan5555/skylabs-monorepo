@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mera-driver — Sign In Reference Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#33618D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D0E4FF',
+        'on-primary-container': '#164974',
+        'secondary': '#526070',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D6E4F7',
+        'on-secondary-container': '#3B4857',
+        'surface': '#F8F9FF',
+        'on-surface': '#191C20',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F3F9',
+        'surface-container': '#ECEEF4',
+        'surface-container-high': '#E6E8EE',
+        'surface-container-highest': '#E0E2E8',
+        'surface-variant': '#DFE3EB',
+        'on-surface-variant': '#42474E',
+        'outline': '#73777F',
+        'outline-variant': '#C2C7CF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'group-inner': '8px',
+        'group-gap': '16px',
+        'section-gap': '24px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-container-low text-on-surface font-body antialiased p-page-margin">
+  <div class="w-[1896px] mx-auto grid grid-cols-5 gap-section-gap items-start">
+
+    <!-- Frame 1: Sign in -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 1 · Sign in</span>
+      <section aria-label="Sign in" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+        </header>
+
+        <main class="flex-1 px-page-margin pt-group-gap pb-section-gap flex flex-col justify-between gap-section-gap">
+          <div class="flex flex-col gap-section-gap">
+            <div class="flex flex-col gap-group-inner">
+              <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface text-balance">Sign in or create account</h1>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">We will send a 6 digit code</p>
+            </div>
+
+            <div class="flex flex-col gap-group-gap">
+              <div role="group" aria-label="Sign in method" class="w-full min-h-touch-target rounded-full border border-outline overflow-hidden grid grid-cols-2">
+                <button type="button" aria-pressed="true" class="min-h-touch-target px-4 bg-secondary-container text-on-secondary-container border-r border-outline font-label text-label-lg inline-flex items-center justify-center gap-group-inner">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+                  <span data-design-text-token="label-lg">Mobile</span>
+                </button>
+                <button type="button" aria-pressed="false" class="min-h-touch-target px-4 bg-surface text-on-surface font-label text-label-lg inline-flex items-center justify-center hover:bg-surface-container-low transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Email</span>
+                </button>
+              </div>
+
+              <div class="w-full flex flex-col gap-1 pt-2">
+                <div class="relative min-h-[56px] rounded-card border border-outline bg-surface px-4 flex items-center gap-group-inner focus-within:border-2 focus-within:border-primary">
+                  <label for="signin-mobile-ref" class="absolute -top-2.5 left-3 px-1 bg-surface font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Mobile number</label>
+                  <span class="font-body text-body-lg text-on-surface-variant shrink-0 tabular-nums" data-design-text-token="body-lg">+91</span>
+                  <input id="signin-mobile-ref" type="tel" inputmode="numeric" placeholder="98765 43210" class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:ring-0 tabular-nums">
+                </div>
+                <span class="px-4 font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">We never share your number</span>
+              </div>
+
+              <button type="button" disabled class="w-full min-h-touch-target px-6 rounded-full bg-surface-container-highest text-on-surface-variant font-label text-label-lg inline-flex items-center justify-center cursor-not-allowed">
+                <span data-design-text-token="label-lg">Send code</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-group-gap">
+              <div class="flex-1 h-px bg-outline-variant"></div>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">or</span>
+              <div class="flex-1 h-px bg-outline-variant"></div>
+            </div>
+
+            <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-surface border border-outline text-on-surface font-label text-label-lg inline-flex items-center justify-center gap-group-inner transition-colors duration-state-change hover:bg-surface-container-low">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" class="shrink-0">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"></path>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"></path>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"></path>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"></path>
+              </svg>
+              <span data-design-text-token="label-lg">Continue with Google</span>
+            </button>
+          </div>
+
+          <footer class="pt-group-gap text-center">
+            <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">
+              By continuing, you agree to our <a href="#terms" class="text-primary underline">Terms</a> and <a href="#privacy" class="text-primary underline">Privacy</a>
+            </p>
+          </footer>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 2: Sign in — Error -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 2 · Sign in — Error</span>
+      <section aria-label="Sign in — Error" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+        </header>
+
+        <main class="flex-1 px-page-margin pt-group-gap pb-section-gap flex flex-col justify-between gap-section-gap">
+          <div class="flex flex-col gap-section-gap">
+            <div class="flex flex-col gap-group-inner">
+              <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface text-balance">Sign in or create account</h1>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">We will send a 6 digit code</p>
+            </div>
+
+            <div class="flex flex-col gap-group-gap">
+              <div role="group" aria-label="Sign in method" class="w-full min-h-touch-target rounded-full border border-outline overflow-hidden grid grid-cols-2">
+                <button type="button" aria-pressed="true" class="min-h-touch-target px-4 bg-secondary-container text-on-secondary-container border-r border-outline font-label text-label-lg inline-flex items-center justify-center gap-group-inner">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+                  <span data-design-text-token="label-lg">Mobile</span>
+                </button>
+                <button type="button" aria-pressed="false" class="min-h-touch-target px-4 bg-surface text-on-surface font-label text-label-lg inline-flex items-center justify-center hover:bg-surface-container-low transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Email</span>
+                </button>
+              </div>
+
+              <div class="w-full flex flex-col gap-1 pt-2">
+                <div class="relative min-h-[56px] rounded-card border-2 border-error bg-surface px-4 flex items-center gap-group-inner">
+                  <label for="signin-mobile-err-ref" class="absolute -top-2.5 left-3 px-1 bg-surface font-label text-label-md text-error" data-design-text-token="label-md">Mobile number</label>
+                  <span class="font-body text-body-lg text-on-surface shrink-0 tabular-nums" data-design-text-token="body-lg">+91</span>
+                  <input id="signin-mobile-err-ref" type="tel" inputmode="numeric" value="98765" aria-invalid="true" class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-on-surface focus:ring-0 tabular-nums">
+                  <span class="material-symbols-outlined text-[20px] text-error shrink-0" aria-hidden="true">error</span>
+                </div>
+                <div role="alert" class="mt-1 px-3 py-2 rounded-card bg-error-container flex items-center gap-group-inner">
+                  <span class="font-body text-label-md text-error" data-design-text-token="label-md">Enter a valid 10-digit mobile number</span>
+                </div>
+              </div>
+
+              <button type="button" disabled class="w-full min-h-touch-target px-6 rounded-full bg-surface-container-highest text-on-surface-variant font-label text-label-lg inline-flex items-center justify-center cursor-not-allowed">
+                <span data-design-text-token="label-lg">Send code</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-group-gap">
+              <div class="flex-1 h-px bg-outline-variant"></div>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">or</span>
+              <div class="flex-1 h-px bg-outline-variant"></div>
+            </div>
+
+            <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-surface border border-outline text-on-surface font-label text-label-lg inline-flex items-center justify-center gap-group-inner transition-colors duration-state-change hover:bg-surface-container-low">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" class="shrink-0">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"></path>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"></path>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"></path>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"></path>
+              </svg>
+              <span data-design-text-token="label-lg">Continue with Google</span>
+            </button>
+          </div>
+
+          <footer class="pt-group-gap text-center">
+            <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">
+              By continuing, you agree to our <a href="#terms" class="text-primary underline">Terms</a> and <a href="#privacy" class="text-primary underline">Privacy</a>
+            </p>
+          </footer>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 3: Verify code -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 3 · Verify code</span>
+      <section aria-label="Verify code" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+        </header>
+
+        <main class="flex-1 px-page-margin pt-group-gap pb-section-gap flex flex-col justify-between gap-section-gap">
+          <div class="flex flex-col gap-section-gap">
+            <div class="flex flex-col gap-group-inner">
+              <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface text-balance">Enter the code</h1>
+              <div class="flex flex-wrap items-center gap-group-inner">
+                <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant tabular-nums">Sent to +91 98xxxxxx21</p>
+                <button type="button" class="min-h-touch-target px-2 rounded-full text-primary font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change hover:bg-surface-container-low">
+                  <span data-design-text-token="label-lg">Change</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-start gap-group-gap">
+              <div role="group" aria-label="6-digit verification code" class="w-full grid grid-cols-6 gap-group-inner">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" class="w-12 h-14 rounded-card border-2 border-primary bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-primary tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" class="w-12 h-14 rounded-card border border-outline bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-2 focus:border-primary tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" class="w-12 h-14 rounded-card border border-outline bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-2 focus:border-primary tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" class="w-12 h-14 rounded-card border border-outline bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-2 focus:border-primary tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" class="w-12 h-14 rounded-card border border-outline bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-2 focus:border-primary tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" class="w-12 h-14 rounded-card border border-outline bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-2 focus:border-primary tabular-nums">
+              </div>
+
+              <button type="button" disabled class="min-h-touch-target px-2 -ml-2 rounded-full text-on-surface-variant font-label text-label-lg inline-flex items-center justify-center cursor-not-allowed tabular-nums">
+                <span data-design-text-token="label-lg">Resend code in 0:30</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change hover:bg-on-primary-container">
+            <span data-design-text-token="label-lg">Verify</span>
+          </button>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 4: Verify code — Incorrect OTP -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 4 · Verify code — Incorrect OTP</span>
+      <section aria-label="Verify code — Incorrect OTP" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+        </header>
+
+        <main class="flex-1 px-page-margin pt-group-gap pb-section-gap flex flex-col justify-between gap-section-gap">
+          <div class="flex flex-col gap-section-gap">
+            <div class="flex flex-col gap-group-inner">
+              <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface text-balance">Enter the code</h1>
+              <div class="flex flex-wrap items-center gap-group-inner">
+                <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant tabular-nums">Sent to +91 98xxxxxx21</p>
+                <button type="button" class="min-h-touch-target px-2 rounded-full text-primary font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change hover:bg-surface-container-low">
+                  <span data-design-text-token="label-lg">Change</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-start gap-group-gap">
+              <div role="group" aria-label="6-digit verification code" class="w-full grid grid-cols-6 gap-group-inner">
+                <input type="text" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 1" aria-invalid="true" class="w-12 h-14 rounded-card border-2 border-error bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-error tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" value="8" aria-label="Digit 2" aria-invalid="true" class="w-12 h-14 rounded-card border-2 border-error bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-error tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" value="2" aria-label="Digit 3" aria-invalid="true" class="w-12 h-14 rounded-card border-2 border-error bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-error tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" value="9" aria-label="Digit 4" aria-invalid="true" class="w-12 h-14 rounded-card border-2 border-error bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-error tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" value="1" aria-label="Digit 5" aria-invalid="true" class="w-12 h-14 rounded-card border-2 border-error bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-error tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" value="0" aria-label="Digit 6" aria-invalid="true" class="w-12 h-14 rounded-card border-2 border-error bg-surface text-center font-title text-title-lg text-on-surface focus:ring-0 focus:border-error tabular-nums">
+              </div>
+
+              <div role="alert" class="w-full px-3 py-2.5 rounded-card bg-error-container flex items-start gap-group-inner">
+                <span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5" aria-hidden="true">error</span>
+                <p class="font-body text-body-md text-error text-pretty" data-design-text-token="body-md">
+                  Incorrect code. Check and try again (2 attempts left).
+                </p>
+              </div>
+
+              <button type="button" class="min-h-touch-target px-2 -ml-2 rounded-full text-primary font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change hover:bg-surface-container-low">
+                <span data-design-text-token="label-lg">Resend code</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change hover:bg-on-primary-container">
+            <span data-design-text-token="label-lg">Verify</span>
+          </button>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 5: Verify code — Request new OTP -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 5 · Verify code — Request new OTP</span>
+      <section aria-label="Verify code — Request new OTP" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+        </header>
+
+        <main class="flex-1 px-page-margin pt-group-gap pb-section-gap flex flex-col justify-between gap-section-gap">
+          <div class="flex flex-col gap-section-gap">
+            <div class="flex flex-col gap-group-inner">
+              <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface text-balance">Enter the code</h1>
+              <div class="flex flex-wrap items-center gap-group-inner">
+                <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant tabular-nums">Sent to +91 98xxxxxx21</p>
+                <button type="button" class="min-h-touch-target px-2 rounded-full text-primary font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change hover:bg-surface-container-low">
+                  <span data-design-text-token="label-lg">Change</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-start gap-group-gap">
+              <div role="group" aria-label="Expired 6-digit verification code" class="w-full grid grid-cols-6 gap-group-inner">
+                <input type="text" inputmode="numeric" maxlength="1" disabled aria-label="Digit 1" class="w-12 h-14 rounded-card border border-outline-variant bg-surface-container-low text-center font-title text-title-lg text-on-surface-variant cursor-not-allowed tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" disabled aria-label="Digit 2" class="w-12 h-14 rounded-card border border-outline-variant bg-surface-container-low text-center font-title text-title-lg text-on-surface-variant cursor-not-allowed tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" disabled aria-label="Digit 3" class="w-12 h-14 rounded-card border border-outline-variant bg-surface-container-low text-center font-title text-title-lg text-on-surface-variant cursor-not-allowed tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" disabled aria-label="Digit 4" class="w-12 h-14 rounded-card border border-outline-variant bg-surface-container-low text-center font-title text-title-lg text-on-surface-variant cursor-not-allowed tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" disabled aria-label="Digit 5" class="w-12 h-14 rounded-card border border-outline-variant bg-surface-container-low text-center font-title text-title-lg text-on-surface-variant cursor-not-allowed tabular-nums">
+                <input type="text" inputmode="numeric" maxlength="1" disabled aria-label="Digit 6" class="w-12 h-14 rounded-card border border-outline-variant bg-surface-container-low text-center font-title text-title-lg text-on-surface-variant cursor-not-allowed tabular-nums">
+              </div>
+
+              <div role="alert" class="w-full p-4 rounded-card bg-error-container flex items-start gap-group-inner">
+                <span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5" aria-hidden="true">error</span>
+                <div class="flex flex-col gap-1">
+                  <p class="font-title text-title-md text-error" data-design-text-token="title-md">Code expired</p>
+                  <p class="font-body text-body-md text-on-error-container text-pretty" data-design-text-token="body-md">
+                    This 6-digit code has expired. Request a new OTP to verify +91 98xxxxxx21.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change hover:bg-on-primary-container">
+            <span data-design-text-token="label-lg">Request new OTP</span>
+          </button>
+        </main>
+      </section>
+    </div>
+
+  </div>
+
+
+</body></html>

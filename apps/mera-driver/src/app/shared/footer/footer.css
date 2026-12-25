@@ -1,7 +1,7 @@
 .site-footer {
-  background-color: var(--md-sys-color-surface-container-low, #f3f4f9);
-  border-top: 1px solid var(--md-sys-color-outline-variant, #c4c7c5);
-  color: var(--md-sys-color-on-surface, #1a1c1e);
+  background-color: var(--md-sys-color-surface-container-low);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface);
 }
 
 .site-footer__inner {
@@ -18,7 +18,7 @@
   font-weight: 800;
   font-size: 1.05rem;
   text-decoration: none;
-  color: var(--md-sys-color-on-surface, #1a1c1e);
+  color: var(--md-sys-color-on-surface);
 }
 
 .site-footer__logo {
@@ -27,8 +27,8 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background-color: var(--md-sys-color-primary, #1175bc);
-  color: var(--md-sys-color-on-primary, #fff);
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
   --md-icon-size: 20px;
 }
 
@@ -43,7 +43,7 @@
   margin: 0 0 14px;
   font-size: 1rem;
   font-weight: 700;
-  color: var(--md-sys-color-on-surface, #1a1c1e);
+  color: var(--md-sys-color-on-surface);
 }
 
 .site-footer__list {
@@ -59,12 +59,12 @@
 .site-footer__legal a {
   font-size: 0.9rem;
   text-decoration: none;
-  color: var(--md-sys-color-on-surface-variant, #43483e);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .site-footer__list a:hover,
 .site-footer__legal a:hover {
-  color: var(--md-sys-color-primary, #1175bc);
+  color: var(--md-sys-color-primary);
   text-decoration: underline;
 }
 
@@ -80,36 +80,38 @@
   align-items: center;
   gap: 10px;
   padding: 8px 14px;
-  border: 1px solid var(--md-sys-color-outline, #74777f);
+  border: 1px solid var(--md-sys-color-outline);
   border-radius: 999px;
   font-size: 0.9rem;
   text-decoration: none;
-  color: var(--md-sys-color-on-surface, #1a1c1e);
+  color: var(--md-sys-color-on-surface);
   --md-icon-size: 20px;
 }
 
 .site-footer__app:hover {
-  border-color: var(--md-sys-color-primary, #1175bc);
-  color: var(--md-sys-color-primary, #1175bc);
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
 }
 
-/* Language selector */
+/* Language menu */
 .site-footer__lang {
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
   margin-top: 18px;
-  --md-icon-size: 20px;
 }
 
-.site-footer__select {
-  font: inherit;
+.site-footer__app--soon {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.site-footer__app small {
+  margin-inline-start: auto;
+  font-size: 0.75rem;
+}
+
+.site-footer__more {
+  align-self: flex-start;
   font-size: 0.9rem;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--md-sys-color-outline, #74777f);
-  background-color: var(--md-sys-color-surface, #fff);
-  color: var(--md-sys-color-on-surface, #1a1c1e);
+  color: var(--md-sys-color-primary);
 }
 
 /* Bottom bar */
@@ -121,7 +123,7 @@
   gap: 12px 20px;
   margin-top: 32px;
   padding-top: 20px;
-  border-top: 1px solid var(--md-sys-color-outline-variant, #c4c7c5);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .site-footer__legal {
@@ -130,12 +132,15 @@
   align-items: center;
   gap: 8px 18px;
   font-size: 0.85rem;
-  color: var(--md-sys-color-on-surface-variant, #43483e);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .site-footer__social {
   display: flex;
   gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .site-footer__social a {
@@ -144,34 +149,21 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  color: var(--md-sys-color-on-surface, #1a1c1e);
-  background-color: var(--md-sys-color-surface-container-high, #e7e8ee);
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface-container-high);
   --md-icon-size: 20px;
 }
 
 .site-footer__social a:hover {
-  background-color: var(--md-sys-color-primary, #1175bc);
-  color: var(--md-sys-color-on-primary, #fff);
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
 }
 
 /* Focus + a11y helpers */
-.site-footer a:focus-visible,
-.site-footer__select:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary, #1175bc);
+.site-footer a:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
   outline-offset: 2px;
   border-radius: 4px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 /* Responsive */

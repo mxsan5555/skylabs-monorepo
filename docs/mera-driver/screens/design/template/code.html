@@ -1,0 +1,280 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mera-driver — Template Reference Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#33618D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D0E4FF',
+        'on-primary-container': '#164974',
+        'secondary': '#526070',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D6E4F7',
+        'on-secondary-container': '#3B4857',
+        'surface': '#F8F9FF',
+        'on-surface': '#191C20',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F3F9',
+        'surface-container': '#ECEEF4',
+        'surface-container-high': '#E6E8EE',
+        'surface-container-highest': '#E0E2E8',
+        'surface-variant': '#DFE3EB',
+        'on-surface-variant': '#42474E',
+        'outline': '#73777F',
+        'outline-variant': '#C2C7CF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'group-inner': '8px',
+        'group-gap': '16px',
+        'section-gap': '24px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-container-low text-on-surface font-body antialiased p-page-margin">
+  <div class="w-[1512px] mx-auto grid grid-cols-4 gap-section-gap items-start">
+
+    <!-- Frame 1: Template — SMS -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 1 · Template — SMS</span>
+      <section aria-label="Template — SMS" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+          <span class="material-symbols-outlined text-[24px] text-primary">sms</span>
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">SMS templates</h1>
+        </header>
+
+        <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+          <article class="bg-surface-container rounded-card p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">OTP sign-in</span>
+              <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">DLT Auth</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Your mera-driver verification code is {{otp}}. Valid for 5 minutes. Do not share this code with anyone.
+            </p>
+          </article>
+
+          <article class="bg-surface-container rounded-card p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Booking confirmed</span>
+              <span class="inline-flex items-center h-8 px-3 rounded-lg bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Trip</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              {{driver_name}} accepted your trip for {{date_time}}. Share pickup code {{code}} when your driver arrives.
+            </p>
+          </article>
+
+          <article class="bg-surface-container rounded-card p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Payment receipt</span>
+              <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Billing</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Paid ₹ {{amount}} via {{method}} for your trip with {{driver_name}}. Thank you for riding with mera-driver.
+            </p>
+          </article>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 2: Template — WhatsApp -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 2 · Template — WhatsApp</span>
+      <section aria-label="Template — WhatsApp" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+          <span class="material-symbols-outlined text-[24px] text-primary">chat</span>
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">WhatsApp templates</h1>
+        </header>
+
+        <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+          <article class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Driver on the way</span>
+              <span class="inline-flex items-center h-8 px-3 rounded-lg bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Customer</span>
+            </div>
+            <div class="bg-surface-container-lowest rounded-card p-3 flex flex-col gap-2 border border-outline-variant">
+              <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                Hi {{customer_name}}, Suresh K is on the way to {{pickup_location}}.
+              </p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Pickup code: <strong class="text-primary">4 8 2 9</strong>
+              </p>
+              <div class="pt-1 border-t border-outline-variant flex items-center gap-2">
+                <button type="button" class="flex-1 min-h-touch-target rounded-full bg-secondary-container text-on-secondary-container font-label text-label-lg flex items-center justify-center gap-1.5" data-design-text-token="label-lg">
+                  <span class="material-symbols-outlined text-[18px]">call</span>
+                  Call driver
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">KYC approved</span>
+              <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Driver</span>
+            </div>
+            <div class="bg-surface-container-lowest rounded-card p-3 flex flex-col gap-2 border border-outline-variant">
+              <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                Congratulations {{driver_name}}! Your documents are verified. You can now go online and accept trips in Pune.
+              </p>
+              <div class="pt-1 border-t border-outline-variant">
+                <button type="button" class="w-full min-h-touch-target rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center" data-design-text-token="label-lg">
+                  Open driver app
+                </button>
+              </div>
+            </div>
+          </article>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 3: Template — Email receipt -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 3 · Template — Email receipt</span>
+      <section aria-label="Template — Email receipt" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+          <span class="material-symbols-outlined text-[24px] text-primary">mail</span>
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Email receipt template</h1>
+        </header>
+
+        <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-card p-4 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+              <span class="font-title text-title-md text-primary" data-design-text-token="title-md">mera-driver</span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Mon 22 Dec 2026</span>
+            </div>
+
+            <div class="bg-primary-container rounded-card p-4 flex flex-col gap-1">
+              <span class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md">Thanks for riding, Sandeep</span>
+              <span class="font-title text-3xl text-primary tabular-nums">₹ 1,260</span>
+              <span class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md">Paid via UPI · Trip with Suresh K</span>
+            </div>
+
+            <div class="divide-y divide-outline-variant">
+              <div class="py-2.5 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Route</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Home, Baner → Hinjewadi</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Base fare</span>
+                <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">₹ 1,100</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Wait charge</span>
+                <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">₹ 60</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Platform fee</span>
+                <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">₹ 100</span>
+              </div>
+            </div>
+
+            <button type="button" class="w-full min-h-touch-target px-6 rounded-full border border-outline text-primary font-label text-label-lg flex items-center justify-center" data-design-text-token="label-lg">
+              Need help with this trip?
+            </button>
+          </article>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 4: Template — Marketing -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 4 · Template — Marketing</span>
+      <section aria-label="Template — Marketing" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+          <span class="material-symbols-outlined text-[24px] text-primary">campaign</span>
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Marketing templates</h1>
+        </header>
+
+        <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+          <article class="bg-primary-container text-on-primary-container rounded-card p-5 flex flex-col items-start gap-3">
+            <span class="inline-flex items-center h-8 px-3 rounded-lg bg-surface-container-lowest text-primary font-label text-label-md" data-design-text-token="label-md">Customer offer</span>
+            <div class="flex flex-col gap-1">
+              <h2 class="font-title text-title-lg text-on-primary-container" data-design-text-token="title-lg">Refer a friend, get ₹ 200 off</h2>
+              <p class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md">Share your code and save on your next outstation or daily driver booking.</p>
+            </div>
+            <button type="button" class="min-h-touch-target px-5 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center" data-design-text-token="label-lg">
+              Share invite
+            </button>
+          </article>
+
+          <article class="bg-surface-container rounded-card p-5 flex flex-col items-start gap-3">
+            <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Driver drive</span>
+            <div class="flex flex-col gap-1">
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Zero commission on first 10 trips</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Join mera-driver today—apply online, at a local centre, or with our field team.</p>
+            </div>
+            <button type="button" class="min-h-touch-target px-5 rounded-full border border-outline text-primary font-label text-label-lg flex items-center justify-center" data-design-text-token="label-lg">
+              Apply as driver
+            </button>
+          </article>
+        </main>
+      </section>
+    </div>
+
+  </div>
+
+
+</body></html>

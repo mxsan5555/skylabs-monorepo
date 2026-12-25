@@ -1,0 +1,35 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+@JsonEnum()
+enum OtpPurpose {
+  @JsonValue('login')
+  login('login'),
+  @JsonValue('signup')
+  signup('signup'),
+  @JsonValue('change_phone')
+  changePhone('change_phone'),
+  @JsonValue('change_email')
+  changeEmail('change_email'),
+  @JsonValue('password_reset')
+  passwordReset('password_reset'),
+  /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
+  $unknown(null);
+
+  const OtpPurpose(this.json);
+
+  factory OtpPurpose.fromJson(String json) => values.firstWhere(
+        (e) => e.json == json,
+        orElse: () => $unknown,
+      );
+
+  final String? json;
+
+  @override
+  String toString() => json?.toString() ?? super.toString();
+  /// Returns all defined enum values excluding the $unknown value.
+  static List<OtpPurpose> get $valuesDefined => values.where((value) => value != $unknown).toList();
+}
