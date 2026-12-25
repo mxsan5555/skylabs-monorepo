@@ -67,6 +67,8 @@ async function assertRefreshedUserMayContinue(userId: string): Promise<void> {
 
 router.post('/otp/request', otpRequestRateLimiter, otpIdentifierRateLimiter, validateBody(OtpRequestSchema), async (req, res, next) => {
   try {
+    const ClientIp = req.ip;
+    console.log("the client ip is", ClientIp);
     const { purpose } = req.body as { identifier: string; purpose: 'login' | 'signup' | 'change_phone' | 'change_email' };
     const identifier = normalizeIdentifier(req.body.identifier as string);
     await requestOtp(identifier, purpose);
