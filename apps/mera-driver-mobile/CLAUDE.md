@@ -6,7 +6,7 @@ Guidance for Claude Code when working in `apps/mera-driver-mobile`.
 
 **mera-driver-mobile** is the Flutter app for mera-driver customers and drivers. It lives in the skylabs Nx monorepo next to the Angular web app (`apps/mera-driver`) and the Express API (`apps/mera-driver-api`). Staff use the Angular web portal only, so this app has no staff screens.
 
-State today: 10 static screens (splash, intro, sign-in, OTP, main shell, home, location, activity, services, account) and a Material 3 showcase. There is no API client, no state management and no models yet.
+State today: static screens built from the Google Stitch exports in `docs/mera-driver/screens/design/` (app shell: customer and driver home, drawers, My bookings empty state; sign in and verify code with their error states) and a Material 3 showcase. Stitch exports are layout references only: take structure, copy, icons and spacing from them, never their colours. Debug builds open `/screens`, a gallery of every screen and state; it and `/showcase` are left out of release builds. Copy lives in `lib/core/app_strings.dart`, spacing and sizes in `lib/core/theme/app_tokens.dart`, sample data in `lib/core/demo_data.dart` until the API is wired. There is no state management yet.
 
 Dart SDK `^3.12.0` (Flutter 3.44 or newer). Platform folders: android, ios, web, macos, linux, windows. The product targets Android and iOS. The other folders are unused scaffolding.
 
@@ -51,6 +51,7 @@ lib/
 
 - Material 3: `ThemeData(useMaterial3: true)`, a single seed colour `#1175BC`, shared with the web app. Colours come from `packages/design-tokens/mera-driver/theme.json`. `lib/core/theme/app_color_schemes.dart` is generated from it (never edit it by hand). Change colours in `theme.json`, then run `npx nx run design-tokens:generate`. `lib/core/theme/app_theme.dart` builds the `ThemeData` from the generated schemes. Typography, shape, spacing and component themes are not tokenised yet.
 - Look and feel match the web app. Text may differ.
+- Responsive by M3 window size class (`lib/core/layout/window_size.dart`, the only place breakpoints and page margins live): compact (phone) uses the Stitch pill bottom bar and modal drawer, medium (tablet) a navigation rail, expanded and wider (desktop) a permanent drawer. Single-column flows wrap in `ContentWidth`, which takes a share of the width per class. Never put a pixel width or breakpoint in a screen.
 - The `/showcase` route lists the M3 components in use. Keep it out of production builds.
 
 ## Flutter and Dart conventions

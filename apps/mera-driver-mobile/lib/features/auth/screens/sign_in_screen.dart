@@ -1,271 +1,213 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/app_assets.dart';
+import '../../../core/app_routes.dart';
+import '../../../core/app_strings.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../shared/widgets/flow_scaffold.dart';
+import '../../../shared/widgets/or_divider.dart';
+import '../../../shared/widgets/screen_heading.dart';
+
+enum SignInMethod { mobile, email }
+
+/// Sign in or create account with a mobile number or email
+/// (Stitch: sign_in, sign_in_error).
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({
+    super.key,
+    this.initialValue = '',
+    this.showErrorOnStart = false,
+  });
+
+  final String initialValue;
+
+  /// Shows the validation error straight away (design review of the error).
+  final bool showErrorOnStart;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
 class _SignInScreenState extends State<SignInScreen> {
-  final _phoneController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
-  bool _emailMode = false;
+  static const _mobileLength = 10;
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
-  void _continue() {
-    if (!_formKey.currentState!.validate()) return;
-    final contact = _emailMode
-        ? _emailController.text.trim()
-        : '+91 ${_phoneController.text.trim()}';
-    context.go('/otp', extra: contact);
-  }
+  late final TextEditingController _controller;
+  final _focusNode = FocusNode();
+  SignInMethod _method = SignInMethod.mobile;
+  late bool _touched;
 
-  String? _validatePhone(String? v) {
-    final val = v?.trim() ?? '';
-    if (val.isEmpty) return 'Enter your mobile number';
-    if (val.length < 10) return 'Enter a valid 10-digit number';
-    return null;
-  }
-
-  String? _validateEmail(String? v) {
-    final val = v?.trim() ?? '';
-    if (val.isEmpty) return 'Enter your email address';
-    if (!val.contains('@')) return 'Enter a valid email address';
-    return null;
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+    _touched = widget.showErrorOnStart;
+    _focusNode.addListener(() {
+      if (!_focusNode.hasFocus && _controller.text.isNotEmpty) {
+        setState(() => _touched = true);
+      }
+    });
   }
 
   @override
   void dispose() {
-    _phoneController.dispose();
-    _emailController.dispose();
+    _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
+  bool get _isMobile => _method == SignInMethod.mobile;
+
+  String get _value => _controller.text.trim();
+
+  bool get _isValid => _isMobile
+      ? _value.length == _mobileLength
+      : _emailPattern.hasMatch(_value);
+
+  String? get _errorText {
+    if (!_touched || _isValid) return null;
+    return _isMobile ? AppStrings.mobileError : AppStrings.emailError;
+  }
+
+  void _setMethod(SignInMethod method) {
+    setState(() {
+      _method = method;
+      _touched = false;
+      _controller.clear();
+    });
+  }
+
+  void _sendCode() {
+    final contact = _isMobile ? '${AppStrings.countryCode} $_value' : _value;
+    context.push(AppRoutes.verifyCode, extra: contact);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final error = _errorText;
 
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 48),
-                Center(
-                  child: Image.asset('assets/images/logo.png', height: 48),
+    return FlowScaffold(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const ScreenHeading(
+            title: AppStrings.signInTitle,
+            subtitle: Text(AppStrings.signInSubtitle),
+          ),
+          const SizedBox(height: AppSpacing.sectionGap),
+          Semantics(
+            label: AppStrings.signInMethod,
+            child: SegmentedButton<SignInMethod>(
+              expandedInsets: EdgeInsets.zero,
+              segments: const [
+                ButtonSegment(
+                  value: SignInMethod.mobile,
+                  label: Text(AppStrings.mobile),
                 ),
-                const SizedBox(height: 40),
-                Text(
-                  'Get started with\nMera Driver',
-                  style: textTheme.headlineLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                ButtonSegment(
+                  value: SignInMethod.email,
+                  label: Text(AppStrings.email),
                 ),
-                const SizedBox(height: 28),
-
-                if (!_emailMode) ...[
-                  Text('Mobile number', style: textTheme.bodyMedium),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      _CountryCodePicker(
-                        colorScheme: colorScheme,
-                        textTheme: textTheme,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _phoneController,
-                          keyboardType: TextInputType.phone,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(10),
-                          ],
-                          validator: _validatePhone,
-                          decoration: InputDecoration(
-                            hintText: '98765 43210',
-                            filled: true,
-                            fillColor: colorScheme.surfaceContainerHighest,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 18,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ] else ...[
-                  Text('Email address', style: textTheme.bodyMedium),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: _validateEmail,
-                    autofocus: true,
-                    decoration: InputDecoration(
-                      hintText: 'you@example.com',
-                      filled: true,
-                      fillColor: colorScheme.surfaceContainerHighest,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 18,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => setState(() => _emailMode = false),
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                    child: const Text('Use mobile number instead'),
-                  ),
-                ],
-
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: _continue,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text('Continue'),
-                ),
-
-                const SizedBox(height: 24),
-                _OrDivider(colorScheme: colorScheme, textTheme: textTheme),
-                const SizedBox(height: 24),
-
-                if (!_emailMode)
-                  FilledButton.tonalIcon(
-                    onPressed: () => setState(() => _emailMode = true),
-                    icon: const Icon(Icons.mail_outline_rounded, size: 20),
-                    label: const Text('Continue with Email'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                    ),
-                  ),
-
-                const SizedBox(height: 24),
-                _OrDivider(colorScheme: colorScheme, textTheme: textTheme),
-                const SizedBox(height: 24),
-
-                Center(
-                  child: TextButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.search_rounded),
-                    label: const Text('Find my account'),
-                    style: TextButton.styleFrom(
-                      textStyle: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 32),
-                Text(
-                  'By continuing, you agree to receive calls or SMS, including by autodialer, from Mera Driver. Text "STOP" to opt out.',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 24),
               ],
+              selected: {_method},
+              onSelectionChanged: (s) => _setMethod(s.first),
             ),
           ),
-        ),
+          const SizedBox(height: AppSpacing.groupGap),
+          TextField(
+            key: ValueKey(_method),
+            controller: _controller,
+            focusNode: _focusNode,
+            keyboardType: _isMobile
+                ? TextInputType.phone
+                : TextInputType.emailAddress,
+            autofillHints: [
+              _isMobile
+                  ? AutofillHints.telephoneNumberNational
+                  : AutofillHints.email,
+            ],
+            inputFormatters: _isMobile
+                ? [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(_mobileLength),
+                  ]
+                : null,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              labelText: _isMobile
+                  ? AppStrings.mobileLabel
+                  : AppStrings.emailLabel,
+              hintText: _isMobile
+                  ? AppStrings.mobileHint
+                  : AppStrings.emailHint,
+              prefixText: _isMobile ? '${AppStrings.countryCode} ' : null,
+              helperText: _isMobile
+                  ? AppStrings.mobileHelper
+                  : AppStrings.emailHelper,
+              errorText: error,
+              suffixIcon: error == null
+                  ? null
+                  : Icon(Icons.error, color: colors.error),
+            ),
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => setState(() => _touched = true),
+          ),
+          const SizedBox(height: AppSpacing.groupGap),
+          FilledButton(
+            onPressed: _isValid ? _sendCode : null,
+            child: const Text(AppStrings.sendCode),
+          ),
+          const SizedBox(height: AppSpacing.sectionGap),
+          const OrDivider(label: AppStrings.or),
+          const SizedBox(height: AppSpacing.sectionGap),
+          OutlinedButton.icon(
+            onPressed: () => context.go(AppRoutes.customerHome),
+            icon: SvgPicture.asset(
+              AppAssets.googleLogo,
+              width: AppSizes.brandIcon,
+              height: AppSizes.brandIcon,
+              excludeFromSemantics: true,
+            ),
+            label: const Text(AppStrings.continueWithGoogle),
+          ),
+        ],
       ),
+      footer: _LegalLine(textTheme: theme.textTheme, colors: colors),
     );
   }
 }
 
-class _CountryCodePicker extends StatelessWidget {
-  final ColorScheme colorScheme;
-  final TextTheme textTheme;
+/// "By continuing, you agree to our Terms and Privacy". The two words link
+/// to pages that are not built yet.
+class _LegalLine extends StatelessWidget {
+  const _LegalLine({required this.textTheme, required this.colors});
 
-  const _CountryCodePicker({
-    required this.colorScheme,
-    required this.textTheme,
-  });
+  final TextTheme textTheme;
+  final ColorScheme colors;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {},
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('🇮🇳', style: TextStyle(fontSize: 18)),
-            const SizedBox(width: 6),
-            Text('+91', style: textTheme.bodyMedium),
-            const SizedBox(width: 2),
-            Icon(
-              Icons.arrow_drop_down_rounded,
-              size: 18,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ],
-        ),
-      ),
+    final link = TextStyle(
+      color: colors.primary,
+      decoration: TextDecoration.underline,
+      decorationColor: colors.primary,
     );
-  }
-}
-
-class _OrDivider extends StatelessWidget {
-  final ColorScheme colorScheme;
-  final TextTheme textTheme;
-
-  const _OrDivider({required this.colorScheme, required this.textTheme});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Divider(color: colorScheme.outlineVariant)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'or',
-            style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        Expanded(child: Divider(color: colorScheme.outlineVariant)),
-      ],
+    return Text.rich(
+      TextSpan(
+        style: textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
+        children: [
+          const TextSpan(text: AppStrings.legalPrefix),
+          TextSpan(text: AppStrings.terms, style: link),
+          const TextSpan(text: AppStrings.legalJoin),
+          TextSpan(text: AppStrings.privacy, style: link),
+        ],
+      ),
+      textAlign: TextAlign.center,
     );
   }
 }

@@ -25,6 +25,8 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
   int _choice = 0;
   int _radio = 1;
   int _drawerIndex = 0;
+  String _segment = 'Mobile';
+  Set<String> _segments = {'Day'};
   DateTime? _date;
   TimeOfDay? _time;
 
@@ -198,6 +200,40 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
               icon: const Icon(Icons.share),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        // Single choice (sign-in method) and multi choice (shifts).
+        SegmentedButton<String>(
+          segments: const [
+            ButtonSegment(value: 'Mobile', label: Text('Mobile')),
+            ButtonSegment(value: 'Email', label: Text('Email')),
+          ],
+          selected: {_segment},
+          onSelectionChanged: (s) => setState(() => _segment = s.first),
+        ),
+        const SizedBox(height: 12),
+        SegmentedButton<String>(
+          multiSelectionEnabled: true,
+          emptySelectionAllowed: true,
+          segments: const [
+            ButtonSegment(
+              value: 'Morning',
+              label: Text('Morning'),
+              icon: Icon(Icons.wb_twilight),
+            ),
+            ButtonSegment(
+              value: 'Day',
+              label: Text('Day'),
+              icon: Icon(Icons.wb_sunny_outlined),
+            ),
+            ButtonSegment(
+              value: 'Night',
+              label: Text('Night'),
+              icon: Icon(Icons.nightlight_outlined),
+            ),
+          ],
+          selected: _segments,
+          onSelectionChanged: (s) => setState(() => _segments = s),
         ),
         const SizedBox(height: 12),
         FloatingActionButton.extended(

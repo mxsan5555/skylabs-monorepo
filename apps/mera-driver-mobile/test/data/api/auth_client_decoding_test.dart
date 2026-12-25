@@ -24,7 +24,10 @@ void main() {
     });
 
     test('OtpRequest encodes the purpose as the API expects', () {
-      final json = const OtpRequest(identifier: 'a@b.com', purpose: OtpPurpose.login).toJson();
+      final json = const OtpRequest(
+        identifier: 'a@b.com',
+        purpose: OtpPurpose.login,
+      ).toJson();
       expect(json, {'identifier': 'a@b.com', 'purpose': 'login'});
     });
   });
