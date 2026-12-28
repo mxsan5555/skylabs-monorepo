@@ -3,7 +3,7 @@ page: Sign in and role landing
 slug: sign-in
 app: mera-driver (Angular web + Flutter mobile)
 status: Specified
-version: 1.1.0
+version: 1.2.0
 updated: 2026-12-25
 roles_source: docs/mera-driver/roles.md (v3.2.0)
 ---
@@ -68,6 +68,8 @@ Rules:
 | 8 | Blocked or inactive account on sign-in | [blocked-account](./blocked-account/blocked-account.md) | Not started |
 | 9 | Add a role: "Drive with us" or "Book a driver" from the profile, and removing a wrong driver role | [add-role](./add-role/add-role.md) | Not started |
 | 10 | Vendor and Company sign-in and landing (later) | [vendor-company-sign-in](./vendor-company-sign-in/vendor-company-sign-in.md) | Not started |
+
+Screens (Stitch prompts, mobile + web): [sign-in](../screens/entry/sign-in.md), [otp-verify](../screens/entry/otp-verify.md), [create-account](../screens/entry/create-account.md), [staff-use-web](../screens/entry/staff-use-web.md), [add-role](../screens/entry/add-role.md), [role-choice](../screens/entry/role-choice.md).
 
 Related pages: [customer](../customer/customer.md) ([customer-sign-in](../customer/customer-sign-in/customer-sign-in.md) keeps only customer-only rules), [routes](../navigation/routes.md), [roles](../roles.md).
 
@@ -239,6 +241,7 @@ Claude recommendations (not requirements until accepted):
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-12-25 | First version from the /page discussion |
+| 1.2.0 | 2026-12-25 | Linked the entry screen briefs (Stitch prompts for mobile and web) |
 | 1.1.0 | 2026-12-25 | New accounts pick their type on a Create your account screen (no silent default). Added feature 9 Add a role. Staff conflict rule on Admin create. Closed open question 4 |
 
 Original description: [sign-in-source.md](sign-in-source.md)
