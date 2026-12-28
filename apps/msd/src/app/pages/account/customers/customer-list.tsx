@@ -67,7 +67,7 @@ const CUSTOMER_COLUMNS = JSON.stringify([
   { key: 'Joined', label: 'Joined' },
 ]);
 
-const CUSTOMER_VIEW_ACTION = { icon: 'chevron_right', label: 'View Customer', event: 'select' };
+const CUSTOMER_VIEW_ACTION = { icon: 'person', label: 'View customer', event: 'select' };
 
 /** sky-data-table's `actions` prop is one flat list rendered identically on every row (see
  *  `packages/shared-ui/src/components/sky-data-table/sky-data-table.ts` — no per-row action

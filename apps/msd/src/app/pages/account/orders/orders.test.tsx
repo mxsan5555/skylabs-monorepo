@@ -321,14 +321,14 @@ describe('OrderManagement — URL-persisted table params', () => {
 
 /**
  * Feature: `OrderManagement scope="member"` — the Member Orders page's "Order History" tab
- * Scenario: the Member/vendor picker filter ("Search vendors" + "Member" select) must be
+ * Scenario: the Member/vendor picker filter ("Payment Status" + "Vendor" selects) must be
  * completely absent for `scope="member"` (a member has no business seeing a global member
  * filter on their own order list), while everything else — pagination, search, status filter,
  * the three summary cards — still renders and functions identically to `scope="admin"`.
  *
  * Given: a member caller rendering `<OrderManagement scope="member" />`
  * When: the page loads
- * Then: no "Search vendors"/"Member" controls render, but the table, summary cards, and status
+ * Then: no filter controls render, but the table, summary cards, and status
  *       filter still do
  *
  * Edge cases:
@@ -350,7 +350,7 @@ function filterRowSelectCount(): number {
 }
 
 describe('OrderManagement — scope="member" hides the admin-only member picker', () => {
-  it('renders no "Search vendors"/"Member" controls, and never calls listVendors, under scope="member"', async () => {
+  it('renders no vendor filter controls, and never calls listVendors, under scope="member"', async () => {
     listOrdersMock.mockResolvedValue({ data: [BASE_ORDER], meta: { total: 1 } });
     render(
       <MemoryRouter initialEntries={['/account/vendor-orders']}>
@@ -359,7 +359,7 @@ describe('OrderManagement — scope="member" hides the admin-only member picker'
     );
     await waitForTableLoaded(1);
 
-    // The whole filter row is admin-only: "Payment Status", "Search vendors" and "Member" are gone.
+    // The whole filter row is admin-only: "Payment Status" and "Vendor" are gone.
     expect(filterRowTextFieldCount()).toBe(0);
     expect(filterRowSelectCount()).toBe(0);
     expect(listVendorsMock).not.toHaveBeenCalled();
@@ -396,7 +396,7 @@ describe('OrderManagement — scope="member" hides the admin-only member picker'
 
     renderPage();
     await waitForTableLoaded(1);
-    expect(label()).toBe('View');
+    expect(label()).toBe('View order');
   });
 
   it('still renders pagination/search/status-filter/summary cards under scope="member" — only the member picker is removed', async () => {
@@ -423,8 +423,8 @@ describe('OrderManagement — scope="member" hides the admin-only member picker'
     listOrdersMock.mockResolvedValue({ data: [], meta: { total: 0 } });
     renderPage();
     await waitForTableLoaded(0);
-    expect(filterRowTextFieldCount()).toBe(1); // "Search vendors"
-    expect(filterRowSelectCount()).toBe(2); // "Payment Status" + "Member"
+    expect(filterRowTextFieldCount()).toBe(0); // the table's own search box finds a vendor by name
+    expect(filterRowSelectCount()).toBe(2); // "Payment Status" + "Vendor"
   });
 });
 

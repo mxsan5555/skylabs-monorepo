@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Category, VendorProduct } from '../../../../api/rbac/vendors';
 import { ApiRequestError } from '../../../../api/rbac/client';
@@ -136,7 +136,7 @@ describe('VendorProducts', () => {
     expect(listMyProductsMock).toHaveBeenCalledTimes(1);
   });
 
-  // Text fields cannot be driven here, so a real edit is the "New" checkbox (a plain input).
+  // Text fields cannot be driven here, so a real edit is the "New" checkbox (an `md-checkbox`).
   const openEditDialog = async () => {
     renderPage();
     await waitFor(() => expect(rows()).toHaveLength(1));
@@ -144,7 +144,12 @@ describe('VendorProducts', () => {
     await waitFor(() => expect(editDialog()).toBeTruthy());
   };
   const editDialog = () => Array.from(document.querySelectorAll<HTMLElement>('md-dialog')).find((d) => d.textContent?.includes('Edit product'));
-  const newCheckbox = () => within(editDialog() as HTMLElement).getByLabelText('New');
+  const newCheckbox = () => (editDialog() as HTMLElement).querySelector('md-checkbox[aria-label="New"]') as HTMLElement;
+  const toggleNew = () => {
+    const box = newCheckbox() as HTMLElement & { checked: boolean };
+    box.checked = !box.checked;
+    fireEvent.change(box);
+  };
   const clickSave = () =>
     fireEvent.click(
       Array.from(editDialog()?.querySelectorAll('md-filled-button') ?? []).find((b) => b.textContent?.trim() === 'Save') as HTMLElement,
@@ -161,8 +166,8 @@ describe('VendorProducts', () => {
 
   it('a field changed and put back before saving counts as unchanged', async () => {
     await openEditDialog();
-    fireEvent.click(newCheckbox());
-    fireEvent.click(newCheckbox());
+    toggleNew();
+    toggleNew();
     clickSave();
     await waitFor(() => expect(snackbarText()).toContain('No changes to save.'));
     expect(updateMyProductMock).not.toHaveBeenCalled();
@@ -171,7 +176,7 @@ describe('VendorProducts', () => {
   it('a real change saves and shows the success message', async () => {
     updateMyProductMock.mockResolvedValue({ data: { ...PRODUCT, isNew: true } });
     await openEditDialog();
-    fireEvent.click(newCheckbox());
+    toggleNew();
     clickSave();
     await waitFor(() => expect(updateMyProductMock).toHaveBeenCalledWith('tok', 'p1', expect.objectContaining({ isNew: true })));
     await waitFor(() => expect(snackbarText()).toContain('Product updated.'));

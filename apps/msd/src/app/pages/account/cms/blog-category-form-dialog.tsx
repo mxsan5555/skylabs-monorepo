@@ -5,6 +5,7 @@ import { Dialog, FilledButton, OutlinedTextField, TextButton } from '@skylabs-mo
 import { ApiRequestError } from '../../../../api/rbac/client';
 import type { BlogCategory, BlogCategoryInput } from '../../../../api/rbac/blog-categories';
 import { extractBlogCategoryFieldErrors, type BlogCategoryFieldKey } from './field-errors';
+import { renderCheckbox } from '../../../components/form-controls/form-controls';
 
 /** lower-kebab-case, matching msd-api's `slugString` validator exactly. */
 function slugify(value: string): string {
@@ -124,14 +125,12 @@ export function BlogCategoryFormDialog({
         />
         {fieldErrors?.sortOrder && <p className="error-state" role="alert">{fieldErrors.sortOrder}</p>}
 
-        <label className="widget-assign-row__label">
-          <input
-            type="checkbox"
-            checked={form.isActive ?? true}
-            onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
-          />
-          Active
-        </label>
+        {renderCheckbox({
+          label: 'Active',
+          className: 'widget-assign-row__label',
+          checked: form.isActive ?? true,
+          onChange: (isActive) => setForm((f) => ({ ...f, isActive })),
+        })}
 
         {error && <p className="error-state" role="alert">{error}</p>}
       </div>

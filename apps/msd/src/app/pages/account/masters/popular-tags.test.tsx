@@ -193,9 +193,10 @@ describe('PopularTagManagement — mapping dialog', () => {
     fireEvent(table, new CustomEvent('sky-dt-row-action', { detail: { action: 'mappings', row: {}, rowIndex: 0 } }));
 
     await waitFor(() => expect(screen.getByText('Massage')).toBeTruthy());
-    const checkbox = screen.getByRole('checkbox', { name: 'Massage' }) as HTMLInputElement;
+    const checkbox = document.querySelector('md-checkbox[aria-label="Massage"]') as HTMLElement & { checked: boolean };
     expect(checkbox.checked).toBe(false);
-    fireEvent.click(checkbox);
+    checkbox.checked = true;
+    fireEvent.change(checkbox);
 
     await waitFor(() => expect(mapPopularTagMock).toHaveBeenCalledWith('test-token', 'tag-1', 'category', 'cat-1'));
   });

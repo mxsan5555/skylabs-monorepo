@@ -109,16 +109,24 @@ function renderRoles() {
   );
 }
 
-function widgetCheckbox(title: string): HTMLInputElement {
+type MdBox = HTMLElement & { checked: boolean };
+
+/** The dashboard-widget checkboxes and the permission-matrix cells are both `md-checkbox`es. */
+function widgetCheckbox(title: string): MdBox {
   const label = screen.getByText(title).closest('label');
   if (!label) throw new Error(`No label found for widget "${title}"`);
-  return label.querySelector('input[type="checkbox"]') as HTMLInputElement;
+  return label.querySelector('md-checkbox') as MdBox;
 }
 
-function permissionCheckbox(title: string): HTMLInputElement {
-  return screen.getByRole('checkbox', { name: title }) as HTMLInputElement;
+function permissionCheckbox(title: string): MdBox {
+  return document.querySelector(`md-checkbox[aria-label="${title}"]`) as MdBox;
 }
 
+/** `md-checkbox` is not clicked through its shadow DOM here: set the value, then fire `change`. */
+function toggle(box: MdBox) {
+  box.checked = !box.checked;
+  fireEvent.change(box);
+}
 function findButton(text: string): HTMLElement {
   const button = Array.from(document.querySelectorAll('md-filled-button')).find(
     (el) => el.textContent?.trim() === text,
@@ -218,11 +226,11 @@ describe('RoleManagement — widget and permission selection stay independent', 
     expect(dashboardViewCheckbox.checked).toBe(false);
 
     const totalOrdersCheckbox = widgetCheckbox('Total Orders');
-    fireEvent.click(totalOrdersCheckbox);
+    toggle(totalOrdersCheckbox);
     expect(totalOrdersCheckbox.checked).toBe(true);
     expect(dashboardViewCheckbox.checked).toBe(false);
 
-    fireEvent.click(dashboardViewCheckbox);
+    toggle(dashboardViewCheckbox);
     expect(dashboardViewCheckbox.checked).toBe(true);
     expect(totalOrdersCheckbox.checked).toBe(true);
     expect(widgetCheckbox('My Business').checked).toBe(false);
@@ -235,7 +243,7 @@ describe('RoleManagement — widget and permission selection stay independent', 
     await waitForFullySettled();
 
     const totalOrdersCheckbox = widgetCheckbox('Total Orders');
-    fireEvent.click(totalOrdersCheckbox);
+    toggle(totalOrdersCheckbox);
     expect(totalOrdersCheckbox.checked).toBe(true);
     fireEvent.click(findButton('Save widgets'));
 
@@ -264,8 +272,8 @@ describe('RoleManagement — widget and permission selection stay independent', 
     renderRoles();
     await waitForFullySettled();
 
-    fireEvent.click(widgetCheckbox('Total Orders'));
-    fireEvent.click(widgetCheckbox('Total Orders'));
+    toggle(widgetCheckbox('Total Orders'));
+    toggle(widgetCheckbox('Total Orders'));
     fireEvent.click(findButton('Save widgets'));
 
     expect(await screen.findByText('No changes to save.')).toBeTruthy();
@@ -278,8 +286,8 @@ describe('RoleManagement — widget and permission selection stay independent', 
     renderRoles();
     await waitForFullySettled();
 
-    fireEvent.click(permissionCheckbox('Vendor: Dashboard: View'));
-    fireEvent.click(permissionCheckbox('Vendor: Dashboard: View'));
+    toggle(permissionCheckbox('Vendor: Dashboard: View'));
+    toggle(permissionCheckbox('Vendor: Dashboard: View'));
     const save = Array.from(document.querySelectorAll('md-filled-button')).find((el) => el.textContent?.includes('Save permissions')) as HTMLElement;
     fireEvent.click(save);
 
@@ -294,7 +302,7 @@ describe('RoleManagement — widget and permission selection stay independent', 
     await waitForFullySettled();
 
     const totalOrdersCheckbox = widgetCheckbox('Total Orders');
-    fireEvent.click(totalOrdersCheckbox);
+    toggle(totalOrdersCheckbox);
     expect(totalOrdersCheckbox.checked).toBe(true);
     fireEvent.click(findButton('Save widgets'));
 

@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
+import '@material/web/checkbox/checkbox.js';
 import type { PermissionScope } from '@skylabs-monorepo/shared-types';
 import type { PermissionCatalogRow, Role } from '../../../../api/rbac/roles';
 import { PermissionMatrix } from './permission-matrix';
@@ -66,7 +67,16 @@ function renderMatrix(
   return { onPermissionToggle };
 }
 
-const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement;
+type MdBox = HTMLElement & { checked: boolean; disabled: boolean };
+type MdSelect = HTMLElement & { value: string; disabled: boolean };
+/** The matrix cells are `md-checkbox` / `md-outlined-select` elements named by aria-label. */
+const queryBox = (name: string) => document.querySelector<MdBox>(`md-checkbox[aria-label="${name}"]`);
+const box = (name: string) => queryBox(name) as MdBox;
+const scopeSelect = (name: string) => document.querySelector<MdSelect>(`md-outlined-select[aria-label="${name}"]`);
+const toggle = (el: MdBox) => {
+  el.checked = !el.checked;
+  fireEvent.change(el);
+};
 
 /** P10-46: the matrix is one checkbox per V/C/E/D action per resource for the selected role. */
 describe('PermissionMatrix', () => {
@@ -111,7 +121,7 @@ describe('PermissionMatrix', () => {
         onPermissionToggle={vi.fn()}
       />,
     );
-    expect(screen.queryByRole('checkbox', { name: 'Admin: Logs: Create' })).toBeNull();
+    expect(queryBox('Admin: Logs: Create')).toBeNull();
   });
 
   it('disables the checkbox when the backend has not created the permission record yet', () => {
@@ -123,7 +133,7 @@ describe('PermissionMatrix', () => {
         onPermissionToggle={vi.fn()}
       />,
     );
-    expect((screen.getByRole('checkbox', { name: 'Admin: Members: Delete' }) as HTMLInputElement).disabled).toBe(true);
+    expect(box('Admin: Members: Delete').disabled).toBe(true);
   });
 
   it('checks a box when the permission is in the granted set, unchecked otherwise', () => {
@@ -135,8 +145,8 @@ describe('PermissionMatrix', () => {
         onPermissionToggle={vi.fn()}
       />,
     );
-    expect((screen.getByRole('checkbox', { name: 'Admin: Members: View' }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole('checkbox', { name: 'Admin: Members: Create' }) as HTMLInputElement).checked).toBe(false);
+    expect(box('Admin: Members: View').checked).toBe(true);
+    expect(box('Admin: Members: Create').checked).toBe(false);
   });
 
   it('calls onPermissionToggle with the role, permissionId and the checked state', () => {
@@ -149,7 +159,7 @@ describe('PermissionMatrix', () => {
         onPermissionToggle={onPermissionToggle}
       />,
     );
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Admin: Members: Create' }));
+    toggle(box('Admin: Members: Create'));
     expect(onPermissionToggle).toHaveBeenCalledWith(ROLE.id, 'perm-members-create', true, 'ALL');
   });
 
@@ -163,7 +173,7 @@ describe('PermissionMatrix', () => {
       />,
     );
     // Only one of the two real keys behind Content: View is granted — still unchecked.
-    expect((screen.getByRole('checkbox', { name: 'Admin: Content: View' }) as HTMLInputElement).checked).toBe(false);
+    expect(box('Admin: Content: View').checked).toBe(false);
   });
 
   it('toggling a resource backed by several real keys (Content) grants/revokes every one of them at once', () => {
@@ -176,7 +186,7 @@ describe('PermissionMatrix', () => {
         onPermissionToggle={onPermissionToggle}
       />,
     );
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Admin: Content: View' }));
+    toggle(box('Admin: Content: View'));
     expect(onPermissionToggle).toHaveBeenCalledWith(ROLE.id, 'perm-cms-view', true, 'ALL');
     expect(onPermissionToggle).toHaveBeenCalledWith(ROLE.id, 'perm-blog-view', true, 'ALL');
     expect(onPermissionToggle).toHaveBeenCalledTimes(2);
@@ -192,10 +202,10 @@ describe('PermissionMatrix', () => {
         disabled
       />,
     );
-    for (const box of screen.getAllByRole('checkbox')) {
-      expect((box as HTMLInputElement).disabled).toBe(true);
+    for (const cell of Array.from(document.querySelectorAll<MdBox>('md-checkbox'))) {
+      expect(cell.disabled).toBe(true);
     }
-    expect((screen.getByRole('combobox', { name: 'Admin: Logs: scope' }) as HTMLSelectElement).disabled).toBe(true);
+    expect(scopeSelect('Admin: Logs: scope')?.hasAttribute('disabled')).toBe(true);
   });
 
   it('shows a fixed "All" label for a resource outside the OWN-scope allowlist, never an editable select', () => {
@@ -207,7 +217,7 @@ describe('PermissionMatrix', () => {
         onPermissionToggle={vi.fn()}
       />,
     );
-    expect(screen.queryByRole('combobox', { name: 'Admin: Members: scope' })).toBeNull();
+    expect(scopeSelect('Admin: Members: scope')).toBeNull();
     expect(screen.getAllByText('All').length).toBeGreaterThan(0);
   });
 
@@ -221,9 +231,11 @@ describe('PermissionMatrix', () => {
         onPermissionToggle={onPermissionToggle}
       />,
     );
-    const select = screen.getByRole('combobox', { name: 'Admin: Logs: scope' }) as HTMLSelectElement;
-    expect(select.value).toBe('ALL');
-    fireEvent.change(select, { target: { value: 'OWN' } });
+    const select = scopeSelect('Admin: Logs: scope') as MdSelect;
+    expect(select).toBeTruthy();
+    // Not upgraded here (only md-checkbox is registered), so `value` is a plain property we can set.
+    Object.defineProperty(select, 'value', { configurable: true, writable: true, value: 'OWN' });
+    fireEvent.change(select);
     expect(onPermissionToggle).toHaveBeenCalledWith(ROLE.id, 'perm-logs-view', true, 'OWN');
   });
 
@@ -237,7 +249,7 @@ describe('PermissionMatrix', () => {
         onPermissionToggle={vi.fn()}
       />,
     );
-    const cell = screen.getByRole('checkbox', { name: 'Admin: Members: View' }).closest('td');
+    const cell = box('Admin: Members: View').closest('td');
     expect(cell?.className).toContain('perm-matrix__cell--dirty');
   });
 
@@ -252,7 +264,7 @@ describe('PermissionMatrix', () => {
         onPermissionToggle={vi.fn()}
       />,
     );
-    const cell = screen.getByRole('checkbox', { name: 'Admin: Members: View' }).closest('td');
+    const cell = box('Admin: Members: View').closest('td');
     expect(cell?.className).toBeFalsy();
   });
 });

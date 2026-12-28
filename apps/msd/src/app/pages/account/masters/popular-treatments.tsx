@@ -3,7 +3,6 @@ import type { MdDialog } from '@material/web/dialog/dialog.js';
 import {
   Dialog,
   FilledButton,
-  OutlinedButton,
   OutlinedTextField,
   OutlinedSelect,
   SelectOption,
@@ -374,16 +373,16 @@ export function PopularTreatmentManagement() {
         </div>
         <div className="page-head__actions">
           {activeTab === 'groups' && canCreate && (
-            <OutlinedButton onClick={() => addGroupDialogRef.current?.show()}>
+            <FilledButton onClick={() => addGroupDialogRef.current?.show()}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               Add group
-            </OutlinedButton>
+            </FilledButton>
           )}
           {activeTab === 'treatments' && canCreate && (
-            <OutlinedButton onClick={() => addTreatmentDialogRef.current?.show()} disabled={allGroups.length === 0}>
+            <FilledButton onClick={() => addTreatmentDialogRef.current?.show()} disabled={allGroups.length === 0}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               Add treatment
-            </OutlinedButton>
+            </FilledButton>
           )}
         </div>
       </header>

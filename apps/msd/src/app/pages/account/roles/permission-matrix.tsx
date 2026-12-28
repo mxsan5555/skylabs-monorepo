@@ -1,3 +1,4 @@
+import { createElement, type ChangeEvent } from 'react';
 import type {
   PermissionCatalogRow,
   PermissionScope,
@@ -157,24 +158,23 @@ export function PermissionMatrix({
                         key={action.key}
                         className={dirty ? 'perm-matrix__cell--dirty' : undefined}
                       >
-                        <input
-                          type="checkbox"
-                          aria-label={`${roleName}: ${resource.title}: ${action.description}`}
-                          checked={checked}
-                          disabled={disabled || ids.length === 0}
-                          title={
+                        {createElement('md-checkbox', {
+                          'aria-label': `${roleName}: ${resource.title}: ${action.description}`,
+                          'touch-target': 'wrapper',
+                          checked,
+                          ...(disabled || ids.length === 0 ? { disabled: true } : {}),
+                          title:
                             ids.length === 0
                               ? 'Permission record is missing. Refresh the permission catalog after backend seeding.'
-                              : `${action.description} — ${scope}${dirty ? ' (unsaved)' : ''}`
-                          }
-                          onChange={(event) => {
+                              : `${action.description} — ${scope}${dirty ? ' (unsaved)' : ''}`,
+                          onChange: (event: ChangeEvent<HTMLElement & { checked: boolean }>) => {
                             if (ids.length === 0) return;
                             const next = event.currentTarget.checked;
                             for (const id of ids) {
                               onPermissionToggle(role.id, id, next, scopeEditable ? scope : 'ALL');
                             }
-                          }}
-                        />
+                          },
+                        })}
                       </td>
                     );
                   })}
@@ -187,23 +187,19 @@ export function PermissionMatrix({
                     }
                   >
                     {scopeEditable && viewPermissionId ? (
-                      <select
-                        aria-label={`${roleName}: ${resource.title}: scope`}
-                        value={scope}
-                        disabled={disabled || !permissions.has(viewPermissionId)}
-                        title="Own restricts this permission to the user's own records; All applies to every record."
-                        onChange={(event) =>
-                          onPermissionToggle(
-                            role.id,
-                            viewPermissionId,
-                            true,
-                            event.currentTarget.value as PermissionScope,
-                          )
-                        }
-                      >
-                        <option value="ALL">All</option>
-                        <option value="OWN">Own</option>
-                      </select>
+                      createElement(
+                        'md-outlined-select',
+                        {
+                          'aria-label': `${roleName}: ${resource.title}: scope`,
+                          value: scope,
+                          ...(disabled || !permissions.has(viewPermissionId) ? { disabled: true } : {}),
+                          title: "Own restricts this permission to the user's own records; All applies to every record.",
+                          onChange: (event: ChangeEvent<HTMLElement & { value: string }>) =>
+                            onPermissionToggle(role.id, viewPermissionId, true, event.currentTarget.value as PermissionScope),
+                        },
+                        createElement('md-select-option', { key: 'ALL', value: 'ALL' }, createElement('div', { slot: 'headline' }, 'All')),
+                        createElement('md-select-option', { key: 'OWN', value: 'OWN' }, createElement('div', { slot: 'headline' }, 'Own')),
+                      )
                     ) : (
                       <span>All</span>
                     )}

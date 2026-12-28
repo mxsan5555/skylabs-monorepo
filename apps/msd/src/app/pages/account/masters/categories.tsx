@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { OutlinedButton, Icon } from '@skylabs-monorepo/shared-ui/react';
+import { Icon, FilledButton } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { deleteCategory, listCategories, setCategoryStatus, type Category } from '../../../../api/rbac/categories';
@@ -207,10 +207,10 @@ export function CategoryManagement({ scope }: CategoryManagementProps) {
         </div>
         <div className="page-head__actions">
           {canCreate && (
-            <OutlinedButton onClick={() => navigate(`${BASE_PATHS[scope]}/new`)}>
+            <FilledButton onClick={() => navigate(`${BASE_PATHS[scope]}/new`)}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               {ADD_LABELS[scope]}
-            </OutlinedButton>
+            </FilledButton>
           )}
         </div>
       </header>

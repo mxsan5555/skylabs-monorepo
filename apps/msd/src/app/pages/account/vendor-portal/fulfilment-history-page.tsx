@@ -45,7 +45,7 @@ const PAGE = {
   },
 } as const;
 
-const VIEW_ORDER = { icon: 'visibility', label: 'View order', event: 'view-order' };
+const VIEW_ORDER = { icon: 'receipt_long', label: 'View order', event: 'view-order' };
 /** A scanned service can be re-checked on its Verify Voucher page; a product has no QR to verify. */
 const ACTIONS = {
   services: JSON.stringify([{ icon: 'verified', label: 'Verify voucher', event: 'verify-voucher' }, VIEW_ORDER]),

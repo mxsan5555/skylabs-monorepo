@@ -128,11 +128,33 @@ export function renderTextField({
   });
 }
 
-/** Native checkbox in a label (same look as the existing therapist picker). */
-export function renderCheckbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+/** `md-checkbox` in a label (the label text toggles it). Raw element, same as the cart's select box. */
+export function renderCheckbox({
+  label,
+  checked,
+  onChange,
+  disabled,
+  ariaLabel,
+  className = 'category-grant-grid__option',
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+  /** When the visible label alone is not specific enough (a row in a list). */
+  ariaLabel?: string;
+  /** The label row's layout class; defaults to the grant-grid option row. */
+  className?: string;
+}) {
   return (
-    <label className="category-grant-grid__option">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} />
+    <label className={className}>
+      {createElement('md-checkbox', {
+        checked,
+        'touch-target': 'wrapper',
+        'aria-label': ariaLabel ?? label,
+        ...defined({ disabled }),
+        onChange: (e: ChangeEvent<HTMLElement & { checked: boolean }>) => onChange(e.currentTarget.checked),
+      })}
       {label}
     </label>
   );

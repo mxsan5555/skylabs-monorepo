@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import type { MdDialog } from '@material/web/dialog/dialog.js';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';import type { MdDialog } from '@material/web/dialog/dialog.js';
 import {
   Dialog,
   FilledButton,
@@ -67,6 +66,18 @@ const THERAPIST_ACTIONS = JSON.stringify([
   { icon: 'edit', label: 'Edit', event: 'edit' },
   { icon: 'sell', label: 'Manage Packages', event: 'manage-packages' },
   { icon: 'toggle_on', label: 'Activate / Deactivate', event: 'toggle-status' },
+]);
+
+const PACKAGE_COLUMNS = JSON.stringify([
+  { key: 'Duration', label: 'Duration' },
+  { key: 'Selling Price', label: 'Selling Price' },
+  { key: 'Original Price', label: 'Original Price' },
+  { key: 'Status', label: 'Status', type: 'status', statusMap: { Active: 'success', Inactive: 'error' } },
+]);
+
+const PACKAGE_ACTIONS = JSON.stringify([
+  { icon: 'edit', label: 'Edit', event: 'edit-package' },
+  { icon: 'delete', label: 'Delete', event: 'delete-package', variant: 'danger' },
 ]);
 
 interface TableParams {
@@ -221,10 +232,10 @@ export function VendorTherapists() {
         </div>
         <div className="page-head__actions">
           {branches.length > 0 && (
-            <OutlinedButton onClick={() => addDialogRef.current?.show()}>
+            <FilledButton onClick={() => addDialogRef.current?.show()}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               Add therapist
-            </OutlinedButton>
+            </FilledButton>
           )}
         </div>
       </header>
@@ -529,6 +540,39 @@ function TherapistPackagesDialog({
     }
   };
 
+  const packageRows = useMemo(
+    () =>
+      JSON.stringify(
+        packages.map((pkg) => ({
+          Duration: `${pkg.durationMinutes} min`,
+          'Selling Price': formatINR(Number(pkg.sellingPrice)),
+          'Original Price': pkg.originalPrice != null ? formatINR(Number(pkg.originalPrice)) : '—',
+          Status: pkg.isActive ? 'Active' : 'Inactive',
+          'Package ID': pkg.id,
+        })),
+      ),
+    [packages],
+  );
+
+  // The table only exists once packages have loaded, so a ref callback keeps the listener on the
+  // element that is actually mounted. The latest handlers go through a ref to avoid stale closures.
+  const onPackageActionRef = useRef<(action: string, packageId: string) => void>(() => undefined);
+  onPackageActionRef.current = (action, packageId) => {
+    const pkg = packages.find((p) => p.id === packageId);
+    if (!pkg) return;
+    if (action === 'edit-package') openEdit(pkg);
+    else if (action === 'delete-package') void remove(pkg);
+  };
+  const bindPackagesTable = useCallback((el: HTMLElement | null) => {
+    if (!el) return undefined;
+    const onRowAction = (e: Event) => {
+      const detail = (e as CustomEvent<{ action: string; row: Record<string, unknown> }>).detail;
+      onPackageActionRef.current(detail.action, String(detail.row['Package ID']));
+    };
+    el.addEventListener('sky-dt-row-action', onRowAction);
+    return () => el.removeEventListener('sky-dt-row-action', onRowAction);
+  }, []);
+
   return (
     <>
       <Dialog ref={dialogRef} onClose={onClose}>
@@ -546,37 +590,15 @@ function TherapistPackagesDialog({
           ) : packages.length === 0 ? (
             <p className="empty-state">No packages yet — add one to let customers select {therapist.personName}.</p>
           ) : (
-            <div className="data-table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Duration</th>
-                    <th scope="col">Selling Price</th>
-                    <th scope="col">Original Price</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {packages.map((pkg) => (
-                    <tr key={pkg.id}>
-                      <td>{pkg.durationMinutes} min</td>
-                      <td>{formatINR(Number(pkg.sellingPrice))}</td>
-                      <td>{pkg.originalPrice != null ? formatINR(Number(pkg.originalPrice)) : '—'}</td>
-                      <td>
-                        <span className={`status-pill ${pkg.isActive ? 'status-pill--active' : 'status-pill--blocked'}`}>
-                          {pkg.isActive ? 'Active' : 'Inactive'}
-                        </span>
-                      </td>
-                      <td className="data-table__actions">
-                        <TextButton onClick={() => openEdit(pkg)}>Edit</TextButton>
-                        <TextButton onClick={() => remove(pkg)}>Delete</TextButton>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <sky-data-table
+              ref={bindPackagesTable}
+              caption="Packages"
+              columns={PACKAGE_COLUMNS}
+              rows={packageRows}
+              total={packages.length}
+              page-size={Math.max(packages.length, 10)}
+              actions={PACKAGE_ACTIONS}
+            />
           )}
         </div>
         <div slot="actions">

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { MdDialog } from '@material/web/dialog/dialog.js';
 import type { MdFilledButton } from '@material/web/button/filled-button.js';
-import { Dialog, FilledButton, Icon, OutlinedButton, OutlinedTextField, TextButton } from '@skylabs-monorepo/shared-ui/react';
+import { Dialog, FilledButton, Icon, OutlinedTextField, TextButton } from '@skylabs-monorepo/shared-ui/react';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import {
@@ -22,6 +22,7 @@ import { showSnackbar } from '../../../../snackbar/snackbar';
 import { skipIfUnchanged } from '../../../../utils/dirty';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { extractHowItWorksStepFieldErrors, extractSiteContentFieldErrors, type HowItWorksStepFieldKey } from './field-errors';
+import { renderCheckbox } from '../../../components/form-controls/form-controls';
 
 type ContentFieldKey = keyof HowItWorksContentInput;
 
@@ -120,14 +121,12 @@ function StepFormDialog({
         <p className="field-hint">Material Symbol name, e.g. search, star, local_shipping.</p>
         {fieldErrors?.icon && <p className="error-state" role="alert">{fieldErrors.icon}</p>}
 
-        <label className="widget-assign-row__label">
-          <input
-            type="checkbox"
-            checked={form.isActive ?? true}
-            onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
-          />
-          Active
-        </label>
+        {renderCheckbox({
+          label: 'Active',
+          className: 'widget-assign-row__label',
+          checked: form.isActive ?? true,
+          onChange: (isActive) => setForm((f) => ({ ...f, isActive })),
+        })}
 
         {error && <p className="error-state" role="alert">{error}</p>}
       </div>
@@ -418,10 +417,10 @@ export function HowItWorksPage() {
         <header className="page-head page-head--section">
           <h2 id="how-it-works-steps">Steps</h2>
           {canCreate && (
-            <OutlinedButton onClick={() => addStepDialogRef.current?.show()}>
+            <FilledButton onClick={() => addStepDialogRef.current?.show()}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               Add step
-            </OutlinedButton>
+            </FilledButton>
           )}
         </header>
 

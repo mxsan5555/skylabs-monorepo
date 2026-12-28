@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { MdDialog } from '@material/web/dialog/dialog.js';
 import { useSearchParams } from 'react-router-dom';
+import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import {
   Dialog,
   FilledButton,
@@ -26,6 +27,25 @@ import { showSnackbar } from '../../../../snackbar/snackbar';
 
 const STATUS_LABEL: Record<DisputeStatus, string> = { OPEN: 'Open', UNDER_REVIEW: 'Under review', RESOLVED: 'Resolved' };
 
+const DISPUTE_COLUMNS = JSON.stringify([
+  { key: 'Voucher', label: 'Voucher' },
+  { key: 'Vendor', label: 'Vendor' },
+  { key: 'Customer', label: 'Customer' },
+  { key: 'Reason', label: 'Reason' },
+  { key: 'Amount', label: 'Amount' },
+  {
+    key: 'Status',
+    label: 'Status',
+    type: 'status',
+    statusMap: { Open: 'warning', 'Under review': 'info', Resolved: 'success' },
+  },
+  { key: 'Raised', label: 'Raised', type: 'date' },
+]);
+
+const STATUS_FILTER_OPTIONS = JSON.stringify(
+  (Object.keys(STATUS_LABEL) as DisputeStatus[]).map((s) => ({ label: STATUS_LABEL[s], value: s })),
+);
+
 interface TableParams {
   page: number;
   pageSize: number;
@@ -37,9 +57,8 @@ const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10, status: '' };
 /**
  * Super-Admin "Refunds & Disputes" — the admin review surface for customer-raised disputes
  * (`accounts.refunds-disputes:{view,status_change,approve,reject}`) plus the standalone admin
- * refund action (`accounts.refunds-disputes:approve`). A plain paginated table (not
- * `sky-data-table`, since the row actions here open a multi-step resolve→refund flow rather than
- * a single status change) with a Resolve dialog and an independent Create Refund dialog.
+ * refund action (`accounts.refunds-disputes:approve`). A `sky-data-table` whose row actions open
+ * a Resolve dialog, an independent Create Refund dialog, and a refunds-for-this-item dialog.
  */
 export function RefundsDisputesPage() {
   const { token, can } = useAuth();
@@ -56,15 +75,7 @@ export function RefundsDisputesPage() {
     }),
     [searchParams],
   );
-  const setStatusFilter = (status: DisputeStatus | '') => {
-    setSearchParams((prev) => {
-      const usp = new URLSearchParams(prev);
-      if (status) usp.set('status', status);
-      else usp.delete('status');
-      usp.set('page', '1');
-      return usp;
-    });
-  };
+  const tableRef = useRef<HTMLElement>(null);
 
   const [rows, setRows] = useState<DisputeListRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -194,6 +205,76 @@ export function RefundsDisputesPage() {
     }
   };
 
+  // ─── sky-data-table wiring ───────────────────────────────────────────────────
+  const tableRows = useMemo(
+    () =>
+      JSON.stringify(
+        rows.map((row) => ({
+          Voucher: row.entitlement?.voucherCode ?? '—',
+          Vendor: row.entitlement ? vendorName(row.entitlement.vendorId) : '—',
+          Customer: row.customer.name ?? '—',
+          Reason: row.reason,
+          Amount: row.entitlement ? `₹${row.entitlement.grossAmount}` : '—',
+          Status: STATUS_LABEL[row.status],
+          Raised: row.createdAt,
+          'Dispute ID': row.id,
+        })),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- vendorName reads `vendors`
+    [rows, vendors],
+  );
+
+  const tableActions = useMemo(
+    () =>
+      JSON.stringify([
+        ...(canStatusChange || canApprove || canReject ? [{ icon: 'task_alt', label: 'Resolve', event: 'resolve' }] : []),
+        ...(canApprove ? [{ icon: 'currency_rupee', label: 'Refund', event: 'refund' }] : []),
+        { icon: 'receipt_long', label: 'View refunds', event: 'view-refunds' },
+      ]),
+    [canStatusChange, canApprove, canReject],
+  );
+
+  // Latest handlers, so the one-time listeners below never act on a stale closure.
+  const onRowActionRef = useRef<(action: string, disputeId: string) => void>(() => undefined);
+  onRowActionRef.current = (action, disputeId) => {
+    const row = rows.find((r) => r.id === disputeId);
+    if (!row) return;
+    if (action === 'resolve') {
+      if (row.status === 'RESOLVED') showSnackbar('This dispute is already resolved.', { variant: 'info' });
+      else void openResolve(row.id);
+    } else if (action === 'refund') {
+      openRefund({ orderItemId: row.orderItemId, entitlementId: row.entitlementId ?? undefined, disputeId: row.id });
+    } else if (action === 'view-refunds') {
+      void openViewRefunds(row.orderItemId);
+    }
+  };
+
+  useEffect(() => {
+    const el = tableRef.current;
+    if (!el) return;
+    const onParamsChange = (e: Event) => {
+      const detail = (e as CustomEvent<SkyDataTableParamsDetail>).detail;
+      setSearchParams((prev) => {
+        const usp = new URLSearchParams(prev);
+        usp.set('page', String(detail.page));
+        usp.set('pageSize', String(detail.pageSize));
+        if (detail.filter) usp.set('status', detail.filter);
+        else usp.delete('status');
+        return usp;
+      });
+    };
+    const onRowAction = (e: Event) => {
+      const detail = (e as CustomEvent<{ action: string; row: Record<string, unknown> }>).detail;
+      onRowActionRef.current(detail.action, String(detail.row['Dispute ID']));
+    };
+    el.addEventListener('sky-dt-params-change', onParamsChange);
+    el.addEventListener('sky-dt-row-action', onRowAction);
+    return () => {
+      el.removeEventListener('sky-dt-params-change', onParamsChange);
+      el.removeEventListener('sky-dt-row-action', onRowAction);
+    };
+  }, [setSearchParams]);
+
   return (
     <div className="admin-page admin-page--wide">
       <title>Refunds &amp; Disputes · MSD</title>
@@ -204,72 +285,21 @@ export function RefundsDisputesPage() {
         </div>
       </header>
 
-      <div className="form-grid" style={{ maxWidth: 320, marginBottom: 16 }}>
-        <OutlinedSelect label="Status" value={params.status} onChange={(e: Event) => setStatusFilter((e.target as HTMLSelectElement).value as DisputeStatus | '')}>
-          <SelectOption value=""><div slot="headline">All statuses</div></SelectOption>
-          {(['OPEN', 'UNDER_REVIEW', 'RESOLVED'] as DisputeStatus[]).map((s) => (
-            <SelectOption key={s} value={s}><div slot="headline">{STATUS_LABEL[s]}</div></SelectOption>
-          ))}
-        </OutlinedSelect>
-      </div>
-
       {error && <p className="error-state" role="alert">{error}</p>}
 
-      {loading ? (
-        <p className="loading-state">Loading disputes…</p>
-      ) : rows.length === 0 ? (
-        <p className="empty-state">No disputes match this filter.</p>
-      ) : (
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Voucher</th>
-                <th scope="col">Vendor</th>
-                <th scope="col">Customer</th>
-                <th scope="col">Reason</th>
-                <th scope="col">Amount</th>
-                <th scope="col">Status</th>
-                <th scope="col">Raised</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.entitlement?.voucherCode ?? '—'}</td>
-                  <td>{row.entitlement ? vendorName(row.entitlement.vendorId) : '—'}</td>
-                  <td>{row.customer.name ?? '—'}</td>
-                  <td>{row.reason}</td>
-                  <td>{row.entitlement ? `₹${row.entitlement.grossAmount}` : '—'}</td>
-                  <td>{STATUS_LABEL[row.status]}</td>
-                  <td>{new Date(row.createdAt).toLocaleDateString()}</td>
-                  <td>
-                    <div className="row-actions">
-                      {row.status !== 'RESOLVED' && (canStatusChange || canApprove || canReject) && (
-                        <TextButton onClick={() => openResolve(row.id)}>Resolve</TextButton>
-                      )}
-                      {canApprove && (
-                        <TextButton onClick={() => openRefund({ orderItemId: row.orderItemId, entitlementId: row.entitlementId ?? undefined, disputeId: row.id })}>
-                          Refund
-                        </TextButton>
-                      )}
-                      <TextButton onClick={() => openViewRefunds(row.orderItemId)}>Refunds</TextButton>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <p className="field-hint">
-        Page {params.page} of {Math.max(1, Math.ceil(total / params.pageSize))} · {total} total
-        {' '}
-        <TextButton disabled={params.page <= 1} onClick={() => setSearchParams((p) => { const u = new URLSearchParams(p); u.set('page', String(params.page - 1)); return u; })}>Previous</TextButton>
-        <TextButton disabled={params.page * params.pageSize >= total} onClick={() => setSearchParams((p) => { const u = new URLSearchParams(p); u.set('page', String(params.page + 1)); return u; })}>Next</TextButton>
-      </p>
+      <sky-data-table no-skeleton
+        ref={tableRef as RefObject<HTMLElement>}
+        caption="Disputes"
+        columns={DISPUTE_COLUMNS}
+        rows={tableRows}
+        total={total}
+        page={params.page}
+        page-size={params.pageSize}
+        loading={loading}
+        filter-label="Status"
+        filter-options={STATUS_FILTER_OPTIONS}
+        actions={tableActions}
+      />
 
       <Dialog ref={resolveDialogRef} onClose={() => setResolveTarget(null)}>
         <div slot="headline">Resolve dispute</div>

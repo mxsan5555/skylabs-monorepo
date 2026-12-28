@@ -7,8 +7,9 @@ export interface ChoiceOption {
 }
 
 export interface ChoiceMenuProps {
-  /** `chip` = M3 assist chip (toolbar start), `text` = M3 text button (toolbar end). */
-  trigger: 'chip' | 'text';
+  /** `chip` = M3 assist chip (toolbar start), `text` = M3 text button (toolbar end), `filled` = the
+   *  page's create-record button. */
+  trigger: 'chip' | 'text' | 'filled';
   icon: string;
   /** Visible trigger text. */
   label: string;
@@ -28,7 +29,7 @@ export function ChoiceMenu({ trigger, icon, label, menuLabel, options, value, on
   const triggerEl =
     trigger === 'chip'
       ? createElement('md-assist-chip', { ...aria, label }, iconEl)
-      : createElement('md-text-button', aria, iconEl, label);
+      : createElement(trigger === 'filled' ? 'md-filled-button' : 'md-text-button', aria, iconEl, label);
 
   return (
     <>

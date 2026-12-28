@@ -125,6 +125,10 @@ const fieldByLabel = (label: string) =>
   Array.from(document.querySelectorAll<Labelled>('md-outlined-text-field')).find((el) => el.label === label);
 const selectByLabel = (label: string) =>
   Array.from(document.querySelectorAll<Labelled>('md-outlined-select')).find((el) => el.label === label);
+/** The `md-checkbox` whose aria-label matches (an element, so no ARIA role under jsdom). */
+const checkboxByLabel = (label: RegExp) =>
+  Array.from(document.querySelectorAll<HTMLElement & { checked: boolean }>('md-checkbox')).find((el) => label.test(el.getAttribute('aria-label') ?? ''));
+const findCheckbox = (label: RegExp) => waitFor(() => { const box = checkboxByLabel(label); expect(box).toBeTruthy(); return box as HTMLElement & { checked: boolean }; });
 const button = (text: string, tag = 'md-outlined-button, md-filled-button, md-text-button') =>
   Array.from(document.querySelectorAll<HTMLElement>(tag)).find((b) => b.textContent?.trim().includes(text));
 
@@ -182,7 +186,7 @@ describe('DealFormPage — branch first', () => {
 
   it('?branchId= preselects the branch and shows its therapists', async () => {
     renderStaff('/account/vendors/v1/deals/new?branchId=b1');
-    expect(await screen.findByRole('checkbox', { name: /Ramesh Kumar/ })).toBeTruthy();
+    expect(await findCheckbox(/Ramesh Kumar/)).toBeTruthy();
   });
 });
 
@@ -212,7 +216,9 @@ describe('DealFormPage — create', () => {
     fireEvent.click(button('Save package') as HTMLElement);
     expect(await screen.findByText('60 min · 2 people')).toBeTruthy();
 
-    fireEvent.click(await screen.findByRole('checkbox', { name: /Ramesh Kumar/ }));
+    const ramesh = await findCheckbox(/Ramesh Kumar/);
+    ramesh.checked = true;
+    fireEvent.change(ramesh);
     fireEvent.click(button('Save as draft') as HTMLElement);
 
     await waitFor(() => expect(api.create).toHaveBeenCalled());
@@ -248,13 +254,13 @@ describe('DealFormPage — create', () => {
   it('adds a therapist inline on the picked branch and ticks it', async () => {
     createVendorTherapistMock.mockResolvedValue({ data: { id: 't2' } });
     renderStaff('/account/vendors/v1/deals/new?branchId=b1');
-    await screen.findByRole('checkbox', { name: /Ramesh Kumar/ });
+    await findCheckbox(/Ramesh Kumar/);
     setText(fieldByLabel('Type (for example Massage therapist)'), 'Physio');
     setText(fieldByLabel('Name'), 'Asha Rao');
     fireEvent.click(button('Add therapist') as HTMLElement);
     await waitFor(() => expect(createVendorTherapistMock).toHaveBeenCalledWith('tok', 'v1', 'b1', { therapistType: 'Physio', personName: 'Asha Rao' }));
-    const added = await screen.findByRole('checkbox', { name: /Asha Rao/ });
-    expect((added as HTMLInputElement).checked).toBe(true);
+    const added = await findCheckbox(/Asha Rao/);
+    expect(added.checked).toBe(true);
   });
 });
 
@@ -401,7 +407,7 @@ describe('DealFormPage — member surface', () => {
         </Routes>
       </MemoryRouter>,
     );
-    await screen.findByRole('checkbox', { name: /Ramesh Kumar/ });
+    await findCheckbox(/Ramesh Kumar/);
     expect(dealApiMock).toHaveBeenCalledWith('tok', { kind: 'member' });
     expect(listMyBranchesMock).toHaveBeenCalledWith('tok');
     expect(listMyTherapistsMock).toHaveBeenCalledWith('tok', 'b1');

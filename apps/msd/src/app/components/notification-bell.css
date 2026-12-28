@@ -36,15 +36,6 @@
   font-weight: 600;
 }
 
-.notification-bell__mark-all {
-  border: none;
-  background: none;
-  color: var(--md-sys-color-primary);
-  font-size: 0.8rem;
-  cursor: pointer;
-  padding: 0;
-}
-
 .notification-bell__item {
   --md-menu-item-one-line-container-height: auto;
   white-space: normal;

@@ -99,7 +99,7 @@ export function HomeHeroManagement() {
         {canCreate && withoutSlider.length > 0 && (
           <div className="page-head__actions">
             <ChoiceMenu
-              trigger="text"
+              trigger="filled"
               icon="add"
               label="New state slider"
               menuLabel="Choose a state"

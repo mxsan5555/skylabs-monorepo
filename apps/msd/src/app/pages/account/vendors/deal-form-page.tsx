@@ -510,7 +510,7 @@ const save = async () => {
           <h1>{isEdit ? 'Edit deal' : 'Add deal'}</h1>
           {deal && (
             <p className="field-hint">
-              <span className={`status-pill ${deal.status === 'ACTIVE' ? 'status-pill--active' : 'status-pill--inactive'}`}>{deal.status}</span>
+              <sky-badge status={deal.status === 'ACTIVE' ? 'success' : 'error'}>{deal.status}</sky-badge>
               {deal.status === 'ACTIVE' && (
                 <>
                   {' '}

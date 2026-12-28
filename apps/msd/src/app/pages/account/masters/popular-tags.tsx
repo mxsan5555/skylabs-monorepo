@@ -3,7 +3,6 @@ import type { MdDialog } from '@material/web/dialog/dialog.js';
 import {
   Dialog,
   FilledButton,
-  OutlinedButton,
   OutlinedTextField,
   TextButton,
   Icon,
@@ -34,6 +33,7 @@ import { listProducts, type Product } from '../../../../api/rbac/products';
 import { ApiRequestError } from '../../../../api/rbac/client';
 import { showSnackbar } from '../../../../snackbar/snackbar';
 import { skipIfUnchanged } from '../../../../utils/dirty';
+import { renderCheckbox } from '../../../components/form-controls/form-controls';
 
 type TagFieldKey = 'name' | 'slug';
 
@@ -207,10 +207,10 @@ export function PopularTagManagement() {
         </div>
         <div className="page-head__actions">
           {canCreate && (
-            <OutlinedButton onClick={() => addDialogRef.current?.show()}>
+            <FilledButton onClick={() => addDialogRef.current?.show()}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               Add tag
-            </OutlinedButton>
+            </FilledButton>
           )}
         </div>
       </header>
@@ -453,15 +453,13 @@ function MappingDialog({
           <ul className="popular-tag-mapping-list">
             {items.map((item) => (
               <li key={item.id}>
-                <label className="widget-assign-row__label">
-                  <input
-                    type="checkbox"
-                    checked={mappedIds.has(item.id)}
-                    disabled={pendingId === item.id}
-                    onChange={() => toggle(item)}
-                  />
-                  {item.label}
-                </label>
+                {renderCheckbox({
+                  label: item.label,
+                  className: 'widget-assign-row__label',
+                  checked: mappedIds.has(item.id),
+                  disabled: pendingId === item.id,
+                  onChange: () => toggle(item),
+                })}
               </li>
             ))}
           </ul>

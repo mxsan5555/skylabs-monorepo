@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { OutlinedButton, Icon } from '@skylabs-monorepo/shared-ui/react';
+import { Icon, FilledButton } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
@@ -131,7 +131,7 @@ export function BlogList({ scope = 'pages' }: { scope?: 'pages' | 'articles' }) 
       JSON.stringify([
         { icon: 'visibility', label: 'View', event: 'view' },
         ...(canEdit ? [{ icon: 'edit', label: 'Edit', event: 'edit' }] : []),
-        ...(canEdit ? [{ icon: 'publish', label: 'Publish / Unpublish', event: 'toggle-status' }] : []),
+        ...(canEdit ? [{ icon: 'toggle_on', label: 'Publish / Unpublish', event: 'toggle-status' }] : []),
         ...(canDelete ? [{ icon: 'delete', label: 'Delete', event: 'delete', variant: 'danger' }] : []),
       ]),
     [canEdit, canDelete],
@@ -179,10 +179,10 @@ export function BlogList({ scope = 'pages' }: { scope?: 'pages' | 'articles' }) 
         </div>
         <div className="page-head__actions">
           {canCreate && (
-            <OutlinedButton onClick={() => navigate(`${baseRoute}/new`)}>
+            <FilledButton onClick={() => navigate(`${baseRoute}/new`)}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               {scope === 'articles' ? 'New article' : 'New page'}
-            </OutlinedButton>
+            </FilledButton>
           )}
         </div>
       </header>

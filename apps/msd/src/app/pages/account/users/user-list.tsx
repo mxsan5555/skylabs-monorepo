@@ -41,7 +41,7 @@ const USER_COLUMNS = JSON.stringify([
   { key: 'Last Login', label: 'Last Login' },
 ]);
 
-const USER_VIEW_ACTION = { icon: 'chevron_right', label: 'View User', event: 'select' };
+const USER_VIEW_ACTION = { icon: 'visibility', label: 'View User', event: 'select' };
 
 function statusLabel(status: UserRecord['status']): string {
   if (status === 'active') return 'Active';

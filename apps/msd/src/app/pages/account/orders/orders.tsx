@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { MdDialog } from '@material/web/dialog/dialog.js';
 import { Link, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
-import { Dialog, FilledButton, OutlinedSelect, SelectOption, TextButton, OutlinedButton, Icon, OutlinedTextField } from '@skylabs-monorepo/shared-ui/react';
+import { Dialog, FilledButton, OutlinedSelect, SelectOption, TextButton, OutlinedButton, Icon } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { CardGrid } from '../../../components/card-grid/card-grid';
@@ -264,19 +264,18 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
 
   const customerFilterUnavailable = Boolean(params.customerId && !canViewCustomers);
 
-  // Lazy, searchable member picker (never loads the full vendor list — mirrors the
-  // search-as-you-type picker already used by `popular-tags.tsx`'s mapping dialog): fetches at
-  // most 20 matches for whatever the admin has typed so far.
-  const [vendorSearch, setVendorSearch] = useState('');
+  // Vendor filter: one select (up to 100 vendors, as Customer Payments and Refunds do). Finding a
+  // vendor by name is already covered by the table's own search box, so there is no second
+  // "Search vendors" field.
   const [vendorOptions, setVendorOptions] = useState<Vendor[]>([]);
   useEffect(() => {
     // `scope="member"` never renders the member picker (below) — skip the `vendors:view`-gated
     // lookup entirely rather than firing a request a member caller would just 403 on.
     if (scope !== 'admin') return;
-    listVendors(token, { search: vendorSearch || undefined, pageSize: 20 })
+    listVendors(token, { pageSize: 100 })
       .then(({ data }) => setVendorOptions(data))
       .catch(() => setVendorOptions([]));
-  }, [token, vendorSearch, scope]);
+  }, [token, scope]);
 
   const [statusOrder, setStatusOrder] = useState<Order | null>(null);
   const [statusValue, setStatusValue] = useState<OrderStatus | ''>('');
@@ -378,9 +377,9 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
   const actions = useMemo(
     () =>
       JSON.stringify([
-        { icon: 'visibility', label: scope === 'member' ? 'View order' : 'View', event: 'view-order' },
-        ...(canViewCustomers || canViewMemberCustomers ? [{ icon: 'person', label: 'View Customer', event: 'view-customer' }] : []),
-        ...(canChangeStatus ? [{ icon: 'sync_alt', label: 'Change status', event: 'change-status' }] : []),
+        { icon: 'receipt_long', label: 'View order', event: 'view-order' },
+        ...(canViewCustomers || canViewMemberCustomers ? [{ icon: 'person', label: 'View customer', event: 'view-customer' }] : []),
+        ...(canChangeStatus ? [{ icon: 'toggle_on', label: 'Change status', event: 'change-status' }] : []),
       ]),
     [scope, canChangeStatus, canViewCustomers, canViewMemberCustomers],
   );
@@ -507,14 +506,13 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
           <sky-tile-card color="tertiary" icon="hourglass_top" icon-style="surface" headline={String(counts?.pendingPayment ?? '—')} text="Awaiting Payment" />
         </CardGrid>
         <p className="field-hint">
-          {scopedByFilter ? 'Totals within your current vendor/search filters.' : 'Totals across every order.'} Order/Payment status
-          filters never change these three numbers — they stay a stable count of what else you've filtered to.
+          {scopedByFilter ? 'Totals follow the vendor and search filters.' : 'Totals across every order.'} Status filters do not change them.
         </p>
 
       </>}
 
       {scope === 'admin' && (
-      <div className="form-grid" style={{ maxWidth: 420, marginBottom: 16 }}>
+      <div className="form-grid form-grid--filters">
         <OutlinedSelect
           label="Payment Status"
           value={params.paymentStatus}
@@ -526,11 +524,6 @@ export function OrderManagement({ scope = 'admin', refreshKey = 0 }: { scope?: '
           ))}
         </OutlinedSelect>
 
-        <OutlinedTextField
-          label="Search vendors"
-          value={vendorSearch}
-          onInput={(e: Event) => setVendorSearch((e.target as HTMLInputElement).value)}
-        />
         <OutlinedSelect
           label="Vendor"
           value={params.vendorId}

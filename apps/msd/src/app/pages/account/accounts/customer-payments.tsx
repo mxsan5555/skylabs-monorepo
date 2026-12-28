@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { OutlinedSelect, SelectOption, FilledButton } from '@skylabs-monorepo/shared-ui/react';
+import { FilledButton } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import {
@@ -60,7 +59,6 @@ const DEFAULT_PARAMS: TableParams = { page: 1, pageSize: 10, search: '' };
 export function CustomerPaymentsPage() {
   const { token, can } = useAuth();
   const canExport = can('accounts.customer-payments', 'export');
-  const [searchParams, setSearchParams] = useSearchParams();
 
   const [rows, setRows] = useState<CustomerPaymentRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -68,7 +66,7 @@ export function CustomerPaymentsPage() {
   const [error, setError] = useState('');
   const [params, setParams] = useState<TableParams>(DEFAULT_PARAMS);
   const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [vendorId, setVendorId] = useState(searchParams.get('vendorId') ?? '');
+  const [vendorId, setVendorId] = useState('');
   const [exporting, setExporting] = useState(false);
 
   const tableRef = useRef<HTMLElement>(null);
@@ -108,20 +106,17 @@ export function CustomerPaymentsPage() {
     const onParamsChange = (e: Event) => {
       const detail = (e as CustomEvent<SkyDataTableParamsDetail>).detail;
       setParams({ page: detail.page, pageSize: detail.pageSize, search: detail.search });
+      setVendorId(detail.filter);
     };
     el.addEventListener('sky-dt-params-change', onParamsChange);
     return () => el.removeEventListener('sky-dt-params-change', onParamsChange);
   }, []);
 
-  const onVendorFilterChange = (value: string) => {
-    setVendorId(value);
-    setSearchParams((prev) => {
-      const usp = new URLSearchParams(prev);
-      if (value) usp.set('vendorId', value);
-      else usp.delete('vendorId');
-      return usp;
-    });
-  };
+  // One Vendor filter, in the table's own toolbar next to its search (no second select above it).
+  const vendorFilterOptions = useMemo(
+    () => JSON.stringify(vendors.map((v) => ({ label: v.businessName ?? v.id, value: v.id }))),
+    [vendors],
+  );
 
   const doExport = async () => {
     setExporting(true);
@@ -160,15 +155,6 @@ export function CustomerPaymentsPage() {
         </div>
       </header>
 
-      <div className="form-grid" style={{ maxWidth: 320, marginBottom: 16 }}>
-        <OutlinedSelect label="Vendor" value={vendorId} onChange={(e: Event) => onVendorFilterChange((e.target as HTMLSelectElement).value)}>
-          <SelectOption value=""><div slot="headline">All vendors</div></SelectOption>
-          {vendors.map((v) => (
-            <SelectOption key={v.id} value={v.id}><div slot="headline">{v.businessName ?? v.id}</div></SelectOption>
-          ))}
-        </OutlinedSelect>
-      </div>
-
       {error && <p className="error-state" role="alert">{error}</p>}
 
       <sky-data-table no-skeleton
@@ -182,6 +168,8 @@ export function CustomerPaymentsPage() {
         loading={loading}
         searchable
         search-placeholder="Search by order, customer, or vendor…"
+        filter-label="Vendor"
+        filter-options={vendorFilterOptions}
       />
     </div>
   );

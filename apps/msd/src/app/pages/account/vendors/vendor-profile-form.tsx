@@ -14,7 +14,7 @@ import { EMAIL_REGEX, MOBILE_REGEX } from '../../../../utils/format';
 import { hasChanges, skipIfUnchanged } from '../../../../utils/dirty';
 import { VendorDocumentUpload } from '../../../components/vendor-document-upload';
 import { STATES, citiesForState } from '@skylabs-monorepo/shared-utils';
-import { asOptions, renderSelect } from '../../../components/form-controls/form-controls';
+import { asOptions, renderCheckbox, renderSelect } from '../../../components/form-controls/form-controls';
 
 const EMPTY_FORM: VendorFields = {
   businessName: '',
@@ -623,17 +623,14 @@ export function VendorProfileForm({
             </div>
 
             {ownerMobileStripped && (
-              <label className="category-grant-grid__option">
-                <input
-                  type="checkbox"
-                  checked={form.businessPhone === ownerMobileStripped}
-                  disabled={!canEdit}
-                  onChange={(e) => {
-                    if (e.target.checked) set('businessPhone', ownerMobileStripped as never);
-                  }}
-                />
-                Business phone same as owner mobile
-              </label>
+              renderCheckbox({
+                label: 'Business phone same as owner mobile',
+                checked: form.businessPhone === ownerMobileStripped,
+                disabled: !canEdit,
+                onChange: (checked) => {
+                  if (checked) set('businessPhone', ownerMobileStripped as never);
+                },
+              })
             )}
           </div>
         </section>

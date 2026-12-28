@@ -8,10 +8,6 @@ import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
 import { VENDORS_TRAIL } from './vendor-crumbs';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 
-// sky-feature-card shrink-wraps slotted content; it is a size container with 24px padding, so this fills it.
-const FILL_CARD = { inlineSize: 'calc(100cqw - 48px)' } as const;
-
-const SECTION_HEADING = { margin: '0 0 16px', color: 'var(--md-sys-color-on-surface)' } as const;
 
 type FieldKey = keyof MemberCreateInput;
 type FieldErrors = Partial<Record<FieldKey, string>>;
@@ -207,14 +203,14 @@ export function VendorNewPage() {
 
       <form aria-label="Vendor details" noValidate onSubmit={submit} onKeyDown={submitOnEnter}>
         <sky-feature-card color="surface" variant="filled" shape="medium">
-          <section aria-labelledby={`${idBase}-business`} style={{ ...FILL_CARD, marginBlockEnd: 24 }}>
-            <h2 id={`${idBase}-business`} className="title-medium" style={SECTION_HEADING}>
+          <section aria-labelledby={`${idBase}-business`} className="vendor-new__fill vendor-new__section">
+            <h2 id={`${idBase}-business`} className="title-medium vendor-new__heading">
               Business details
             </h2>
             <div className="vendor-fields-grid">{field('businessName', 'Business name', { maxlength: MAX_BUSINESS_NAME }, true)}</div>
           </section>
-          <section aria-labelledby={`${idBase}-owner`} style={{ ...FILL_CARD, marginBlockEnd: 24 }}>
-            <h2 id={`${idBase}-owner`} className="title-medium" style={SECTION_HEADING}>
+          <section aria-labelledby={`${idBase}-owner`} className="vendor-new__fill vendor-new__section">
+            <h2 id={`${idBase}-owner`} className="title-medium vendor-new__heading">
               Owner details
             </h2>
             <div className="vendor-fields-grid">
@@ -224,7 +220,7 @@ export function VendorNewPage() {
               {field('ownerMobile', 'Owner mobile number', { type: 'tel', inputmode: 'numeric', maxlength: 10, autocomplete: 'tel-national' })}
             </div>
           </section>
-          <div slot="actions" className="page-head__actions" style={{ ...FILL_CARD, justifyContent: 'flex-end' }}>
+          <div slot="actions" className="page-head__actions vendor-new__fill vendor-new__actions">
             {createElement('md-text-button', { type: 'button', disabled: saving, onClick: cancel }, 'Cancel')}
             {createElement('md-filled-button', { type: 'submit', disabled: saving, onClick: submitFromButton }, 'Create vendor')}
           </div>

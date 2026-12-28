@@ -54,12 +54,6 @@
   .vendor-payment-cards { grid-template-columns: minmax(0, 1fr); }
 }
 .vendor-items-card { padding: 0; overflow: hidden; }
-.vendor-table-scroll { overflow-x: auto; }
-.vendor-items-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
-.vendor-items-table th { background: var(--md-sys-color-surface-container-low); font-weight: 600; }
-.vendor-items-table th, .vendor-items-table td { padding: 14px 16px; border-bottom: 1px solid var(--md-sys-color-outline-variant); vertical-align: middle; }
-.vendor-items-table tbody tr:last-child td { border-bottom: 0; }
-.vendor-items-table a { color: var(--md-sys-color-primary); white-space: nowrap; font-weight: 500; }
 /* Verify Voucher page: header, then a details card and a service-action card. One column on
    phones (action first, so the primary button is the first thing visible); two from 960px. */
 .vendor-fulfil { gap: 20px; }
@@ -104,7 +98,6 @@
 .vendor-scan-page > .page-head { align-self: stretch; }
 .vendor-scan-page .panel { display: flex; flex-direction: column; align-items: center; gap: 16px; inline-size: min(100%, 420px); }
 .scan-qr-video { display: block; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--md-sys-shape-corner-large); background-color: var(--md-sys-color-surface-container-highest); }
-.vendor-table-secondary { display: block; margin-top: 4px; color: var(--md-sys-color-on-surface-variant); }
 /* Vendor Orders page: floating scan button, count summaries and pending lists. */
 .vendor-orders-counts { margin-block-end: 16px; }
 /* Sticks to the bottom of the .admin-content scroller and centres in it, so the button sits in

@@ -5,6 +5,7 @@ import { Dialog, FilledButton, OutlinedSelect, OutlinedTextField, SelectOption, 
 import { ApiRequestError } from '../../../../api/rbac/client';
 import type { SocialMediaLink, SocialMediaLinkInput } from '../../../../api/rbac/social-media';
 import { extractSocialMediaLinkFieldErrors, type SocialMediaLinkFieldKey } from './field-errors';
+import { renderCheckbox } from '../../../components/form-controls/form-controls';
 
 const PLATFORM_OPTIONS = ['facebook', 'instagram', 'youtube', 'linkedin', 'x', 'whatsapp', 'other'] as const;
 
@@ -140,14 +141,12 @@ export function SocialMediaFormDialog({
         />
         {fieldErrors?.sortOrder && <p className="error-state" role="alert">{fieldErrors.sortOrder}</p>}
 
-        <label className="widget-assign-row__label">
-          <input
-            type="checkbox"
-            checked={form.isActive ?? true}
-            onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
-          />
-          Active
-        </label>
+        {renderCheckbox({
+          label: 'Active',
+          className: 'widget-assign-row__label',
+          checked: form.isActive ?? true,
+          onChange: (isActive) => setForm((f) => ({ ...f, isActive })),
+        })}
 
         {error && <p className="error-state" role="alert">{error}</p>}
       </div>

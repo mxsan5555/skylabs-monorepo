@@ -157,24 +157,24 @@ export function AccountsOverviewPage() {
         <>
           <CardGrid layout="compact">
             <sky-tile-card
-              color="primary"
+              color="surface-high"
               icon="payments"
-              icon-style="surface"
+              icon-style="tonal"
               headline={formatINR(Number(data.collections))}
               text="Customer Collections — payments received from customers."
               href="/account/accounts/customer-payments"
             />
             <sky-tile-card
-              color="secondary"
+              color="surface-high"
               icon="percent"
-              icon-style="surface"
+              icon-style="tonal"
               headline={formatINR(Number(data.commission))}
               text="MSD Commission — platform share before expenses."
             />
             <sky-tile-card
-              color="tertiary"
+              color="surface-high"
               icon="account_balance_wallet"
-              icon-style="surface"
+              icon-style="tonal"
               headline={formatINR(Number(data.memberLiability))}
               text="Vendor Dues — unpaid vendor share."
               href="/account/accounts/vendor-settlements"
@@ -185,7 +185,7 @@ export function AccountsOverviewPage() {
             <sky-cta-banner
               color="primary"
               icon="task_alt"
-              icon-style="surface"
+              icon-style="tonal"
               headline={`${formatINR(Number(data.readyForPayout))} ready for payout`}
               text={`${data.readyForPayoutMemberCount} vendor${data.readyForPayoutMemberCount === 1 ? '' : 's'} eligible right now — hold period has passed, no open dispute.`}
               cta-label="Review Payouts"
@@ -199,7 +199,7 @@ export function AccountsOverviewPage() {
               <sky-tile-card
                 color="surface-high"
                 icon="hourglass_top"
-                icon-style="surface"
+                icon-style="tonal"
                 headline={formatINR(Number(data.pendingFulfilment))}
                 text="Pending Fulfilment — not yet started, completed, or shipped."
                 href="/account/accounts/vendor-settlements"
@@ -207,15 +207,15 @@ export function AccountsOverviewPage() {
               <sky-tile-card
                 color="surface-high"
                 icon="lock_clock"
-                icon-style="surface"
+                icon-style="tonal"
                 headline={formatINR(Number(data.onHold))}
                 text="On Hold — includes amounts currently blocked by an open dispute; not double-counted elsewhere."
                 href="/account/accounts/vendor-settlements"
               />
               <sky-tile-card
-                color="secondary"
+                color="surface-high"
                 icon="task_alt"
-                icon-style="surface"
+                icon-style="tonal"
                 headline={formatINR(Number(data.readyForPayout))}
                 text="Ready for Payout — hold period has passed, no open dispute."
                 href="/account/accounts/vendor-settlements?status=ready"
@@ -226,7 +226,7 @@ export function AccountsOverviewPage() {
           <sky-tile-card
             color="surface-high"
             icon="account_balance"
-            icon-style="surface"
+            icon-style="tonal"
             headline={formatINR(Number(data.paid))}
             text="Already Paid to Vendors — settled via a recorded bank transfer."
             href="/account/accounts/vendor-settlements"
@@ -241,7 +241,7 @@ export function AccountsOverviewPage() {
             <sky-cta-banner
               color="tertiary"
               icon="warning"
-              icon-style="surface"
+              icon-style="tonal"
               headline={`${data.disputeAttention.openCount} open dispute${data.disputeAttention.openCount === 1 ? '' : 's'}`}
               text={`${formatINR(Number(data.disputeAttention.blockedAmount))} currently blocked — already counted inside On Hold above, not double-counted.`}
               cta-label="Review Issues"

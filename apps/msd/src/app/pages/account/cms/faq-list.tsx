@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { MdDialog } from '@material/web/dialog/dialog.js';
-import { OutlinedButton, Icon } from '@skylabs-monorepo/shared-ui/react';
+import { Icon, FilledButton } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
@@ -201,10 +201,10 @@ export function FaqList() {
         </div>
         <div className="page-head__actions">
           {canCreate && (
-            <OutlinedButton onClick={() => addDialogRef.current?.show()}>
+            <FilledButton onClick={() => addDialogRef.current?.show()}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               New FAQ
-            </OutlinedButton>
+            </FilledButton>
           )}
         </div>
       </header>

@@ -27,9 +27,9 @@ export function RoleList({ roles, selectedId, onSelect }: RoleListProps) {
               {role.isSuperAdmin && <Icon aria-hidden="true">verified</Icon>}
               {role.name}
             </span>
-            <span className={`status-pill ${role.isActive ? 'status-pill--active' : 'status-pill--inactive'}`}>
+            <sky-badge status={role.isActive ? 'success' : 'error'}>
               {role.isActive ? 'Active' : 'Inactive'}
-            </span>
+            </sky-badge>
           </button>
         </li>
       ))}

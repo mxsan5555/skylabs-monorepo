@@ -151,7 +151,7 @@ export function DealPackageCards({
                       {off !== null && <span>{off}% off</span>}
                     </p>
                     {pkg.inclusions.length > 0 && <p className="field-hint">Includes: {pkg.inclusions.join(', ')}</p>}
-                    <span className={`status-pill ${pkg.isActive ? 'status-pill--active' : 'status-pill--inactive'}`}>{pkg.isActive ? 'Active' : 'Inactive'}</span>
+                    <sky-badge status={pkg.isActive ? 'success' : 'error'}>{pkg.isActive ? 'Active' : 'Inactive'}</sky-badge>
                   </div>
                   <div className="page-head__actions">
                     <OutlinedButton disabled={busy || editing !== null} onClick={() => setEditing(index)}>

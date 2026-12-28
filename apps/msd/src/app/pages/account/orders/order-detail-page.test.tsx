@@ -97,6 +97,14 @@ const BASE_ORDER: Order = {
   ],
 };
 
+/** The Purchased Items `sky-data-table` takes its rows and actions as JSON attributes. */
+function itemsTableRows(): Array<Record<string, string | number>> {
+  return JSON.parse(document.querySelector('sky-data-table')?.getAttribute('rows') ?? '[]');
+}
+function itemsTableActions(): Array<{ event: string }> {
+  return JSON.parse(document.querySelector('sky-data-table')?.getAttribute('actions') ?? '[]');
+}
+
 function renderAtOrderWideRoute(order: Order) {
   getOrderMock.mockResolvedValue({ data: order });
   getOrderActivityHistoryMock.mockResolvedValue({ data: [] });
@@ -197,7 +205,7 @@ describe('OrderDetailPage — customer-scoped route ownership check', () => {
   it('renders normally when the URL customerId matches the order', async () => {
     renderAtCustomerScopedRoute(BASE_ORDER, BASE_ORDER.customerId);
     await screen.findByRole('heading', { level: 1 }, LONG);
-    expect(screen.getByText('Swedish Massage')).toBeTruthy();
+    expect(itemsTableRows().map((r) => r.Item)).toContain('Swedish Massage');
   });
 });
 
@@ -433,46 +441,40 @@ describe('OrderDetailPage — per-entitlement voucher verification action', () =
     };
   }
 
-  it('shows "Continue Verification" linking to the verify route for an ACTIVE entitlement, for a member caller', async () => {
+  it('lists the voucher with its status in the Purchased Items table and offers the open-voucher action to a member caller', async () => {
     grantedPermissions = new Set(['vendor-portal.orders:custom']);
     renderAtOrderWideRoute(orderWithEntitlement('ACTIVE'));
     await screen.findByRole('heading', { level: 1 }, LONG);
 
-    const link = screen.getByRole('link', { name: 'Continue Verification' });
-    expect(link.getAttribute('href')).toBe('/account/vendor-orders/verify/MSD-DL-ABC123');
+    expect(itemsTableRows()[0]).toMatchObject({ Voucher: 'MSD-DL-ABC123', Status: 'Active' });
+    expect(itemsTableActions().map((a) => a.event)).toEqual(['open-voucher']);
   });
 
-  it('shows "View Record" (not "Continue Verification") for a COMPLETED entitlement', async () => {
+  it('opens the verify route for the voucher when the row action fires', async () => {
     grantedPermissions = new Set(['vendor-portal.orders:custom']);
     renderAtOrderWideRoute(orderWithEntitlement('COMPLETED'));
     await screen.findByRole('heading', { level: 1 }, LONG);
 
-    expect(screen.getByRole('link', { name: 'View Record' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Continue Verification' })).toBeNull();
+    document.querySelector('sky-data-table')?.dispatchEvent(
+      new CustomEvent('sky-dt-row-action', { detail: { action: 'open-voucher', row: itemsTableRows()[0] } }),
+    );
+
+    expect(navigateMock).toHaveBeenCalledWith('/account/vendor-orders/verify/MSD-DL-ABC123');
   });
 
-  it('shows "View Record" for a CANCELLED entitlement too (closed out either way)', async () => {
-    grantedPermissions = new Set(['vendor-portal.orders:custom']);
-    renderAtOrderWideRoute(orderWithEntitlement('CANCELLED'));
-    await screen.findByRole('heading', { level: 1 }, LONG);
-
-    expect(screen.getByRole('link', { name: 'View Record' })).toBeTruthy();
-  });
-
-  it('never shows the action link for an admin caller (orders:view), even if also holding vendor-portal.orders:custom', async () => {
+  it('never offers the open-voucher action to an admin caller (orders:view), even if also holding vendor-portal.orders:custom', async () => {
     grantedPermissions = new Set(['orders:view', 'vendor-portal.orders:custom']);
     renderAtOrderWideRoute(orderWithEntitlement('ACTIVE'));
     await screen.findByRole('heading', { level: 1 }, LONG);
 
-    expect(screen.queryByRole('link', { name: 'Continue Verification' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'View Record' })).toBeNull();
+    expect(itemsTableActions()).toEqual([]);
   });
 
-  it('never shows the action link for a caller with neither orders:view nor vendor-portal.orders:custom', async () => {
+  it('never offers the open-voucher action to a caller with neither orders:view nor vendor-portal.orders:custom', async () => {
     grantedPermissions = new Set();
     renderAtOrderWideRoute(orderWithEntitlement('ACTIVE'));
     await screen.findByRole('heading', { level: 1 }, LONG);
 
-    expect(screen.queryByRole('link', { name: 'Continue Verification' })).toBeNull();
+    expect(itemsTableActions()).toEqual([]);
   });
 });

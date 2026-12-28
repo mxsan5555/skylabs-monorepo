@@ -18,7 +18,7 @@ const THERAPIST_COLUMNS = JSON.stringify([
 /** Not '__view_detail__' — editing a therapist happens on its vendor's own page (the Vendor
  *  Detail view's "Therapists" tab, reused there), so the row action here just deep-links to
  *  that vendor. Mirrors `branch-list.tsx`'s "View vendor" action exactly. */
-const THERAPIST_ACTIONS = JSON.stringify([{ icon: 'open_in_new', label: 'View vendor', event: 'view-vendor' }]);
+const THERAPIST_ACTIONS = JSON.stringify([{ icon: 'storefront', label: 'View vendor', event: 'view-vendor' }]);
 
 /** Flat row for <sky-data-table> — 'Vendor ID' is an extra (non-column) key used only to drive
  *  the 'view-vendor' row action; it is not one of the visible columns. */

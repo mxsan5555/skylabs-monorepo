@@ -3,7 +3,6 @@ import type { MdDialog } from '@material/web/dialog/dialog.js';
 import {
   Dialog,
   FilledButton,
-  OutlinedButton,
   OutlinedTextField,
   OutlinedSelect,
   SelectOption,
@@ -29,6 +28,7 @@ import { showSnackbar } from '../../../../snackbar/snackbar';
 import { skipIfUnchanged } from '../../../../utils/dirty';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { MediaUploader } from '../../../components/media-uploader';
+import { renderCheckbox } from '../../../components/form-controls/form-controls';
 import { resolveCategoryTiers } from '../../../../utils/category-tree';
 
 const PRODUCT_COLUMNS = JSON.stringify([
@@ -213,10 +213,10 @@ export function VendorProducts() {
         </div>
         <div className="page-head__actions">
           {canAdd && (
-            <OutlinedButton onClick={() => addDialogRef.current?.show()}>
+            <FilledButton onClick={() => addDialogRef.current?.show()}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               Add product
-            </OutlinedButton>
+            </FilledButton>
           )}
         </div>
       </header>
@@ -436,14 +436,8 @@ function ProductFormDialog({
           token={token}
         />
 
-        <label className="category-grant-grid__option">
-          <input type="checkbox" checked={form.isNew ?? false} onChange={(e) => set('isNew', e.target.checked)} />
-          New
-        </label>
-        <label className="category-grant-grid__option">
-          <input type="checkbox" checked={form.isFeatured ?? false} onChange={(e) => set('isFeatured', e.target.checked)} />
-          Featured
-        </label>
+        {renderCheckbox({ label: 'New', checked: form.isNew ?? false, onChange: (isNew) => set('isNew', isNew) })}
+        {renderCheckbox({ label: 'Featured', checked: form.isFeatured ?? false, onChange: (isFeatured) => set('isFeatured', isFeatured) })}
 
         {error && <p className="error-state" role="alert">{error}</p>}
       </div>

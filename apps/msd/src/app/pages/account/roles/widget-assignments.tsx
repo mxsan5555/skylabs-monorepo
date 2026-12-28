@@ -1,4 +1,5 @@
 import type { DashboardWidgetRecord } from '../../../../api/rbac/roles';
+import { renderCheckbox, renderTextField } from '../../../components/form-controls/form-controls';
 
 interface WidgetAssignmentsProps {
   catalog: DashboardWidgetRecord[];
@@ -21,26 +22,24 @@ export function WidgetAssignments({ catalog, selected, onToggle, onOrderChange, 
         const isChecked = order !== undefined;
         return (
           <li key={widget.id} className="widget-assign-row">
-            <label className="widget-assign-row__label">
-              <input
-                type="checkbox"
-                checked={isChecked}
-                disabled={disabled}
-                onChange={() => onToggle(widget.id)}
-              />
-              {widget.title}
-            </label>
+            {renderCheckbox({
+              label: widget.title,
+              className: 'widget-assign-row__label',
+              checked: isChecked,
+              disabled,
+              onChange: () => onToggle(widget.id),
+            })}
             {isChecked && (
-              <label className="widget-assign-row__order">
-                Order
-                <input
-                  type="number"
-                  min={0}
-                  value={order}
-                  disabled={disabled}
-                  onChange={(e) => onOrderChange(widget.id, Number(e.target.value) || 0)}
-                />
-              </label>
+              <div className="widget-assign-row__order">
+                {renderTextField({
+                  label: 'Order',
+                  type: 'number',
+                  min: 0,
+                  value: String(order),
+                  disabled,
+                  onInput: (value) => onOrderChange(widget.id, Number(value) || 0),
+                })}
+              </div>
             )}
           </li>
         );

@@ -19,6 +19,7 @@ import { resolveCategoryTiers } from '../../../../utils/category-tree';
 import { showSnackbar } from '../../../../snackbar/snackbar';
 import { skipIfUnchanged } from '../../../../utils/dirty';
 import { MediaUploader } from '../../../components/media-uploader';
+import { renderCheckbox } from '../../../components/form-controls/form-controls';
 
 interface ProductFormPageProps {
   token: string | null;
@@ -347,14 +348,8 @@ export function ProductFormPage({ token }: ProductFormPageProps) {
         <p className="field-hint">Summary stays plain text — it also feeds the public page's meta description, which can&apos;t contain formatting.</p>
         {renderTextField({ label: 'Ingredients', value: form.ingredients, onInput: (value) => set('ingredients', value) })}
 
-        <label className="category-grant-grid__option">
-          <input type="checkbox" checked={form.isNew} onChange={(e) => set('isNew', e.target.checked)} />
-          New
-        </label>
-        <label className="category-grant-grid__option">
-          <input type="checkbox" checked={form.isFeatured} onChange={(e) => set('isFeatured', e.target.checked)} />
-          Featured
-        </label>
+        {renderCheckbox({ label: 'New', checked: form.isNew, onChange: (isNew) => set('isNew', isNew) })}
+        {renderCheckbox({ label: 'Featured', checked: form.isFeatured, onChange: (isFeatured) => set('isFeatured', isFeatured) })}
       </div>
 
       <div className="form-grid">

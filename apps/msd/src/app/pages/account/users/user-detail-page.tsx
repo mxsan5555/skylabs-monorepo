@@ -416,9 +416,9 @@ export function UserDetailPage() {
                 .filter((row) => row.actions.length > 0);
               return (
                 <sky-card key={role.id} aria-label={`${role.name} effective access`}>
-                  <div className="section-title" style={{ padding: '12px 16px 0' }}>{role.name}</div>
+                  <div className="section-title role-access__title">{role.name}</div>
                   {rows.length === 0 ? (
-                    <p className="empty-state" style={{ padding: '0 16px 12px' }}>No permissions granted.</p>
+                    <p className="empty-state role-access__empty">No permissions granted.</p>
                   ) : (
                     <ul className="entity-list">
                       {rows.map((row) => (

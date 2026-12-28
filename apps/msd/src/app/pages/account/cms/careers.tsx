@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FilledButton, Icon, OutlinedButton, OutlinedTextField } from '@skylabs-monorepo/shared-ui/react';
+import { FilledButton, Icon, OutlinedTextField } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import { useSetBreadcrumbs } from '../../../admin/breadcrumb-context';
@@ -200,7 +200,7 @@ export function CareersPage() {
     () =>
       JSON.stringify([
         ...(canEdit ? [{ icon: 'edit', label: 'Edit', event: 'edit' }] : []),
-        ...(canEdit ? [{ icon: 'publish', label: 'Publish / Unpublish', event: 'toggle-status' }] : []),
+        ...(canEdit ? [{ icon: 'toggle_on', label: 'Publish / Unpublish', event: 'toggle-status' }] : []),
         ...(canDelete ? [{ icon: 'delete', label: 'Delete', event: 'delete', variant: 'danger' }] : []),
       ]),
     [canEdit, canDelete],
@@ -314,10 +314,10 @@ export function CareersPage() {
           <h2 id="careers-jobs">Job listings</h2>
           <div className="page-head__actions">
             {canCreate && (
-              <OutlinedButton onClick={() => navigate('/account/cms/careers/new')}>
+              <FilledButton onClick={() => navigate('/account/cms/careers/new')}>
                 <Icon slot="icon" aria-hidden="true">add</Icon>
                 New job listing
-              </OutlinedButton>
+              </FilledButton>
             )}
           </div>
         </header>

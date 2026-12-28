@@ -27,6 +27,7 @@ import { ApiRequestError } from '../../../../api/rbac/client';
 import { useConfirmDialog } from '../../../components/confirm-dialog';
 import { showSnackbar } from '../../../../snackbar/snackbar';
 import { skipIfUnchanged } from '../../../../utils/dirty';
+import { renderCheckbox } from '../../../components/form-controls/form-controls';
 import { STATES, citiesForState } from '@skylabs-monorepo/shared-utils';
 
 interface VendorBranchesProps {
@@ -232,9 +233,9 @@ export function VendorBranches({ token, vendorId, isSelf, canEdit, canDeleteDeal
                     {branch.name}
                     {branch._count && <span className="field-hint"> · {branch._count.deals} deal{branch._count.deals === 1 ? '' : 's'}</span>}
                   </span>
-                  <span className={`status-pill ${branch.isActive ? 'status-pill--active' : 'status-pill--inactive'}`}>
+                  <sky-badge status={branch.isActive ? 'success' : 'error'}>
                     {branch.isActive ? 'Active' : 'Inactive'}
-                  </span>
+                  </sky-badge>
                 </button>
                 {canEdit && (
                   <div className="page-head__actions">
@@ -259,10 +260,10 @@ export function VendorBranches({ token, vendorId, isSelf, canEdit, canDeleteDeal
             <div className="page-head">
               <h2>Deals</h2>
               {canEdit && (
-                <OutlinedButton onClick={() => navigate(`${dealFormPath()}?branchId=${selectedBranchId}`)}>
+                <FilledButton onClick={() => navigate(`${dealFormPath()}?branchId=${selectedBranchId}`)}>
                   <Icon slot="icon" aria-hidden="true">add</Icon>
                   Add deal
-                </OutlinedButton>
+                </FilledButton>
               )}
             </div>
             {dealsLoading ? (
@@ -278,7 +279,7 @@ export function VendorBranches({ token, vendorId, isSelf, canEdit, canDeleteDeal
                         {deal.title}
                         <span className="field-hint"> · {fromPriceLabel(deal)}</span>
                       </span>
-                      <span className={`status-pill ${deal.status === 'ACTIVE' ? 'status-pill--active' : 'status-pill--inactive'}`}>{deal.status}</span>
+                      <sky-badge status={deal.status === 'ACTIVE' ? 'success' : 'error'}>{deal.status}</sky-badge>
                     </div>
                     <div className="page-head__actions">
                       {canEdit && (
@@ -412,15 +413,13 @@ export function OpeningHoursEditor({ value, onChange }: { value: OpeningHours; o
         const day = dayFor(key);
         return (
           <div className="opening-hours-editor__row" key={key}>
-            <label className="opening-hours-editor__day">
-              <input
-                type="checkbox"
-                checked={day.open}
-                onChange={(e) => setDay(key, { open: e.target.checked })}
-                aria-label={`${label} is open`}
-              />
-              {label}
-            </label>
+            {renderCheckbox({
+              label,
+              ariaLabel: `${label} is open`,
+              className: 'opening-hours-editor__day',
+              checked: day.open,
+              onChange: (open) => setDay(key, { open }),
+            })}
             {day.open ? (
               <>
                 <label className="sr-only" htmlFor={`hours-${key}-start`}>{label} opening time</label>

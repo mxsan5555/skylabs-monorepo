@@ -98,7 +98,7 @@ export function RoleConflictsPage() {
       ) : (
         <ul className="entity-list">
           {accounts.map((account) => (
-            <li key={account.id} className="widget-assign-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '8px' }}>
+            <li key={account.id} className="widget-assign-row widget-assign-row--stacked">
               <div>
                 <strong>{userDisplayName(account)}</strong>
                 <p className="field-hint">{[account.phone, account.email].filter(Boolean).join(' · ') || 'No contact on file'}</p>
@@ -107,7 +107,7 @@ export function RoleConflictsPage() {
                   {account.vendorProfile && ` · Owns a Vendor business: ${account.vendorProfile.businessName ?? '(unnamed)'}`}
                 </p>
               </div>
-              <div className="form-grid" style={{ gridTemplateColumns: 'auto auto', alignItems: 'end' }}>
+              <div className="form-grid form-grid--pair">
                 <OutlinedSelect
                   label="Final role"
                   value={choices[account.id] ?? ''}

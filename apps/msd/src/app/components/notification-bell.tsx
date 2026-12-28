@@ -81,9 +81,7 @@ export function NotificationBell() {
           <div className="notification-bell__header">
             <span className="notification-bell__header-title">Notifications</span>
             {unreadCount > 0 && (
-              <button type="button" className="notification-bell__mark-all" onClick={handleMarkAllRead}>
-                Mark all read
-              </button>
+              <TextButton onClick={handleMarkAllRead}>Mark all read</TextButton>
             )}
           </div>
 

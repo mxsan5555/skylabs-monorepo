@@ -82,13 +82,12 @@ function checkoutDiffers(live: string | null, snapshot: string | null): boolean 
   return Boolean(snapshot) && snapshot !== live;
 }
 
-/** "Continue Verification" while there's still something to do on this voucher; "View Record"
- *  once it's closed out (completed, or cancelled/refunded — nothing left to continue either way). */
-function voucherActionLabel(entitlementStatus: string): string {
-  return entitlementStatus === 'ACTIVE' || entitlementStatus === 'STARTED' || entitlementStatus === 'OTP_REQUESTED'
-    ? 'Continue Verification'
-    : 'View Record';
-}
+const ITEM_COLUMNS = JSON.stringify([
+  { key: 'Item', label: 'Item' },
+  { key: 'Qty', label: 'Qty' },
+  { key: 'Amount', label: 'Amount' },
+  { key: 'Voucher', label: 'Voucher', secondaryKey: 'Status' },
+]);
 
 interface BackState {
   backTo?: string;
@@ -230,6 +229,43 @@ export function OrderDetailPage() {
       },
     });
   }, [navigate, order, location.pathname, location.search, isAdminViewer]);
+
+  // One row per voucher (or per item with no voucher yet). Only the first row of an item carries
+  // its quantity and amount, so a multi-voucher item is not counted twice.
+  const itemRowList = useMemo(
+    () =>
+      (order?.items ?? []).flatMap((item) =>
+        (item.purchaseEntitlements.length ? item.purchaseEntitlements : [null]).map((ent, index) => ({
+          Item: item.itemName,
+          Qty: index === 0 ? item.quantity : '—',
+          Amount: index === 0 ? formatINR(Number(item.lineTotal)) : '—',
+          Voucher: ent?.voucherCode ?? 'No voucher',
+          Status: ent ? ENTITLEMENT_STATUS_LABEL[ent.entitlementStatus] ?? ent.entitlementStatus : '—',
+          'Voucher Code': ent?.voucherCode ?? '',
+        })),
+      ),
+    [order],
+  );
+  const itemRows = useMemo(() => JSON.stringify(itemRowList), [itemRowList]);
+  const itemActions = useMemo(
+    () => JSON.stringify(canActOnVouchers ? [{ icon: 'qr_code_scanner', label: 'Open voucher', event: 'open-voucher' }] : []),
+    [canActOnVouchers],
+  );
+
+  // A ref callback (not an effect) so the listener always sits on the element that is actually
+  // mounted, even though the table only exists once the order has loaded.
+  const bindItemsTable = useCallback(
+    (el: HTMLElement | null) => {
+      if (!el) return undefined;
+      const onRowAction = (e: Event) => {
+        const code = String((e as CustomEvent<{ row: Record<string, unknown> }>).detail.row['Voucher Code'] ?? '');
+        if (code) navigate(`/account/vendor-orders/verify/${encodeURIComponent(code)}`);
+      };
+      el.addEventListener('sky-dt-row-action', onRowAction);
+      return () => el.removeEventListener('sky-dt-row-action', onRowAction);
+    },
+    [navigate],
+  );
 
   if (loading) {
     return (
@@ -449,23 +485,15 @@ export function OrderDetailPage() {
       <section aria-labelledby="order-items-title">
         <h2 id="order-items-title" className="section-title">Purchased Items</h2>
         <sky-card variant="outlined" className="vendor-items-card">
-          <div className="vendor-table-scroll">
-            <table className="vendor-items-table">
-              <caption className="sr-only">Purchased Items</caption>
-              <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Amount</th><th scope="col">Voucher / Status</th><th scope="col">Action</th></tr></thead>
-              <tbody>
-                {order.items.flatMap((item) => (item.purchaseEntitlements.length ? item.purchaseEntitlements : [null]).map((ent, index) => (
-                  <tr key={ent?.id ?? item.id}>
-                    <td>{item.itemName}</td>
-                    <td>{index === 0 ? item.quantity : '?'}</td>
-                    <td>{index === 0 ? formatINR(Number(item.lineTotal)) : '?'}</td>
-                    <td>{ent ? <>{ent.voucherCode}<span className="vendor-table-secondary">{ENTITLEMENT_STATUS_LABEL[ent.entitlementStatus] ?? ent.entitlementStatus}</span></> : 'No voucher'}</td>
-                    <td>{ent && canActOnVouchers && <Link to={`/account/vendor-orders/verify/${encodeURIComponent(ent.voucherCode)}`}>{voucherActionLabel(ent.entitlementStatus)}</Link>}</td>
-                  </tr>
-                )))}
-              </tbody>
-            </table>
-          </div>
+          <sky-data-table
+            ref={bindItemsTable}
+            caption="Purchased Items"
+            columns={ITEM_COLUMNS}
+            rows={itemRows}
+            total={itemRowList.length}
+            page-size={Math.max(itemRowList.length, 10)}
+            actions={itemActions}
+          />
         </sky-card>
       </section>
 

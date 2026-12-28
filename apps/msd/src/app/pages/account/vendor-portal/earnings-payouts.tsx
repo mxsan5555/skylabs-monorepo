@@ -42,7 +42,7 @@ const STATEMENT_COLUMNS = JSON.stringify([
   { key: 'My Share', label: 'Your share' },
   { key: 'Payout Status', label: 'Payout status', type: 'status', statusMap: STATEMENT_STATUS_TONE },
 ]);
-const STATEMENT_ACTIONS = JSON.stringify([{ icon: 'visibility', label: 'View order', event: 'view-order' }]);
+const STATEMENT_ACTIONS = JSON.stringify([{ icon: 'receipt_long', label: 'View order', event: 'view-order' }]);
 
 const PAYOUT_STATUS_LABEL: Record<string, string> = { PENDING: 'Pending', PROCESSING: 'Processing', PAID: 'Paid', FAILED: 'Failed' };
 const PAYOUT_COLUMNS = JSON.stringify([

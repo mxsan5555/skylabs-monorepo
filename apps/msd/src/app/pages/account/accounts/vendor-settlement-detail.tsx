@@ -462,12 +462,11 @@ export function VendorSettlementDetailPage() {
             value={reference}
             onInput={(e: Event) => setReference((e.target as HTMLInputElement).value)}
           />
-          <label className="field-hint" htmlFor="payout-transfer-date">Transfer date</label>
-          <input
-            id="payout-transfer-date"
+          <OutlinedTextField
+            label="Transfer date"
             type="date"
             value={transferDate}
-            onChange={(e) => setTransferDate(e.target.value)}
+            onInput={(e: Event) => setTransferDate((e.target as HTMLInputElement).value)}
           />
           <OutlinedTextField
             label="Proof storage key (optional)"

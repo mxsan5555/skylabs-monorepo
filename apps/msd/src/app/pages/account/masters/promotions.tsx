@@ -1,6 +1,6 @@
 import { createElement, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type RefObject } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { OutlinedButton, Icon } from '@skylabs-monorepo/shared-ui/react';
+import { Icon, FilledButton } from '@skylabs-monorepo/shared-ui/react';
 import type { SkyDataTableParamsDetail } from '@skylabs-monorepo/shared-ui';
 import { useAuth } from '@skylabs-monorepo/shared-auth/react';
 import {
@@ -284,10 +284,10 @@ export function PromotionManagement() {
         </div>
         <div className="page-head__actions">
           {canCreate && stateChosen && (
-            <OutlinedButton onClick={() => navigate(`${FORM_PATH}/new?state=${encodeURIComponent(selectedState ?? GLOBAL_STATE_SENTINEL)}`)}>
+            <FilledButton onClick={() => navigate(`${FORM_PATH}/new?state=${encodeURIComponent(selectedState ?? GLOBAL_STATE_SENTINEL)}`)}>
               <Icon slot="icon" aria-hidden="true">add</Icon>
               Add banner
-            </OutlinedButton>
+            </FilledButton>
           )}
         </div>
       </header>

@@ -28,10 +28,12 @@ function findSaveButton(): HTMLElement {
 
 /** Opens Thursday: saving an unchanged branch is skipped, so every save test makes one real edit
  *  first. Text fields cannot be driven in this environment (see the note in the first suite), a
- *  day checkbox is a plain input. Thursday is never open in the fixtures below. */
+ *  day checkbox is an `md-checkbox`. Thursday is never open in the fixtures below. */
 const THURSDAY_OPEN = { open: true, start: '09:00', end: '20:00' };
 function editOpeningHours() {
-  fireEvent.click(screen.getByLabelText('Thursday is open'));
+  const day = document.querySelector('md-checkbox[aria-label="Thursday is open"]') as HTMLElement & { checked: boolean };
+  day.checked = !day.checked;
+  fireEvent.change(day);
 }
 
 const BRANCH_WITH_LOCATION: Branch = {
@@ -221,7 +223,7 @@ describe('BranchDialog — Map Location URL', () => {
     renderBranchDialog({ branch: BRANCH_WITH_LOCATION, onSave });
 
     // Only the opening-hours day toggles are checkboxes now; no category tree.
-    expect(screen.getAllByRole('checkbox').every((c) => /is open$/.test(c.getAttribute('aria-label') ?? ''))).toBe(true);
+    expect(Array.from(document.querySelectorAll('md-checkbox')).every((c) => /is open$/.test(c.getAttribute('aria-label') ?? ''))).toBe(true);
     expect(screen.queryByText('Categories & Subcategories')).toBeNull();
     editOpeningHours();
     fireEvent.click(findSaveButton());
