@@ -1,3 +1,4 @@
+import type { PermissionAction } from '@skylabs-monorepo/shared-types';
 import type { Notification } from '../../api/notifications';
 
 const part = (value: string) => encodeURIComponent(value);
@@ -8,7 +9,7 @@ function metaString(notification: Notification, key: string): string | undefined
 }
 
 /** The signed-in user's permission check (`useAuth().can`). */
-type Can = (menuKey: string, action?: string) => boolean;
+type Can = (menuKey: string, action?: PermissionAction) => boolean;
 
 /**
  * Where a notification opens in the account console, or null when it has no target. A deal
