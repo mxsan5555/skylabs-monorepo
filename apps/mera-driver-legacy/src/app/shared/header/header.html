@@ -1,0 +1,101 @@
+<a class="skip-link" href="#main-content" (click)="skipToContent($event)">{{ 'common.a11y.skipToContent' | transloco }}</a>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-header__brand" routerLink="/" [attr.aria-label]="'header.logoLabel' | transloco">
+      <span class="site-header__logo" aria-hidden="true">
+        <md-icon>local_taxi</md-icon>
+      </span>
+      {{ 'common.brand' | transloco }}
+    </a>
+
+    <!-- Desktop primary nav -->
+    <nav class="site-nav" [attr.aria-label]="'header.primaryNav' | transloco">
+      @for (link of links; track link.key) {
+        <a class="site-nav__link" [routerLink]="link.to" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+          {{ link.key | transloco }}
+        </a>
+      }
+    </nav>
+
+    <!-- Desktop actions: Language, Get the app, Sign in -->
+    <div class="site-header__actions">
+      <md-language-menu></md-language-menu>
+      <md-app-menu></md-app-menu>
+      @if (auth.isAuthenticated()) {
+        <div class="site-account">
+          <md-filled-button
+            aria-controls="account-list"
+            [attr.aria-expanded]="accountOpen()"
+            (click)="accountOpen.set(!accountOpen())"
+          >
+            {{ firstName() || ('header.account.menu' | transloco) }}
+          </md-filled-button>
+          @if (accountOpen()) {
+            <ul id="account-list" class="site-account__menu" [attr.aria-label]="'header.account.menu' | transloco">
+              @for (item of accountLinks(); track item.key) {
+                <li>
+                  <a [routerLink]="item.to" (click)="accountOpen.set(false)">{{ item.key | transloco }}</a>
+                </li>
+              }
+              <li>
+                <button type="button" (click)="signOut()">{{ 'common.cta.signOut' | transloco }}</button>
+              </li>
+            </ul>
+          }
+        </div>
+      } @else {
+        <md-filled-button (click)="goSignIn()">{{ 'common.cta.signIn' | transloco }}</md-filled-button>
+      }
+    </div>
+
+    <!-- Mobile hamburger -->
+    <md-icon-button
+      class="site-header__burger"
+      [attr.aria-label]="'header.openMenu' | transloco"
+      (click)="openDrawer()"
+    >
+      <md-icon aria-hidden="true">menu</md-icon>
+    </md-icon-button>
+  </div>
+
+  <!-- Mobile slide-in drawer -->
+  @if (drawerOpen()) {
+    <div class="site-drawer">
+      <div class="site-drawer__scrim" (click)="closeDrawer()"></div>
+      <aside class="site-drawer__panel" role="dialog" aria-modal="true" [attr.aria-label]="'header.mobileNav' | transloco">
+        <div class="site-drawer__head">
+          <span class="site-header__brand">{{ 'common.brand' | transloco }}</span>
+          <md-icon-button [attr.aria-label]="'header.closeMenu' | transloco" (click)="closeDrawer()">
+            <md-icon aria-hidden="true">close</md-icon>
+          </md-icon-button>
+        </div>
+
+        <nav class="site-drawer__nav" [attr.aria-label]="'header.mobileNav' | transloco">
+          @for (link of links; track link.key) {
+            <a class="site-drawer__link" [routerLink]="link.to" routerLinkActive="is-active" ariaCurrentWhenActive="page" (click)="closeDrawer()">
+              {{ link.key | transloco }}
+            </a>
+          }
+          @if (auth.isAuthenticated()) {
+            @for (item of accountLinks(); track item.key) {
+              <a class="site-drawer__link" [routerLink]="item.to" (click)="closeDrawer()">{{ item.key | transloco }}</a>
+            }
+          }
+        </nav>
+
+        <div class="site-drawer__cta">
+          <div class="site-drawer__tools">
+            <md-language-menu direction="up"></md-language-menu>
+            <md-app-menu direction="up"></md-app-menu>
+          </div>
+          @if (auth.isAuthenticated()) {
+            <md-filled-button (click)="signOut()">{{ 'common.cta.signOut' | transloco }}</md-filled-button>
+          } @else {
+            <md-filled-button (click)="goSignIn()">{{ 'common.cta.signIn' | transloco }}</md-filled-button>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+</header>

@@ -1,0 +1,1887 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mera-driver — Customer Reference Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#33618D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D0E4FF',
+        'on-primary-container': '#164974',
+        'secondary': '#526070',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D6E4F7',
+        'on-secondary-container': '#3B4857',
+        'surface': '#F8F9FF',
+        'on-surface': '#191C20',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F3F9',
+        'surface-container': '#ECEEF4',
+        'surface-container-high': '#E6E8EE',
+        'surface-container-highest': '#E0E2E8',
+        'surface-variant': '#DFE3EB',
+        'on-surface-variant': '#42474E',
+        'outline': '#73777F',
+        'outline-variant': '#C2C7CF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'group-inner': '8px',
+        'group-gap': '16px',
+        'section-gap': '24px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface-container-low text-on-surface font-body antialiased p-page-margin">
+  <div class="w-[3816px] mx-auto grid grid-cols-10 gap-section-gap items-start">
+
+    <!-- Frame 1: Customer home -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 1 · Customer home</span>
+      <section aria-label="Customer home" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center justify-between shrink-0">
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Hello, Rohan</h1>
+            <button type="button" aria-label="Notifications" class="w-touch-target h-touch-target -mr-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">notifications</span>
+            </button>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+            <button type="button" class="w-full text-left bg-primary-container rounded-card p-4 flex items-center justify-between gap-3 hover:opacity-95 transition-opacity duration-state-change">
+              <div class="flex flex-col items-start gap-1.5">
+                <span class="inline-flex items-center h-8 px-3 rounded-lg bg-primary text-on-primary font-label text-label-md" data-design-text-token="label-md">On the way</span>
+                <span class="font-title text-title-md text-on-primary-container" data-design-text-token="title-md">Suresh K</span>
+                <span class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md">Arriving in 8 min</span>
+              </div>
+              <span class="material-symbols-outlined text-[24px] text-on-primary-container shrink-0">chevron_right</span>
+            </button>
+
+            <div class="h-14 rounded-full bg-surface-container px-4 flex items-center gap-3">
+              <span class="material-symbols-outlined text-[22px] text-on-surface-variant">search</span>
+              <input type="search" placeholder="Find a driver near you" aria-label="Find a driver near you" class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+            </div>
+
+            <div class="flex items-center gap-group-inner overflow-x-auto no-scrollbar -mx-page-margin px-page-margin" role="group" aria-label="Quick filters">
+              <button type="button" class="h-8 px-3 rounded-lg border border-outline bg-surface text-on-surface-variant font-label text-label-md shrink-0 flex items-center" data-design-text-token="label-md">Right now</button>
+              <button type="button" class="h-8 px-3 rounded-lg border border-outline bg-surface text-on-surface-variant font-label text-label-md shrink-0 flex items-center" data-design-text-token="label-md">Today</button>
+              <button type="button" class="h-8 px-3 rounded-lg border border-outline bg-surface text-on-surface-variant font-label text-label-md shrink-0 flex items-center" data-design-text-token="label-md">Outstation</button>
+              <button type="button" class="h-8 px-3 rounded-lg border border-outline bg-surface text-on-surface-variant font-label text-label-md shrink-0 flex items-center" data-design-text-token="label-md">Hindi</button>
+              <button type="button" class="h-8 px-3 rounded-lg border border-outline bg-surface text-on-surface-variant font-label text-label-md shrink-0 flex items-center" data-design-text-token="label-md">Sedan</button>
+            </div>
+
+            <div class="flex flex-col gap-group-inner">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Drivers near Pune</h2>
+                <button type="button" class="min-h-touch-target px-3 rounded-full font-label text-label-lg text-primary hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+                  See all
+                </button>
+              </div>
+
+              <div class="flex flex-col gap-group-inner">
+                <div class="bg-surface-container rounded-card p-4 flex items-start gap-3">
+                  <img src="images/image_1.png" alt="Suresh" class="w-14 h-14 rounded-full object-cover object-top shrink-0">
+                  <div class="flex-1 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh</span>
+                      <div class="flex items-center gap-1 text-on-surface">
+                        <span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                        <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">4.7</span>
+                      </div>
+                    </div>
+                    <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">8 yrs experience · 2.1 km away</span>
+                    <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                      <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Hindi</span>
+                      <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">English</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-surface-container rounded-card p-4 flex items-start gap-3">
+                  <img src="images/image_2.png" alt="Vikram" class="w-14 h-14 rounded-full object-cover object-top shrink-0">
+                  <div class="flex-1 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vikram</span>
+                      <div class="flex items-center gap-1 text-on-surface">
+                        <span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                        <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">4.8</span>
+                      </div>
+                    </div>
+                    <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">8 yrs experience · 2.1 km away</span>
+                    <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                      <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Hindi</span>
+                      <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Marathi</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-surface-container rounded-card p-4 flex items-start gap-3">
+                  <img src="images/image_3.png" alt="Arjun" class="w-14 h-14 rounded-full object-cover object-top shrink-0">
+                  <div class="flex-1 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Arjun</span>
+                      <div class="flex items-center gap-1 text-on-surface">
+                        <span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                        <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">4.6</span>
+                      </div>
+                    </div>
+                    <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">8 yrs experience · 2.1 km away</span>
+                    <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                      <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Hindi</span>
+                      <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">English</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-4 pt-2 bg-surface shrink-0">
+          <nav aria-label="Customer navigation" class="grid grid-cols-[1fr_auto] items-center gap-group-inner">
+            <div class="h-14 rounded-full bg-surface-container border border-outline-variant px-1.5 flex items-center justify-around">
+              <button type="button" aria-label="Home" aria-current="page" class="w-touch-target h-touch-target rounded-full bg-secondary-container flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+              </button>
+              <button type="button" aria-label="Bookings" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[22px]">calendar_month</span>
+              </button>
+              <button type="button" aria-label="Support" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[22px]">support_agent</span>
+              </button>
+            </div>
+            <button type="button" aria-label="Search trip" class="w-touch-target h-touch-target rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-on-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[22px]">search</span>
+            </button>
+          </nav>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 2: Search filters, full screen -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 2 · Search filters, full screen</span>
+      <section aria-label="Search filters, full screen" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-group-inner">
+              <button type="button" aria-label="Close" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[24px]">close</span>
+              </button>
+              <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Find a driver</h1>
+            </div>
+            <button type="button" class="min-h-touch-target px-3 rounded-full font-label text-label-lg text-primary hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+              Reset
+            </button>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+            <div class="flex flex-col gap-1">
+              <label for="near-input" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Near</label>
+              <div class="h-14 px-4 rounded-card border border-outline bg-surface flex items-center gap-3">
+                <span class="material-symbols-outlined text-[22px] text-primary">my_location</span>
+                <input id="near-input" type="text" value="Baner, Pune" class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-on-surface focus:ring-0 focus:outline-none">
+              </div>
+              <span class="px-1 font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Use my location</span>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Right now</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Drivers online and free</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Right now" class="w-[52px] h-8 rounded-full bg-primary p-1 flex items-center justify-end shrink-0">
+                <span class="w-6 h-6 rounded-full bg-on-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[16px] text-primary">check</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Shift</span>
+              <div class="flex items-center gap-group-inner flex-wrap">
+                <button type="button" class="h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md inline-flex items-center gap-1.5" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px]">check</span>
+                  Morning
+                </button>
+                <button type="button" class="h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Day</button>
+                <button type="button" class="h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Evening</button>
+                <button type="button" class="h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Night</button>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Job length</span>
+              <div role="group" aria-label="Job length" class="grid grid-cols-3 rounded-full border border-outline overflow-hidden bg-surface">
+                <button type="button" aria-pressed="true" class="min-h-touch-target px-2 flex items-center justify-center gap-1 bg-secondary-container text-on-secondary-container font-label text-label-md border-r border-outline" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px]">check</span>
+                  Hourly
+                </button>
+                <button type="button" class="min-h-touch-target px-2 flex items-center justify-center font-label text-label-md text-on-surface border-r border-outline" data-design-text-token="label-md">Daily</button>
+                <button type="button" class="min-h-touch-target px-2 flex items-center justify-center font-label text-label-md text-on-surface" data-design-text-token="label-md">Monthly</button>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Trip way</span>
+              <div role="group" aria-label="Trip way" class="grid grid-cols-2 rounded-full border border-outline overflow-hidden bg-surface">
+                <button type="button" aria-pressed="true" class="min-h-touch-target px-3 flex items-center justify-center gap-1.5 bg-secondary-container text-on-secondary-container font-label text-label-md border-r border-outline" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px]">check</span>
+                  One way
+                </button>
+                <button type="button" class="min-h-touch-target px-3 flex items-center justify-center font-label text-label-md text-on-surface" data-design-text-token="label-md">Round trip</button>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vehicle</span>
+              <div class="flex items-center gap-group-inner flex-wrap">
+                <button type="button" class="h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Hatchback</button>
+                <button type="button" class="h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md inline-flex items-center gap-1.5" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px]">check</span>
+                  Sedan
+                </button>
+                <button type="button" class="h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">SUV</button>
+                <button type="button" class="h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Own vehicle</button>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Language</span>
+              <div class="flex items-center gap-group-inner flex-wrap">
+                <button type="button" class="h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md inline-flex items-center gap-1.5" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px]">check</span>
+                  Hindi
+                </button>
+                <button type="button" class="h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">English</button>
+                <button type="button" class="h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Marathi</button>
+                <button type="button" class="h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">More</button>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <footer class="bg-surface border-t border-outline-variant px-page-margin py-3 shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change" data-design-text-token="label-lg">
+            Show 24 drivers
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 3: Search results -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 3 · Search results</span>
+      <section aria-label="Search results" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-group-inner">
+            <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Drivers near Pune</h1>
+          </div>
+          <button type="button" aria-label="Filter" class="w-touch-target h-touch-target -mr-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">tune</span>
+          </button>
+        </header>
+
+        <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+          <div class="flex items-center gap-group-inner overflow-x-auto no-scrollbar -mx-page-margin px-page-margin" role="group" aria-label="Active filters">
+            <button type="button" class="h-8 pl-3 pr-2 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md inline-flex items-center gap-1.5 shrink-0" data-design-text-token="label-md">
+              Right now
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+            <button type="button" class="h-8 pl-3 pr-2 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md inline-flex items-center gap-1.5 shrink-0" data-design-text-token="label-md">
+              Hindi
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+            <button type="button" class="h-8 pl-3 pr-2 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md inline-flex items-center gap-1.5 shrink-0" data-design-text-token="label-md">
+              Sedan
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">24 drivers</span>
+            <button type="button" class="h-8 px-3 rounded-lg border border-outline bg-surface text-on-surface font-label text-label-md inline-flex items-center gap-1.5 shrink-0" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-[16px]">sort</span>
+              Sort: Best match
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-group-inner">
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <div class="flex items-start gap-3">
+                <img src="images/image_1.png" alt="Suresh" class="w-14 h-14 rounded-full object-cover object-top shrink-0">
+                <div class="flex-1 flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh</span>
+                    <span class="inline-flex items-center h-8 px-3 rounded-lg bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Online now</span>
+                  </div>
+                  <div class="flex items-center gap-1 text-on-surface">
+                    <span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">4.7 (120) · 8 yrs experience</span>
+                  </div>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sedan, SUV · 4.2 km away</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Hindi</span>
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">English</span>
+                </div>
+                <button type="button" class="min-h-touch-target px-5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-lg shrink-0" data-design-text-token="label-lg">View</button>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <div class="flex items-start gap-3">
+                <img src="images/image_2.png" alt="Vikram" class="w-14 h-14 rounded-full object-cover object-top shrink-0">
+                <div class="flex-1 flex flex-col gap-1">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vikram</span>
+                  <div class="flex items-center gap-1 text-on-surface">
+                    <span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">4.8 (94) · 10 yrs experience</span>
+                  </div>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sedan, SUV · 4.2 km away</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Hindi</span>
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">English</span>
+                </div>
+                <button type="button" class="min-h-touch-target px-5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-lg shrink-0" data-design-text-token="label-lg">View</button>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <div class="flex items-start gap-3">
+                <img src="images/image_3.png" alt="Arjun" class="w-14 h-14 rounded-full object-cover object-top shrink-0">
+                <div class="flex-1 flex flex-col gap-1">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Arjun</span>
+                  <div class="flex items-center gap-1 text-on-surface">
+                    <span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">4.6 (78) · 6 yrs experience</span>
+                  </div>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sedan, SUV · 4.2 km away</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Hindi</span>
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">English</span>
+                </div>
+                <button type="button" class="min-h-touch-target px-5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-lg shrink-0" data-design-text-token="label-lg">View</button>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <div class="flex items-start gap-3">
+                <img src="images/image_1.png" alt="Manoj" class="w-14 h-14 rounded-full object-cover object-top shrink-0">
+                <div class="flex-1 flex flex-col gap-1">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Manoj</span>
+                  <div class="flex items-center gap-1 text-on-surface">
+                    <span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">4.7 (105) · 7 yrs experience</span>
+                  </div>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sedan, SUV · 4.2 km away</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Hindi</span>
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">English</span>
+                </div>
+                <button type="button" class="min-h-touch-target px-5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-lg shrink-0" data-design-text-token="label-lg">View</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 4: Driver profile seen by a customer -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 4 · Driver profile seen by a customer</span>
+      <section aria-label="Driver profile seen by a customer" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center justify-between shrink-0">
+            <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+            </button>
+            <button type="button" aria-label="Share" class="w-touch-target h-touch-target -mr-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">share</span>
+            </button>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+            <div class="flex flex-col items-center text-center gap-group-inner">
+              <img src="images/image_1.png" alt="Suresh K" class="w-24 h-24 rounded-full object-cover object-top">
+              <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Suresh K</h1>
+              <span class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                KYC verified
+              </span>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 grid grid-cols-3 gap-group-inner text-center">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">4.7 (120)</span>
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Rating</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">8 yrs</span>
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Experience</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">320 trips</span>
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Completed</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col items-start gap-2">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">About</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Calm and punctual driver based in Baner, Pune. Experienced with highway drives, corporate commutes, and automatic or manual sedans.
+              </p>
+              <button type="button" class="min-h-touch-target -ml-3 px-3 rounded-full font-label text-label-lg text-primary hover:bg-surface-container-high transition-colors duration-state-change" data-design-text-token="label-lg">
+                Show more
+              </button>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <div class="flex flex-col gap-group-inner">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Languages</span>
+                <div class="flex items-center gap-group-inner flex-wrap">
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Hindi</span>
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">English</span>
+                </div>
+              </div>
+              <div class="h-px bg-outline-variant"></div>
+              <div class="flex flex-col gap-group-inner">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vehicles</span>
+                <div class="flex items-center gap-group-inner flex-wrap">
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Sedan</span>
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">SUV</span>
+                  <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Manual</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+              <div class="px-4 pt-3 pb-1">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Works</h2>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center gap-3">
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant">wb_sunny</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Morning and day shifts</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center gap-3">
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant">schedule</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Hourly and daily</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center gap-3">
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant">route</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">One way and round trip</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center gap-3">
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant">map</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Maharashtra and Goa</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-group-inner">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Reviews</h2>
+                <button type="button" class="min-h-touch-target px-3 rounded-full font-label text-label-lg text-primary hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+                  See all
+                </button>
+              </div>
+              <div class="bg-surface-container-low rounded-card divide-y divide-outline-variant overflow-hidden">
+                <div class="px-4 py-3 flex flex-col gap-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ananya</span>
+                    <div class="flex items-center gap-0.5 text-primary" aria-label="5 stars">
+                      <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    </div>
+                  </div>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Reached 10 minutes early and drove smoothly.</span>
+                </div>
+                <div class="px-4 py-3 flex flex-col gap-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Karan</span>
+                    <div class="flex items-center gap-0.5 text-primary" aria-label="5 stars">
+                      <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                      <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    </div>
+                  </div>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Very polite and knows Pune traffic routes well.</span>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <footer class="bg-surface border-t border-outline-variant px-page-margin py-3 shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change" data-design-text-token="label-lg">
+            Book Suresh
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 5: Booking request form -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 5 · Booking request form</span>
+      <section aria-label="Booking request form" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Book Suresh</h1>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+            <div class="flex items-center gap-3 py-1">
+              <img src="images/image_1.png" alt="Suresh K" class="w-10 h-10 rounded-full object-cover object-top shrink-0">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh K</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">4.7 rating</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+              <button type="button" class="w-full min-h-touch-target px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[22px] text-primary">trip_origin</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Pickup, Home, Baner, Pune</span>
+                </span>
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0">chevron_right</span>
+              </button>
+              <button type="button" class="w-full min-h-touch-target px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[22px] text-on-surface-variant">location_on</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Drop, Add drop</span>
+                </span>
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0">chevron_right</span>
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-group-inner">
+              <div role="group" aria-label="When" class="grid grid-cols-2 rounded-full border border-outline overflow-hidden">
+                <button type="button" class="min-h-touch-target px-3 flex items-center justify-center font-label text-label-lg text-on-surface border-r border-outline" data-design-text-token="label-lg">
+                  Right now
+                </button>
+                <button type="button" aria-pressed="true" class="min-h-touch-target px-3 flex items-center justify-center gap-1.5 bg-secondary-container text-on-secondary-container font-label text-label-lg" data-design-text-token="label-lg">
+                  <span class="material-symbols-outlined text-[18px]">check</span>
+                  Schedule
+                </button>
+              </div>
+              <button type="button" class="w-full min-h-touch-target bg-surface-container rounded-card px-4 py-3 flex items-center justify-between gap-3 text-left">
+                <span class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[22px] text-on-surface-variant">event</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Mon 22 Dec, 9:00 AM</span>
+                </span>
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant">chevron_right</span>
+              </button>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-4">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Trip</h2>
+              <div class="flex flex-col gap-group-inner">
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Shift</span>
+                <div class="flex items-center gap-group-inner flex-wrap">
+                  <button type="button" class="h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md inline-flex items-center gap-1.5" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-[16px]">check</span>
+                    Morning
+                  </button>
+                  <button type="button" class="h-8 px-3 rounded-lg border border-outline bg-surface text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Day</button>
+                </div>
+              </div>
+
+              <div role="group" aria-label="Job length" class="grid grid-cols-2 rounded-full border border-outline overflow-hidden bg-surface">
+                <button type="button" aria-pressed="true" class="min-h-touch-target px-3 flex items-center justify-center gap-1.5 bg-secondary-container text-on-secondary-container font-label text-label-md border-r border-outline" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px]">check</span>
+                  Hourly
+                </button>
+                <button type="button" class="min-h-touch-target px-3 flex items-center justify-center font-label text-label-md text-on-surface" data-design-text-token="label-md">Daily</button>
+              </div>
+
+              <div role="group" aria-label="Trip way" class="grid grid-cols-2 rounded-full border border-outline overflow-hidden bg-surface">
+                <button type="button" aria-pressed="true" class="min-h-touch-target px-3 flex items-center justify-center gap-1.5 bg-secondary-container text-on-secondary-container font-label text-label-md border-r border-outline" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px]">check</span>
+                  One way
+                </button>
+                <button type="button" class="min-h-touch-target px-3 flex items-center justify-center font-label text-label-md text-on-surface" data-design-text-token="label-md">Round trip</button>
+              </div>
+
+              <div class="flex flex-col gap-group-inner">
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Vehicle</span>
+                <div class="flex items-center gap-group-inner flex-wrap">
+                  <button type="button" class="h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md inline-flex items-center gap-1.5" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-[16px]">check</span>
+                    Sedan
+                  </button>
+                  <button type="button" class="h-8 px-3 rounded-lg border border-outline bg-surface text-on-surface-variant font-label text-label-md inline-flex items-center" data-design-text-token="label-md">SUV</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 pt-1 border-t border-outline-variant">
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Use my own vehicle</span>
+                <button type="button" role="switch" aria-checked="true" aria-label="Use my own vehicle" class="w-[52px] h-8 rounded-full bg-primary p-1 flex items-center justify-end shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-on-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[16px] text-primary">check</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="notes-input" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Notes for the driver (optional)</label>
+              <textarea id="notes-input" rows="2" placeholder="Call at main gate" class="w-full px-4 py-3 rounded-card border border-outline bg-surface font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-2 focus:border-primary focus:ring-0 focus:outline-none"></textarea>
+            </div>
+
+            <div class="bg-primary-container rounded-card p-4 flex flex-col gap-2">
+              <h2 class="font-title text-title-md text-on-primary-container" data-design-text-token="title-md">Estimate</h2>
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md">Base fare</span>
+                <span class="font-body text-body-md text-on-primary-container tabular-nums" data-design-text-token="body-md">₹ 300</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md">Distance</span>
+                <span class="font-body text-body-md text-on-primary-container tabular-nums" data-design-text-token="body-md">₹ 600</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md">Time</span>
+                <span class="font-body text-body-md text-on-primary-container tabular-nums" data-design-text-token="body-md">₹ 240</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md">GST</span>
+                <span class="font-body text-body-md text-on-primary-container tabular-nums" data-design-text-token="body-md">₹ 60</span>
+              </div>
+              <div class="h-px bg-outline-variant my-1"></div>
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Total</span>
+                <span class="font-title text-title-lg text-primary tabular-nums" data-design-text-token="title-lg">₹ 1,200</span>
+              </div>
+              <span class="font-label text-label-md text-on-primary-container" data-design-text-token="label-md">Final fare is calculated after the trip</span>
+            </div>
+          </main>
+        </div>
+
+        <footer class="bg-surface border-t border-outline-variant px-page-margin py-3 shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change" data-design-text-token="label-lg">
+            Send request
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 6: Waiting for the driver to accept -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 6 · Waiting for the driver to accept</span>
+      <section aria-label="Waiting for the driver to accept" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Request sent</h1>
+          </header>
+
+          <main class="px-page-margin pt-section-gap pb-section-gap flex flex-col gap-section-gap">
+            <div class="flex flex-col items-center text-center gap-group-gap pt-4">
+              <div class="w-10 h-10 flex items-center justify-center" role="progressbar" aria-label="Waiting for Suresh to respond">
+                <svg class="w-10 h-10 animate-spin text-primary" viewBox="0 0 40 40" fill="none">
+                  <circle cx="20" cy="20" r="16" stroke="#DFE3EB" stroke-width="4"></circle>
+                  <path d="M20 4 A16 16 0 0 1 36 20" stroke="#33618D" stroke-width="4" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <div class="flex flex-col gap-group-inner">
+                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Waiting for Suresh</h2>
+                <p class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Expires in 4:12</p>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <img src="images/image_1.png" alt="Suresh K" class="w-10 h-10 rounded-full object-cover object-top shrink-0">
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh K, 4.7</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Mon 22 Dec, 9:00 AM</span>
+                </div>
+              </div>
+              <div class="h-px bg-outline-variant"></div>
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant">route</span>
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Home, Baner → Hinjewadi</span>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full border border-outline bg-transparent text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+            Cancel request
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 7: Booking declined -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 7 · Booking declined</span>
+      <section aria-label="Booking declined" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Request declined</h1>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-section-gap">
+            <div class="bg-error-container text-on-error-container rounded-card p-4 flex items-start gap-3">
+              <span class="material-symbols-outlined text-[24px] shrink-0 mt-0.5">info</span>
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title text-title-md text-on-error-container" data-design-text-token="title-md">Suresh isn&#39;t available</h2>
+                <p class="font-body text-body-md text-on-error-container" data-design-text-token="body-md">He couldn&#39;t take this trip</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-group-gap">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Available nearby</h2>
+
+              <article class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <img src="images/image_2.png" alt="Vikram S" class="w-12 h-12 rounded-full object-cover object-top shrink-0">
+                  <div class="flex flex-col min-w-0 flex-1">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vikram S</span>
+                    <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">4.8 ★ · 210 trips · Sedan, SUV</span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="font-title text-title-md text-primary tabular-nums" data-design-text-token="title-md">₹ 1,250</span>
+                  <button type="button" class="min-h-touch-target px-5 rounded-full border border-outline bg-transparent text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container-high transition-colors duration-state-change" data-design-text-token="label-lg">
+                    Send request
+                  </button>
+                </div>
+              </article>
+
+              <article class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <img src="images/image_3.png" alt="Arjun M" class="w-12 h-12 rounded-full object-cover object-top shrink-0">
+                  <div class="flex flex-col min-w-0 flex-1">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Arjun M</span>
+                    <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">4.6 ★ · 165 trips · Sedan, Manual</span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="font-title text-title-md text-primary tabular-nums" data-design-text-token="title-md">₹ 1,180</span>
+                  <button type="button" class="min-h-touch-target px-5 rounded-full border border-outline bg-transparent text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container-high transition-colors duration-state-change" data-design-text-token="label-lg">
+                    Send request
+                  </button>
+                </div>
+              </article>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0 flex justify-center">
+          <button type="button" class="min-h-touch-target px-6 rounded-full text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+            Back to search
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 8: Booking confirmed -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 8 · Booking confirmed</span>
+      <section aria-label="Booking confirmed" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Booking confirmed</h1>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+            <div class="bg-primary-container text-on-primary-container rounded-card p-4 flex items-start gap-3">
+              <span class="material-symbols-outlined text-[24px] text-primary shrink-0 mt-0.5" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-title text-title-md text-on-primary-container" data-design-text-token="title-md">Suresh accepted</h2>
+                <p class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md">Mon 22 Dec, 9:00 AM</p>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card p-4 flex flex-col items-center text-center gap-group-inner">
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Share this code with Suresh at pickup</span>
+              <span class="font-title text-title-lg tracking-widest text-primary tabular-nums" data-design-text-token="title-lg">4 8 2 9</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 py-1">
+              <div class="flex items-center gap-3">
+                <img src="images/image_1.png" alt="Suresh K" class="w-10 h-10 rounded-full object-cover object-top shrink-0">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh K, 4.7</span>
+                  <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">+91 98230 11223</span>
+                </div>
+              </div>
+              <a href="tel:+919823011223" aria-label="Call Suresh" class="w-touch-target h-touch-target rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]">call</span>
+              </a>
+            </div>
+
+            <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+              <div class="min-h-touch-target px-4 py-3 flex items-center gap-3">
+                <span class="material-symbols-outlined text-[22px] text-primary">my_location</span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Pickup</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Home, Baner</span>
+                </div>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center gap-3">
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant">location_on</span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Drop</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Hinjewadi</span>
+                </div>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center gap-3">
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant">directions_car</span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Vehicle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Sedan, Manual</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card px-4 py-3 flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Estimated ₹ 1,200</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Pay after the trip</span>
+              </div>
+              <span class="material-symbols-outlined text-[22px] text-on-surface-variant">payments</span>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full border border-outline bg-transparent text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+            Cancel booking
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 9: Driver is on the way -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 9 · Driver is on the way</span>
+      <section aria-label="Driver is on the way" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Suresh is on the way</h1>
+        </header>
+
+        <div class="relative w-full h-[350px] bg-surface-container-low shrink-0 overflow-hidden">
+          <img src="images/image_4.png" alt="Live map showing Suresh heading to Home, Baner" class="w-full h-full object-cover">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 360 350" fill="none">
+            <path d="M96 112 Q 180 140 246 218" stroke="#33618D" stroke-opacity="0.45" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round"></path>
+          </svg>
+          <div class="absolute left-[76px] top-[92px] pointer-events-none">
+            <span class="w-10 h-10 rounded-full bg-surface-container-lowest text-primary border border-outline-variant flex items-center justify-center shadow-md">
+              <span class="material-symbols-outlined text-[22px]">directions_car</span>
+            </span>
+          </div>
+          <div class="absolute left-56 top-[200px] pointer-events-none">
+            <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+              <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">location_on</span>
+            </span>
+          </div>
+        </div>
+
+        <main class="flex-1 bg-surface-container-low rounded-t-card -mt-4 relative z-10 px-page-margin pt-3 pb-section-gap flex flex-col justify-between gap-group-gap border-t border-outline-variant">
+          <div class="flex flex-col gap-group-gap">
+            <div class="w-8 h-1 rounded-full bg-outline-variant mx-auto"></div>
+
+            <div class="flex flex-col gap-group-inner">
+              <h2 class="font-title text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">Arriving in 8 min</h2>
+              <div class="w-full h-1 rounded-full bg-surface-container-highest overflow-hidden" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100" aria-label="Driver arrival progress">
+                <div class="h-full w-2/3 bg-primary rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 py-1">
+              <div class="flex items-center gap-3">
+                <img src="images/image_1.png" alt="Suresh K" class="w-10 h-10 rounded-full object-cover object-top shrink-0">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh K</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">4.7 ★ · Baner Rd</span>
+                </div>
+              </div>
+              <a href="tel:+919823011223" aria-label="Call Suresh" class="w-touch-target h-touch-target rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]">call</span>
+              </a>
+            </div>
+
+            <div class="bg-surface-container rounded-card px-4 py-3 flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Pickup code</span>
+              <span class="font-title text-title-md text-primary tracking-widest tabular-nums" data-design-text-token="title-md">4 8 2 9</span>
+            </div>
+          </div>
+
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full border border-outline bg-transparent text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+            Cancel booking
+          </button>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 10: Driver has arrived -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 10 · Driver has arrived</span>
+      <section aria-label="Driver has arrived" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Suresh is here</h1>
+        </header>
+
+        <div class="relative w-full h-[290px] bg-surface-container-low shrink-0 overflow-hidden">
+          <img src="images/image_4.png" alt="Map showing Suresh arrived at Home, Baner" class="w-full h-full object-cover">
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="relative flex items-center justify-center">
+              <span class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+                <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">location_on</span>
+              </span>
+              <span class="absolute -bottom-2 -right-3 w-8 h-8 rounded-full bg-surface-container-lowest text-primary border border-outline-variant flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-[18px]">directions_car</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <main class="flex-1 bg-surface-container-low rounded-t-card -mt-4 relative z-10 px-page-margin pt-3 pb-section-gap flex flex-col gap-group-gap border-t border-outline-variant">
+          <div class="w-8 h-1 rounded-full bg-outline-variant mx-auto"></div>
+
+          <div class="flex flex-col items-start gap-group-inner">
+            <span class="inline-flex items-center h-8 px-3 rounded-lg bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Arrived</span>
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Share code with Suresh</h2>
+          </div>
+
+          <div class="bg-surface-container rounded-card p-4 flex items-center justify-center">
+            <span class="font-title text-title-lg tracking-widest text-primary tabular-nums" data-design-text-token="title-lg">4 8 2 9</span>
+          </div>
+
+          <div class="rounded-card px-4 py-3 flex items-center gap-3" style="background-color: #F1DAFF;">
+            <span class="material-symbols-outlined text-[20px] text-on-surface">schedule</span>
+            <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">Free wait 3:40 left</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 py-1">
+            <div class="flex items-center gap-3">
+              <img src="images/image_1.png" alt="Suresh K" class="w-10 h-10 rounded-full object-cover object-top shrink-0">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh K</span>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">+91 98230 11223</span>
+              </div>
+            </div>
+            <a href="tel:+919823011223" aria-label="Call Suresh" class="w-touch-target h-touch-target rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">call</span>
+            </a>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 11: Trip in progress -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 11 · Trip in progress</span>
+      <section aria-label="Trip in progress" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-group-inner">
+            <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Trip in progress</h1>
+          </div>
+          <button type="button" aria-label="More options" class="w-touch-target h-touch-target -mr-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">more_vert</span>
+          </button>
+        </header>
+
+        <div class="relative w-full h-[350px] bg-surface-container-low shrink-0 overflow-hidden">
+          <img src="images/image_4.png" alt="Live trip route to Hinjewadi" class="w-full h-full object-cover">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 360 350" fill="none">
+            <path d="M84 238 Q 165 180 264 106" stroke="#33618D" stroke-width="4" stroke-linecap="round"></path>
+          </svg>
+          <div class="absolute left-36 top-[156px] pointer-events-none">
+            <span class="w-10 h-10 rounded-full bg-surface-container-lowest text-primary border border-outline-variant flex items-center justify-center shadow-md">
+              <span class="material-symbols-outlined text-[22px]">directions_car</span>
+            </span>
+          </div>
+          <div class="absolute left-[244px] top-[88px] pointer-events-none">
+            <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
+              <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">location_on</span>
+            </span>
+          </div>
+        </div>
+
+        <main class="flex-1 bg-surface-container-low rounded-t-card -mt-4 relative z-10 px-page-margin pt-3 pb-section-gap flex flex-col justify-between gap-group-gap border-t border-outline-variant">
+          <div class="flex flex-col gap-group-gap">
+            <div class="w-8 h-1 rounded-full bg-outline-variant mx-auto"></div>
+
+            <div class="flex flex-col items-start gap-group-inner">
+              <span class="inline-flex items-center h-8 px-3 rounded-lg bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">In progress</span>
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Heading to Hinjewadi</h2>
+                <p class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">32 min remaining</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 py-1">
+              <div class="flex items-center gap-3">
+                <img src="images/image_1.png" alt="Suresh K" class="w-10 h-10 rounded-full object-cover object-top shrink-0">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh K</span>
+                  <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">+91 98230 11223</span>
+                </div>
+              </div>
+              <a href="tel:+919823011223" aria-label="Call Suresh" class="w-touch-target h-touch-target rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]">call</span>
+              </a>
+            </div>
+          </div>
+
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-lg flex items-center justify-center gap-2 hover:bg-surface-container-highest transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[20px]">share</span>
+            Share trip
+          </button>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 12: Trip complete -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 12 · Trip complete</span>
+      <section aria-label="Trip complete" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Trip complete</h1>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+            <div class="bg-primary-container rounded-card p-5 flex flex-col items-center text-center gap-1">
+              <span class="font-title text-3xl text-primary tabular-nums">₹ 1,260</span>
+              <span class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md">Includes 15 min wait</span>
+            </div>
+
+            <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Base fare</span>
+                <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">₹ 1,100</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Wait charge</span>
+                <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">₹ 60</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Platform fee</span>
+                <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">₹ 100</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between bg-surface-container-high">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Total</span>
+                <span class="font-title text-title-md text-primary tabular-nums" data-design-text-token="title-md">₹ 1,260</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-group-inner">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pay with</h2>
+              <div role="radiogroup" aria-label="Pay with" class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+                <label class="min-h-touch-target px-4 py-3 flex items-center justify-between cursor-pointer">
+                  <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[22px] text-primary">account_balance</span>
+                    <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">UPI</span>
+                  </div>
+                  <input type="radio" name="payment_method" value="upi" checked class="w-5 h-5 text-primary border-outline focus:ring-primary">
+                </label>
+                <label class="min-h-touch-target px-4 py-3 flex items-center justify-between cursor-pointer">
+                  <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[22px] text-on-surface-variant">credit_card</span>
+                    <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Card</span>
+                  </div>
+                  <input type="radio" name="payment_method" value="card" class="w-5 h-5 text-primary border-outline focus:ring-primary">
+                </label>
+                <label class="min-h-touch-target px-4 py-3 flex items-center justify-between cursor-pointer">
+                  <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[22px] text-on-surface-variant">payments</span>
+                    <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Cash on hand</span>
+                  </div>
+                  <input type="radio" name="payment_method" value="cash" class="w-5 h-5 text-primary border-outline focus:ring-primary">
+                </label>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center tabular-nums transition-colors duration-state-change" data-design-text-token="label-lg">
+            Pay ₹ 1,260
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 13: Rate your driver -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 13 · Rate your driver</span>
+      <section aria-label="Rate your driver" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Close" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">close</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Rate your trip</h1>
+          </header>
+
+          <main class="px-page-margin pt-group-gap pb-section-gap flex flex-col gap-section-gap">
+            <div class="flex flex-col items-center text-center gap-group-gap">
+              <img src="images/image_1.png" alt="Suresh K" class="w-[72px] h-[72px] rounded-full object-cover object-top">
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">How was your trip with Suresh?</h2>
+
+              <div class="flex items-center justify-center gap-2" role="group" aria-label="Star rating">
+                <button type="button" aria-label="1 star" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-primary">
+                  <span class="material-symbols-outlined text-[40px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                </button>
+                <button type="button" aria-label="2 stars" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-primary">
+                  <span class="material-symbols-outlined text-[40px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                </button>
+                <button type="button" aria-label="3 stars" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-primary">
+                  <span class="material-symbols-outlined text-[40px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                </button>
+                <button type="button" aria-label="4 stars" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-primary">
+                  <span class="material-symbols-outlined text-[40px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                </button>
+                <button type="button" aria-label="5 stars" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-outline">
+                  <span class="material-symbols-outlined text-[40px]">star</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-group-inner">
+              <button type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-[18px]">check</span>
+                On time
+              </button>
+              <button type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-[18px]">check</span>
+                Safe driving
+              </button>
+              <button type="button" aria-pressed="false" class="inline-flex items-center h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md" data-design-text-token="label-md">
+                Clean ride
+              </button>
+              <button type="button" aria-pressed="false" class="inline-flex items-center h-8 px-3 rounded-lg border border-outline text-on-surface-variant font-label text-label-md" data-design-text-token="label-md">
+                Polite
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="trip-note" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Add a note</label>
+              <textarea id="trip-note" rows="3" placeholder="Share anything helpful for other riders" class="w-full rounded-card border border-outline bg-surface-container-lowest px-4 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-2 focus:border-primary focus:ring-0"></textarea>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0 flex flex-col gap-group-inner">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change" data-design-text-token="label-lg">
+            Submit
+          </button>
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+            Skip
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 14: Cancel booking confirmation -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 14 · Cancel booking confirmation</span>
+      <section aria-label="Cancel booking confirmation" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Close" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">close</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Cancel booking?</h1>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-section-gap">
+            <div class="rounded-card p-4 flex items-start gap-3" style="background-color: #F1DAFF;">
+              <span class="material-symbols-outlined text-[24px] text-on-surface shrink-0 mt-0.5">info</span>
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">No fee to cancel now</h2>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Free cancellation up to 1 hr before pickup</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-group-inner">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Why are you cancelling?</h2>
+              <div role="radiogroup" aria-label="Why are you cancelling?" class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+                <label class="min-h-touch-target px-4 py-3 flex items-center justify-between cursor-pointer">
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Change of plans</span>
+                  <input type="radio" name="cancel_reason" value="plans" checked class="w-5 h-5 text-primary border-outline focus:ring-primary">
+                </label>
+                <label class="min-h-touch-target px-4 py-3 flex items-center justify-between cursor-pointer">
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Driver is too far</span>
+                  <input type="radio" name="cancel_reason" value="far" class="w-5 h-5 text-primary border-outline focus:ring-primary">
+                </label>
+                <label class="min-h-touch-target px-4 py-3 flex items-center justify-between cursor-pointer">
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Found another ride</span>
+                  <input type="radio" name="cancel_reason" value="another" class="w-5 h-5 text-primary border-outline focus:ring-primary">
+                </label>
+                <label class="min-h-touch-target px-4 py-3 flex items-center justify-between cursor-pointer">
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Other</span>
+                  <input type="radio" name="cancel_reason" value="other" class="w-5 h-5 text-primary border-outline focus:ring-primary">
+                </label>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0 flex flex-col gap-group-inner">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-error text-on-error font-label text-label-lg flex items-center justify-center transition-colors duration-state-change" data-design-text-token="label-lg">
+            Yes, cancel
+          </button>
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full border border-outline bg-transparent text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+            Keep booking
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 15: My bookings -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 15 · My bookings</span>
+      <section aria-label="My bookings" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Open menu" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">menu</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">My bookings</h1>
+          </header>
+
+          <nav aria-label="Booking tabs" class="grid grid-cols-2 border-b border-outline-variant bg-surface">
+            <button type="button" aria-selected="true" class="min-h-touch-target relative flex items-center justify-center font-label text-label-lg text-primary" data-design-text-token="label-lg">
+              Upcoming
+              <span class="absolute bottom-0 w-16 h-1 rounded-t-full bg-primary"></span>
+            </button>
+            <button type="button" aria-selected="false" class="min-h-touch-target flex items-center justify-center font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">
+              Past
+            </button>
+          </nav>
+
+          <main class="px-page-margin pt-group-gap pb-section-gap flex flex-col gap-group-gap">
+            <article class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img src="images/image_1.png" alt="Suresh K" class="w-10 h-10 rounded-full object-cover object-top shrink-0">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh K</span>
+                    <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Mon 22 Dec, 9:00 AM</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center h-8 px-3 rounded-lg bg-primary-container text-on-primary-container font-label text-label-md shrink-0" data-design-text-token="label-md">On the way</span>
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-outline-variant">
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Home, Baner → Hinjewadi</span>
+                <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">₹ 1,200</span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img src="images/image_2.png" alt="Vikram S" class="w-10 h-10 rounded-full object-cover object-top shrink-0">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vikram S</span>
+                    <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Tue 23 Dec, 6:30 PM</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md shrink-0" data-design-text-token="label-md">Confirmed</span>
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-outline-variant">
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Kothrud → Pune Airport</span>
+                <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">₹ 850</span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container rounded-card p-4 flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img src="images/image_3.png" alt="Arjun M" class="w-10 h-10 rounded-full object-cover object-top shrink-0">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Arjun M</span>
+                    <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Fri 19 Dec, 11:00 AM</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center h-8 px-3 rounded-lg bg-error-container text-on-error-container font-label text-label-md shrink-0" data-design-text-token="label-md">Payment due</span>
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-outline-variant">
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Viman Nagar → Koregaon Park</span>
+                <span class="font-title text-title-md text-error tabular-nums shrink-0" data-design-text-token="title-md">₹ 1,260</span>
+              </div>
+            </article>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-4 pt-2 bg-surface shrink-0">
+          <nav aria-label="Customer navigation" class="grid grid-cols-[1fr_auto] items-center gap-group-inner">
+            <div class="h-14 rounded-full bg-surface-container border border-outline-variant px-1.5 flex items-center justify-around">
+              <button type="button" aria-label="Home" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[24px]">home</span>
+              </button>
+              <button type="button" aria-label="Bookings" aria-current="page" class="w-touch-target h-touch-target rounded-full bg-secondary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">calendar_month</span>
+              </button>
+              <button type="button" aria-label="Support" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[24px]">support_agent</span>
+              </button>
+            </div>
+            <button type="button" aria-label="Search trip" class="w-touch-target h-touch-target rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-[24px]">search</span>
+            </button>
+          </nav>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 16: Booking detail, completed and unpaid -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 16 · Booking detail, completed and unpaid</span>
+      <section aria-label="Booking detail, completed and unpaid" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-group-inner min-w-0">
+              <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+              </button>
+              <h1 class="font-title text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Mon 22 Dec, 9:00 AM</h1>
+            </div>
+            <button type="button" aria-label="More options" class="w-touch-target h-touch-target -mr-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change shrink-0">
+              <span class="material-symbols-outlined text-[24px]">more_vert</span>
+            </button>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center h-8 px-3 rounded-lg bg-error-container text-on-error-container font-label text-label-md" data-design-text-token="label-md">Payment due</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Home, Baner → Hinjewadi</span>
+            </div>
+
+            <div class="bg-surface-container rounded-card px-4 py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="images/image_1.png" alt="Suresh K" class="w-10 h-10 rounded-full object-cover object-top shrink-0">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh K</span>
+                  <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">4.7 ★ · Sedan, Manual</span>
+                </div>
+              </div>
+              <a href="tel:+919823011223" aria-label="Call Suresh" class="w-touch-target h-touch-target rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]">call</span>
+              </a>
+            </div>
+
+            <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Requested</span>
+                </div>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">8:15 AM</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Accepted</span>
+                </div>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">8:17 AM</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Arrived</span>
+                </div>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">8:56 AM</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Started</span>
+                </div>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">9:01 AM</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Completed</span>
+                </div>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">9:48 AM</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Base fare</span>
+                <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">₹ 1,100</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Wait charge</span>
+                <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">₹ 60</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Platform fee</span>
+                <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">₹ 100</span>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center justify-between bg-surface-container-high">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Total</span>
+                <span class="font-title text-title-md text-primary tabular-nums" data-design-text-token="title-md">₹ 1,260</span>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center tabular-nums transition-colors duration-state-change" data-design-text-token="label-lg">
+            Pay ₹ 1,260
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 17: Notifications -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 17 · Notifications</span>
+      <section aria-label="Notifications" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-group-inner">
+            <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Notifications</h1>
+          </div>
+          <button type="button" class="min-h-touch-target -mr-2 px-3 rounded-full font-label text-label-lg text-primary hover:bg-surface-container transition-colors duration-state-change shrink-0" data-design-text-token="label-lg">
+            Mark all read
+          </button>
+        </header>
+
+        <main class="px-page-margin pt-group-inner pb-section-gap">
+          <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+            <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]">check_circle</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Suresh accepted your booking</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">2 min ago</span>
+                </div>
+              </div>
+              <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0" aria-label="Unread"></span>
+            </button>
+
+            <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]">directions_car</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Suresh is 8 min away</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">10 min ago</span>
+                </div>
+              </div>
+              <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0" aria-label="Unread"></span>
+            </button>
+
+            <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-start gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="w-9 h-9 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">star</span>
+              </span>
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Rate your trip with Arjun</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Fri, 19 Dec</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-start gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="w-9 h-9 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+              </span>
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Payment of ₹ 850 received</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Wed, 17 Dec</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-start gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="w-9 h-9 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">waving_hand</span>
+              </span>
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Welcome to mera-driver</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Mon, 15 Dec</span>
+              </div>
+            </button>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 18: Payment history -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 18 · Payment history</span>
+      <section aria-label="Payment history" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Payments</h1>
+        </header>
+
+        <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+          <div role="group" aria-label="Filter payments" class="grid grid-cols-3 rounded-full border border-outline overflow-hidden h-10">
+            <button type="button" aria-pressed="true" class="bg-secondary-container text-on-secondary-container font-label text-label-lg flex items-center justify-center gap-1.5 border-r border-outline" data-design-text-token="label-lg">
+              <span class="material-symbols-outlined text-[18px]">check</span>
+              All
+            </button>
+            <button type="button" aria-pressed="false" class="bg-transparent text-on-surface font-label text-label-lg flex items-center justify-center border-r border-outline hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+              Paid
+            </button>
+            <button type="button" aria-pressed="false" class="bg-transparent text-on-surface font-label text-label-lg flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+              Refunds
+            </button>
+          </div>
+
+          <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+            <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Trip with Suresh, 22 Dec</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">UPI</span>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹ 1,260</span>
+                <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Paid</span>
+              </div>
+            </div>
+
+            <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Trip with Vikram, 18 Dec</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Card</span>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹ 850</span>
+                <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Paid</span>
+              </div>
+            </div>
+
+            <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Cancellation refund, 14 Dec</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">UPI</span>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="font-title text-title-md text-primary tabular-nums" data-design-text-token="title-md">+ ₹ 300</span>
+                <span class="inline-flex items-center h-8 px-3 rounded-lg bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Refund</span>
+              </div>
+            </div>
+
+            <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Trip with Arjun, 10 Dec</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">UPI</span>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="font-title text-title-md text-error tabular-nums" data-design-text-token="title-md">₹ 1,100</span>
+                <span class="inline-flex items-center h-8 px-3 rounded-lg bg-error-container text-on-error-container font-label text-label-md" data-design-text-token="label-md">Failed</span>
+              </div>
+            </div>
+
+            <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Trip with Suresh, 5 Dec</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Cash on hand</span>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹ 950</span>
+                <span class="inline-flex items-center h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Paid</span>
+              </div>
+            </div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 19: Customer account -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 19 · Customer account</span>
+      <section aria-label="Customer account" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Open menu" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">menu</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Account</h1>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+            <div class="bg-surface-container rounded-card p-4 flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container font-title text-title-md flex items-center justify-center shrink-0">
+                SU
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sandeep Upadhyay</span>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">+91 98xxxxxx21</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+              <div class="px-4 pt-3 pb-1">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Saved addresses</h2>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center gap-3">
+                <span class="material-symbols-outlined text-[22px] text-primary">home</span>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Home</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Baner, Pune</span>
+                </div>
+              </div>
+              <div class="min-h-touch-target px-4 py-3 flex items-center gap-3">
+                <span class="material-symbols-outlined text-[22px] text-on-surface-variant">work</span>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Office</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Hinjewadi Phase 2</span>
+                </div>
+              </div>
+              <div class="px-2 py-1">
+                <button type="button" class="min-h-touch-target px-3 rounded-full font-label text-label-lg text-primary flex items-center gap-2 hover:bg-surface-container-high transition-colors duration-state-change" data-design-text-token="label-lg">
+                  <span class="material-symbols-outlined text-[20px]">add</span>
+                  Add address
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+              <button type="button" class="w-full min-h-touch-target px-4 py-3 flex items-center justify-between text-left hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[22px] text-on-surface-variant">receipt_long</span>
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Payment history</span>
+                </div>
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant">chevron_right</span>
+              </button>
+              <button type="button" class="w-full min-h-touch-target px-4 py-3 flex items-center justify-between text-left hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[22px] text-on-surface-variant">notifications</span>
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Notifications</span>
+                </div>
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant">chevron_right</span>
+              </button>
+              <button type="button" class="w-full min-h-touch-target px-4 py-3 flex items-center justify-between text-left hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[22px] text-primary">swap_horiz</span>
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Switch to driver mode</span>
+                </div>
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant">chevron_right</span>
+              </button>
+              <button type="button" class="w-full min-h-touch-target px-4 py-3 flex items-center justify-between text-left hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[22px] text-error">logout</span>
+                  <span class="font-body text-body-lg text-error" data-design-text-token="body-lg">Sign out</span>
+                </div>
+              </button>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-4 pt-2 bg-surface shrink-0">
+          <nav aria-label="Customer navigation" class="grid grid-cols-[1fr_auto] items-center gap-group-inner">
+            <div class="h-14 rounded-full bg-surface-container border border-outline-variant px-1.5 flex items-center justify-around">
+              <button type="button" aria-label="Home" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[24px]">home</span>
+              </button>
+              <button type="button" aria-label="Bookings" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[24px]">calendar_month</span>
+              </button>
+              <button type="button" aria-label="Support" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[24px]">support_agent</span>
+              </button>
+            </div>
+            <button type="button" aria-label="Search trip" class="w-touch-target h-touch-target rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-[24px]">search</span>
+            </button>
+          </nav>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 20: Customer support -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 20 · Customer support</span>
+      <section aria-label="Customer support" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Open menu" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">menu</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Support</h1>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+            <div class="bg-error-container text-on-error-container rounded-card p-4 flex flex-col items-start gap-3">
+              <div class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-[24px] shrink-0 mt-0.5">emergency</span>
+                <div class="flex flex-col gap-0.5">
+                  <h2 class="font-title text-title-md text-on-error-container" data-design-text-token="title-md">Trip issue or emergency?</h2>
+                  <p class="font-body text-body-md text-on-error-container" data-design-text-token="body-md">24×7 live safety support</p>
+                </div>
+              </div>
+              <a href="tel:+912067001122" class="min-h-touch-target px-5 rounded-full bg-error text-on-error font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+                <span class="material-symbols-outlined text-[20px]">call</span>
+                Call safety line
+              </a>
+            </div>
+
+            <div class="flex flex-col gap-group-inner">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Common questions</h2>
+
+              <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+                <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">How is the fare calculated?</span>
+                  <span class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0">expand_more</span>
+                </button>
+                <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">What if the driver arrives late?</span>
+                  <span class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0">expand_more</span>
+                </button>
+                <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">How do cancellations and refunds work?</span>
+                  <span class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0">expand_more</span>
+                </button>
+                <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-high transition-colors duration-state-change">
+                  <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">How do I update my saved addresses?</span>
+                  <span class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0">expand_more</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="w-full min-h-touch-target px-6 rounded-full border border-outline bg-transparent text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+              Report a problem
+            </button>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-4 pt-2 bg-surface shrink-0">
+          <nav aria-label="Customer navigation" class="grid grid-cols-[1fr_auto] items-center gap-group-inner">
+            <div class="h-14 rounded-full bg-surface-container border border-outline-variant px-1.5 flex items-center justify-around">
+              <button type="button" aria-label="Home" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[24px]">home</span>
+              </button>
+              <button type="button" aria-label="Bookings" class="w-touch-target h-touch-target rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[24px]">calendar_month</span>
+              </button>
+              <button type="button" aria-label="Support" aria-current="page" class="w-touch-target h-touch-target rounded-full bg-secondary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">support_agent</span>
+              </button>
+            </div>
+            <button type="button" aria-label="Search trip" class="w-touch-target h-touch-target rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-[24px]">search</span>
+            </button>
+          </nav>
+        </footer>
+      </section>
+    </div>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,121 @@
+{
+  "common": {
+    "brand": "mera-driver",
+    "cta": {
+      "signIn": "साइन इन करें",
+      "signOut": "लॉग आउट",
+      "getApp": "ऐप पाएं"
+    },
+    "a11y": {
+      "skipToContent": "मुख्य सामग्री पर जाएं"
+    }
+  },
+  "header": {
+    "logoLabel": "mera-driver, होम",
+    "primaryNav": "मुख्य",
+    "mobileNav": "मोबाइल",
+    "openMenu": "मेनू खोलें",
+    "closeMenu": "मेनू बंद करें",
+    "language": "भाषा",
+    "nav": {
+      "book": "ड्राइवर बुक करें",
+      "services": "सेवाएं",
+      "drive": "ड्राइवर बनें",
+      "support": "सहायता"
+    },
+    "account": {
+      "menu": "मेरा खाता",
+      "dashboard": "डैशबोर्ड",
+      "bookings": "मेरी बुकिंग",
+      "portal": "ड्राइवर पोर्टल",
+      "profile": "मेरी प्रोफ़ाइल"
+    },
+    "app": {
+      "title": "mera-driver ऐप पाएं",
+      "body": "ग्राहकों और ड्राइवरों के लिए एक ही ऐप।",
+      "comingSoon": "जल्द आ रहा है",
+      "learnMore": "और जानें"
+    }
+  },
+  "footer": {
+    "customers": {
+      "heading": "ग्राहकों के लिए",
+      "book": "ड्राइवर बुक करें",
+      "bookings": "मेरी बुकिंग",
+      "services": "mera-driver सेवाएं",
+      "states": "हम किन राज्यों में हैं",
+      "safety": "राइडर सुरक्षा",
+      "support": "ग्राहक सहायता"
+    },
+    "drivers": {
+      "heading": "ड्राइवरों के लिए",
+      "become": "ड्राइवर बनें",
+      "portal": "ड्राइवर पोर्टल",
+      "jobs": "ड्राइविंग के काम",
+      "earnings": "कमाई",
+      "safety": "ड्राइवर सुरक्षा",
+      "support": "ड्राइवर सहायता"
+    },
+    "company": {
+      "heading": "कंपनी",
+      "about": "हमारे बारे में",
+      "careers": "करियर",
+      "blog": "ब्लॉग",
+      "contact": "संपर्क करें"
+    },
+    "app": {
+      "heading": "ऐप पाएं",
+      "playStore": "Google Play पर पाएं",
+      "appStore": "App Store से डाउनलोड करें",
+      "comingSoon": "जल्द आ रहा है",
+      "learnMore": "और जानें"
+    },
+    "language": {
+      "label": "भाषा"
+    },
+    "legal": {
+      "terms": "नियम और शर्तें",
+      "privacy": "गोपनीयता",
+      "accessibility": "सुगम्यता",
+      "copyright": "© {{year}} mera-driver. सर्वाधिकार सुरक्षित।"
+    },
+    "social": {
+      "label": "सोशल मीडिया",
+      "facebook": "Facebook पर mera-driver",
+      "instagram": "Instagram पर mera-driver",
+      "linkedin": "LinkedIn पर mera-driver",
+      "whatsapp": "WhatsApp पर mera-driver से बात करें"
+    }
+  },
+  "pages": {
+    "comingSoon": {
+      "body": "हम यह पेज तैयार कर रहे हैं। कृपया जल्द ही दोबारा देखें।",
+      "home": "होम पर वापस जाएं"
+    },
+    "services": {
+      "title": "mera-driver सेवाएं"
+    },
+    "support": {
+      "title": "सहायता",
+      "body": "बताएं कि आप कौन हैं, हम आपको सही सहायता तक पहुंचाएंगे।"
+    },
+    "supportCustomers": {
+      "title": "ग्राहक सहायता"
+    },
+    "supportDrivers": {
+      "title": "ड्राइवर सहायता"
+    },
+    "app": {
+      "title": "ऐप पाएं"
+    },
+    "terms": {
+      "title": "नियम और शर्तें"
+    },
+    "privacy": {
+      "title": "गोपनीयता"
+    },
+    "accessibility": {
+      "title": "सुगम्यता"
+    }
+  }
+}

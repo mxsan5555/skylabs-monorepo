@@ -1,0 +1,12 @@
+<section class="coming-soon">
+  <h1>{{ titleKey | transloco }}</h1>
+  <p>{{ bodyKey | transloco }}</p>
+  @if (actions.length) {
+    <ul class="coming-soon__actions">
+      @for (action of actions; track action.key) {
+        <li><a [routerLink]="action.to">{{ action.key | transloco }}</a></li>
+      }
+    </ul>
+  }
+  <a class="coming-soon__home" routerLink="/">{{ 'pages.comingSoon.home' | transloco }}</a>
+</section>

@@ -1,0 +1,27 @@
+.language-menu {
+  list-style: none;
+  margin: 0;
+}
+
+.language-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  --md-icon-size: 20px;
+}
+
+.language-menu__item:hover,
+.language-menu__item[aria-current='true'] {
+  background-color: var(--md-sys-color-secondary-container);
+}

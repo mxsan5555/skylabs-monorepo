@@ -1,0 +1,76 @@
+{
+  "name": "mera-driver-mobile",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/mera-driver-mobile/lib",
+  "projectType": "application",
+  "tags": ["platform:mobile", "framework:flutter"],
+  "targets": {
+    "pub-get": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "flutter pub get",
+        "cwd": "apps/mera-driver-mobile"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "flutter analyze --no-pub",
+        "cwd": "apps/mera-driver-mobile"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "flutter test --no-pub",
+        "cwd": "apps/mera-driver-mobile"
+      }
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "dart format lib/core lib/features lib/shared lib/main.dart test",
+        "cwd": "apps/mera-driver-mobile"
+      }
+    },
+    "generate-api": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "parallel": false,
+        "cwd": "apps/mera-driver-mobile",
+        "commands": [
+          "dart run swagger_parser",
+          "dart run build_runner build --delete-conflicting-outputs"
+        ]
+      }
+    },
+    "check-api": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "parallel": false,
+        "cwd": "apps/mera-driver-mobile",
+        "commands": [
+          "dart run swagger_parser",
+          "dart run build_runner build --delete-conflicting-outputs",
+          "git diff --exit-code --stat -- lib/data/api"
+        ]
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "flutter build appbundle",
+        "cwd": "apps/mera-driver-mobile"
+      }
+    },
+    "build-apk": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "flutter build apk",
+        "cwd": "apps/mera-driver-mobile"
+      }
+    }
+  }
+}

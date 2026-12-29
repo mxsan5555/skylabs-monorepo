@@ -1,0 +1,387 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mera-driver — Utility Reference Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#33618D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D0E4FF',
+        'on-primary-container': '#164974',
+        'secondary': '#526070',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D6E4F7',
+        'on-secondary-container': '#3B4857',
+        'surface': '#F8F9FF',
+        'on-surface': '#191C20',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F3F9',
+        'surface-container': '#ECEEF4',
+        'surface-container-high': '#E6E8EE',
+        'surface-container-highest': '#E0E2E8',
+        'surface-variant': '#DFE3EB',
+        'on-surface-variant': '#42474E',
+        'outline': '#73777F',
+        'outline-variant': '#C2C7CF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'group-inner': '8px',
+        'group-gap': '16px',
+        'section-gap': '24px',
+        'page-margin': '16px',
+        'touch-target': '48px',
+      },
+      fontFamily: {
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-container-low text-on-surface font-body antialiased p-page-margin">
+  <div class="w-[3048px] mx-auto grid grid-cols-8 gap-section-gap items-start">
+
+    <!-- Frame 1: Permissions required -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 1 · Permissions required</span>
+      <section aria-label="Permissions required" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center shrink-0">
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Permissions</h1>
+          </header>
+
+          <main class="px-page-margin pt-group-gap pb-section-gap flex flex-col gap-section-gap">
+            <div class="flex flex-col items-center text-center gap-group-inner pt-4">
+              <span class="w-16 h-16 rounded-full bg-primary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[32px]">location_on</span>
+              </span>
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Allow location &amp; alerts</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Needed to match nearby drivers and send live arrival updates.</p>
+            </div>
+
+            <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+              <div class="px-4 py-3.5 flex items-start gap-3">
+                <span class="material-symbols-outlined text-[22px] text-primary shrink-0 mt-0.5">my_location</span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Precise location</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Find your pickup point and track trips live</span>
+                </div>
+              </div>
+              <div class="px-4 py-3.5 flex items-start gap-3">
+                <span class="material-symbols-outlined text-[22px] text-primary shrink-0 mt-0.5">notifications</span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Notifications</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Driver arrival, pickup code, and trip receipts</span>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0 flex flex-col gap-group-inner">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change" data-design-text-token="label-lg">
+            Allow permissions
+          </button>
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+            Not now
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 2: No internet connection -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 2 · No internet connection</span>
+      <section aria-label="No internet connection" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <header class="h-16 px-page-margin bg-surface flex items-center shrink-0">
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">mera-driver</h1>
+        </header>
+
+        <main class="px-page-margin flex-1 flex flex-col items-center justify-center text-center gap-group-gap">
+          <span class="w-16 h-16 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px]">wifi_off</span>
+          </span>
+          <div class="flex flex-col gap-group-inner">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">You&#39;re offline</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Check your mobile data or Wi-Fi connection and try again.</p>
+          </div>
+        </main>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change" data-design-text-token="label-lg">
+            Try again
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 3: App update required -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 3 · App update required</span>
+      <section aria-label="App update required" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <header class="h-16 px-page-margin bg-surface flex items-center shrink-0">
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">mera-driver</h1>
+        </header>
+
+        <main class="px-page-margin flex-1 flex flex-col items-center justify-center text-center gap-group-gap">
+          <span class="w-16 h-16 rounded-full bg-primary-container text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px]">system_update</span>
+          </span>
+          <div class="flex flex-col gap-group-inner">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Update available</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">A newer version of mera-driver is required to keep booking and managing trips.</p>
+          </div>
+        </main>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change" data-design-text-token="label-lg">
+            Update on Play Store
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 4: Scheduled maintenance -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 4 · Scheduled maintenance</span>
+      <section aria-label="Scheduled maintenance" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <header class="h-16 px-page-margin bg-surface flex items-center shrink-0">
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">mera-driver</h1>
+        </header>
+
+        <main class="px-page-margin flex-1 flex flex-col items-center justify-center text-center gap-group-gap">
+          <span class="w-16 h-16 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px]">build_circle</span>
+          </span>
+          <div class="flex flex-col gap-group-inner">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">We&#39;ll be right back</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Scheduled maintenance is in progress. Expected back by 2:30 AM IST.</p>
+          </div>
+        </main>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full border border-outline bg-transparent text-primary font-label text-label-lg flex items-center justify-center hover:bg-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">
+            Check status
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Frame 5: Terms & Conditions -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 5 · Terms &amp; Conditions</span>
+      <section aria-label="Terms &amp; Conditions" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Terms &amp; Conditions</h1>
+        </header>
+
+        <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Last updated: 1 Dec 2026</p>
+
+          <div class="bg-surface-container rounded-card p-4 flex flex-col gap-4">
+            <div class="flex flex-col gap-1">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">1. Booking &amp; fares</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Fares are calculated based on trip duration, distance, and wait time after the free 5-minute pickup window.</p>
+            </div>
+            <div class="h-px bg-outline-variant"></div>
+            <div class="flex flex-col gap-1">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">2. Cancellations</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Bookings cancelled at least 1 hour before pickup incur no fee. Late cancellations may incur a ₹ 100 fee.</p>
+            </div>
+            <div class="h-px bg-outline-variant"></div>
+            <div class="flex flex-col gap-1">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">3. Driver verification</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">All drivers complete Aadhaar, driving licence, and police verification checks before going online.</p>
+            </div>
+            <div class="h-px bg-outline-variant"></div>
+            <div class="flex flex-col gap-1">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">4. Onboarding fee</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">The ₹ 500 driver application fee covers verification processing and is non-refundable if KYC fails.</p>
+            </div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 6: Privacy Policy -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 6 · Privacy Policy</span>
+      <section aria-label="Privacy Policy" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Privacy Policy</h1>
+        </header>
+
+        <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Effective: 1 Dec 2026</p>
+
+          <div class="bg-surface-container rounded-card p-4 flex flex-col gap-4">
+            <div class="flex flex-col gap-1">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Location data</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">We collect location only while you search for a driver or during an active trip for safety and routing.</p>
+            </div>
+            <div class="h-px bg-outline-variant"></div>
+            <div class="flex flex-col gap-1">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Phone &amp; KYC documents</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Phone numbers and driver KYC documents are encrypted and used strictly for account sign-in and verification.</p>
+            </div>
+            <div class="h-px bg-outline-variant"></div>
+            <div class="flex flex-col gap-1">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Payments</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">UPI and card transactions are processed via PCI-compliant partners. We never store your full card number.</p>
+            </div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 7: About mera-driver -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 7 · About mera-driver</span>
+      <section aria-label="About mera-driver" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col">
+        <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+          <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+          </button>
+          <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">About</h1>
+        </header>
+
+        <main class="px-page-margin pt-group-gap pb-section-gap flex flex-col gap-section-gap">
+          <div class="flex flex-col items-center text-center gap-group-inner pt-2">
+            <span class="w-16 h-16 rounded-card bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[32px]">directions_car</span>
+            </span>
+            <div class="flex flex-col gap-0.5">
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">mera-driver</h2>
+              <p class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Version 1.4.2 (142)</p>
+            </div>
+          </div>
+
+          <div class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+            <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Terms &amp; Conditions</span>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant">chevron_right</span>
+            </button>
+            <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Privacy Policy</span>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant">chevron_right</span>
+            </button>
+            <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Open source licences</span>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant">chevron_right</span>
+            </button>
+            <button type="button" class="w-full min-h-touch-target px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Rate us on Play Store</span>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant">open_in_new</span>
+            </button>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <!-- Frame 8: Select language -->
+    <div class="flex flex-col gap-group-inner">
+      <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Frame 8 · Select language</span>
+      <section aria-label="Select language" class="w-[360px] min-h-[800px] bg-surface border border-outline-variant rounded-card overflow-hidden flex flex-col justify-between">
+        <div>
+          <header class="h-16 px-page-margin bg-surface flex items-center gap-group-inner shrink-0">
+            <button type="button" aria-label="Back" class="w-touch-target h-touch-target -ml-3 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+            </button>
+            <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Language</h1>
+          </header>
+
+          <main class="px-page-margin pt-group-inner pb-section-gap flex flex-col gap-group-gap">
+            <div role="radiogroup" aria-label="App language" class="bg-surface-container rounded-card divide-y divide-outline-variant overflow-hidden">
+              <label class="min-h-touch-target px-4 py-3.5 flex items-center justify-between cursor-pointer">
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">English</span>
+                <input type="radio" name="language_ref" value="en" checked class="w-5 h-5 text-primary border-outline focus:ring-primary">
+              </label>
+              <label class="min-h-touch-target px-4 py-3.5 flex items-center justify-between cursor-pointer">
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">हिन्दी (Hindi)</span>
+                <input type="radio" name="language_ref" value="hi" class="w-5 h-5 text-primary border-outline focus:ring-primary">
+              </label>
+              <label class="min-h-touch-target px-4 py-3.5 flex items-center justify-between cursor-pointer">
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">मराठी (Marathi)</span>
+                <input type="radio" name="language_ref" value="mr" class="w-5 h-5 text-primary border-outline focus:ring-primary">
+              </label>
+              <label class="min-h-touch-target px-4 py-3.5 flex items-center justify-between cursor-pointer">
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">ಕನ್ನಡ (Kannada)</span>
+                <input type="radio" name="language_ref" value="kn" class="w-5 h-5 text-primary border-outline focus:ring-primary">
+              </label>
+            </div>
+          </main>
+        </div>
+
+        <footer class="px-page-margin pb-section-gap pt-2 bg-surface shrink-0">
+          <button type="button" class="w-full min-h-touch-target px-6 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change" data-design-text-token="label-lg">
+            Save
+          </button>
+        </footer>
+      </section>
+    </div>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,34 @@
+<button
+  type="button"
+  class="md-icon-btn"
+  aria-controls="language-list"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="'header.language' | transloco"
+  [attr.title]="'header.language' | transloco"
+  (click)="open.set(!open())"
+>
+  <md-icon aria-hidden="true">language</md-icon>
+  @if (showName()) {
+    <span>{{ lang.activeName() }}</span>
+  }
+</button>
+@if (open()) {
+  <ul id="language-list" class="md-popover language-menu">
+    @for (l of lang.languages; track l.code) {
+      <li>
+        <button
+          type="button"
+          class="language-menu__item"
+          [attr.lang]="l.code"
+          [attr.aria-current]="l.code === lang.active() ? 'true' : null"
+          (click)="choose(l.code)"
+        >
+          <span>{{ l.name }}</span>
+          @if (l.code === lang.active()) {
+            <md-icon aria-hidden="true">check</md-icon>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+}

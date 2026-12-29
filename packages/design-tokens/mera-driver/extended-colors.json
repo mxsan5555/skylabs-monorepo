@@ -1,0 +1,62 @@
+{
+  "light": {
+    "success": "#206A4E",
+    "onSuccess": "#FFFFFF",
+    "successContainer": "#A9F2CD",
+    "onSuccessContainer": "#005138",
+    "warning": "#7A580C",
+    "onWarning": "#FFFFFF",
+    "warningContainer": "#FFDEA7",
+    "onWarningContainer": "#5E4200"
+  },
+  "light-medium-contrast": {
+    "success": "#003F2A",
+    "onSuccess": "#FFFFFF",
+    "successContainer": "#327A5C",
+    "onSuccessContainer": "#FFFFFF",
+    "warning": "#493200",
+    "onWarning": "#FFFFFF",
+    "warningContainer": "#8B671C",
+    "onWarningContainer": "#FFFFFF"
+  },
+  "light-high-contrast": {
+    "success": "#003322",
+    "onSuccess": "#FFFFFF",
+    "successContainer": "#00543A",
+    "onSuccessContainer": "#FFFFFF",
+    "warning": "#3C2900",
+    "onWarning": "#FFFFFF",
+    "warningContainer": "#614400",
+    "onWarningContainer": "#FFFFFF"
+  },
+  "dark": {
+    "success": "#8DD5B2",
+    "onSuccess": "#003825",
+    "successContainer": "#005138",
+    "onSuccessContainer": "#A9F2CD",
+    "warning": "#EDC06C",
+    "onWarning": "#412D00",
+    "warningContainer": "#5E4200",
+    "onWarningContainer": "#FFDEA7"
+  },
+  "dark-medium-contrast": {
+    "success": "#A3ECC7",
+    "onSuccess": "#002C1D",
+    "successContainer": "#589E7E",
+    "onSuccessContainer": "#000000",
+    "warning": "#FFD790",
+    "onWarning": "#342300",
+    "warningContainer": "#B28A3D",
+    "onWarningContainer": "#000000"
+  },
+  "dark-high-contrast": {
+    "success": "#B9FFDB",
+    "onSuccess": "#000000",
+    "successContainer": "#89D1AE",
+    "onSuccessContainer": "#000E07",
+    "warning": "#FFEED5",
+    "onWarning": "#000000",
+    "warningContainer": "#E9BC69",
+    "onWarningContainer": "#120A00"
+  }
+}
