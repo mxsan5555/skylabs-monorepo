@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-10-07T15:51:53.617Z",
         "reason": "flagged border is .ql-editor blockquote { border-inline-start } — a left rule on rendered WYSIWYG content (blockquote typography), not a card/panel accent border; standard blockquote convention, token-driven (outline-variant)"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "apps/mera-driver/src/app/pages/ride/drivers/drivers.html"
+        ],
+        "createdAt": "2026-12-24T13:44:05.500Z",
+        "reason": "Claude: img uses Angular [src] binding inside @if (driver.photo) guard, never renders empty"
       }
     ]
   }

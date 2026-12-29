@@ -72,7 +72,7 @@
             </span>
             <span class="driver-card__sub">{{ driver.vehicle }}@if (driver.plate) { · {{ driver.plate }} }@if (driver.experience) { · {{ driver.experience }} experience }</span>
             @if (driver.languages?.length) {
-              <span class="driver-card__sub">Speaks {{ driver.languages?.join(', ') }}</span>
+              <span class="driver-card__sub">Speaks {{ driver.languages.join(', ') }}</span>
             }
             <span class="driver-card__tags">
               @if (driver.policeVerified !== undefined) {

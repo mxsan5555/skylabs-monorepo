@@ -49,7 +49,7 @@ lib/
 
 ## Design
 
-- Material 3: `ThemeData(useMaterial3: true)`, a single seed colour `#1175BC`, shared with the web app. Colours come from `packages/design-tokens/mera-driver/theme.json`. `lib/core/theme/app_color_schemes.dart` is generated from it (never edit it by hand). Change colours in `theme.json`, then run `npx nx run design-tokens:generate`. `lib/core/theme/app_theme.dart` builds the `ThemeData` from the generated schemes. Typography, shape, spacing and component themes are not tokenised yet.
+- Material 3: `ThemeData(useMaterial3: true)`, a single seed colour `#1175BC`, shared with the web app. Colours come from `packages/design-tokens/mera-driver/` (`theme.json` + `extended-colors.json`). `lib/core/theme/app_color_schemes.dart` is generated from them (never edit it by hand); custom colours (success, warning) are `Theme.of(context).extension<AppExtendedColors>()!`. To change colours follow `packages/design-tokens/README.md`. `lib/core/theme/app_theme.dart` builds the `ThemeData` from the generated schemes. Typography, shape, spacing and component themes are not tokenised yet.
 - Look and feel match the web app. Text may differ.
 - The `/showcase` route lists the M3 components in use. Keep it out of production builds.
 
