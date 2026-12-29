@@ -1,8 +1,0 @@
-{
-  "product": "mera-driver",
-  "source": "theme.json",
-  "outputs": {
-    "css": "apps/mera-driver/src/assets/theme/css",
-    "dart": "apps/mera-driver-mobile/lib/core/theme/app_color_schemes.dart"
-  }
-}

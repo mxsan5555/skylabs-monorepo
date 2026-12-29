@@ -6,17 +6,8 @@
   "sourceRoot": "apps/mera-driver/src",
   "tags": [],
   "targets": {
-    "write-env": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "options": {
-        "command": "node apps/mera-driver/scripts/write-env.mjs"
-      }
-    },
     "build": {
       "executor": "@angular/build:application",
-      "dependsOn": ["^build", "write-env"],
-      "inputs": ["default", "^default", { "env": "GOOGLE_MAPS_BROWSER_KEY" }],
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/mera-driver",
@@ -69,7 +60,6 @@
     },
     "serve": {
       "continuous": true,
-      "dependsOn": ["write-env"],
       "executor": "@angular/build:dev-server",
       "options": {
         "port": 4400
@@ -88,7 +78,6 @@
       "executor": "@nx/eslint:lint"
     },
     "test": {
-      "dependsOn": ["write-env"],
       "executor": "@angular/build:unit-test",
       "options": {
         "watch": false,

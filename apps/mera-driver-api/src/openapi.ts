@@ -79,17 +79,11 @@ const ErrorSchema = z
   })
   .openapi('ErrorObject');
 
-const ResponseMetaSchema = z
-  .object({ total: z.number().optional(), page: z.number().optional(), pageSize: z.number().optional() })
-  .openapi('ResponseMeta');
-
-const MessageResultSchema = z.object({ message: z.string() }).openapi('MessageResult');
-
 function envelope(dataSchema: z.ZodTypeAny) {
   return z.object({
-    data: z.union([dataSchema, z.null()]),
-    error: z.union([ErrorSchema, z.null()]),
-    meta: ResponseMetaSchema.optional(),
+    data: dataSchema.nullable(),
+    error: ErrorSchema.nullable(),
+    meta: z.object({ total: z.number().optional(), page: z.number().optional(), pageSize: z.number().optional() }).optional(),
   });
 }
 
@@ -100,11 +94,10 @@ function envelope(dataSchema: z.ZodTypeAny) {
 registry.registerPath({
   method: 'post',
   path: '/auth/otp/request',
-  tags: ['Auth'],
   summary: 'Request a one-time password for login/signup/change flows',
   request: { body: { content: { 'application/json': { schema: OtpRequestSchema } } } },
   responses: {
-    200: { description: 'OTP dispatched (same response regardless of whether the identifier exists)', content: { 'application/json': { schema: envelope(MessageResultSchema) } } },
+    200: { description: 'OTP dispatched (same response regardless of whether the identifier exists)', content: { 'application/json': { schema: envelope(z.object({ message: z.string() })) } } },
     422: { description: 'Validation error', content: { 'application/json': { schema: envelope(z.null()) } } },
   },
 });
@@ -112,7 +105,6 @@ registry.registerPath({
 registry.registerPath({
   method: 'post',
   path: '/auth/otp/verify',
-  tags: ['Auth'],
   summary: 'Verify an OTP and issue a JWT pair',
   request: { body: { content: { 'application/json': { schema: OtpVerifySchema } } } },
   responses: {
@@ -124,7 +116,6 @@ registry.registerPath({
 registry.registerPath({
   method: 'get',
   path: '/auth/google',
-  tags: ['Auth'],
   summary: 'Redirect to Google OAuth consent screen',
   responses: { 302: { description: 'Redirect to Google' } },
 });
@@ -132,7 +123,6 @@ registry.registerPath({
 registry.registerPath({
   method: 'get',
   path: '/auth/google/callback',
-  tags: ['Auth'],
   summary: 'Google OAuth callback — upserts user, issues JWT pair',
   responses: {
     200: { description: 'JWT pair issued', content: { 'application/json': { schema: envelope(TokenPairResponseSchema) } } },
@@ -142,7 +132,6 @@ registry.registerPath({
 registry.registerPath({
   method: 'post',
   path: '/auth/refresh',
-  tags: ['Auth'],
   summary: 'Rotate the opaque refresh token',
   request: { body: { content: { 'application/json': { schema: RefreshRequestSchema } } } },
   responses: {
@@ -154,19 +143,17 @@ registry.registerPath({
 registry.registerPath({
   method: 'post',
   path: '/auth/logout',
-  tags: ['Auth'],
   summary: 'Revoke a single refresh session',
   request: { body: { content: { 'application/json': { schema: LogoutRequestSchema } } } },
-  responses: { 200: { description: 'Logged out', content: { 'application/json': { schema: envelope(MessageResultSchema) } } } },
+  responses: { 200: { description: 'Logged out', content: { 'application/json': { schema: envelope(z.object({ message: z.string() })) } } } },
 });
 
 registry.registerPath({
   method: 'post',
   path: '/auth/logout-all',
-  tags: ['Auth'],
   summary: 'Revoke every active refresh session for the caller',
   security: [{ bearerAuth: [] }],
-  responses: { 200: { description: 'Logged out everywhere', content: { 'application/json': { schema: envelope(MessageResultSchema) } } } },
+  responses: { 200: { description: 'Logged out everywhere', content: { 'application/json': { schema: envelope(z.object({ message: z.string() })) } } } },
 });
 
 // ---------------------------------------------------------------------------
@@ -176,7 +163,6 @@ registry.registerPath({
 registry.registerPath({
   method: 'post',
   path: '/auth/password/login',
-  tags: ['Auth'],
   summary: 'Log in with identifier + password (issued alongside OTP/Google, same JWT pair)',
   request: { body: { content: { 'application/json': { schema: PasswordLoginSchema } } } },
   responses: {
@@ -188,20 +174,18 @@ registry.registerPath({
 registry.registerPath({
   method: 'post',
   path: '/auth/password/forgot',
-  tags: ['Auth'],
   summary: 'Request a password-reset code (reuses the OTP challenge machinery, purpose=password_reset)',
   request: { body: { content: { 'application/json': { schema: ForgotPasswordSchema } } } },
-  responses: { 200: { description: 'Reset code dispatched (same response regardless of whether the identifier exists)', content: { 'application/json': { schema: envelope(MessageResultSchema) } } } },
+  responses: { 200: { description: 'Reset code dispatched (same response regardless of whether the identifier exists)', content: { 'application/json': { schema: envelope(z.object({ message: z.string() })) } } } },
 });
 
 registry.registerPath({
   method: 'post',
   path: '/auth/password/reset',
-  tags: ['Auth'],
   summary: 'Verify the password-reset code and set a new password',
   request: { body: { content: { 'application/json': { schema: ResetPasswordSchema } } } },
   responses: {
-    200: { description: 'Password reset', content: { 'application/json': { schema: envelope(MessageResultSchema) } } },
+    200: { description: 'Password reset', content: { 'application/json': { schema: envelope(z.object({ message: z.string() })) } } },
     422: { description: 'Invalid or expired code', content: { 'application/json': { schema: envelope(z.null()) } } },
   },
 });
@@ -209,11 +193,10 @@ registry.registerPath({
 registry.registerPath({
   method: 'post',
   path: '/auth/password/set',
-  tags: ['Auth'],
   summary: "Change the caller's own password (verifies currentPassword if one is already set)",
   security: [{ bearerAuth: [] }],
   request: { body: { content: { 'application/json': { schema: SetPasswordSchema } } } },
-  responses: { 200: { description: 'Password updated', content: { 'application/json': { schema: envelope(MessageResultSchema) } } } },
+  responses: { 200: { description: 'Password updated', content: { 'application/json': { schema: envelope(z.object({ message: z.string() })) } } } },
 });
 
 // ---------------------------------------------------------------------------
@@ -439,7 +422,7 @@ registry.registerPath({
   summary: 'Revoke every active refresh session for a user',
   security: [{ bearerAuth: [] }],
   request: { params: z.object({ id: z.string().uuid() }) },
-  responses: { 200: { description: 'Sessions revoked', content: { 'application/json': { schema: envelope(MessageResultSchema) } } } },
+  responses: { 200: { description: 'Sessions revoked', content: { 'application/json': { schema: envelope(z.object({ message: z.string() })) } } } },
 });
 
 registry.registerPath({
@@ -448,7 +431,7 @@ registry.registerPath({
   summary: 'Invalidate a user\'s pending OTP challenges',
   security: [{ bearerAuth: [] }],
   request: { params: z.object({ id: z.string().uuid() }) },
-  responses: { 200: { description: 'Pending OTPs invalidated', content: { 'application/json': { schema: envelope(MessageResultSchema) } } } },
+  responses: { 200: { description: 'Pending OTPs invalidated', content: { 'application/json': { schema: envelope(z.object({ message: z.string() })) } } } },
 });
 
 registry.registerPath({
