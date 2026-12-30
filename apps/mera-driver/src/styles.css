@@ -1,3 +1,78 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Mobile screens use 48px touch targets for full-width buttons. */
+md-filled-button,
+md-filled-tonal-button,
+md-outlined-button,
+md-text-button {
+  --md-filled-button-container-height: 48px;
+  --md-filled-tonal-button-container-height: 48px;
+  --md-outlined-button-container-height: 48px;
+  --md-text-button-container-height: 48px;
+}
+
+/* Page-wide defaults for utility-built screens. */
+body {
+  margin: 0;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif);
+}
+
+/* Routed page hosts take no box of their own, so a page's bars and content lay out in its layout's flex column. */
+router-outlet + * {
+  display: contents;
+}
+
+@layer components {
+  /* Panel: a grouped surface (preference groups, menu groups, switch rows). */
+  .panel {
+    @apply rounded-[12px] bg-surface-container;
+  }
+  /* Card: the bordered surface used by rows, summaries and notes. Tones tint it from the theme roles. */
+  .card {
+    @apply rounded-[16px] border bg-surface-container-low;
+    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent);
+  }
+  .card-success {
+    background: color-mix(in srgb, var(--md-sys-color-success-container) 20%, transparent);
+    border-color: color-mix(in srgb, var(--md-sys-color-success) 50%, transparent);
+  }
+  .card-warning {
+    background: color-mix(in srgb, var(--md-sys-color-warning-container) 30%, transparent);
+    border-color: color-mix(in srgb, var(--md-sys-color-warning) 45%, transparent);
+  }
+  .card-error {
+    background: color-mix(in srgb, var(--md-sys-color-error-container) 40%, transparent);
+    border-color: color-mix(in srgb, var(--md-sys-color-error) 45%, transparent);
+  }
+  .card-selected {
+    background: color-mix(in srgb, var(--md-sys-color-primary-container) 40%, transparent);
+    border-color: var(--md-sys-color-primary);
+  }
+  /* Icon badge: the 40px circle that leads a row. */
+  .badge-icon {
+    @apply flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-container text-on-surface-variant;
+    --md-icon-size: 22px;
+  }
+  .badge-done {
+    background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-success);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-success) 30%, transparent);
+  }
+  .tint-success {
+    background: color-mix(in srgb, var(--md-sys-color-success-container) 60%, transparent);
+  }
+}
+
+/* Text selection and caret follow the brand. */
+::selection {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
