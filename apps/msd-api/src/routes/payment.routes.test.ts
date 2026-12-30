@@ -458,6 +458,21 @@ describe('POST /api/v1/payments/webhook/razorpay', () => {
     expect(sendOrderNotice).toHaveBeenCalledWith('CONFIRMED', [ORDER_ID]);
   });
 
+  it('removes only the purchased lines from the cart once payment is captured, keeping unselected ones', async () => {
+    const none = { dealId: null, dealPackageId: null, therapistId: null, therapistPackageId: null };
+    prismaMock.payment.findMany.mockResolvedValue([paymentFixture]);
+    prismaMock.payment.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.order.findMany.mockResolvedValue([orderFixture]);
+    prismaMock.cart.findUnique.mockResolvedValue({
+      id: 'cart-1',
+      items: [{ id: 'ci-bought', productId: 'p-1', ...none }, { id: 'ci-kept', productId: 'p-2', ...none }],
+    });
+    prismaMock.order.findUnique.mockResolvedValue({ items: [{ productId: 'p-1', ...none }] });
+    await request(app).post('/api/v1/payments/webhook/razorpay').set('x-razorpay-signature', signWebhook(capturedEvent)).send(capturedEvent);
+    expect(prismaMock.cartItem.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ['ci-bought'] } } });
+  });
+
   it('6. processes a valid payment.failed event — Payment FAILED with the provider reason, Order untouched', async () => {
     prismaMock.payment.findMany.mockResolvedValue([paymentFixture]);
     prismaMock.payment.updateMany.mockResolvedValue({ count: 1 });

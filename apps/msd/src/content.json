@@ -1027,6 +1027,7 @@
     "movedToWishlist": "Moved to your wishlist.",
     "viewWishlist": "View wishlist",
     "serverPriceNote": "Price is recalculated server-side at checkout, before payment.",
+    "selectToCheckout": "Select at least one item to check out.",
     "links": {
       "bookings": "View your bookings →",
       "orders": "View your orders →"

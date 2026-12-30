@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SnackbarHost } from '../../../snackbar/snackbar';
 import content from '../../../content.json';
@@ -53,6 +53,12 @@ const check = (box: Box, checked = true) => {
   box.checked = checked;
   fireEvent.change(box);
 };
+
+/** Shows the selection the cart handed to /checkout. */
+function CheckoutProbe() {
+  const { state } = useLocation();
+  return <p data-testid="checkout-state">{(state?.cartItemIds ?? []).join(',')}</p>;
+}
 
 async function renderCart() {
   render(
@@ -145,9 +151,40 @@ describe('Cart', () => {
     expect(screen.getByRole('heading', { level: 2, name: content.cart.itemsAriaLabel })).toBeTruthy();
     // 1 deal + 2 products + 1 therapist = 4 items.
     expect(h1.closest('.section-head')?.textContent).toContain('4 items');
+  });
+
+  it('totals and checks out only the selected lines, and blocks checkout with none selected', async () => {
+    render(
+      <MemoryRouter initialEntries={['/cart']}>
+        <Routes>
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<CheckoutProbe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(document.querySelectorAll('li.purchase-line')).toHaveLength(3));
     const summary = screen.getByRole('region', { name: content.cart.orderSummaryHeading });
-    expect(summary.querySelector('.summary-panel__total dd')?.textContent).toBe('₹5,978');
-    expect(summary.textContent).toContain(`${content.cart.subtotal} (4 items)`);
+    const total = () => summary.querySelector('.summary-panel__total dd')?.textContent;
+    const checkoutButton = () => summary.querySelector('md-filled-button') as HTMLElement;
+    expect(total()).toBe('₹0');
+    fireEvent.click(checkoutButton());
+    expect(screen.queryByTestId('checkout-state')).toBeNull();
+
+    const [all, first, second] = checkboxes();
+    check(first);
+    await waitFor(() => expect(total()).toBe('₹3,080'));
+    check(second);
+    await waitFor(() => expect(total()).toBe('₹4,478')); // 3,080 + 2 × 699
+    check(first, false);
+    await waitFor(() => expect(total()).toBe('₹1,398'));
+    check(all);
+    await waitFor(() => expect(total()).toBe('₹5,978'));
+    check(all, false);
+    check(second);
+    await waitFor(() => expect(total()).toBe('₹1,398'));
+
+    fireEvent.click(checkoutButton());
+    expect((await screen.findByTestId('checkout-state')).textContent).toBe('ci2');
   });
 
   it('changes a line quantity through the stepper', async () => {

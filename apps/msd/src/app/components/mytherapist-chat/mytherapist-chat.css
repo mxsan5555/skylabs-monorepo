@@ -13,6 +13,13 @@
   }
 }
 
+/* On phones the floating button would cover the cart's Remove buttons and the checkout actions. */
+@media (max-width: 839.98px) {
+  body:has(.purchase-lines:not(.purchase-lines--receipt), .form-panel) .mt-chat {
+    display: none;
+  }
+}
+
 .mt-chat__sr {
   position: absolute;
   inline-size: 1px;

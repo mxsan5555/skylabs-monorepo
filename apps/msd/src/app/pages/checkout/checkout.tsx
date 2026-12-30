@@ -37,7 +37,8 @@ const { checkout: checkoutContent } = content;
 const TITLE_ID = 'checkout-title';
 const STEP_ID = 'checkout-step-title';
 const SUMMARY_ID = 'checkout-summary-title';
-interface CheckoutLocationState { orderId?: string; }
+/** `cartItemIds`: the lines picked in the cart; absent (a direct visit) means the whole cart. */
+interface CheckoutLocationState { orderId?: string; cartItemIds?: string[]; }
 type Step = 'details' | 'payment';
 type FieldErrors = Partial<Record<keyof OrderContactDetails, string>>;
 export function Checkout() {
@@ -106,7 +107,11 @@ export function Checkout() {
     if (isRetryPayment || !token) return;
     let live = true;
     getCart(token)
-      .then(({ data }) => { if (live) setCartLines(data.items.map(lineFromCartItem)); })
+      .then(({ data }) => {
+        if (!live) return;
+        const lines = data.items.map(lineFromCartItem);
+        setCartLines(state.cartItemIds ? lines.filter((line) => state.cartItemIds?.includes(line.id)) : lines);
+      })
       .catch(() => { })
       .finally(() => { if (live) setCartLoading(false); });
     return () => { live = false; };
@@ -196,7 +201,7 @@ export function Checkout() {
       shippingPincode: shippingPincode.trim(),
     };
     try {
-      const newOrder = (await checkout(token, contactDetails)).data;
+      const newOrder = (await checkout(token, contactDetails, state.cartItemIds)).data;
       setOrder(newOrder);
       setStep('payment');
     } catch (err) {

@@ -60,9 +60,18 @@
   display: inline-flex;
   border-radius: var(--md-sys-shape-corner-small);
 }
+/* The <picture> only swaps the source; the image stays the layout item. */
+.site-header__brand picture {
+  display: contents;
+}
 .site-header__logo {
   block-size: 60px;
   inline-size: auto;
+}
+@media (max-width: 599.98px) {
+  .site-header__logo {
+    block-size: 40px;
+  }
 }
 .site-header__search-wrap {
   position: relative;

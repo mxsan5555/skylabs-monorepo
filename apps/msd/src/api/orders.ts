@@ -133,12 +133,13 @@ function toQuery(params: Record<string, string | number | undefined>): string {
   return qs ? `?${qs}` : '';
 }
 
-export function checkout(token: string | null, contactDetails: OrderContactDetails = {}) {
+/** `cartItemIds` is the shopper's selection; left out, the whole cart is checked out. */
+export function checkout(token: string | null, contactDetails: OrderContactDetails = {}, cartItemIds?: string[]) {
   // Checkout only links the cart to the new Order (`pendingOrderId`) — it does NOT clear items,
   // so repeat checkout calls stay idempotent. The actual clear happens once payment succeeds
   // (see the order-result page, which notifies on a backend-confirmed success outcome). This
   // notify just covers the (harmless) case of re-checking out an order whose contact details changed.
-  return apiPost<Order>('/orders/checkout', token, contactDetails).then((res) => {
+  return apiPost<Order>('/orders/checkout', token, cartItemIds ? { ...contactDetails, cartItemIds } : contactDetails).then((res) => {
     notifyCartUpdated();
     return res;
   });

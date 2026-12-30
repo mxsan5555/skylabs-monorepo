@@ -25,8 +25,11 @@ export const OrderContactDetailsSchema = z.object({
 });
 
 /** Checkout body: the delivery state and city, when both are given, come from the India list
- *  (item 2.2), the same list the checkout dropdowns use. */
-export const OrderDeliveryDetailsSchema = OrderContactDetailsSchema.refine(
+ *  (item 2.2), the same list the checkout dropdowns use. `cartItemIds` is the shopper's selection;
+ *  left out, the whole cart is checked out. */
+export const OrderDeliveryDetailsSchema = OrderContactDetailsSchema.extend({
+  cartItemIds: z.array(z.string().uuid()).min(1).max(100).optional(),
+}).refine(
   (d) => !d.shippingState || !d.shippingCity || isIndiaLocation(d.shippingState, d.shippingCity),
   { message: 'Pick the city from the list for the chosen state.', path: ['shippingCity'] },
 );

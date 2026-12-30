@@ -116,8 +116,10 @@ export function Cart() {
   useEffect(() => { load(); }, [load]);
   const items = cart?.items ?? [];
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
-  const subtotal = items.reduce((sum, i) => sum + Number(i.unitPrice) * i.quantity, 0);
-  const selectedIds = items.filter((item) => selected.has(item.id)).map((item) => item.id);
+  const selectedItems = items.filter((item) => selected.has(item.id));
+  const selectedIds = selectedItems.map((item) => item.id);
+  const selectedUnits = selectedItems.reduce((sum, i) => sum + i.quantity, 0);
+  const subtotal = selectedItems.reduce((sum, i) => sum + Number(i.unitPrice) * i.quantity, 0);
   const allSelected = items.length > 0 && selectedIds.length === items.length;
   const toggle = useCallback((itemId: string, checked: boolean) =>
     setSelected((prev) => {
@@ -220,7 +222,10 @@ export function Cart() {
       setError(errorText(err, t.error.moveToWishlist));
     }
   }, [token, navigate, applyServerCart]);
-  const doCheckout = () => { navigate('/checkout'); };
+  const doCheckout = () => {
+    if (selectedIds.length === 0) return;
+    navigate('/checkout', { state: { cartItemIds: selectedIds } });
+  };
   const seo = <Seo title={content.meta.cart.title} description={content.meta.cart.description} path={content.meta.cart.path} noindex="follow" />;
   if (loading) return <CartPageSkeleton label={t.loading} />;
   const errorAlert = error && (
@@ -251,12 +256,12 @@ export function Cart() {
           <SummaryPanel
             id={SUMMARY_ID}
             heading={t.orderSummaryHeading}
-            rows={[{ label: `${t.subtotal} (${itemCount(totalItems)})`, value: formatINR(subtotal) }]}
+            rows={[{ label: `${t.subtotal} (${itemCount(selectedUnits)})`, value: formatINR(subtotal) }]}
             total={{ label: t.total, value: formatINR(subtotal) }}
-            note={t.serverPriceNote}
+            note={selectedIds.length === 0 ? t.selectToCheckout : t.serverPriceNote}
             actions={
               <>
-                <FilledButton onClick={doCheckout}>{t.checkoutCta}
+                <FilledButton onClick={doCheckout} disabled={selectedIds.length === 0}>{t.checkoutCta}
                   <Icon slot="trailing-icon" aria-hidden="true">arrow_forward</Icon>
                 </FilledButton>
                 <OutlinedButton onClick={() => navigate('/')}>{t.continueBrowsing}</OutlinedButton>

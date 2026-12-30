@@ -244,6 +244,66 @@ describe('POST /api/v1/orders/checkout — Product Cart -> Order', () => {
     expect(prismaMock.order.create).toHaveBeenCalled();
   });
 
+  describe('selected cart items', () => {
+    const SECOND_PRODUCT_ID = 'e1e1e1e1-0000-4000-8000-000000000011';
+    const SECOND_ITEM_ID = 'd1d1d1d1-0000-4000-8000-000000000012';
+    const twoItemCart = {
+      ...cartWithOneItem,
+      items: [
+        ...cartWithOneItem.items,
+        { id: SECOND_ITEM_ID, cartId: CART_ID, productId: SECOND_PRODUCT_ID, quantity: 1, unitPrice: '50.00' },
+      ],
+    };
+    const checkoutWith = (body: object) =>
+      request(app).post('/api/v1/orders/checkout').set('Authorization', bearerFor({ sub: CUSTOMER_ID, roles: ['customer'] })).send(body);
+    const orderedProductIds = () =>
+      prismaMock.order.create.mock.calls[0][0].data.items.create.map((i: { product: { connect: { id: string } } }) => i.product.connect.id);
+
+    beforeEach(() => {
+      prismaMock.cart.findUnique.mockResolvedValue(twoItemCart);
+      prismaMock.product.findFirst.mockImplementation(({ where }: { where: { id: string } }) =>
+        Promise.resolve({ ...productFixture, id: where.id }));
+      prismaMock.order.create.mockImplementation(({ data }: { data: Record<string, unknown> }) => Promise.resolve({ id: ORDER_ID, ...data }));
+    });
+
+    it('orders only the one selected item and its price', async () => {
+      const res = await checkoutWith({ cartItemIds: [SECOND_ITEM_ID] });
+      expect(res.status).toBe(201);
+      expect(orderedProductIds()).toEqual([SECOND_PRODUCT_ID]);
+      expect(prismaMock.order.create.mock.calls[0][0].data.subtotal.toString()).toBe('199'); // 199 * qty 1
+    });
+
+    it('orders several selected items together', async () => {
+      const res = await checkoutWith({ cartItemIds: [CART_ITEM_ID, SECOND_ITEM_ID] });
+      expect(res.status).toBe(201);
+      expect(orderedProductIds()).toEqual([PRODUCT_ID, SECOND_PRODUCT_ID]);
+      expect(prismaMock.order.create.mock.calls[0][0].data.subtotal.toString()).toBe('597'); // 199*2 + 199*1
+    });
+
+    it('refuses an id that is not in the caller\'s own cart', async () => {
+      const res = await checkoutWith({ cartItemIds: [CART_ITEM_ID, 'f1f1f1f1-0000-4000-8000-000000000013'] });
+      expect(res.status).toBe(422);
+      expect(prismaMock.order.create).not.toHaveBeenCalled();
+    });
+
+    it('refuses an empty selection', async () => {
+      expect((await checkoutWith({ cartItemIds: [] })).status).toBe(422);
+      expect(prismaMock.order.create).not.toHaveBeenCalled();
+    });
+
+    it('reuses the pending order for the same selection but starts a new one for a different selection', async () => {
+      prismaMock.cart.findUnique.mockResolvedValue({ ...twoItemCart, pendingOrderId: ORDER_ID });
+      prismaMock.order.findUnique.mockResolvedValue(orderFixture); // pending order holds only the first item
+      const same = await checkoutWith({ cartItemIds: [CART_ITEM_ID] });
+      expect(same.body.data.id).toBe(ORDER_ID);
+      expect(prismaMock.order.create).not.toHaveBeenCalled();
+
+      await checkoutWith({ cartItemIds: [CART_ITEM_ID, SECOND_ITEM_ID] });
+      expect(prismaMock.cart.update).toHaveBeenCalledWith({ where: { id: CART_ID }, data: { pendingOrderId: null } });
+      expect(prismaMock.order.create).toHaveBeenCalled();
+    });
+  });
+
   it('13/20. leaves the cart intact and creates nothing when a product fails revalidation (transaction rollback)', async () => {
     prismaMock.cart.findUnique.mockResolvedValue(cartWithOneItem);
     prismaMock.product.findFirst.mockResolvedValue(null); // product went inactive/vendor suspended since being added to cart

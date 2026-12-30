@@ -97,7 +97,7 @@ describe('Checkout details', () => {
         shippingState: 'Delhi',
         shippingCity: 'New Delhi',
         shippingPincode: '110063',
-      }),
+      }, undefined),
     );
   });
 
@@ -112,7 +112,7 @@ describe('Checkout details', () => {
     await waitFor(() => expect(select('City').disabled).toBe(false));
     fireEvent.click(continueButton());
     await waitFor(() =>
-      expect(checkoutMock).toHaveBeenCalledWith('test-token', expect.objectContaining({ contactName: 'Neeraj Singh', shippingAddress: NEERAJ.address, shippingPincode: '110063' })),
+      expect(checkoutMock).toHaveBeenCalledWith('test-token', expect.objectContaining({ contactName: 'Neeraj Singh', shippingAddress: NEERAJ.address, shippingPincode: '110063' }), undefined),
     );
   });
 
@@ -169,6 +169,19 @@ describe('Checkout summary', () => {
     expect(cards[1].textContent).toContain('× 2');
     expect(screen.getByRole('region', { name: content.checkout.orderSummaryHeading }).querySelector('.summary-panel__total')?.textContent).toContain('₹4,478');
     expect(document.body.textContent).not.toContain('Your order summary will appear');
+  });
+
+  it('shows and checks out only the lines selected in the cart', async () => {
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/checkout', state: { cartItemIds: ['ci2'] } }]}>
+        <Checkout />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(document.querySelectorAll('.summary-panel li.purchase-line')).toHaveLength(1));
+    expect(screen.getByRole('region', { name: content.checkout.orderSummaryHeading }).querySelector('.summary-panel__total')?.textContent).toContain('₹1,398');
+    await waitFor(() => expect(select('City').disabled).toBe(false));
+    fireEvent.click(continueButton());
+    await waitFor(() => expect(checkoutMock).toHaveBeenCalledWith('test-token', expect.anything(), ['ci2']));
   });
 });
 

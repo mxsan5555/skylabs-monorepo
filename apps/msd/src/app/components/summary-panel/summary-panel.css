@@ -85,3 +85,16 @@
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+
+/* Phones: a tighter panel, so the total and the buttons sit closer together. */
+@media (max-width: 599.98px) {
+  .summary-panel {
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--md-sys-shape-corner-large);
+  }
+
+  .summary-panel__total {
+    padding-block-start: 12px;
+  }
+}

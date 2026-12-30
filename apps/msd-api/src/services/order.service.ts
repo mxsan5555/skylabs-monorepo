@@ -231,6 +231,26 @@ export function describeOrderComposition(
 
 // ─── Customer: Cart → Order (Deal / Product / Therapist unified) ─────────────
 
+type LineRef = {
+  dealId: string | null;
+  dealPackageId: string | null;
+  therapistId: string | null;
+  therapistPackageId: string | null;
+  productId: string | null;
+};
+
+/** Identifies a purchasable line the same way for a `CartItem` and an `OrderItem` (CartItem's own
+ *  unique key), so a cart line can be matched to the order line it became. */
+const lineKey = (l: LineRef) =>
+  [l.dealId, l.dealPackageId, l.therapistId, l.therapistPackageId, l.productId].map((v) => v ?? '').join('|');
+
+/** True when an existing pending Order was made from exactly these cart lines and quantities. */
+function isSameSelection(orderItems: (LineRef & { quantity: number })[], lines: (LineRef & { quantity: number })[]) {
+  if (orderItems.length !== lines.length) return false;
+  const quantities = new Map(lines.map((l) => [lineKey(l), l.quantity]));
+  return orderItems.every((o) => quantities.get(lineKey(o)) === o.quantity);
+}
+
 /**
  * ONE checkout → ONE Order, whatever mix of Deal/Product/Therapist lines the cart holds (see
  * CartItem's own "three shapes" schema doc comment) — there is no separate Booking flow, and
@@ -242,11 +262,24 @@ export function describeOrderComposition(
  * header, invoice header, admin list) keeps working unchanged; for a cart that happens to hold
  * only one vendor (still the common case) this is byte-identical to every item's own vendor.
  */
-export async function createOrderFromCart(customerId: string, contactDetails: OrderContactDetails = {}) {
+export async function createOrderFromCart(
+  customerId: string,
+  contactDetails: OrderContactDetails = {},
+  cartItemIds?: string[],
+) {
   return prisma.$transaction(async (tx) => {
     let cart = await tx.cart.findUnique({ where: { customerId }, include: { items: true } });
     if (!cart) {
       throw new ApiError('VALIDATION_ERROR', 'Your cart is empty');
+    }
+
+    // Only the selected lines are bought (all of them when no selection is sent). The cart is the
+    // caller's own (looked up by the JWT's customerId), so an id from anyone else's cart matches
+    // nothing here and is refused rather than silently skipped.
+    const wanted = cartItemIds && new Set(cartItemIds);
+    const lines = wanted ? cart.items.filter((item) => wanted.has(item.id)) : cart.items;
+    if (wanted && lines.length !== wanted.size) {
+      throw new ApiError('VALIDATION_ERROR', 'One or more selected items are not in your cart');
     }
 
     // Item 2.2 (D37): a complete delivery address becomes the customer's saved one for next time.
@@ -263,16 +296,17 @@ export async function createOrderFromCart(customerId: string, contactDetails: Or
     // flight returns that same Order instead of creating a duplicate one.
     if (cart.pendingOrderId) {
       const pending = await tx.order.findUnique({ where: { id: cart.pendingOrderId }, include: ORDER_INCLUDE });
-      if (pending && pending.status === 'PENDING_PAYMENT') {
+      if (pending && pending.status === 'PENDING_PAYMENT' && isSameSelection(pending.items, lines)) {
         return pending;
       }
-      // Stale reference (that Order was since cancelled, or is otherwise gone) — clear it and
-      // fall through to create a fresh Order from the cart's still-intact items.
+      // Stale reference (that Order was since cancelled, is otherwise gone, or was made for a
+      // different selection) — clear it and fall through to create a fresh Order from the
+      // cart's still-intact items.
       await tx.cart.update({ where: { id: cart.id }, data: { pendingOrderId: null } });
       cart = { ...cart, pendingOrderId: null };
     }
 
-    if (cart.items.length === 0) {
+    if (lines.length === 0) {
       throw new ApiError('VALIDATION_ERROR', 'Your cart is empty');
     }
 
@@ -285,7 +319,7 @@ export async function createOrderFromCart(customerId: string, contactDetails: Or
     let primaryVendor: { id: string; businessName: string | null } | null = null;
     let primaryBranch: { id: string; name: string } | null = null;
 
-    for (const item of cart.items) {
+    for (const item of lines) {
       if (item.therapistId) {
         // Therapist line — entirely independent of any Deal (see Therapist's own schema doc
         // comment). Re-validated against the SAME visibility rule the public catalogue uses.
@@ -363,7 +397,7 @@ export async function createOrderFromCart(customerId: string, contactDetails: Or
       }
       // Stock and the per-customer limit, over every line of this deal in the cart (PLANNING §2.7).
       if (hasPurchaseLimits(deal)) {
-        const dealUnits = cart.items.filter((i) => i.dealId === deal.id).reduce((sum, i) => sum + i.quantity, 0);
+        const dealUnits = lines.filter((i) => i.dealId === deal.id).reduce((sum, i) => sum + i.quantity, 0);
         await assertDealPurchasable(deal, customerId, dealUnits, tx);
       }
 
@@ -755,12 +789,15 @@ const ADMIN_ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
  * now that payment has actually succeeded (see `Cart.pendingOrderId`'s schema doc comment for why
  * this doesn't happen eagerly at Order creation). No-op once the cart has already moved on (its
  * `pendingOrderId` no longer points at this order — nothing left to finalize, safe to call more
- * than once).
+ * than once). Removes only the cart lines this order bought; lines the shopper left unselected stay.
  */
 export async function finalizeCartForOrder(tx: Prisma.TransactionClient, orderId: string) {
-  const cart = await tx.cart.findUnique({ where: { pendingOrderId: orderId } });
+  const cart = await tx.cart.findUnique({ where: { pendingOrderId: orderId }, include: { items: true } });
   if (!cart) return;
-  await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+  const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
+  const bought = new Set((order?.items ?? []).map(lineKey));
+  const purchasedIds = cart.items.filter((item) => bought.has(lineKey(item))).map((item) => item.id);
+  await tx.cartItem.deleteMany({ where: { id: { in: purchasedIds } } });
   await tx.cart.update({ where: { id: cart.id }, data: { pendingOrderId: null } });
 }
 

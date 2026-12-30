@@ -437,7 +437,10 @@ never returned. Upload without `R2_PRIVATE_BUCKET` configured returns 503.
 saves `{ address, state, city, pincode }`: strict body, state and city from the India list, 6-digit
 PIN, 422 otherwise. `POST /orders/checkout` refuses a `shippingState`/`shippingCity` pair outside
 the India list (422) and, when all four `shipping*` fields are given, saves them as the customer's
-address (also on a repeat checkout of the same pending order).
+address (also on a repeat checkout of the same pending order). An optional `cartItemIds` (UUIDs, at
+least one) orders only those cart lines; an id outside the caller's cart is refused (422) and no
+`cartItemIds` means the whole cart. A pending order is reused only for the same lines and
+quantities. Payment success removes just the purchased lines from the cart.
 
 **Member view of an order** (`GET /orders`, `GET /orders/:id` for a caller who owns a member,
 item 5, `services/order.service.ts` `scopeOrderForMember`): `items` holds only their own lines;

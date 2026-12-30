@@ -68,7 +68,8 @@ router.post('/checkout', validateBody(OrderCheckoutSchema), async (req, res, nex
   try {
     console.log('checkout request body:', req.body);
     console.log('checkout request user:', req.user);
-    const order = await orderService.createOrderFromCart(req.user!.sub, req.body);
+    const { cartItemIds, ...contactDetails } = req.body;
+    const order = await orderService.createOrderFromCart(req.user!.sub, contactDetails, cartItemIds);
     await writeAuditLog({
       actorUserId: req.user!.sub,
       action: 'order.create_from_cart',

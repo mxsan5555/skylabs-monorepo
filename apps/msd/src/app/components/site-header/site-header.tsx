@@ -148,7 +148,10 @@ export function SiteHeader() {
         <div className="site-header__top">
           <MobileNav />
           <Link to="/" className="site-header__brand">
-            <img src={logo} alt={content.site.fullName} width={402} height={171} className="site-header__logo" />
+            <picture>
+              <source media="(max-width: 599.98px)" srcSet="/myspadeal-favicon.svg" />
+              <img src={logo} alt={content.site.fullName} width={402} height={171} className="site-header__logo" />
+            </picture>
           </Link>
           <MobileHeaderActions />
           <CityChip />
