@@ -6,36 +6,16 @@
   "sourceRoot": "apps/mera-driver/src",
   "tags": [],
   "targets": {
-    "write-env": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "options": {
-        "command": "node apps/mera-driver/scripts/write-env.mjs"
-      }
-    },
     "build": {
       "executor": "@angular/build:application",
-      "dependsOn": ["^build", "write-env"],
-      "inputs": ["default", "^default", { "env": "GOOGLE_MAPS_BROWSER_KEY" }],
+      "dependsOn": ["^build"],
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/mera-driver",
         "browser": "apps/mera-driver/src/main.ts",
         "tsConfig": "apps/mera-driver/tsconfig.app.json",
-        "allowedCommonJsDependencies": ["leaflet", "qrcode"],
-        "assets": [
-          {
-            "glob": "**/*",
-            "input": "apps/mera-driver/public"
-          },
-          {
-            "glob": "*.json",
-            "input": "packages/i18n/mera-driver",
-            "output": "/i18n"
-          }
-        ],
+        "assets": [{ "glob": "**/*", "input": "apps/mera-driver/public" }],
         "styles": [
-          "node_modules/leaflet/dist/leaflet.css",
           "packages/shared-ui/src/theme/base.css",
           "packages/shared-ui/src/theme/layout.css",
           "apps/mera-driver/src/assets/theme/index.css",
@@ -45,24 +25,10 @@
       "configurations": {
         "production": {
           "budgets": [
-            {
-              "type": "initial",
-              "maximumWarning": "1mb",
-              "maximumError": "2mb"
-            },
-            {
-              "type": "anyComponentStyle",
-              "maximumWarning": "4kb",
-              "maximumError": "8kb"
-            }
+            { "type": "initial", "maximumWarning": "1mb", "maximumError": "2mb" },
+            { "type": "anyComponentStyle", "maximumWarning": "4kb", "maximumError": "8kb" }
           ],
-          "outputHashing": "all",
-          "fileReplacements": [
-            {
-              "replace": "apps/mera-driver/src/environments/environment.ts",
-              "with": "apps/mera-driver/src/environments/environment.prod.ts"
-            }
-          ]
+          "outputHashing": "all"
         },
         "development": {
           "optimization": false,
@@ -74,40 +40,20 @@
     },
     "serve": {
       "continuous": true,
-      "dependsOn": ["write-env"],
       "executor": "@angular/build:dev-server",
-      "options": {
-        "port": 4400
-      },
+      "options": { "port": 4400 },
       "configurations": {
-        "production": {
-          "buildTarget": "mera-driver:build:production"
-        },
-        "development": {
-          "buildTarget": "mera-driver:build:development"
-        }
+        "production": { "buildTarget": "mera-driver:build:production" },
+        "development": { "buildTarget": "mera-driver:build:development" }
       },
       "defaultConfiguration": "development"
     },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
+    "lint": { "executor": "@nx/eslint:lint" },
     "test": {
-      "dependsOn": ["write-env"],
       "executor": "@angular/build:unit-test",
       "options": {
         "watch": false,
         "setupFiles": ["packages/shared-ui/src/testing/index.ts"]
-      }
-    },
-    "serve-static": {
-      "continuous": true,
-      "executor": "@nx/web:file-server",
-      "options": {
-        "buildTarget": "mera-driver:build",
-        "port": 4400,
-        "staticFilePath": "dist/apps/mera-driver/browser",
-        "spa": true
       }
     }
   }

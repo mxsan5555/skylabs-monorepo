@@ -1,14 +1,14 @@
 ---
 screen: Role choice
 area: entry
-spec: ../../customer/customer.md, ../../roles.md
+spec: ../../sign-in/sign-in.md, ../../roles.md
 status: Draft
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 # Role choice
 
-First screen after the splash. The visitor says whether they need a driver or are a driver. One login can hold both roles, so the same choice also lives in Account as a role switch.
+First screen after the splash. The visitor says whether they need a driver or are a driver. The choice only sets `intent`, which preselects the type on [create-account.md](./create-account.md) for a new account. It never assigns a role by itself. One login can hold both roles, see [add-role.md](./add-role.md).
 
 | Users | New visitor, signed-out user |
 |---|---|
@@ -30,7 +30,8 @@ No filled button. The two cards are the actions, so the screen has no competing 
 | State | Show |
 |---|---|
 | Default | As above |
-| Returning user with a saved role | Skip this screen |
+| Signed-in user | Skip this screen, go to their landing |
+| "I already have an account" | Text button under the cards, opens [sign-in.md](./sign-in.md) with no intent |
 | Language sheet open | Bottom sheet, list items with a radio, one per language |
 
 ## From and to
@@ -51,5 +52,6 @@ Two full-width cards stacked with 16dp between them. Card 1 (tonal, #D6E4F7): le
 icon, title "I need a driver", one line "Find and book a verified driver", trailing chevron.
 Card 2 (outlined, #C2C7CF border, #F8F9FF fill): leading icon, title "I am a driver",
 one line "Get jobs and earn", trailing chevron.
+Under the cards a text button "I already have an account. Sign in".
 Bottom: a text button with a globe icon "English". No filled button.
 ```

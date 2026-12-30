@@ -302,3 +302,144 @@ abstract final class AppColorSchemes {
     surfaceContainerHighest: Color(0xff44474c),
   );
 }
+
+@immutable
+class AppExtendedColors extends ThemeExtension<AppExtendedColors> {
+  const AppExtendedColors({
+    required this.success,
+    required this.onSuccess,
+    required this.successContainer,
+    required this.onSuccessContainer,
+    required this.warning,
+    required this.onWarning,
+    required this.warningContainer,
+    required this.onWarningContainer,
+  });
+
+  final Color success;
+  final Color onSuccess;
+  final Color successContainer;
+  final Color onSuccessContainer;
+  final Color warning;
+  final Color onWarning;
+  final Color warningContainer;
+  final Color onWarningContainer;
+
+  static const light = AppExtendedColors(
+    success: Color(0xff206a4e),
+    onSuccess: Color(0xffffffff),
+    successContainer: Color(0xffa9f2cd),
+    onSuccessContainer: Color(0xff005138),
+    warning: Color(0xff7a580c),
+    onWarning: Color(0xffffffff),
+    warningContainer: Color(0xffffdea7),
+    onWarningContainer: Color(0xff5e4200),
+  );
+
+  static const lightMediumContrast = AppExtendedColors(
+    success: Color(0xff003f2a),
+    onSuccess: Color(0xffffffff),
+    successContainer: Color(0xff327a5c),
+    onSuccessContainer: Color(0xffffffff),
+    warning: Color(0xff493200),
+    onWarning: Color(0xffffffff),
+    warningContainer: Color(0xff8b671c),
+    onWarningContainer: Color(0xffffffff),
+  );
+
+  static const lightHighContrast = AppExtendedColors(
+    success: Color(0xff003322),
+    onSuccess: Color(0xffffffff),
+    successContainer: Color(0xff00543a),
+    onSuccessContainer: Color(0xffffffff),
+    warning: Color(0xff3c2900),
+    onWarning: Color(0xffffffff),
+    warningContainer: Color(0xff614400),
+    onWarningContainer: Color(0xffffffff),
+  );
+
+  static const dark = AppExtendedColors(
+    success: Color(0xff8dd5b2),
+    onSuccess: Color(0xff003825),
+    successContainer: Color(0xff005138),
+    onSuccessContainer: Color(0xffa9f2cd),
+    warning: Color(0xffedc06c),
+    onWarning: Color(0xff412d00),
+    warningContainer: Color(0xff5e4200),
+    onWarningContainer: Color(0xffffdea7),
+  );
+
+  static const darkMediumContrast = AppExtendedColors(
+    success: Color(0xffa3ecc7),
+    onSuccess: Color(0xff002c1d),
+    successContainer: Color(0xff589e7e),
+    onSuccessContainer: Color(0xff000000),
+    warning: Color(0xffffd790),
+    onWarning: Color(0xff342300),
+    warningContainer: Color(0xffb28a3d),
+    onWarningContainer: Color(0xff000000),
+  );
+
+  static const darkHighContrast = AppExtendedColors(
+    success: Color(0xffb9ffdb),
+    onSuccess: Color(0xff000000),
+    successContainer: Color(0xff89d1ae),
+    onSuccessContainer: Color(0xff000e07),
+    warning: Color(0xffffeed5),
+    onWarning: Color(0xff000000),
+    warningContainer: Color(0xffe9bc69),
+    onWarningContainer: Color(0xff120a00),
+  );
+
+  @override
+  AppExtendedColors copyWith({
+    Color? success,
+    Color? onSuccess,
+    Color? successContainer,
+    Color? onSuccessContainer,
+    Color? warning,
+    Color? onWarning,
+    Color? warningContainer,
+    Color? onWarningContainer,
+  }) => AppExtendedColors(
+    success: success ?? this.success,
+    onSuccess: onSuccess ?? this.onSuccess,
+    successContainer: successContainer ?? this.successContainer,
+    onSuccessContainer: onSuccessContainer ?? this.onSuccessContainer,
+    warning: warning ?? this.warning,
+    onWarning: onWarning ?? this.onWarning,
+    warningContainer: warningContainer ?? this.warningContainer,
+    onWarningContainer: onWarningContainer ?? this.onWarningContainer,
+  );
+
+  @override
+  AppExtendedColors lerp(AppExtendedColors? other, double t) {
+    if (other == null) return this;
+    return AppExtendedColors(
+      success: Color.lerp(success, other.success, t)!,
+      onSuccess: Color.lerp(onSuccess, other.onSuccess, t)!,
+      successContainer: Color.lerp(
+        successContainer,
+        other.successContainer,
+        t,
+      )!,
+      onSuccessContainer: Color.lerp(
+        onSuccessContainer,
+        other.onSuccessContainer,
+        t,
+      )!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      onWarning: Color.lerp(onWarning, other.onWarning, t)!,
+      warningContainer: Color.lerp(
+        warningContainer,
+        other.warningContainer,
+        t,
+      )!,
+      onWarningContainer: Color.lerp(
+        onWarningContainer,
+        other.onWarningContainer,
+        t,
+      )!,
+    );
+  }
+}

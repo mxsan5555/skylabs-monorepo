@@ -14,3 +14,9 @@ Decisions made on 2026-12-14 (to be written up as files when each is first neede
 | Phone OTP and email OTP both for register and sign-in | Users pick either |
 | An accepted job locks the driver until `completed` or `cancelled` | A driver cannot be booked twice |
 | Free tiers first, every outside service behind a port | Swap providers without a rewrite. See [system-design.md](../system-design.md) |
+
+Decisions written up as files:
+
+| File | Topic |
+|---|---|
+| [2026-12-28-app-set.md](./2026-12-28-app-set.md) | One Angular web app, one Flutter mobile app, legacy web app archived |

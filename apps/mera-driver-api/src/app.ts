@@ -38,7 +38,7 @@ import { receiveWebhook } from './services/payment-provider.service';
 export function createApp() {
   const app = express();
 
-  const corsOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:4400').split(',').map((s) => s.trim());
+  const corsOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:4400,http://localhost:4401').split(',').map((s) => s.trim());
   app.use(cors({ origin: corsOrigins, credentials: true }));
   app.post('/payments/provider/webhook', express.raw({ type: 'application/json', limit: '256kb' }), async (req,res,next) => {
     try { res.json({ data: await receiveWebhook(req.body, req.get('X-Razorpay-Signature') ?? ''), error: null }); } catch(error) { next(error); }

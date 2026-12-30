@@ -49,4 +49,12 @@
   --md-sys-color-surface-container: rgb(230 232 238);
   --md-sys-color-surface-container-high: rgb(219 221 227);
   --md-sys-color-surface-container-highest: rgb(207 209 215);
+  --md-sys-color-success: rgb(0 63 42);
+  --md-sys-color-on-success: rgb(255 255 255);
+  --md-sys-color-success-container: rgb(50 122 92);
+  --md-sys-color-on-success-container: rgb(255 255 255);
+  --md-sys-color-warning: rgb(73 50 0);
+  --md-sys-color-on-warning: rgb(255 255 255);
+  --md-sys-color-warning-container: rgb(139 103 28);
+  --md-sys-color-on-warning-container: rgb(255 255 255);
 }

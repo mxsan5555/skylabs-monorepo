@@ -1,0 +1,9 @@
+{
+  "name": "mera-driver-legacy-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/mera-driver-legacy-e2e/src",
+  "implicitDependencies": ["mera-driver-legacy"],
+  "// targets": "to see all targets run: nx show project mera-driver-legacy-e2e --web",
+  "targets": {}
+}
