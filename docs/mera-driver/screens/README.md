@@ -17,7 +17,7 @@ Status: Draft. Review each screen, then generate it in Stitch.
 | Rule | Value |
 |---|---|
 | Tokens | `packages/design-tokens/mera-driver/theme.json`, `schemes.light`. The seed `#1175BC` only generates the scheme. Use the scheme values. |
-| Frame | 360 x 800, mobile first, light theme, English. Dark theme, Hindi copy and web layouts come later. |
+| Frame | 360 x 800, mobile first, light theme, English. Entry screens also have a web prompt (1440 x 900, Stitch **Web** project) and a dark follow-up. Hindi copy comes later. |
 | Components | Material 3 only: top app bar, navigation bar, buttons (filled, tonal, outlined, text), cards, chips, text fields, list items, segmented buttons, bottom sheets, dialogs, snackbar, progress indicators, badges, switch. No custom widgets. |
 | Type | M3 type scale. Title 22, body 16, label 14. |
 | Touch targets | 48dp minimum. |
@@ -103,11 +103,14 @@ Rules:
 
 | Screen | File | Spec |
 |---|---|---|
-| Role choice | [role-choice.md](./entry/role-choice.md) | [customer.md](../customer/customer.md), [roles.md](../roles.md) |
+| Role choice (sets `intent` only) | [role-choice.md](./entry/role-choice.md) | [sign-in](../sign-in/sign-in.md), [roles.md](../roles.md) |
 | Customer welcome | [customer-welcome.md](./entry/customer-welcome.md) | [customer.md](../customer/customer.md) |
 | Driver welcome | [driver-welcome.md](./entry/driver-welcome.md) | [add-a-driver.md](../add-a-driver/add-a-driver.md) |
-| Sign in | [sign-in.md](./entry/sign-in.md) | [customer-sign-in](../customer/customer-sign-in/customer-sign-in.md) |
-| Verify code | [otp-verify.md](./entry/otp-verify.md) | [customer-sign-in](../customer/customer-sign-in/customer-sign-in.md) |
+| Sign in (mobile + web) | [sign-in.md](./entry/sign-in.md) | [sign-in](../sign-in/sign-in.md) |
+| Verify code (mobile + web) | [otp-verify.md](./entry/otp-verify.md) | [sign-in](../sign-in/sign-in.md) |
+| Create your account (mobile + web) | [create-account.md](./entry/create-account.md) | [sign-in](../sign-in/sign-in.md) |
+| Staff use the web portal (mobile) | [staff-use-web.md](./entry/staff-use-web.md) | [sign-in](../sign-in/sign-in.md) |
+| Add a role and switch role (mobile + web) | [add-role.md](./entry/add-role.md) | [sign-in](../sign-in/sign-in.md) |
 
 ### Customer
 

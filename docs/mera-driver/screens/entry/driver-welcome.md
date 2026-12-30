@@ -1,9 +1,9 @@
 ---
 screen: Driver welcome
 area: entry
-spec: ../../add-a-driver/add-a-driver.md
+spec: ../../add-a-driver/add-a-driver.md, ../../sign-in/sign-in.md
 status: Draft
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 # Driver welcome
@@ -36,8 +36,8 @@ Explains how a driver joins in 3 steps, then leads to sign-in. The registration 
 | From | To |
 |---|---|
 | [role-choice.md](./role-choice.md) | This screen |
-| "Become a driver" | [sign-in.md](./sign-in.md), then [driver-onboarding/personal-details.md](../driver-onboarding/personal-details.md) |
-| "Sign in" | [sign-in.md](./sign-in.md) |
+| "Become a driver" | [sign-in.md](./sign-in.md) with `intent=driver`, then [create-account.md](./create-account.md) (driver preselected), then [driver-onboarding/personal-details.md](../driver-onboarding/personal-details.md) |
+| "Sign in" | [sign-in.md](./sign-in.md) with `intent=driver` |
 
 ## Stitch prompt
 

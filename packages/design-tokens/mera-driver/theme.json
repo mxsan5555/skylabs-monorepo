@@ -1,10 +1,23 @@
 {
-    "description": "TYPE: CUSTOM\nMaterial Theme Builder export 2026-03-03 11:09:42",
+    "description": "TYPE: CUSTOM\nMaterial Theme Builder export 2026-12-26 02:02:26",
     "seed": "#1175BC",
     "coreColors": {
         "primary": "#1175BC"
     },
-    "extendedColors": [],
+    "extendedColors": [
+        {
+            "name": "Success",
+            "color": "#33DEA2",
+            "description": "",
+            "harmonized": false
+        },
+        {
+            "name": "Warning",
+            "color": "#FFC963",
+            "description": "",
+            "harmonized": false
+        }
+    ],
     "schemes": {
         "light": {
             "primary": "#33618D",

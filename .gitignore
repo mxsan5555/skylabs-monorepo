@@ -78,5 +78,5 @@ apps/mera-driver-api/verification/
 .scratch/
 .diag-scratch.js
 
-# Generated from GOOGLE_MAPS_BROWSER_KEY by apps/mera-driver/scripts/write-env.mjs (never committed)
-apps/mera-driver/src/environments/maps-key.generated.ts
+# Generated from GOOGLE_MAPS_BROWSER_KEY by apps/mera-driver-legacy/scripts/write-env.mjs (never committed)
+apps/mera-driver-legacy/src/environments/maps-key.generated.ts

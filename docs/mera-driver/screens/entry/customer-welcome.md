@@ -1,9 +1,9 @@
 ---
 screen: Customer welcome
 area: entry
-spec: ../../customer/customer.md
+spec: ../../customer/customer.md, ../../sign-in/sign-in.md
 status: Draft
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 # Customer welcome
@@ -37,7 +37,7 @@ Explains what the customer gets in 3 short points, then leads to search or sign-
 |---|---|
 | [role-choice.md](./role-choice.md) | This screen |
 | "Find a driver" | [customer/search.md](../customer/search.md) |
-| "Sign in" | [sign-in.md](./sign-in.md) |
+| "Sign in" | [sign-in.md](./sign-in.md) with `intent=customer` |
 
 ## Stitch prompt
 
